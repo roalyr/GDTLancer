@@ -149,7 +149,7 @@ skeleton = NodePath("../../Model")
 
 [node name="OmniLight" type="OmniLight" parent="."]
 light_color = Color( 0.490196, 0.235294, 0.113725, 1 )
-light_energy = 1.5
+light_energy = 1.0
 omni_range = 50000.0
 
 [editable path="ModelAdditional/Star_sprite_square_wide"]

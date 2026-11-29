@@ -16,8 +16,11 @@ var signal_catcher
 class TestAgentBody:
 	extends RigidBody
 	var interaction_radius: float = 10.0
+	var is_wreck: bool = false
 	func get_interaction_radius() -> float:
 		return interaction_radius
+	func get_faction_color() -> Color:
+		return Color.white
 
 
 func before_each():
@@ -159,6 +162,47 @@ func test_approach_holds_on_arrival_and_closes_in_again():
 	nav_system.update_navigation(0.1)
 	assert_false(nav_system._current_command.get("holding", false), "pulled away: closing in again")
 	assert_called(mock_movement_system, "request_velocity")
+
+
+func test_approach_stops_on_arrival_for_non_ship_targets():
+	stub(mock_movement_system, "request_velocity_pid").to_return(null)
+	var safe: float = Constants.NAV_APPROACH_MIN_DISTANCE
+
+	var static_target = StaticBody.new()
+	add_child_autofree(static_target)
+	static_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	signal_catcher.reset()
+	nav_system.set_command_approach(static_target)
+	nav_system.update_navigation(0.1)
+	assert_eq(nav_system._current_command.type, nav_system.CommandType.STOPPING, "Static target stops on arrival")
+	assert_eq(signal_catcher.get_last_args()[0], agent_body, "Static target emits arrival")
+
+	var wreck_target = TestAgentBody.new()
+	wreck_target.is_wreck = true
+	add_child_autofree(wreck_target)
+	wreck_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	signal_catcher.reset()
+	nav_system.set_command_approach(wreck_target)
+	nav_system.update_navigation(0.1)
+	assert_eq(nav_system._current_command.type, nav_system.CommandType.STOPPING, "Wreck stops on arrival")
+	assert_eq(signal_catcher.get_last_args()[0], agent_body, "Wreck emits arrival")
+
+	var pickup_target = RigidBody.new()
+	add_child_autofree(pickup_target)
+	pickup_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	signal_catcher.reset()
+	nav_system.set_command_approach(pickup_target)
+	nav_system.update_navigation(0.1)
+	assert_eq(nav_system._current_command.type, nav_system.CommandType.STOPPING, "Ore chunk / loose lance stops on arrival")
+	assert_eq(signal_catcher.get_last_args()[0], agent_body, "Pickup emits arrival")
+
+	var live_ship = TestAgentBody.new()
+	add_child_autofree(live_ship)
+	live_ship.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	nav_system.set_command_approach(live_ship)
+	nav_system.update_navigation(0.1)
+	assert_eq(nav_system._current_command.type, nav_system.CommandType.APPROACH, "Live ship stays in APPROACH")
+	assert_true(nav_system._current_command.get("holding", false), "Live ship holds range")
 
 
 func test_orbit_holds_the_distance_it_was_given_around_a_moving_target():

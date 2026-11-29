@@ -4,6 +4,7 @@ extends Control
 ## Manages sub-screens (Station Menu) and docking prompts.
 
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 const FrameGovernor = preload("res://src/core/utils/frame_governor.gd")
 const MainTheme = preload("res://assets/themes/main_theme.tres")
 const Wages = preload("res://src/core/systems/wages.gd")
@@ -36,6 +37,7 @@ const HudDot = preload("res://src/core/ui/main_hud/hud_dot.gd")
 const DebugTools = preload("res://src/core/ui/debug_tools/debug_tools.gd")
 const RadioScript = preload("res://src/core/systems/radio.gd")
 const ThreatRing = preload("res://src/core/ui/main_hud/threat_ring.gd")
+const DamageIndicator = preload("res://src/core/ui/main_hud/damage_indicator.gd")
 const ThreatWatch = preload("res://src/core/systems/threat_watch.gd")
 const AwarenessZoneScene = preload("res://scenes/ui/hud/awareness_zone.tscn")
 const HudBarScript = preload("res://src/core/ui/main_hud/hud_bar.gd")
@@ -82,6 +84,7 @@ var map_window: Control = null  # MAP: the sector and the sectors from above (Ma
 var debug_tools: Control = null
 var radio_lines: Array = []  # The radio lines heard last (Radio), oldest first, with their time: the debug overlay's (the top strip keeps its own, fading)
 var threat_ring: Control = null
+var damage_indicator: Control = null
 var awareness_zone: Control = null  # The top strip (AwarenessZone)
 var _tool_rows: Array = []  # Rows of tool buttons above TemporaryToolZone (_layout_tool_rows)
 var _tool_rows_key: String = ""
@@ -125,9 +128,10 @@ var _debug_left: float = Constants.HUD_DEBUG_INTERVAL * 0.5  # s to the next deb
 
 
 func _ready():
-	_frame_profiler = FrameProfiler.new()
-	_frame_profiler.name = "FrameProfiler"
-	add_child(_frame_profiler)
+	if WorldRendering.tool_run(get_tree()):
+		_frame_profiler = FrameProfiler.new()
+		_frame_profiler.name = "FrameProfiler"
+		add_child(_frame_profiler)
 	_frame_governor = FrameGovernor.new()
 	_frame_governor.name = "FrameGovernor"
 	add_child(_frame_governor)
@@ -271,6 +275,10 @@ func _ready():
 	threat_ring.name = "ThreatRing"
 	add_child(threat_ring)
 	move_child(threat_ring, $ScreenControls.get_index() + 1)  # Over the HUD buttons (it takes no input), under the windows
+	damage_indicator = DamageIndicator.new()
+	damage_indicator.name = "DamageIndicator"
+	add_child(damage_indicator)
+	move_child(damage_indicator, threat_ring.get_index())
 	apply_hud_preset()  # Once the threat ring is in: the look tints it with the rest of the HUD
 	debug_tools = DebugTools.new()
 	debug_tools.name = "DebugTools"
@@ -307,25 +315,27 @@ func _update_hud() -> void:
 	var now: int = OS.get_ticks_usec()
 	var dt: float = clamp((now - _hud_last_usec) / 1000000.0, 0.0, 1.0) if _hud_last_usec > 0 else 0.0
 	_hud_last_usec = now
-	# Every frame: what moves with the view (positions) and button highlights (a tap answers at once).
-	_update_route_target_overlay()
-	_update_world_target_overlay(false)
-	_refresh_toggle_button_states()
-	# On their cadences (Constants UPDATE CADENCES), out of step with the bracket slices and each other.
-	_controls_left -= dt
-	if _controls_left <= 0.0:
-		_controls_left = Constants.HUD_CONTROLS_INTERVAL
-		_update_tool_buttons()
-		_update_lance_button()
-		_update_afterburner_button()
-		_update_safety_button()
-		_layout_tool_rows()
-		_update_dock_button_label()
-		_partners_left -= Constants.HUD_CONTROLS_INTERVAL
-		if _partners_left <= 0.0:
-			refresh_partners()
-		_update_interact_button_label()
-		_update_approach_button_label()
+	var player = GlobalRefs.player_agent_body
+	if not (is_instance_valid(player) and bool(player.get("is_docked"))):
+		# Every frame: what moves with the view (positions) and button highlights (a tap answers at once).
+		_update_route_target_overlay()
+		_update_world_target_overlay(false)
+		_refresh_toggle_button_states()
+		# On their cadences (Constants UPDATE CADENCES), out of step with the bracket slices and each other.
+		_controls_left -= dt
+		if _controls_left <= 0.0:
+			_controls_left = Constants.HUD_CONTROLS_INTERVAL
+			_update_tool_buttons()
+			_update_lance_button()
+			_update_afterburner_button()
+			_update_safety_button()
+			_layout_tool_rows()
+			_update_dock_button_label()
+			_partners_left -= Constants.HUD_CONTROLS_INTERVAL
+			if _partners_left <= 0.0:
+				refresh_partners()
+			_update_interact_button_label()
+			_update_approach_button_label()
 	_debug_left -= dt
 	if _debug_left <= 0.0:
 		_debug_left = Constants.HUD_DEBUG_INTERVAL
@@ -554,6 +564,14 @@ func _on_ButtonDebug_pressed() -> void:
 	if not is_instance_valid(debug_overlay):
 		return
 	debug_overlay.visible = not debug_overlay.visible
+	if debug_overlay.visible and not is_instance_valid(_frame_profiler):
+		_frame_profiler = FrameProfiler.new()
+		_frame_profiler.name = "FrameProfiler"
+		add_child(_frame_profiler)
+	elif not debug_overlay.visible and is_instance_valid(_frame_profiler) and not WorldRendering.tool_run(get_tree()):
+		remove_child(_frame_profiler)
+		_frame_profiler.queue_free()
+		_frame_profiler = null
 	if is_instance_valid(awareness_zone):
 		awareness_zone.suppressed = debug_overlay.visible  # The overlay's top rows sit where the strip does
 		awareness_zone.refresh()
@@ -1024,6 +1042,8 @@ func _on_dock_unavailable():
 func _on_player_docked(_location_id):
 	if hud_hidden:
 		set_hud_hidden(false)  # The station window is the HUD's: the dot would sit over it
+	if is_instance_valid(projected_target_overlay):
+		projected_target_overlay.visible = false
 	_dock_location_id = ""
 	_jump_target_id = ""
 	_refresh_projected_target_info_hints()
@@ -1032,6 +1052,9 @@ func _on_player_docked(_location_id):
 
 # Deferred: the player controller clears GameState.player_docked_at in its own handler.
 func _on_player_undocked():
+	if is_instance_valid(projected_target_overlay):
+		projected_target_overlay.visible = not hud_hidden
+		call_deferred("_update_world_target_overlay", true)
 	call_deferred("_update_dock_button_label")
 
 
@@ -1449,7 +1472,7 @@ func set_hud_hidden(hidden: bool) -> void:
 
 func _hud_parts() -> Array:
 	var parts: Array = [$ScreenControls, $ProjectedTargetOverlay]
-	for node in [threat_ring, _announcements]:
+	for node in [threat_ring, damage_indicator, _announcements]:
 		if is_instance_valid(node):
 			parts.append(node)
 	return parts

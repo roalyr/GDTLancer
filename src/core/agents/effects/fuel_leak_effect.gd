@@ -34,10 +34,13 @@ func get_pressure() -> float:
 
 func _process(delta: float) -> void:
 	_age += delta
+	if _age >= Constants.FUEL_LEAK_DURATION + _jet.lifetime:
+		queue_free()
+		return
+	if not is_visible_in_tree():
+		return
 	var pressure: float = get_pressure()
 	_material.set_shader_param("intensity", pressure)
 	_jet.initial_velocity = _base_velocity * (0.3 + 0.7 * pressure)
 	if pressure <= 0.0:
 		_jet.emitting = false
-	if _age >= Constants.FUEL_LEAK_DURATION + _jet.lifetime:
-		queue_free()

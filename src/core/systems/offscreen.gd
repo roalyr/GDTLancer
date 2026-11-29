@@ -29,6 +29,7 @@ const Interp = preload("res://src/core/utils/interp.gd")
 
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 var enabled: bool = true
 var _entries: Dictionary = {}  # Instance id -> {"body": WeakRef, "velocity": Vector3, "tick_left": s to its next resolution}
@@ -77,8 +78,8 @@ func check() -> void:
 	if not (is_instance_valid(player) and player.is_inside_tree()):
 		return
 	var here: Vector3 = player.global_transform.origin
-	for body in get_tree().get_nodes_in_group("agent_body"):
-		if body == player or not (body is RigidBody) or not body.is_inside_tree():
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body) or body == player or not (body is RigidBody) or not body.is_inside_tree():
 			continue
 		var distance: float = here.distance_to(body.global_transform.origin)
 		if _entries.has(body.get_instance_id()):
@@ -117,15 +118,17 @@ func restore(body: RigidBody) -> void:
 
 
 func _set_flown(body: Node, on: bool) -> void:
-	body.set_physics_process(on)
+	var active: bool = on and not body.get("is_docked") and not body.get("is_wreck")
+	body.set_physics_process(active)
 	for name in [Constants.AI_CONTROLLER_NODE_NAME, Constants.PLATFORM_CONTROLLER_NODE_NAME, "NavigationSystem", "ToolController"]:
 		var node = body.get_node_or_null(name)
 		if node != null:
-			node.set_physics_process(on)
-			if name == "ToolController" and not on and node.has_method("deactivate_all"):
+			var node_on: bool = active or (on and name in [Constants.AI_CONTROLLER_NODE_NAME, "NavigationSystem"] and body.get("is_docked"))
+			node.set_physics_process(node_on)
+			if name == "ToolController" and not active and node.has_method("deactivate_all"):
 				node.deactivate_all("offscreen")
 	for lance in (body.get_lances() if body.has_method("get_lances") else []):
-		lance.set_physics_process(on)
+		lance.set_physics_process(active)
 
 
 # --- Resolution ---
@@ -291,8 +294,8 @@ func _nearest_enemy(body: RigidBody) -> Node:
 	var best: Node = null
 	var best_distance: float = INF
 	var here: Vector3 = body.global_transform.origin
-	for other in get_tree().get_nodes_in_group("agent_body"):
-		if other == body or other.get("is_wreck") != false or other.get("is_docked") or not other.has_method("apply_damage"):
+	for other in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(other) or other == body or other.get("is_wreck") != false or other.get("is_docked") or not other.has_method("apply_damage"):
 			continue
 		var distance: float = here.distance_to(other.global_transform.origin)
 		if distance < best_distance and body.detects(other) and body.is_enemy_of(other):
@@ -305,7 +308,9 @@ func _nearest_rock(body: RigidBody) -> Spatial:
 	var best: Spatial = null
 	var best_distance: float = Constants.AI_MINE_SEARCH_RANGE
 	var here: Vector3 = body.global_transform.origin
-	for rock in get_tree().get_nodes_in_group("mineable"):
+	for rock in StepCache.group(get_tree(), "mineable"):
+		if not is_instance_valid(rock):
+			continue
 		if rock.has_method("get_deposit") and rock.get_deposit() <= 0:
 			continue
 		var distance: float = here.distance_to(rock.global_transform.origin) - rock.get_apparent_radius()

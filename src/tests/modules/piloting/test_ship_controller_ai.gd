@@ -1141,3 +1141,54 @@ func test_the_radio_says_what_it_works():
 	autofree(wreck)
 	wreck.is_wreck = true
 	assert_eq(AIScript.work_line(wreck), "Stripping a wreck.")
+
+
+func test_xenohive_workers_and_roaming_patrols_roam_while_hive_guards_hold_territory():
+	var shares: Dictionary = TemplateDatabase.factions.xenohive.get("archetype_shares", {})
+	assert_gt(float(shares.get("prospector_light", 0.0)), 0.0, "Xenohive spawns prospectors")
+	assert_gt(float(shares.get("prospector_medium", 0.0)), 0.0)
+	var network: Node = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").new()
+	add_child_autofree(network)
+	var havens := {"territorial": true, "stations": [], "centre": Vector3.ZERO, "radius": 50000.0}
+
+	var guard = _make_ship(Vector3.ZERO, "xenohive", 50.0)
+	var guard_ai: Node = AIScript.new()
+	guard.add_child(guard_ai)
+	guard_ai.initialize({"patrol_center": Vector3.ZERO, "havens": havens, "hive_guard": true})
+	assert_false(guard_ai.roams(), "Hive guard fighter stays in territory")
+	assert_true(guard_ai._pick_patrol_destination().length() <= float(TemplateDatabase.factions.xenohive.territory) + 1.0)
+
+	var roamer = _make_ship(Vector3.ZERO, "xenohive", 50.0)
+	var roamer_ai: Node = AIScript.new()
+	roamer.add_child(roamer_ai)
+	roamer_ai.initialize({"patrol_center": Vector3.ZERO, "havens": havens, "hive_guard": false})
+	assert_true(roamer_ai.roams(), "Roaming xenohive fighter patrols sector beacons")
+
+	var miner = _make_ship(Vector3.ZERO, "xenohive", 50.0)
+	_give_lance(miner)
+	_set_speed(miner, 200.0, false)
+	var miner_tools: Node = miner.get_node("ToolController")
+	var laser := UtilityToolTemplate.new()
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	miner_tools.set_tools([laser, harpoon])
+	var miner_ai: Node = AIScript.new()
+	miner.add_child(miner_ai)
+	miner_ai.initialize({"patrol_center": Vector3.ZERO, "havens": havens, "hive_guard": true, "behavior": {"prospect": 1.0}})
+	assert_true(miner_ai.roams(), "Xenohive prospector always roams to mine")
+
+	var scav = _make_ship(Vector3.ZERO, "xenohive", 50.0)
+	scav.get_node("ToolController").set_tools([harpoon])
+	var scav_ai: Node = AIScript.new()
+	scav.add_child(scav_ai)
+	scav_ai.initialize({"patrol_center": Vector3.ZERO, "havens": havens, "hive_guard": true})
+	assert_true(scav_ai.roams(), "Xenohive scavenger always roams to scavenge")
+
+
+func test_xenohive_ignores_bounties_outside_territory():
+	var Bounty = load("res://src/core/systems/bounty.gd")
+	var xeno = _make_ship(Vector3(10000, 0, 0), "xenohive", 50.0)
+	var wanted = _make_ship(Vector3(10500, 0, 0), "verdant", 50.0)
+	wanted.bounties = {"violet": 5000.0}
+	assert_false(Bounty.is_worth_hunting(xeno, wanted), "no_standing xenohive ignores human bounties")
+	assert_false(xeno.is_enemy_of(wanted), "Roaming xenohive stays neutral outside hive territory")

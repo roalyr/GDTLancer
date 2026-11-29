@@ -26,10 +26,14 @@ pilot_shares = {
 "ace": 0.15
 }
 archetype_shares = {
-"fighter_light": 0.8,
-"fighter_medium": 0.8,
-"fighter_heavy": 0.8,
-"fighter_superheavy": 0.8,
+"fighter_light": 0.5,
+"fighter_medium": 0.5,
+"fighter_heavy": 0.5,
+"fighter_superheavy": 0.5,
+"prospector_light": 0.3,
+"prospector_medium": 0.3,
+"prospector_heavy": 0.3,
+"prospector_superheavy": 0.3,
 "scavenger_light": 0.2,
 "scavenger_medium": 0.2,
 "scavenger_heavy": 0.2,

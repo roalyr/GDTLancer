@@ -16,22 +16,89 @@ const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 
 var _threats: Array = []  # Hostile ships in range (weak refs)
 var _refresh_left: float = 0.0
+var _had_arrows: bool = false
+var _canvas: Control = null
+var _arrows: Array = []  # [[direction, size, colour]] drawn on _canvas
 
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	anchor_right = 1.0
 	anchor_bottom = 1.0
+	_canvas = Control.new()
+	_canvas.name = "Canvas"
+	_canvas.mouse_filter = MOUSE_FILTER_IGNORE
+	_canvas.anchor_right = 1.0
+	_canvas.anchor_bottom = 1.0
+	_canvas.visible = false
+	_canvas.connect("draw", self, "_draw_canvas")
+	add_child(_canvas)
+	if EventBus and not EventBus.is_connected("zone_unloading", self, "_on_zone_unloading"):
+		EventBus.connect("zone_unloading", self, "_on_zone_unloading")
+
+
+func _on_zone_unloading(_zone) -> void:
+	_threats = []
+	_clear_arrows()
+
+
+func _clear_arrows() -> void:
+	_arrows = []
+	if _had_arrows or (is_instance_valid(_canvas) and _canvas.visible):
+		_had_arrows = false
+		if is_instance_valid(_canvas):
+			_canvas.visible = false
+			_canvas.update()
 
 
 func _process(delta: float) -> void:
+	var player = GlobalRefs.player_agent_body
+	if not is_instance_valid(player) or player.get("is_docked") or player.get("is_wreck"):
+		_threats = []
+		_clear_arrows()
+		return
 	_refresh_left -= delta
 	if _refresh_left <= 0.0:
 		_refresh_left = Constants.THREAT_REFRESH_INTERVAL
 		_threats = []
-		for ship in threats(GlobalRefs.player_agent_body, get_tree().get_nodes_in_group("agent_body")):
+		for ship in threats(player, get_tree().get_nodes_in_group("agent_body")):
 			_threats.append(weakref(ship))
-	update()
+	var partners: Array = GlobalRefs.main_hud.get_partners() if is_instance_valid(GlobalRefs.main_hud) and GlobalRefs.main_hud.has_method("get_partners") else []
+	if _threats.empty() and partners.empty():
+		_clear_arrows()
+		return
+	var camera = GlobalRefs.main_camera
+	if not is_instance_valid(camera):
+		_clear_arrows()
+		return
+	var view_size: Vector2 = camera.get_viewport().size
+	var from: Vector3 = Interp.origin(player)
+	var arrows: Array = []
+	for ship in partners:
+		if not _off_screen(camera, view_size, ship):
+			continue
+		var colour: Color = TargetKinds.side_color(TargetKinds.side_of(ship, player))
+		colour.a *= Constants.PARTNER_ARROW_ALPHA
+		arrows.append([screen_direction(camera.global_transform, Interp.origin(ship)), Constants.PARTNER_ARROW_SIZE, colour])
+	for ref in _threats:
+		var ship = ref.get_ref()
+		if not _off_screen(camera, view_size, ship):
+			continue
+		var point: Vector3 = Interp.origin(ship)
+		var distance: float = from.distance_to(point)
+		if distance > Constants.THREAT_RANGE or (player.has_method("detects") and not player.detects(ship)):
+			continue
+		var nearness: float = 1.0 - clamp(distance / Constants.THREAT_RANGE, 0.0, 1.0)
+		var size: float = lerp(Constants.THREAT_ARROW_SIZE[0], Constants.THREAT_ARROW_SIZE[1], nearness)
+		arrows.append([screen_direction(camera.global_transform, point), size, arrow_colour(ship, player, nearness)])
+	if arrows.empty():
+		_clear_arrows()
+		return
+	_arrows = arrows
+	_had_arrows = true
+	if is_instance_valid(_canvas):
+		_canvas.visible = true
+		_canvas.update()
 
 
 # The ships among `bodies` hostile to `player` and within THREAT_RANGE.
@@ -72,32 +139,13 @@ static func screen_direction(camera_transform: Transform, point: Vector3) -> Vec
 	return direction.normalized()
 
 
-func _draw() -> void:
-	var camera = GlobalRefs.main_camera
-	var player = GlobalRefs.player_agent_body
-	if not (is_instance_valid(camera) and is_instance_valid(player)):
+func _draw_canvas() -> void:
+	if not is_instance_valid(_canvas) or _arrows.empty():
 		return
-	var partners: Array = GlobalRefs.main_hud.get_partners() if is_instance_valid(GlobalRefs.main_hud) and GlobalRefs.main_hud.has_method("get_partners") else []
-	if _threats.empty() and partners.empty():
-		return
-	var view_size: Vector2 = camera.get_viewport().size
-	var centre: Vector2 = rect_size * 0.5
-	var radius: float = min(rect_size.x, rect_size.y) * Constants.THREAT_RING_RADIUS_SHARE
-	var from: Vector3 = Interp.origin(player)
-	for ship in partners:
-		if not _off_screen(camera, view_size, ship):
-			continue
-		var colour: Color = TargetKinds.side_color(TargetKinds.side_of(ship, player))
-		colour.a *= Constants.PARTNER_ARROW_ALPHA
-		_arrow(centre, radius, screen_direction(camera.global_transform, Interp.origin(ship)), Constants.PARTNER_ARROW_SIZE, colour)
-	for ref in _threats:
-		var ship = ref.get_ref()
-		if not _off_screen(camera, view_size, ship):
-			continue
-		var point: Vector3 = Interp.origin(ship)
-		var nearness: float = 1.0 - clamp(from.distance_to(point) / Constants.THREAT_RANGE, 0.0, 1.0)
-		var size: float = lerp(Constants.THREAT_ARROW_SIZE[0], Constants.THREAT_ARROW_SIZE[1], nearness)
-		_arrow(centre, radius, screen_direction(camera.global_transform, point), size, arrow_colour(ship, player, nearness))
+	var centre: Vector2 = _canvas.rect_size * 0.5
+	var radius: float = min(_canvas.rect_size.x, _canvas.rect_size.y) * Constants.THREAT_RING_RADIUS_SHARE
+	for arrow in _arrows:
+		_arrow(centre, radius, arrow[0], arrow[1], arrow[2])
 
 
 # Whether `ship` is out in space but out of sight (behind the camera or off the screen).
@@ -116,6 +164,6 @@ func _arrow(centre: Vector2, radius: float, direction: Vector2, size: float, col
 	var notch: Vector2 = base + direction * size * 0.35  # A notched head reads as pointing outward
 	var side: Vector2 = direction.tangent() * size * 0.4
 	var head := PoolVector2Array([tip, base + side, notch, base - side])
-	draw_colored_polygon(head, colour)
+	_canvas.draw_colored_polygon(head, colour)
 	head.append(tip)
-	draw_polyline(head, Color(0, 0, 0, colour.a * 0.7), 2.0, true)  # Outlined: seen on a bright star too
+	_canvas.draw_polyline(head, Color(0, 0, 0, colour.a * 0.7), 2.0, true)  # Outlined: seen on a bright star too

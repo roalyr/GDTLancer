@@ -7,6 +7,7 @@
 extends Node
 
 const Interp = preload("res://src/core/utils/interp.gd")
+const GlobalEnvironment = preload("res://assets/art/environments/global_environment.tres")
 
 # This is a section that holds rendering settings.
 # Render resolution of the 3D world as a share of the window: 1.0 full, 0.5 half, 0.25 quarter.
@@ -61,7 +62,7 @@ func _process(_delta):
 
 
 # Options (Settings) that set up the picture, applied at start and as they change.
-const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "vsync", "frame_cap", "fullscreen", "smooth_motion", "jump_animation", "bracket_fade"]
+const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "glow", "vsync", "frame_cap", "fullscreen", "smooth_motion", "jump_animation", "bracket_fade"]
 
 
 func _apply_option(key: String, value) -> void:
@@ -80,6 +81,8 @@ func _apply_option(key: String, value) -> void:
 			viewport_fxaa = bool(value)
 			if is_instance_valid(_world_viewport):
 				_world_viewport.fxaa = viewport_fxaa
+		"glow":
+			GlobalEnvironment.glow_enabled = bool(value)
 		"vsync":
 			OS.vsync_enabled = bool(value)
 		"frame_cap":

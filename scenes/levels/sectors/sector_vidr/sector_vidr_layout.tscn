@@ -51,7 +51,7 @@ haven_id = "vidr_xenohive"
 display_name = "Vidr Xenohive"
 faction = "xenohive"
 ships = {
-"xenohive": 3.0
+"xenohive": 5.0
 }
 buys = {
 "*": 1.0

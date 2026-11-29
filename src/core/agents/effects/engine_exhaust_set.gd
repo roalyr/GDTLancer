@@ -63,9 +63,9 @@ func _on_settings_changed(key: String, _value) -> void:
 		_show_setting()
 
 
-# Shown and worked out, or (the option off, on a ship) neither.
+# Shown and worked out, or (hidden by Settings "engine_exhausts" on a ship) neither.
 func _show_setting() -> void:
-	var shown: bool = Settings.get_option("engine_exhausts") or not (is_instance_valid(_agent) and _agent.has_method("get_engine_thrust"))
+	var shown: bool = Settings.exhausts_shown_for(_agent)
 	visible = shown
 	set_process(shown)
 	if shown:
@@ -75,6 +75,8 @@ func _show_setting() -> void:
 
 # Timed as the profiler's "exhaust" section (FrameProfiler; free when none runs).
 func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
 	var tree: SceneTree = get_tree()
 	FrameProfiler.begin(tree, "exhaust")
 	_burn(_delta)

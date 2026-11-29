@@ -45,6 +45,20 @@ func test_buttons_step_their_options():
 	window.step("dynamic_lights")
 	assert_eq(Settings.get_option("dynamic_lights"), "few")
 	assert_eq(window.row_text("ButtonDynamicLights"), "DYNAMIC LIGHTS: FEW")
+	window.step("glow")
+	assert_true(Settings.get_option("glow"))
+	assert_eq(window.row_text("ButtonGlow"), "GLOW: ON")
+	window.step("engine_exhausts")
+	assert_eq(Settings.get_option("engine_exhausts"), "player")
+	assert_eq(window.row_text("ButtonExhausts"), "ENGINE EXHAUSTS: PLAYER ONLY")
+	window.step("engine_exhausts")
+	assert_eq(Settings.get_option("engine_exhausts"), "off")
+	assert_eq(window.row_text("ButtonExhausts"), "ENGINE EXHAUSTS: OFF")
+	assert_eq(Settings.migrate_value("engine_exhausts", true), "all")
+	assert_eq(Settings.migrate_value("engine_exhausts", false), "off")
+	window.step("ship_indicators")
+	assert_eq(Settings.get_option("ship_indicators"), "numbers")
+	assert_eq(window.row_text("ButtonShipIndicators"), "SHIP INDICATORS: NUMBERS")
 
 
 func test_every_option_is_in_one_tab_and_tabs_show_their_own():

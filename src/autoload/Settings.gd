@@ -14,8 +14,8 @@
 #   "dynamic_camera" (bool) OrbitCamera: a springy leash the ship's acceleration stretches; off,
 #                          fixed to the ship
 #   "autosave_on_dock" (bool) PlayerControllerShip: the game saves each time the player docks
-#   "engine_exhausts" (bool) EngineExhaustSet: ships' plumes and nozzle glow (off: hidden and not
-#                          worked out, nor the agents' per-nozzle thrust); missiles keep theirs
+#   "engine_exhausts" (String) EngineExhaustSet: ships' plumes and nozzle glow ("all", "player", "off":
+#                          Constants.ENGINE_EXHAUST_MODES; off/other ships hide and skip thrust); missiles keep theirs
 #   "dynamic_lights" (String) LaserHitEffect, WreckExplosionEffect: how many hits and explosions
 #                          light their surroundings at once (Constants.DYNAMIC_LIGHTS_LEVELS, _CAPS)
 #   "autolevel"    (bool)  MovementSystem: the player's ship slowly rolls about its nose until its up is
@@ -28,6 +28,7 @@
 #                          stretches it (off: crisp pixels)
 #   "msaa"         (String) WorldRendering: the 3D picture's multisampling (Constants.MSAA_LEVELS)
 #   "fxaa"         (bool)  WorldRendering: FXAA on the 3D picture (cheap, softens edges)
+#   "glow"         (bool)  WorldRendering: bloom around bright lights, stars, and engine plumes (global_environment.tres)
 #   "vsync"        (bool)  WorldRendering: OS.vsync_enabled
 #   "frame_cap"    (int)   WorldRendering: Engine.target_fps (0: no cap; Constants.FRAME_CAP_STEPS)
 #   "fullscreen"   (bool)  WorldRendering: OS.window_fullscreen (desktop; a phone is always full)
@@ -37,6 +38,7 @@
 #                          flight through the tunnel; off, a jump is a cut
 #   "bracket_fade" (bool)  MainHUD (WorldRendering.projected_target_center_fade_enabled): brackets
 #                          fade toward the screen's edges, so the eye stays near its centre
+#   "ship_indicators" (String) HudPips: local ship squares ("pips") or 2-digit counts ("numbers") (Constants.SHIP_INDICATOR_MODES)
 #   "tether_rope"  (String) Tether: "complex" simulates near cables, "simple" draws a straight line
 #                          (Constants.TETHER_ROPE_STYLES)
 # The file is read only by load_file() (the main scene's start), and written only after it: tests
@@ -60,7 +62,7 @@ const DEFAULTS = {
 	"show_fps": false,
 	"dynamic_camera": true,  # Was "camera_dynamic", off while it jittered: its saved "off" is not kept
 	"autosave_on_dock": true,
-	"engine_exhausts": true,
+	"engine_exhausts": "all",
 	"tether_rope": "complex",
 	"dynamic_lights": "all",
 	"autolevel": true,
@@ -69,18 +71,39 @@ const DEFAULTS = {
 	"pixel_smoothing": false,
 	"msaa": "off",
 	"fxaa": false,
+	"glow": false,
 	"vsync": true,
 	"frame_cap": 0,
 	"fullscreen": false,
 	"smooth_motion": true,
 	"jump_animation": true,
 	"bracket_fade": true,
+	"ship_indicators": "pips",
 }
 
 
 # [hits, explosions] that may light their surroundings at once (Settings "dynamic_lights").
 func light_caps() -> Array:
 	return Constants.DYNAMIC_LIGHTS_CAPS.get(get_option("dynamic_lights"), Constants.DYNAMIC_LIGHTS_CAPS.all)
+
+
+# Whether `agent`'s engine exhausts are shown and worked out (Settings "engine_exhausts").
+# Missiles (hosts without get_engine_thrust) keep their plumes in every mode.
+func exhausts_shown_for(agent) -> bool:
+	if not (is_instance_valid(agent) and agent.has_method("get_engine_thrust")):
+		return true
+	match str(get_option("engine_exhausts")):
+		"off":
+			return false
+		"player":
+			return agent.has_method("is_player") and agent.is_player()
+	return true
+
+
+static func migrate_value(key: String, value):
+	if key == "engine_exhausts" and typeof(value) == TYPE_BOOL:
+		return "all" if value else "off"
+	return value
 
 var _values: Dictionary = DEFAULTS.duplicate()
 var _persist: bool = false  # Set by load_file()
@@ -110,7 +133,7 @@ func load_file() -> void:
 	var config := ConfigFile.new()
 	if config.load(PATH) == OK:
 		for key in DEFAULTS:
-			var value = config.get_value(SECTION, key, DEFAULTS[key])
+			var value = migrate_value(key, config.get_value(SECTION, key, DEFAULTS[key]))
 			if typeof(value) == typeof(DEFAULTS[key]) or (typeof(DEFAULTS[key]) == TYPE_REAL and typeof(value) == TYPE_INT):
 				_values[key] = value
 				_saved[key] = true

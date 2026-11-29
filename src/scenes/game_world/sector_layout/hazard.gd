@@ -6,6 +6,8 @@
 
 extends Spatial
 
+const StepCache = preload("res://src/core/utils/step_cache.gd")
+
 export var kind: String = "radiation"
 export var core: float = 5000.0  # m
 export var radius: float = 15000.0  # m
@@ -50,7 +52,9 @@ func _physics_process(delta: float) -> void:
 	var tick: float = _since_tick
 	_since_tick = 0.0
 	var player_inside := false
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		if body.get("is_wreck") != false or body.get("is_docked") or not body.has_method("apply_damage"):
 			continue
 		var dps: float = dps_at(body.global_transform.origin)

@@ -7,10 +7,13 @@ const Zone = preload("res://src/core/ui/main_hud/awareness_zone.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 const Fuel = preload("res://src/core/systems/fuel.gd")
+const Standing = preload("res://src/core/systems/standing.gd")
 
 
 func after_each():
 	GlobalRefs.player_agent_body = null
+	Settings.reset_to_defaults()
+	GameState.reset_state()
 
 
 func test_it_shows_the_target_and_own_state():
@@ -140,3 +143,57 @@ func test_the_hull_bar_flashes_red_on_a_hit_and_cools_back():
 	assert_eq(hull.flash, 0.0, "A repair does not flash")
 	energy.set_value(0.5)
 	assert_eq(energy.flash, 0.0)
+
+
+func test_ships_seen_counts_four_buckets_including_hostile_vs_peaceful_xenohive():
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	add_child_autofree(player)
+	var hostile = AgentScript.new()
+	hostile.faction = "raiders"
+	add_child_autofree(hostile)
+	var xeno_peaceful = AgentScript.new()
+	xeno_peaceful.faction = Constants.XENOHIVE_FACTION
+	add_child_autofree(xeno_peaceful)
+	var xeno_hostile = AgentScript.new()
+	xeno_hostile.faction = Constants.XENOHIVE_FACTION
+	xeno_hostile._hold_grudge(player)
+	add_child_autofree(xeno_hostile)
+	var allied = AgentScript.new()
+	allied.faction = "verdant"
+	add_child_autofree(allied)
+	Standing.change("verdant", Constants.STANDING_FRIENDLY - Standing.of("verdant"))
+	var neutral = AgentScript.new()
+	neutral.faction = "violet"
+	add_child_autofree(neutral)
+	var seen: Array = Zone.ships_seen(player, [player, hostile, xeno_peaceful, xeno_hostile, allied, neutral])
+	assert_eq(seen, [5, 2, 1, 1, 1], "Total, hostile (incl. hostile xenohive), peaceful xenohive, allied, neutral")
+
+
+func test_hud_pips_overflow_and_ship_indicators_setting():
+	var HudPips = load("res://src/core/ui/main_hud/hud_pips.gd")
+	var pips = HudPips.new()
+	add_child_autofree(pips)
+	pips.rect_size = Vector2(200, 26)
+	var colors := [
+		Constants.COLOR_UI_TARGET_HOSTILE,
+		Constants.COLOR_UI_XENOHIVE,
+		Constants.COLOR_UI_TARGET_ALLIED,
+		Constants.COLOR_UI_TARGET_SIDE_NEUTRAL,
+	]
+	pips.set_counts([1, 2, 1, 2], colors)
+	assert_false(pips.uses_numbers(), "6 ships fit in 200 px as pips")
+	pips.set_counts([4, 3, 3, 3], colors)
+	assert_true(pips.uses_numbers(), "13 ships exceed most (12) and switch to numbers")
+	pips.set_counts([3, 3, 2, 0], colors)
+	pips.rect_size = Vector2(100, 26)
+	assert_true(pips.uses_numbers(), "8 ships overflow a narrower 100 px width")
+	pips.rect_size = Vector2(200, 26)
+	pips.set_counts([1, 1, 0, 0], colors)
+	assert_false(pips.uses_numbers())
+	Settings.set_option("ship_indicators", "numbers")
+	assert_true(pips.uses_numbers(), "Setting forces numeric mode")
+	assert_eq(HudPips.format_count(3), "03")
+	assert_eq(HudPips.format_count(99), "99")
+	assert_eq(HudPips.format_count(120), "99+")

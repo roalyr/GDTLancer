@@ -23,13 +23,14 @@ const OPTIONS = {
 	"ButtonPixelSmoothing": ["pixel_smoothing", null],
 	"ButtonMsaa": ["msaa", "MSAA_LEVELS"],
 	"ButtonFxaa": ["fxaa", null],
+	"ButtonGlow": ["glow", null],
 	"ButtonSmoothMotion": ["smooth_motion", null],
 	"ButtonVsync": ["vsync", null],
 	"ButtonFrameCap": ["frame_cap", "FRAME_CAP_STEPS"],
 	"ButtonFullscreen": ["fullscreen", null],
 	"ButtonParticles": ["particles", null],
 	"ButtonHitEffects": ["hit_effects", null],
-	"ButtonExhausts": ["engine_exhausts", null],
+	"ButtonExhausts": ["engine_exhausts", "ENGINE_EXHAUST_MODES"],
 	"ButtonDynamicLights": ["dynamic_lights", "DYNAMIC_LIGHTS_LEVELS"],
 	"ButtonTetherRope": ["tether_rope", "TETHER_ROPE_STYLES"],
 	"ButtonJumpAnimation": ["jump_animation", null],
@@ -40,17 +41,18 @@ const OPTIONS = {
 	"ButtonUiScale": ["ui_scale", "UI_SCALE_STEPS"],
 	"ButtonHudLook": ["hud_preset", "HUD_PRESET_ORDER"],
 	"ButtonBracketFade": ["bracket_fade", null],
+	"ButtonShipIndicators": ["ship_indicators", "SHIP_INDICATOR_MODES"],
 }
 
 # Tabs, in order: [id, rows (OPTIONS keys) in order]. Every option is in one. Graphics runs from
 # the picture (resolution, smoothing, frame rate) to the effects that cost the most.
 const CATEGORIES = [
 	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera"]],
-	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonSmoothMotion",
+	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonTetherRope", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
-	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade"]],
+	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade", "ButtonShipIndicators"]],
 ]
 const TAB_HEIGHT = 64.0
 const ROW_HEIGHT = 72.0

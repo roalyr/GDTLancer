@@ -11,6 +11,8 @@ func before_each():
 
 
 func after_each():
+	GlobalRefs.player_agent_body = null
+	GlobalRefs.main_camera = null
 	GameState.reset_state()
 
 
@@ -56,3 +58,45 @@ func test_an_arrow_is_dim_while_the_hostile_has_not_seen_the_player():
 	var dim: Color = ThreatRing.arrow_colour(ship, null, 1.0)
 	assert_almost_eq(dim.r, Constants.THREAT_COLOR.r * Constants.UI_UNAWARE_DIM, 0.001)
 	assert_almost_eq(dim.a, Constants.UI_UNAWARE_ALPHA, 0.001)
+
+
+func test_threat_ring_clears_canvas_when_threats_leave_or_player_docks_or_zone_unloads():
+	var camera := Camera.new()
+	add_child_autofree(camera)
+	camera.current = true
+	GlobalRefs.main_camera = camera
+	var player = _ship("player", Vector3.ZERO, "player")
+	GlobalRefs.player_agent_body = player
+	var raider = _ship("raiders", Vector3(0, 0, 1000))
+	var ring = ThreatRing.new()
+	add_child_autofree(ring)
+
+	ring._process(0.0)
+	assert_true(ring._canvas.visible, "Off-screen detected hostile shows canvas")
+	assert_true(ring._had_arrows)
+	assert_true(ring.visible)
+
+	raider.translation = Vector3(0, 0, 5000)  # Drops out of sensor range between refresh ticks
+	ring._process(0.01)
+	assert_false(ring._canvas.visible, "Out-of-range hostile clears canvas immediately")
+	assert_false(ring._had_arrows)
+	assert_true(ring.visible, "ThreatRing.visible stays owned by MainHUD")
+
+	raider.translation = Vector3(0, 0, 1000)
+	ring._refresh_left = 0.0
+	ring._process(0.0)
+	assert_true(ring._canvas.visible)
+
+	player.is_docked = true
+	ring._process(0.01)
+	assert_false(ring._canvas.visible, "Docking clears threat ring")
+	assert_false(ring._had_arrows)
+
+	player.is_docked = false
+	ring._refresh_left = 0.0
+	ring._process(0.0)
+	assert_true(ring._canvas.visible)
+
+	EventBus.emit_signal("zone_unloading", null)
+	assert_false(ring._canvas.visible, "Zone unload clears threat ring")
+	assert_false(ring._had_arrows)

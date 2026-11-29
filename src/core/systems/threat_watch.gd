@@ -30,7 +30,9 @@ func _process(delta: float) -> void:
 	if _left > 0.0:
 		return
 	_left = Constants.THREAT_WATCH_INTERVAL
-	check(GlobalRefs.player_agent_body, get_tree().get_nodes_in_group("agent_body"))
+	var player = GlobalRefs.player_agent_body
+	var active: bool = is_instance_valid(player) and not player.get("is_docked") and not player.get("is_wreck")
+	check(player, get_tree().get_nodes_in_group("agent_body") if active else [])
 
 
 # One look: notices for ships newly seen or newly aware, then the level.

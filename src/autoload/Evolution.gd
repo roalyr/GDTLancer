@@ -58,6 +58,8 @@ func _physics_process(delta: float) -> void:
 	if not active or live.empty():
 		return
 	game_time += delta
+	if frozen:
+		return
 	real_time += delta / max(Engine.time_scale, 0.001)
 	if game_time >= _report_due:
 		_report_due = game_time + Constants.EVO_REPORT_INTERVAL
@@ -493,7 +495,7 @@ func _on_agent_damaged(body, amount, source) -> void:
 		source_uid = str(source.get("evo_uid")) if source.get("evo_uid") != null and str(source.get("evo_uid")) != "" else ("player" if source.has_method("is_player") and source.is_player() else ("platform:%s" % source.faction if source.get("is_platform") else ""))  # A station's guns: "platform:<faction>" ("platform:" neutral)
 	if live.has(source_uid):
 		live[source_uid].damage_dealt = float(live[source_uid].damage_dealt) + float(amount)
-		if live.has(victim_uid) and live[victim_uid].faction != live[source_uid].faction and float(body.get("hull_max")) > 0.0:
+		if not frozen and live.has(victim_uid) and live[victim_uid].faction != live[source_uid].faction and float(body.get("hull_max")) > 0.0:
 			var share: float = min(float(amount), float(body.hull_max)) / float(body.hull_max)
 			var credit: Dictionary = live[victim_uid].get("credit", {})  # Paid out if it dies (_end_life)
 			credit[source_uid] = float(credit.get(source_uid, 0.0)) + share * float(live[victim_uid].cost)
@@ -511,7 +513,8 @@ func _on_agent_disabled(body) -> void:
 	if not live.has(uid):
 		return
 	var killer: String = str(live[uid].get("last_hit_by", ""))
-	_note_territory_death(uid, body, killer)
+	if not frozen:
+		_note_territory_death(uid, body, killer)
 	if live.has(killer):
 		var bounty: float = float(body.get("bounty_paid")) if body.get("bounty_paid") != null else 0.0  # Bounty.on_kill
 		live[killer].kills = int(live[killer].kills) + 1
@@ -541,6 +544,8 @@ func territory_at(point: Vector3) -> String:
 # A flying ship counted (BeaconNetwork's tick): coming into another faction's territory notes
 # "trespassed" in its life.
 func on_position(body: Node) -> void:
+	if frozen:
+		return
 	var uid: String = str(body.get("evo_uid"))
 	if not live.has(uid):
 		return
@@ -611,6 +616,9 @@ func _end_life(uid: String, died: bool, killer: String) -> void:
 	live.erase(uid)
 	_bodies.erase(uid)
 	_inside.erase(uid)
+	totals[("deaths" if died else "retired")] = int(totals.get("deaths" if died else "retired", 0)) + 1
+	if frozen:
+		return
 	if died:  # Its attackers still flying get the value they took off it (at most its cost each)
 		var credit: Dictionary = record.get("credit", {})
 		for attacker in credit:
@@ -622,7 +630,6 @@ func _end_life(uid: String, died: bool, killer: String) -> void:
 	var age: float = game_time - float(record.born)
 	var fitness: float = fitness_of(record, died, age)
 	var entry: Dictionary = genomes.get(record.genome_id, {})
-	totals[("deaths" if died else "retired")] = int(totals.get("deaths" if died else "retired", 0)) + 1
 	var verdict: String = ""
 	if record.get("offscreen", false):
 		verdict = "OFFSCREEN: not scored"  # Partly resolved by Offscreen's rules, not flown
@@ -851,6 +858,8 @@ func _prune_genomes() -> void:
 # --- Logging ---
 
 func _log(level: int, line: String) -> void:
+	if frozen:
+		return
 	if Constants.EVO_LOG_LEVEL >= level:
 		print("[%s] %s" % [_clock(), line])
 

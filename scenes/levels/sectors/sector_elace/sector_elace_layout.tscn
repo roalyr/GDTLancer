@@ -180,7 +180,7 @@ display_name = "Xenohive"
 faction = "xenohive"
 model = ExtResource( 9 )
 ships = {
-"xenohive": 3
+"xenohive": 5
 }
 prefer_role = ""
 prefer_share = 0.0

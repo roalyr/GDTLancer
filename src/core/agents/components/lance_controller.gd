@@ -29,6 +29,7 @@ const LanceMaterial = preload("res://assets/art/materials_generic/mat_engine_dar
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const LanceShot = preload("res://src/core/agents/components/lance_shot.gd")
 const LooseLance = preload("res://src/core/agents/components/loose_lance.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 var lance: Dictionary = {}  # ShipLaws.lance_stats
 var module_id: String = ""
@@ -179,6 +180,8 @@ func restock(limit: int = -1) -> int:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(_agent) or _agent.is_wreck or _agent.is_docked:
+		return
 	if reload_left > 0.0:
 		reload_left = max(0.0, reload_left - delta)
 		if reload_left <= 0.0:
@@ -281,7 +284,9 @@ func fire(target: Spatial, solution: Dictionary) -> void:
 func _announce_charges() -> void:
 	if not _agent.is_inside_tree():
 		return
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		if body != _agent and not _charged.has(body.get_instance_id()) and is_charging(body):
 			_charged[body.get_instance_id()] = Constants.CHARGE_ALERT_COOLDOWN
 			EventBus.emit_signal("agent_charged", body, _agent)

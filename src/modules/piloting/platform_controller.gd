@@ -18,6 +18,7 @@ extends Node
 
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const Genome = preload("res://src/core/evolution/genome.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 var agent_script: RigidBody = null
 var station: Spatial = null  # The station it guards
@@ -112,8 +113,8 @@ func clear_shot(target) -> bool:
 	if length < 1.0:
 		return true
 	var along_unit: Vector3 = line / length
-	for body in get_tree().get_nodes_in_group("agent_body"):
-		if body == agent_script or body == target or not _is_live_target(body) or body.get("is_platform") or is_foe(body):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body) or body == agent_script or body == target or not _is_live_target(body) or body.get("is_platform") or is_foe(body):
 			continue
 		var offset: Vector3 = body.global_transform.origin - from
 		var along: float = offset.dot(along_unit)
@@ -147,8 +148,8 @@ func _pick_target():
 	var here: Vector3 = agent_script.global_transform.origin
 	var best = null
 	var best_distance: float = reach
-	for body in get_tree().get_nodes_in_group("agent_body"):
-		if body == agent_script or not _is_live_target(body) or body.get("is_platform"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body) or body == agent_script or not _is_live_target(body) or body.get("is_platform"):
 			continue
 		var distance: float = here.distance_to(body.global_transform.origin)
 		if distance > best_distance or not is_foe(body) or not agent_script.detects(body):

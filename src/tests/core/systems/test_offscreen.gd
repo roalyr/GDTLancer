@@ -225,3 +225,52 @@ func test_off_screen_ships_are_worked_out_a_few_a_step_each_once_a_tick():
 	for n in moved_at.values():
 		steps_used[n] = true
 	assert_gt(steps_used.size(), 3, "Spread over the tick, not all in one step")
+
+
+func test_dock_and_wreck_keep_physics_disabled_across_restore_and_release_effect_slots():
+	var camera := Camera.new()
+	add_child_autofree(camera)
+	camera.current = true
+	var player = _ship("player", Vector3.ZERO, "player")
+	GlobalRefs.player_agent_body = player
+	var ship = _ship("verdant", Vector3(Constants.OFFSCREEN_RADIUS + 1000.0, 0, 0))
+	var tools: Node = load("res://src/core/agents/components/tool_controller.gd").new()
+	tools.name = "ToolController"
+	ship.add_child(tools)
+	var smoulder: Spatial = load("res://scenes/prefabs/effects/hull_smoulder.tscn").instance()
+	ship.add_child(smoulder)
+	var trail: Spatial = load("res://scenes/prefabs/effects/damage_trail.tscn").instance()
+	ship.add_child(trail)
+	smoulder._process(0.1)
+	trail._process(0.1)
+	assert_true(smoulder.is_shown(), "Visible smoulder claims a slot")
+	assert_true(trail.is_shown(), "Visible damage trail claims a slot")
+
+	offscreen.check()
+	assert_true(offscreen.is_offscreen(ship))
+	ship.dock_at(null)
+	assert_false(ship.is_physics_processing())
+	assert_false(tools.is_physics_processing())
+	smoulder._process(0.01)
+	trail._process(0.01)
+	assert_false(smoulder.is_shown(), "Hidden smoulder releases its slot")
+	assert_false(trail.is_shown(), "Hidden damage trail releases its slot")
+	assert_false(smoulder._sparks.emitting)
+	assert_false(smoulder._embers.emitting)
+	assert_false(trail._embers.emitting)
+
+	offscreen.restore(ship)
+	assert_true(ship.get("is_docked"))
+	assert_false(ship.visible)
+	assert_false(ship.is_physics_processing(), "Restore keeps docked body physics off")
+	assert_false(tools.is_physics_processing(), "Restore keeps docked ToolController off")
+	assert_true(ship.get_node(Constants.AI_CONTROLLER_NODE_NAME).is_physics_processing(), "Docked ship keeps AI running to undock")
+
+	ship.undock()
+	assert_true(ship.visible)
+	assert_true(ship.is_physics_processing())
+	assert_true(tools.is_physics_processing())
+
+	ship.become_wreck()
+	assert_false(ship.is_physics_processing())
+	assert_false(tools.is_physics_processing())

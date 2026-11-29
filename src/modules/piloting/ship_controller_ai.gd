@@ -41,6 +41,7 @@ const Market = preload("res://src/core/systems/market.gd")
 const Radio = preload("res://src/core/systems/radio.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 enum AIState { IDLE, PATROL, COMBAT, FLEE, DISABLED, SALVAGE, DEPART, HESITATE, DOCKED, MINE }
 
@@ -80,6 +81,7 @@ var _range_memo: Array = []  # [target, covering, range] worked out this think
 var _threat = null  # The latest scan's enemy too strong for it that has not seen it (_keep_clear)
 var _avoided = null  # The one it last kept clear of
 var _havens: Dictionary = {}  # Haven NPCs: {"zone_id" (its haven), "stations" (where it is welcome), "refuges" (faction -> those), "centre", "radius" (the play area), "territorial"}
+var _hive_guard: bool = false  # Territorial fighters only: true guards the hive sphere, false roams sector beacons
 var _beacon: Node = null  # The beacon it is going to or staying at (BeaconNetwork)
 var _ward: Node = null  # The worker it escorts (Wages), if any; or the player, who hired it or leads it (Interactions)
 var _wing: bool = false  # Its ward is the player leading it: it also joins the player's fights (Interactions)
@@ -155,6 +157,7 @@ func initialize(config: Dictionary) -> void:
 	skill = clamp(float(config.get("skill", skill)), 0.0, 1.0)
 	judgement = clamp(float(config.get("judgement", judgement)), 0.0, 1.0)
 	_havens = config.get("havens", {})
+	_hive_guard = bool(config.get("hive_guard", randf() < 0.5))
 	var behavior: Dictionary = config.get("behavior", {})
 	_engage_desire = float(behavior.get("engage", Constants.AI_ENGAGE_DESIRE))
 	_disengage_desire = float(behavior.get("disengage", Constants.AI_DISENGAGE_DESIRE))
@@ -272,7 +275,9 @@ func _take_ward() -> bool:
 	var best: Node = null
 	var best_distance: float = Constants.ESCORT_PICK_RANGE
 	var here: Vector3 = agent_script.global_transform.origin
-	for ship in get_tree().get_nodes_in_group("agent_body"):
+	for ship in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(ship):
+			continue
 		var distance: float = here.distance_to(ship.global_transform.origin)
 		var ward_ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 		if ward_ai != null and ward_ai.has_method("is_trader") and ward_ai.is_trader() and distance < Constants.ESCORT_PICK_RANGE * 1.5:
@@ -439,8 +444,8 @@ func get_caravan() -> Array:
 	var here: Vector3 = agent_script.global_transform.origin
 	if has_player_mate() and not _player_mate.get("is_docked") and _player_mate.global_transform.origin.distance_to(here) <= Constants.CARAVAN_RANGE:
 		_caravan.append(_player_mate)  # The player at its asking (Interactions): paced as a mate
-	for ship in get_tree().get_nodes_in_group("agent_body"):
-		if ship == agent_script or ship.get("is_wreck") or ship.get("is_docked") or str(ship.get("faction")) != str(agent_script.faction):
+	for ship in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck") or ship.get("is_docked") or str(ship.get("faction")) != str(agent_script.faction):
 			continue
 		if ship.global_transform.origin.distance_to(here) > Constants.CARAVAN_RANGE:
 			continue
@@ -488,8 +493,8 @@ func mustering_at() -> Spatial:
 func muster_mates() -> Array:
 	var mates := []
 	var here: Vector3 = agent_script.global_transform.origin
-	for ship in get_tree().get_nodes_in_group("agent_body"):
-		if ship == agent_script or ship.get("is_wreck") or ship.get("is_docked") or str(ship.get("faction")) != str(agent_script.faction):
+	for ship in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck") or ship.get("is_docked") or str(ship.get("faction")) != str(agent_script.faction):
 			continue
 		if ship.global_transform.origin.distance_to(here) > Constants.CARAVAN_RANGE:
 			continue
@@ -501,8 +506,8 @@ func muster_mates() -> Array:
 
 # A trader of its faction musters at `station`: one docked there is called out.
 func is_called_out(station: Spatial) -> bool:
-	for ship in get_tree().get_nodes_in_group("agent_body"):
-		if ship == agent_script or str(ship.get("faction")) != str(agent_script.faction):
+	for ship in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(ship) or ship == agent_script or str(ship.get("faction")) != str(agent_script.faction):
 			continue
 		var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 		if ai != null and ai.has_method("mustering_at") and ai.mustering_at() == station:
@@ -1409,7 +1414,9 @@ func scan_for_rock() -> Spatial:
 	var best_distance: float = Constants.AI_MINE_SEARCH_RANGE
 	var own_pos: Vector3 = agent_script.global_transform.origin
 	var network = BeaconNetwork.of(agent_script)
-	for rock in get_tree().get_nodes_in_group("mineable"):
+	for rock in StepCache.group(get_tree(), "mineable"):
+		if not is_instance_valid(rock):
+			continue
 		if _given_up.has(rock.get_instance_id()) or rock.get_deposit() <= 0 or not _in_play_area(rock.global_transform.origin) or not agent_script.detects(rock):
 			continue
 		var distance: float = own_pos.distance_to(rock.global_transform.origin) * _rock_danger(network, rock.global_transform.origin)
@@ -1575,7 +1582,9 @@ func is_station_watched() -> bool:
 	if not is_instance_valid(_station):
 		return false
 	var station_pos: Vector3 = _station.get_undock_position()
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		if body != agent_script and _is_live_target(body) and agent_script.is_enemy_of(body) \
 				and body.global_transform.origin.distance_to(station_pos) <= Constants.HAVEN_UNDOCK_CLEAR_RADIUS:
 			return true
@@ -1738,7 +1747,9 @@ func scan_for_wreck() -> RigidBody:
 	var best: RigidBody = null
 	var best_distance: float = Constants.AI_MINER_SALVAGE_RANGE if can_mine() else Constants.AI_SALVAGE_SEARCH_RANGE  # A miner with room: only what lies by its work
 	var own_pos: Vector3 = agent_script.global_transform.origin
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		if _given_up.has(body.get_instance_id()) or not (body.get("is_wreck") and _worth_salvaging(body) and agent_script.detects(body) and _in_play_area(body.global_transform.origin)):
 			continue
 		var distance: float = own_pos.distance_to(body.global_transform.origin)
@@ -1758,7 +1769,9 @@ func _lance_to_collect():
 	var best = null
 	var best_distance: float = Constants.AI_SALVAGE_SEARCH_RANGE
 	var own_pos: Vector3 = agent_script.global_transform.origin
-	for body in get_tree().get_nodes_in_group("loose_lance"):
+	for body in StepCache.group(get_tree(), "loose_lance"):
+		if not is_instance_valid(body):
+			continue
 		if _given_up.has(body.get_instance_id()) or body.recoverable_lances_for(agent_script) <= 0 or not agent_script.detects(body) or not _in_play_area(body.global_transform.origin) or _is_claimed(body):
 			continue
 		var distance: float = own_pos.distance_to(body.global_transform.origin)
@@ -1788,7 +1801,9 @@ func _recoverable_ammo(wreck) -> int:
 
 
 func _is_claimed(wreck) -> bool:
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		var tools = body.get_node_or_null("ToolController") if body != agent_script else null
 		if tools == null:
 			continue
@@ -1804,8 +1819,8 @@ func scan_for_target() -> RigidBody:
 	var best_desire: float = _engage_level()
 	_threat = null
 	var worst_desire: float = _engage_level() * _caution
-	for body in get_tree().get_nodes_in_group("agent_body"):
-		if body == agent_script or not _is_live_target(body) or not agent_script.is_enemy_of(body):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body) or body == agent_script or not _is_live_target(body) or not agent_script.is_enemy_of(body):
 			continue
 		if body.get("is_platform"):
 			continue  # A station's guns: no one sets out to fight them (fired on, it answers: _react_to_attack)
@@ -1869,8 +1884,6 @@ func _pick_patrol_destination() -> Vector3:
 	if leader != null:
 		centre = leader.global_transform.origin
 		radius = Constants.AI_FOLLOW_RADIUS
-	elif _havens.get("territorial", false):
-		radius = float(TemplateDatabase.factions.get(agent_script.faction, {}).get("territory", radius))  # A drone: its hive's whole territory
 	elif roams():
 		if _route.empty() and not (is_instance_valid(_beacon) and _loiter_left > 0.0):
 			_choose_beacon()
@@ -1879,6 +1892,8 @@ func _pick_patrol_destination() -> Vector3:
 		if is_instance_valid(_beacon):
 			centre = _beacon.global_transform.origin
 			radius = Constants.BEACON_LOITER_RADIUS
+	elif _havens.get("territorial", false):
+		radius = float(TemplateDatabase.factions.get(agent_script.faction, {}).get("territory", radius))  # A hive guard: its hive's whole territory
 	elif not _route.empty():  # On its way to its patrol (a traveller to its work)
 		return _route.pop_front()
 	elif agent_script.global_transform.origin.distance_to(centre) > Constants.AI_PATROL_RADIUS * 3.0 and BeaconNetwork.of(agent_script) != null:
@@ -1914,10 +1929,16 @@ func _reached(point: Vector3, arrival: float) -> bool:
 	return false
 
 
-# Goes about the sector by its beacons: a haven NPC in a sector with a network, but not a hive's
-# drone (they keep near their hive).
+# Goes about the sector by its beacons: haven NPCs in a sector with a network. Territorial
+# workers (prospectors, scavengers) and non-guard patrols roam; hive-guard fighters stay near home.
 func roams() -> bool:
-	return not _havens.empty() and not _havens.get("territorial", false) and BeaconNetwork.of(agent_script) != null
+	if _havens.empty() or BeaconNetwork.of(agent_script) == null:
+		return false
+	if not _havens.get("territorial", false):
+		return true
+	if is_prospector() or get_job() == "scavenge":
+		return true
+	return not _hive_guard
 
 
 # What it is out for (BeaconNetwork.choose): mining, if it can; hunting, an outlaw (FactionTemplate.outlaw); scavenging, unarmed;

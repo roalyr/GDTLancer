@@ -39,6 +39,12 @@ func is_shown() -> bool:
 
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		if is_shown():
+			remove_from_group("damage_trail_shown")
+			_embers.emitting = false
+		_check_timer = 0.0
+		return
 	_check_timer -= delta
 	if _check_timer > 0.0:
 		return

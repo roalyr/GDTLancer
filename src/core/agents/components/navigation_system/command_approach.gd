@@ -1,7 +1,9 @@
 # Navigation command: close in on a (possibly moving) target and hold at approach distance (with
 # "at_weapons", at the range of the weapons on it while any are: ToolController.fighting_range,
-# times NAV_APPROACH_WEAPON_SHARE, so it holds inside their reach). The command stays on once there: the ship keeps pace with the target, and closes in again if it
-# drops more than Constants.NAV_APPROACH_RESUME_MARGIN behind (so a pursuit does not end on arrival).
+# times NAV_APPROACH_WEAPON_SHARE, so it holds inside their reach). For live ships, the command stays
+# on once there: the ship keeps pace with the target, and closes in again if it drops more than
+# Constants.NAV_APPROACH_RESUME_MARGIN behind (so a pursuit does not end on arrival). For non-ship
+# targets (stations, rocks, beacons, wrecks, ore chunks, loose lances), it stops on arrival.
 
 extends Node
 
@@ -18,6 +20,11 @@ func initialize(nav_system):
 	_nav_sys = nav_system
 	_agent_body = nav_system.agent_body
 	_movement_system = nav_system.movement_system
+
+
+# Live ships keep holding range and matching velocity; stations, rocks, wrecks, and pickups stop.
+static func is_live_ship(target) -> bool:
+	return is_instance_valid(target) and target.has_method("get_faction_color") and not target.get("is_wreck")
 
 
 func execute(delta: float):
@@ -54,10 +61,14 @@ func execute(delta: float):
 	var current_speed = _movement_system.get_current_speed()
 	var direction = vector_to_target.normalized() if distance > 0.01 else Vector3.ZERO
 
-	# Arrived: hold, matching the target's velocity, until it pulls away past the margin.
+	# Arrived: stop for non-ship targets; hold and match velocity for live ships.
 	var hold_distance: float = safe_distance + Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD
 	var holding: bool = cmd.get("holding", false)
 	if distance < hold_distance or (holding and distance < hold_distance + Constants.NAV_APPROACH_RESUME_MARGIN):
+		if not is_live_ship(target_node):
+			EventBus.emit_signal("agent_reached_destination", _agent_body)
+			_nav_sys.set_command_stopping()
+			return
 		if not holding:
 			EventBus.emit_signal("agent_reached_destination", _agent_body)
 			cmd["holding"] = true

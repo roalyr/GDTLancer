@@ -79,3 +79,11 @@ func test_the_game_is_no_tool_run():
 	var tree := SceneTree.new()
 	assert_false(WorldRenderingScript.tool_run(tree), "A plain SceneTree, as the game's")
 	tree.free()
+
+
+func test_glow_option_toggles_global_environment_glow():
+	world_rendering._apply_option("glow", true)
+	assert_true(WorldRenderingScript.GlobalEnvironment.glow_enabled)
+	world_rendering._apply_option("glow", false)
+	assert_false(WorldRenderingScript.GlobalEnvironment.glow_enabled)
+	world_rendering._apply_option("glow", Settings.DEFAULTS.glow)

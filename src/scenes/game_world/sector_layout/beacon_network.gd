@@ -17,6 +17,7 @@
 
 extends Node
 const Interp = preload("res://src/core/utils/interp.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 const Wages = preload("res://src/core/systems/wages.gd")
 const BeaconScript = preload("res://src/scenes/game_world/sector_layout/beacon.gd")
@@ -106,7 +107,9 @@ func _update(dt: float) -> void:
 		beacon.heat *= heat_keep
 		beacon.traffic *= traffic_keep
 		beacon.presence = {}
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
+		if not is_instance_valid(body):
+			continue
 		if body.get("is_wreck") != false or body.get("is_docked") or not body.has_method("apply_damage"):
 			continue
 		var faction: String = str(body.get("faction"))
@@ -127,12 +130,14 @@ func _update(dt: float) -> void:
 
 
 func _count_fields() -> void:
-	var rocks: Array = get_tree().get_nodes_in_group("mineable")
+	var rocks: Array = StepCache.group(get_tree(), "mineable")
 	for beacon in beacons:
 		if beacon.kind != "field":
 			continue
 		var total := 0
 		for rock in rocks:
+			if not is_instance_valid(rock):
+				continue
 			if rock.global_transform.origin.distance_to(beacon.global_transform.origin) <= beacon.radius + Constants.BEACON_LOITER_RADIUS:
 				total += rock.get_deposit()
 		beacon.value = total

@@ -1608,8 +1608,8 @@
   "uk": "ЗВУКОВІ ЕФЕКТИ"
  },
  "options.engine_exhausts.about": {
-  "en": "Ships' engine plumes and nozzle glow. Missiles keep theirs.",
-  "uk": "Факели двигунів кораблів і світіння сопел. Ракети зберігають свої."
+  "en": "Ships' engine plumes and nozzle glow: all ships, player ship only, or off. Missiles keep theirs.",
+  "uk": "Факели двигунів кораблів і світіння сопел: усі кораблі, лише корабель гравця або вимкнено. Ракети зберігають свої."
  },
  "options.engine_exhausts.name": {
   "en": "ENGINE EXHAUSTS",
@@ -1638,6 +1638,14 @@
  "options.fxaa.name": {
   "en": "FXAA",
   "uk": "FXAA"
+ },
+ "options.glow.about": {
+  "en": "Soft bloom around bright lights, stars, and engine plumes. Off for a cleaner, faster picture.",
+  "uk": "М'яке світіння навколо яскравих вогнів, зірок і шлейфів двигунів. Вимкнено — чіткіше та швидше."
+ },
+ "options.glow.name": {
+  "en": "GLOW",
+  "uk": "СВІТІННЯ"
  },
  "options.hint": {
   "en": "Tap a row to change it; what it does shows here.",
@@ -1718,6 +1726,14 @@
  "options.render_scale.name": {
   "en": "RENDER SCALE",
   "uk": "МАСШТАБ РЕНДЕРИНГУ"
+ },
+ "options.ship_indicators.about": {
+  "en": "Shows nearby detected ships as color-coded squares (switching to numbers when crowded) or always as 2-digit counts.",
+  "uk": "Показує виявлені кораблі поблизу кольоровими квадратами (або числами, коли їх багато) чи завжди двозначними числами."
+ },
+ "options.ship_indicators.name": {
+  "en": "SHIP INDICATORS",
+  "uk": "ІНДИКАТОРИ КОРАБЛІВ"
  },
  "options.show_fps.about": {
   "en": "Frames a second in the top left corner.",
@@ -1815,6 +1831,10 @@
   "en": "NO CAP",
   "uk": "БЕЗ ОБМЕЖЕННЯ"
  },
+ "options.value.numbers": {
+  "en": "NUMBERS",
+  "uk": "ЧИСЛА"
+ },
  "options.value.off": {
   "en": "OFF",
   "uk": "ВИМК"
@@ -1822,6 +1842,14 @@
  "options.value.on": {
   "en": "ON",
   "uk": "УВІМК"
+ },
+ "options.value.pips": {
+  "en": "PIPS",
+  "uk": "КВАДРАТИ"
+ },
+ "options.value.player": {
+  "en": "PLAYER ONLY",
+  "uk": "ЛИШЕ ГРАВЕЦЬ"
  },
  "options.value.simple": {
   "en": "SIMPLE",

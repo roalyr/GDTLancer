@@ -16,6 +16,10 @@ class FakeShip:
 	var is_wreck := false
 	var afterburner_lit := false
 	var top_speed := 100.0  # Lit: the burst top speed (Agent.get_top_speed follows the thrust)
+	var player_ship := false
+
+	func is_player() -> bool:
+		return player_ship
 
 	func get_cruise_top_speed() -> float:
 		return 100.0
@@ -168,27 +172,50 @@ func test_parts_past_the_hardpoints_do_not_show():
 	assert_null(hull.get_node_or_null(ShipModel.MOUNTS), "Only internal parts: nothing shows")
 
 
-# Settings "engine_exhausts" off: a ship's exhausts are hidden and not worked out; on, back.
+# Settings "engine_exhausts": "all", "player", "off" on ships; missiles keep theirs in every mode.
 func test_exhausts_switch_off_and_on():
 	var ship := FakeShip.new()
 	add_child_autofree(ship)
 	var hull: Spatial = load("res://scenes/prefabs/ships/placeholders/fighter_medium.tscn").instance()
 	ship.add_child(hull)
 	var engines: Node = hull.get_node("Engines")
-	assert_true(engines.visible and engines.is_processing(), "On by default")
-	Settings.set_option("engine_exhausts", false)
+	assert_true(engines.visible and engines.is_processing(), "All: on by default")
+	Settings.set_option("engine_exhausts", "player")
+	assert_false(engines.visible, "Player only: NPC hidden")
+	assert_false(engines.is_processing(), "and not worked out")
+	ship.player_ship = true
+	engines._show_setting()
+	assert_true(engines.visible and engines.is_processing(), "Player only: player ship shown")
+	Settings.set_option("engine_exhausts", "off")
 	assert_false(engines.visible, "Off: hidden")
 	assert_false(engines.is_processing(), "and not worked out")
-	Settings.set_option("engine_exhausts", true)
+	Settings.set_option("engine_exhausts", "all")
 	assert_true(engines.visible and engines.is_processing(), "On again")
+	var missile := FakeMissile.new()
+	add_child_autofree(missile)
+	var m_hull: Spatial = load("res://scenes/prefabs/ships/placeholders/fighter_medium.tscn").instance()
+	missile.add_child(m_hull)
+	var m_engines: Node = m_hull.get_node("Engines")
+	Settings.set_option("engine_exhausts", "off")
+	assert_true(m_engines.visible and m_engines.is_processing(), "Missiles keep plumes even when off")
 	Settings.reset_to_defaults()
 
 
 func test_agents_skip_the_nozzle_thrust_with_exhausts_off():
-	var agent = load("res://src/core/agents/agent.gd").new()
-	agent._engine_thrust = Vector3.FORWARD
-	Settings.set_option("engine_exhausts", false)
-	add_child_autofree(agent)
-	agent._physics_process(0.016)
-	assert_eq(agent.get_engine_thrust(), Vector3.ZERO, "Not worked out")
+	var npc = load("res://src/core/agents/agent.gd").new()
+	npc._engine_thrust = Vector3.FORWARD
+	Settings.set_option("engine_exhausts", "off")
+	add_child_autofree(npc)
+	npc._physics_process(0.016)
+	assert_eq(npc.get_engine_thrust(), Vector3.ZERO, "Off: not worked out")
+	npc._engine_thrust = Vector3.FORWARD
+	Settings.set_option("engine_exhausts", "player")
+	npc._physics_process(0.016)
+	assert_eq(npc.get_engine_thrust(), Vector3.ZERO, "Player only: NPC skipped")
+	var player = load("res://src/core/agents/agent.gd").new()
+	player.agent_type = "player"
+	player._engine_thrust = Vector3.FORWARD
+	add_child_autofree(player)
+	player._physics_process(0.016)
+	assert_gt(player.get_engine_thrust().length(), 0.5, "Player only: player still worked out")
 	Settings.reset_to_defaults()

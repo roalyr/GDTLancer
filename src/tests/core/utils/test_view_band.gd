@@ -96,3 +96,19 @@ func test_things_on_a_host_find_its_band():
 	detail.band = Constants.VIEW_FAR
 	assert_eq(ViewDetail.band_of_host(grandchild), Constants.VIEW_FAR)
 	assert_eq(ViewDetail.band_of_host(autofree(Spatial.new())), Constants.VIEW_CLOSE, "No host: everything shown.")
+
+
+func test_hidden_host_is_skipped_and_rejudged_immediately_when_shown():
+	_camera(70.0)
+	var host = Spatial.new()
+	host.visible = false
+	host.translation = Vector3(0, 0, -15000)
+	add_child_autofree(host)
+	var detail = ViewDetail.attach(host, 15.0)
+	detail._timer = 0.0
+	ViewDetail._ALL.leader._process(0.0)
+	assert_eq(detail.band, Constants.VIEW_CLOSE, "Hidden host is skipped without judging")
+	assert_lt(detail._due, 0.0, "and resets _due for immediate check when shown")
+	host.visible = true
+	ViewDetail._ALL.leader._process(0.0)
+	assert_eq(detail.band, Constants.VIEW_DOT, "Shown again: judged on the very next pass")

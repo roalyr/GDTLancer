@@ -78,6 +78,7 @@ func test_a_new_era_starts_every_record_over():
 
 
 func after_each():
+	Evolution.frozen = false
 	Evolution.new_run()
 	TemplateDatabase.assets_commodities = _saved_commodities
 	TemplateDatabase.evolved = {}
@@ -419,3 +420,28 @@ func test_an_archetype_ship_spawns_in_its_factions_paint():
 			painted += 1
 	assert_gt(painted, 0, "Its hull wears violet")
 	GlobalRefs.asset_system = saved_assets
+
+
+func test_frozen_mode_tracks_renown_and_bounty_without_evolving():
+	Evolution.frozen = true
+	Evolution.new_run()
+	var pools_before: String = to_json(Evolution.pools)
+	var hunter: Dictionary = Evolution.begin_life("verdant", "verdant_haven")
+	var prey: Dictionary = Evolution.begin_life("violet", "violet_haven")
+	var hunter_body := _body(hunter.uid)
+	var prey_body := _body(prey.uid)
+	Evolution._on_agent_damaged(prey_body, 15.0, hunter_body)
+	assert_almost_eq(float(Evolution.live[hunter.uid].damage_dealt), 15.0, 0.001, "Play mode tracks damage_dealt for renown")
+	assert_false(Evolution.live[prey.uid].has("credit"), "Play mode skips damage credit table")
+	Evolution.on_position(hunter_body)
+	assert_false(Evolution.live[hunter.uid].get("events", {}).has("trespassed"), "Play mode skips territory tracking")
+	var wreck := _body(prey.uid)
+	wreck.bounty_paid = 200.0
+	Evolution._on_agent_disabled(wreck)
+	assert_false(Evolution.live.has(prey.uid))
+	assert_eq(int(Evolution.live[hunter.uid].kills), 1, "Play mode tracks kills")
+	assert_almost_eq(float(Evolution.live[hunter.uid].bounty), 200.0, 0.01, "Play mode tracks bounties")
+	assert_eq(int(Evolution.totals.deaths), 1, "Play mode counts deaths")
+	assert_eq(int(Evolution.genomes[prey.genome_id].lives), 0, "Play mode skips genome scoring/archiving")
+	assert_eq(to_json(Evolution.pools), pools_before)
+	Evolution.frozen = false

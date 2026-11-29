@@ -68,6 +68,13 @@ func _process(delta: float) -> void:
 	if _age >= duration + _embers.lifetime:
 		queue_free()
 		return
+	if not is_visible_in_tree():
+		if is_shown():
+			remove_from_group("hull_smoulder_shown")
+			_sparks.emitting = false
+			_embers.emitting = false
+		_check_timer = 0.0
+		return
 	_check_timer -= delta
 	if _check_timer <= 0.0:
 		_check_timer = Constants.SMOULDER_CHECK_INTERVAL

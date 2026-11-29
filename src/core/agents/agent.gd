@@ -589,6 +589,15 @@ func dock_at(station: Spatial) -> void:
 		_undocked_collision = [collision_layer, collision_mask]
 	is_docked = true
 	visible = false
+	set_afterburner(false)
+	power = power_max
+	set_physics_process(false)
+	var tools = get_node_or_null("ToolController")
+	if is_instance_valid(tools):
+		tools.deactivate_all("docked")
+		tools.set_physics_process(false)
+	for lance in get_lances():
+		lance.set_physics_process(false)
 	collision_layer = 0
 	collision_mask = 0
 	linear_velocity = Vector3.ZERO
@@ -611,6 +620,12 @@ func undock() -> void:
 		sleeping = false
 	is_docked = false
 	visible = true
+	set_physics_process(true)
+	var tools = get_node_or_null("ToolController")
+	if is_instance_valid(tools):
+		tools.set_physics_process(true)
+	for lance in get_lances():
+		lance.set_physics_process(true)
 
 
 # --- Factions ---
@@ -637,7 +652,9 @@ func in_territory(other) -> bool:
 	var territory: float = float(TemplateDatabase.factions.get(faction, {}).get("territory", 0.0))
 	if territory <= 0.0 or other.get("faction") == faction or not is_inside_tree():
 		return false
-	for station in get_tree().get_nodes_in_group("faction_station"):
+	for station in StepCache.group(get_tree(), "faction_station"):
+		if not is_instance_valid(station):
+			continue
 		if station.get("faction") == faction and other.global_transform.origin.distance_to(station.global_transform.origin) <= territory:
 			return true
 	return false
@@ -685,6 +702,14 @@ func become_wreck() -> void:
 	if is_wreck:
 		return
 	is_wreck = true
+	set_afterburner(false)
+	set_physics_process(false)
+	var tools = get_node_or_null("ToolController")
+	if is_instance_valid(tools):
+		tools.deactivate_all("wrecked")
+		tools.set_physics_process(false)
+	for lance in get_lances():
+		lance.set_physics_process(false)
 	wreck_time_ms = OS.get_ticks_msec()
 	var killer = _last_hit_by.get_ref() if _last_hit_by != null else null
 	if is_instance_valid(killer) and killer.has_method("is_player") and killer.is_player():
@@ -1016,7 +1041,9 @@ func restock_decoys() -> int:
 # A missile coming at this ship within DECOY_TRIGGER_TIME of impact draws a decoy (each missile one);
 # DECOY_SEDUCE_CHANCE of them turn after the flare.
 func _launch_decoys() -> void:
-	for missile in get_tree().get_nodes_in_group("missile"):
+	for missile in StepCache.group(get_tree(), "missile"):
+		if not is_instance_valid(missile):
+			continue
 		if decoys <= 0:
 			return
 		if missile.done or missile.target != self or missile.has_meta("decoy_drawn"):
@@ -1316,7 +1343,7 @@ func _step(delta: float) -> void:
 		var along: float = linear_velocity.dot(push.normalized()) / max(get_top_speed(), 1.0) if push.length_squared() > 0.0 else 0.0
 		loud = thrust * lerp(Constants.SIG_ENGINE_STANDSTILL_SHARE, 1.0, clamp(along, 0.0, 1.0))
 	_engine_loudness = lerp(_engine_loudness, loud, smoothing)
-	if not Settings.get_option("engine_exhausts"):
+	if not Settings.exhausts_shown_for(self):
 		_engine_thrust = Vector3.ZERO  # Only the exhausts read it, and they are off
 		return
 	var pushed: Vector3 = Vector3.ZERO

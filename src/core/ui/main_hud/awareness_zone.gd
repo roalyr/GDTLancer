@@ -4,7 +4,7 @@
 #   jump route's destination ("JUMP TO VIDR"): a ship's faction tag before its name ("[VERDANT] ..."), distance, how a
 #   fight with it would go (EASY .. DEADLY) with its pilot's level (ROOKIE .. ACE, PilotLevel) and
 #   its hull, in its mark's colour (TargetKinds); the bracket then keeps only its distance;
-# - own speed, ships the sensors see as pips (HudPips; the hostile ones filled, red), own signature
+# - own speed, ships the sensors see as pips (HudPips; color-coded by hostile, xenohive, allied, neutral), own signature
 #   as a bar (Agent.get_signature against the hull's quiet base), dim while quiet, bright as it grows;
 # - bars: own hull, energy and cargo space used (fuel, then the rest of the hold);
 # - the radio, dimmer than the rest: the last HUD_RADIO_LINES lines heard, each fading out
@@ -73,7 +73,15 @@ func refresh() -> void:
 	_refresh_target(player)
 	_set_text(_speed, Strings.t("unit.m_s", [int(round(player.linear_velocity.length()))]).to_upper())
 	var seen: Array = ships_seen(player, get_tree().get_nodes_in_group("agent_body"))
-	_ships.set_counts(seen[0], seen[1], TargetKinds.graded(Constants.COLOR_UI_TARGET_HOSTILE))
+	_ships.set_counts(
+		[seen[1], seen[2], seen[3], seen[4]],
+		[
+			TargetKinds.graded(Constants.COLOR_UI_TARGET_HOSTILE),
+			TargetKinds.graded(Constants.COLOR_UI_XENOHIVE),
+			TargetKinds.graded(Constants.COLOR_UI_TARGET_ALLIED),
+			TargetKinds.graded(Constants.COLOR_UI_TARGET_SIDE_NEUTRAL),
+		]
+	)
 	var loudness: float = signature_loudness(player)
 	_signature.set_value(loudness)
 	_signature.modulate.a = lerp(Constants.HUD_SIGNATURE_ALPHA[0], Constants.HUD_SIGNATURE_ALPHA[1], loudness)
@@ -209,19 +217,26 @@ static func name_text(target_node, name: String) -> String:
 	return ((tag + " ") if tag != "" else "") + name.to_upper()
 
 
-# [ships the player's sensors see, of them hostile to it]: live and undocked, itself left out.
+# [total seen, hostile, non-aggressive xenohive, allied, neutral]: live and undocked, itself left out.
 static func ships_seen(player, bodies: Array) -> Array:
-	var seen := 0
 	var hostile := 0
+	var xenohive := 0
+	var allied := 0
+	var neutral := 0
 	for body in bodies:
 		if body == player or not is_instance_valid(body) or not body.has_method("is_enemy_of"):
 			continue
 		if body.get("is_wreck") or body.get("is_docked") or not body.is_inside_tree() or not player.detects(body):
 			continue
-		seen += 1
 		if body.is_enemy_of(player):
 			hostile += 1
-	return [seen, hostile]
+		elif TargetKinds.is_xenohive(body):
+			xenohive += 1
+		elif TargetKinds.side_of(body, player) == "allied":
+			allied += 1
+		else:
+			neutral += 1
+	return [hostile + xenohive + allied + neutral, hostile, xenohive, allied, neutral]
 
 
 # 0 (the hull's quiet base) to 1 (SIG_LEVEL_BLAZING times it).

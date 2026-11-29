@@ -407,6 +407,7 @@ const EXPLOSION_MAX_LIGHTS = 1  # Explosions lighting their surroundings at once
 # EXPLOSION_MAX_LIGHTS; fewer for slow devices (every light draws each object it touches again).
 const DYNAMIC_LIGHTS_LEVELS = ["all", "few", "off"]
 const DYNAMIC_LIGHTS_CAPS = {"all": [HIT_FX_MAX_LIGHTS, EXPLOSION_MAX_LIGHTS], "few": [3, 1], "off": [0, 0]}
+const ENGINE_EXHAUST_MODES = ["all", "player", "off"]  # The Options button (Settings "engine_exhausts")
 const EXPLOSION_DRAG = 0.8  # Per second; the cloud centre slows a bit faster than a wreck (LINEAR_DRAG)
 # Cloud puffs (spheres, fx_explosion_cloud.gdshader; colours in explosion_puff_material.tres), sizes
 # for the authored ship radius: a fireball that swells fast, burns out to smoke, then thins away.
@@ -664,6 +665,14 @@ const THREAT_ARROW_SIZE = [28.0, 56.0]  # px, far to near
 const THREAT_COLOR = Color(1.0, 0.36, 0.12, 1.0)  # Red-orange, as hostile brackets
 const PARTNER_ARROW_SIZE = 22.0  # px: a ship in an interaction with the player (Interactions) off the screen, a smaller arrow in its side's colour
 const PARTNER_ARROW_ALPHA = 0.55  # and dimmer, so it does not clutter the ring
+# Damage indicator (HUD DamageIndicator): center-ring directional arc on hit, full-ring pulse on hazards.
+const DAMAGE_INDICATOR_RADIUS_SHARE = 0.22  # Ring radius, of the screen's shorter side (just inside THREAT_RING_RADIUS_SHARE)
+const DAMAGE_INDICATOR_FADE_TIME = 0.55  # s to fade from full intensity to 0
+const DAMAGE_INDICATOR_MIN_INTENSITY = 0.35  # Minimum flash intensity so light hits stay readable
+const DAMAGE_INDICATOR_SCALE = 4.0  # Damage/hull_max multiplier reaching full intensity (25% hull = 1.0)
+const DAMAGE_INDICATOR_ARC_DEG = 56.0  # Angular sweep (deg) of a directional hit arc
+const DAMAGE_INDICATOR_WIDTH = 10.0  # Base arc thickness (px) at full intensity
+const DAMAGE_INDICATOR_COLOR = Color(1.0, 0.18, 0.12, 0.92)
 const HUD_RADIO_LINES = 2  # Radio lines the top strip shows
 const HUD_RADIO_ALPHA = 0.5  # The top strip's radio, dimmer than the rest
 const HUD_RADIO_FADE = 20.0  # s a radio line stays on the top strip, fading over its last quarter
@@ -1535,6 +1544,7 @@ const HUD_PRESETS = {
 	"dim": {"tint": Color(0.36, 0.36, 0.38), "saturation": 0.3, "alpha": 0.6},  # Barely there: for watching the scene
 }
 const HUD_PRESET_ORDER = ["standard", "soft", "dim"]
+const SHIP_INDICATOR_MODES = ["pips", "numbers"]  # Settings "ship_indicators": pips (auto-switches to numbers on overflow) or numbers
 # Groups a piece of scenery under a sector's AmbientVisuals leaves: what the HUD targets, the
 # autopilot avoids, sensors and tools look for.
 const AMBIENT_STRIPPED_GROUPS = ["agent_body", "Agents", "asteroid", "beacon", "celestial", "dockable_station", "faction_station",

@@ -122,5 +122,5 @@ skeleton = NodePath("../../Model")
 
 [node name="OmniLight" type="OmniLight" parent="."]
 light_color = Color( 0.505882, 0.85098, 0.898039, 1 )
-light_energy = 1.5
+light_energy = 1.0
 omni_range = 300000.0

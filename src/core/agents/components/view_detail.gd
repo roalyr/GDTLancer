@@ -133,10 +133,18 @@ func _check_all(delta: float) -> void:
 		if fov != seen[1]:
 			seen[1] = fov
 			zoomed = true
-	for detail in _ALL.list.duplicate():  # A band change may take a host out of the tree
+	var due_list: Array = []
+	for detail in _ALL.list:
 		if not is_instance_valid(detail) or (detail._due > clock and not zoomed):
 			continue
 		if not detail.is_inside_tree() or not is_instance_valid(detail._host):
+			continue
+		if not detail._host.visible:
+			detail._due = -1.0  # Re-judge at once when it becomes visible again
+			continue
+		due_list.append(detail)
+	for detail in due_list:
+		if not (is_instance_valid(detail) and detail.is_inside_tree() and is_instance_valid(detail._host)):
 			continue
 		var camera: Camera = detail._viewport.get_camera()
 		if camera != null:
