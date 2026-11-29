@@ -4,7 +4,7 @@ extends GutTest
 
 # --- Test Subjects ---
 const AgentSystem = preload("res://src/core/systems/agent_system.gd")
-const AgentTemplate = preload("res://database/definitions/agent_template.gd")
+const AgentTemplate = preload("res://schema/agent_template.gd")
 
 # --- Helpers ---
 const MOCK_AGENT_SCENE = "res://src/tests/helpers/mock_agent.tscn"

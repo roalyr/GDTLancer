@@ -89,7 +89,7 @@ func _run():
 		var faction = ["verdant", "violet"][side]
 		for i in range(n):
 			var name = (SIDE_A if side == 0 else SIDE_B)[i % 4]
-			var pilot = load(C.ARCHETYPES_DIR.plus_file("agent_archetype_%s.tres" % name))
+			var pilot = load(C.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name))
 			var build: Dictionary = genome.preset_build(name, faction).duplicate()
 			var over := {"faction": faction, "ship_template_id": build.ship_template_id, "fit": build.fit, "wallet": 1e6, "skill": pilot.skill, "behavior": pilot.behavior.duplicate()}
 			var at = centre + Vector3((-1 if side == 0 else 1) * 1200 + randf() * 300, randf() * 300, i * 150)

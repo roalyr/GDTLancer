@@ -149,8 +149,8 @@ func test_a_missile_without_an_afterburner_still_burns():
 func test_outside_parts_take_hardpoints_and_internal_ones_none():
 	var hull: Spatial = _hull("fighter_medium")
 	var fit := {"tools": ["preset_laser_medium", "", "preset_cannon_medium"], "modules": ["preset_plating_medium", "preset_sensor_medium"]}
-	assert_true(load("res://database/presets/parts/preset_plating_medium.tres").internal, "Plating sits inside")
-	assert_false(load("res://database/presets/parts/preset_sensor_medium.tres").internal, "a sensor outside")
+	assert_true(load("res://database/compiled/parts/preset_plating_medium.tres").internal, "Plating sits inside")
+	assert_false(load("res://database/compiled/parts/preset_sensor_medium.tres").internal, "a sensor outside")
 	assert_eq(ShipModel.mount_parts(hull, fit), 0, "Every outside part has a hardpoint")
 	var mounts: Node = hull.get_node(ShipModel.MOUNTS)
 	assert_eq(mounts.get_child_count(), 3, "Laser, cannon and sensor; no plating")

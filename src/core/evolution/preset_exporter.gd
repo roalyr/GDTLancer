@@ -143,7 +143,7 @@ static func write_preset(genome: Dictionary, genome_id: String, dir_path: String
 	ship.equipped_tools = _filled(tools)
 	ship.equipped_modules = _filled(modules)
 	ResourceSaver.save(dir_path.plus_file(ship_id + ".tres"), ship)
-	var agent = load("res://database/definitions/agent_template.gd").new()
+	var agent = load("res://schema/agent_template.gd").new()
 	agent.template_id = "agent_preset_%s" % design
 	agent.agent_type = "npc"
 	agent.ship_template_id = ship_id

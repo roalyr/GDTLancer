@@ -104,7 +104,7 @@ func _run():
 			var faction: String = ["verdant", "violet"][index % 2]
 			if built.has(name):
 				continue
-			var pilot = load(Constants_path("ARCHETYPES_DIR").plus_file("agent_archetype_%s.tres" % name))
+			var pilot = load(Constants_path("ARCHETYPE_AGENTS_DIR").plus_file("agent_archetype_%s.tres" % name))
 			var preset: Dictionary = genome_script.preset_build(name, faction)
 			if pilot == null or preset.empty():
 				print("DUEL no archetype ", name)

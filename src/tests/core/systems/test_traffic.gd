@@ -15,7 +15,7 @@ func before_each():
 	_saved_locations = TemplateDatabase.locations
 	TemplateDatabase.locations = {}
 	for id in ["sector_elace", "sector_cob", "sector_lywin", "sector_vidr"]:
-		TemplateDatabase.locations[id] = load("res://database/registry/locations/%s.tres" % id)
+		TemplateDatabase.locations[id] = load("res://database/locations/%s.tres" % id)
 	GameState.reset_state()
 	GameState.current_sector_id = "sector_vidr"  # Elace is off-screen: nothing spawns
 	traffic = Traffic.new()

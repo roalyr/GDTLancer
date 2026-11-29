@@ -347,7 +347,7 @@ static func is_combat_role(niche_name: String) -> bool:
 # A niche's family, what a spawn picks first (Evolution._pick_genome, so each gets its share of lives
 # whatever its fitness): "raider", "fighter" (guns, with or without a harpoon), or the role itself
 # (prospector, scavenger, drifter, and any role a new rule adds).
-# An archetype's preset (database/presets/archetypes/preset_ship_archetype_<model>.tres) as the game
+# An archetype's preset (database/compiled/archetypes/ships/preset_ship_archetype_<model>.tres) as the game
 # flies it: that ship template, its stats, model and fit as the file has them (a hand-made model
 # replaces the placeholder there). A faction with a hull of its own (its ship_scene: the xenohive)
 # flies a copy on that hull. {} if there is no such preset.
@@ -355,7 +355,7 @@ static func preset_build(model: String, faction: String) -> Dictionary:
 	var ship_id: String = "preset_ship_archetype_" + model
 	var ship = TemplateDatabase.get_template(ship_id)
 	if not ship is ShipTemplate:  # Not indexed yet: straight from its file
-		var path: String = Constants.ARCHETYPES_DIR.plus_file(ship_id + ".tres")
+		var path: String = Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship_id + ".tres")
 		ship = load(path) if ResourceLoader.exists(path) else null
 		if not ship is ShipTemplate:
 			printerr("Genome: no preset ship ", ship_id)

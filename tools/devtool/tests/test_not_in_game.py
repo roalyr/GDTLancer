@@ -11,14 +11,14 @@ import unittest
 from devtool import data
 from devtool.tasks import ROOT
 
-TEMPLATE_SCRIPTS = ("database/definitions/*.gd", "src/scenes/game_world/sector_layout/markers/*.gd")
+TEMPLATE_SCRIPTS = ("schema/*.gd", "src/scenes/game_world/sector_layout/markers/*.gd")
 EXPORT = re.compile(r"^export[^\n]*?var\s+(\w+)", re.M)
 SHOWN_WHEN = re.compile(r"^const SHOWN_WHEN = \{(?:[^\n]*\}$|.*?^\}$)", re.M | re.S)
 
 
 def game_sources():
     out = {}
-    for path in glob.glob(os.path.join(ROOT, "src", "**", "*.gd"), recursive=True) + glob.glob(os.path.join(ROOT, "database", "definitions", "*.gd")):
+    for path in glob.glob(os.path.join(ROOT, "src", "**", "*.gd"), recursive=True) + glob.glob(os.path.join(ROOT, "schema", "*.gd")):
         if os.sep + "tests" + os.sep not in path:
             with open(path) as handle:
                 out[path] = SHOWN_WHEN.sub("", handle.read())
@@ -50,8 +50,8 @@ class NotInGameTest(unittest.TestCase):
         self.assertEqual(sorted(marked - unread), [], "The game reads these now: take their notice out of data.NOT_IN_GAME")
 
     def test_notices_are_found_by_path_or_name(self):
-        self.assertTrue(data.not_in_game("res://database/definitions/location_template.gd", "danger_level"))
-        self.assertEqual(data.not_in_game("res://database/definitions/location_template.gd", "connections"), "")
+        self.assertTrue(data.not_in_game("res://schema/location_template.gd", "danger_level"))
+        self.assertEqual(data.not_in_game("res://schema/location_template.gd", "connections"), "")
 
 
 if __name__ == "__main__":

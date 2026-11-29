@@ -2,7 +2,7 @@
 
 extends GutTest
 
-const LocationTemplateScript = preload("res://database/definitions/location_template.gd")
+const LocationTemplateScript = preload("res://schema/location_template.gd")
 
 ## Unit tests for SectorLoader: sector loading, JumpPoint injection, nebula offset.
 
@@ -138,9 +138,9 @@ func test_load_sector_without_scene_path_uses_procedural_fallback():
 
 func _seed_template_database() -> void:
 	var location_paths: Array = [
-		"res://database/registry/locations/sector_elace.tres",
-		"res://database/registry/locations/sector_cob.tres",
-		"res://database/registry/locations/sector_lywin.tres",
+		"res://database/locations/sector_elace.tres",
+		"res://database/locations/sector_cob.tres",
+		"res://database/locations/sector_lywin.tres",
 	]
 	for path in location_paths:
 		var res = load(path)

@@ -181,8 +181,8 @@ func test_the_hull_list_is_the_store_s_then_the_stock_hulls():
 	var saved_presets: Dictionary = TemplateDatabase.presets
 	var saved_ships: Dictionary = TemplateDatabase.assets_ships
 	TemplateDatabase.presets = {"preset_ship_archetype_trader_light": ShipTemplate.new(), "preset_ship_archetype_fighter_light": ShipTemplate.new(), "preset_laser_light": UtilityToolTemplate.new()}
-	TemplateDatabase.assets_ships = {"ship_default": ShipTemplate.new(), "ship_hostile_default": ShipTemplate.new()}
-	assert_eq(DebugTools.hulls(), ["preset_ship_archetype_fighter_light", "preset_ship_archetype_trader_light", "ship_default", "ship_hostile_default"],
+	TemplateDatabase.assets_ships = {"ship_default": ShipTemplate.new(), "ship_test": ShipTemplate.new()}
+	assert_eq(DebugTools.hulls(), ["preset_ship_archetype_fighter_light", "preset_ship_archetype_trader_light", "ship_default", "ship_test"],
 		"The archetypes as the store sells them, then the stock hulls; no parts")
 	TemplateDatabase.presets = saved_presets
 	TemplateDatabase.assets_ships = saved_ships

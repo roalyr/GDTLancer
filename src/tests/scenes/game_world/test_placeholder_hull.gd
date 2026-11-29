@@ -6,7 +6,7 @@ extends GutTest
 
 const PrimitiveForm = preload("res://src/scenes/game_world/models/primitive_form.gd")
 const ModelLooks = preload("res://src/scenes/game_world/models/model_looks.gd")
-const ARCHETYPES = "res://database/presets/archetypes/"
+const ARCHETYPES = "res://database/compiled/archetypes/ships/"
 
 
 func _hull(family: String, weight: String) -> Spatial:

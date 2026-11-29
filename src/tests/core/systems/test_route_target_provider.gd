@@ -3,7 +3,7 @@
 extends GutTest
 
 const RouteTargetProviderScript = preload("res://src/core/targeting/route_target_provider.gd")
-const LocationTemplateScript = preload("res://database/definitions/location_template.gd")
+const LocationTemplateScript = preload("res://schema/location_template.gd")
 
 var route_target_provider: Reference = null
 var _saved_locations: Dictionary = {}

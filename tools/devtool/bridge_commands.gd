@@ -29,7 +29,7 @@ const ROTATION_FIELD = {"name": ROTATION, "type": "Vector3", "hint": 0, "hint_na
 	"default": {"$": "Vector3", "v": [0.0, 0.0, 0.0]}, "comment": "Its turn, degrees about x, y, z (as the Godot editor's rotation)"}
 const MAIN_SCENE = "res://scenes/levels/game_world/main_game_scene.tscn"
 const MUSIC_NODE = "AmbientMusic"
-const PART_DIRS = {"parts": Constants.PARTS_DIR, "commodities": "res://database/registry/assets/commodities/"}  # The part catalogue (PartCatalog) and the goods
+const PART_DIRS = {"parts": Constants.PARTS_DIR, "commodities": Constants.COMMODITIES_DIR}  # The part catalogue (PartCatalog) and the goods
 const SHADERS_DIR = "res://assets/art/shaders/"
 const SOUND_KIND_NOTES = {"world": "Heard where it happens", "loop": "A loop a ship carries while it applies (import it with Loop on)",
 	"ui": "Heard as it is, wherever the player is", "ambient": "Heard as it is, a loop while it lasts (import it with Loop on)"}  # SoundBank.SLOTS kinds, before each slot's own note
@@ -435,7 +435,7 @@ func cmd_archetypes(_args: Dictionary):
 	for name in Validator.archetype_names():
 		var pilot_path: String = Validator._archetype_agent_path(name)
 		var pilot = _fresh(pilot_path)
-		var ship_path: String = Constants.ARCHETYPES_DIR.plus_file(pilot.ship_template_id + ".tres")
+		var ship_path: String = Constants.ARCHETYPE_SHIPS_DIR.plus_file(pilot.ship_template_id + ".tres")
 		var ship = _fresh(ship_path)
 		if ship == null:
 			out.append({"name": name, "pilot": pilot_path, "ship": ship_path, "error": "no ship"})
@@ -520,17 +520,13 @@ func cmd_factions(_args: Dictionary):
 	return {"factions": out, "archetypes": Validator.archetype_names(), "neutral_havens": havens.get("", [])}
 
 
-# Every weapon, module (the part catalogue, database/presets/parts/: three of each kind) and
+# Every weapon, module (the part catalogue, database/parts/: three of each kind) and
 # commodity, with its numbers and where it is used: {"weapons": [...], "modules": [...],
 # "commodities": [...], "starts": [{path, id, ship, location, bank, storage}]}.
 # Each item: {id, path, name, origin ("catalogue" or "stock"), value, mass, used_by: [...], ...}.
 func cmd_parts(_args: Dictionary):
 	var used := {}
-	var ship_paths: Array = []
-	for path in Validator._files_in(Constants.ARCHETYPES_DIR, ".tres"):
-		if path.get_file().begins_with("preset_ship_archetype_"):
-			ship_paths.append(path)
-	ship_paths += Validator._files_in("res://database/registry/assets/ships/", ".tres")
+	var ship_paths: Array = Validator._files_in(Constants.ARCHETYPE_SHIPS_DIR, ".tres")
 	for path in ship_paths:
 		var ship = _fresh(path)
 		if ship == null:
@@ -541,7 +537,7 @@ func cmd_parts(_args: Dictionary):
 		for commodity_id in ship.salvage_yield:
 			_note_use(used, commodity_id, "salvage of " + label)
 	var starts: Array = []
-	for path in Validator._files_in("res://database/registry/game_starts/", ".tres"):
+	for path in Validator._files_in(Constants.GAME_STARTS_DIR, ".tres"):
 		var start = _fresh(path)
 		for item_id in start.starting_storage:
 			_note_use(used, item_id, "start " + start.template_id)
@@ -568,8 +564,8 @@ func cmd_parts(_args: Dictionary):
 		var item = _fresh(entry[1])
 		if item == null:
 			continue
-		var row := {"id": item.template_id, "path": entry[1], "origin": entry[2], "value": item.get("base_value"),
-			"used_by": used.get(item.template_id, [])}
+		var row := {"id": item.template_id, "path": Validator.part_design_path(item.template_id) if entry[0] == "parts" else entry[1],
+			"origin": entry[2], "value": item.get("base_value"), "used_by": used.get(item.template_id, [])}
 		if item is UtilityToolTemplate:
 			row.merge({"name": item.tool_name, "type": item.tool_type, "mount": item.mount_size, "internal": item.internal, "mass": item.mass, "damage": item.damage,
 				"cycle": item.cycle_time, "dps": _tool_dps(item), "range": item.optimal_range, "ammo": item.ammo, "power": item.power_per_cycle})
@@ -765,7 +761,7 @@ func cmd_economy(args: Dictionary):
 # Agent values a ship)}.
 func _economy_ships() -> Array:
 	var out: Array = []
-	for path in Validator._files_in(Constants.ARCHETYPES_DIR, ".tres"):
+	for path in Validator._files_in(Constants.ARCHETYPE_SHIPS_DIR, ".tres"):
 		var ship = _fresh(path)
 		if not ship is ShipTemplate:
 			continue
@@ -1369,9 +1365,9 @@ static func _class_of(target: Object) -> String:
 	return found.get_string(1) if found != null else script.resource_path.get_file().get_basename()
 
 
-# An archetype's character as the Archetypes tab shows it (cmd_archetypes); {} if it has none.
+# An archetype's ship design as the Archetypes tab shows it (cmd_archetypes); {} if it has none.
 func _character(archetype: String) -> Dictionary:
-	var path: String = Validator.character_path(archetype)
+	var path: String = Validator.ship_design_path(archetype)
 	var sheet = _fresh(path) if ResourceLoader.exists(path) else null
 	if sheet == null:
 		return {}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_lance_medium"
+kind = "lance"
+variant_type = 2
+law_genes = {
+"count": 2.781,
+"nail_mass": 300.238
+}
+overrides = {
+}

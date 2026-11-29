@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_cannon_medium"
+kind = "cannon"
+variant_type = 2
+law_genes = {
+"count": 60.0,
+"mass": 310.645,
+"round_mass": 5.172
+}
+overrides = {
+}

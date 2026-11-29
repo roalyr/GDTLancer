@@ -224,11 +224,11 @@ class DataKindsTest(unittest.TestCase):
                 self.assertTrue(os.path.exists(os.path.join(tasks.ROOT, kind.script[len("res://"):])), kind.script)
 
     def test_archetype_kinds_do_not_overlap(self):
-        parts = set(data.KINDS_BY_KEY["parts"].files())
+        parts = set(data.KINDS_BY_KEY["part_designs"].files())
         self.assertEqual(len(parts), 40, "Three of every kind, and the harpoon")
-        self.assertFalse(parts & set(data.KINDS_BY_KEY["archetype_ships"].files()))
-        self.assertFalse(parts & set(data.KINDS_BY_KEY["characters"].files()))
-        self.assertEqual(len(data.KINDS_BY_KEY["characters"].files()), 20, "A character for every archetype")
+        ships = set(data.KINDS_BY_KEY["ship_designs"].files())
+        self.assertFalse(parts & ships)
+        self.assertEqual(len(ships), 20, "A ship design for every archetype")
 
 
     def test_the_ui_theme_kind_lists_the_theme_its_fonts_and_styles(self):

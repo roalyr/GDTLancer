@@ -26,7 +26,7 @@ The game is made of a few kinds of content, each in files of its own, that name 
 
 Three things hold for all of it:
 1. **You edit through the tool.** It writes the files exactly as the Godot editor would, and checks each save at once.
-2. **Some data is derived.** Stats are made from genes, and archetypes from their characters. Edit the source, never what is made from it. The Overview says when derived data is out of date, and gives the key that brings it up to date (`a`, `f`, `c`).
+2. **One-way compiled pipeline.** Editable design sources live in `tools/data/ship_designs/` (`ShipDesign`) and `tools/data/part_designs/` (`PartDesign`). Compiled runtime outputs live in `database/compiled/` and are **never** edited by hand or exposed in the DevTool. After editing a design, press `f` (archetypes) or `a` (parts) on Overview to recompile; any future data kind that acquires derived/compiled fields follows the same `tools/data/<kind>_designs/` → `database/compiled/<kind>/` split.
 3. **One set of rules checks everything**, in the tool and in the tests ([Checking your work](#checking-your-work)).
 
 Where each kind lives: [Where things live](#where-things-live). Words you don't know: the [glossary](#glossary).
@@ -469,16 +469,21 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 
 | Folder | What is there |
 |---|---|
+| `schema/` | the scripts each kind of data file is made from (their notes are the form's field notes) |
+| `database/agents/` | the player's and NPCs' base templates |
+| `database/compiled/archetypes/agents/` | compiled: the twenty archetypes' pilots (built from `tools/data/ship_designs/`) |
+| `database/compiled/archetypes/ships/` | compiled: the twenty ship designs the game flies (built from `tools/data/ship_designs/`) |
+| `database/compiled/parts/` | compiled: the part catalogue (built from `tools/data/part_designs/`) |
+| `database/commodities/` | trade and salvage commodities |
 | `database/factions/` | factions |
-| `database/characters/` | each archetype's character: what its files are built from |
-| `database/presets/archetypes/` | the twenty ship designs the game flies (built from their characters) |
-| `database/presets/parts/` | the part catalogue |
-| `database/presets/CATALOG.md` | every design, described (written by classify_presets) |
-| `database/drafts/` | evolution's exported designs, one folder per era. The game never reads them; archetypes are picked from them |
-| `database/registry/` | stock hulls, commodities, game starts, Locations (sectors), agents |
+| `database/game_starts/` | game starts |
+| `database/locations/` | Locations (sectors) |
 | `database/sounds/` | the sound bank |
 | `database/strings/` | every word the player reads, in each language |
-| `database/definitions/` | the scripts each kind of data file is made from (their notes are the form's field notes) |
+| `tools/data/ship_designs/` | authored source: each archetype's ship & pilot design (name, model, base genome, tweaks) |
+| `tools/data/part_designs/` | authored source: each catalogue part's `law_genes` and overrides |
+| `tools/data/drafts/` | evolution's exported designs, one folder per era. The game never reads them; archetypes are picked from them |
+| `tools/data/CATALOG.md` | every design, described (written by classify_presets) |
 | `scenes/levels/sectors/` | sectors: their scenes, layouts and bodies |
 | `scenes/prefabs/` | ship and station scenes, placeholders, shared celestial bodies, scenery |
 | `assets/` | art (materials, shaders, textures), models (the `.blend` and `.glb` files), audio |
@@ -490,7 +495,7 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 ## Glossary
 
 - **Sector:** one place the game plays, such as Elace. It has a scene, a layout and a **Location** file.
-- **Location:** a sector's file in `database/registry/locations/` (its name, scene and connections). It is not a station.
+- **Location:** a sector's file in `database/locations/` (its name, scene and connections). It is not a station.
 - **Layout:** a sector's scene of markers: havens, beacons and hazards.
 - **Haven:** a station NPCs live from, set by a `HavenMarker` in a layout. Its `haven_id` is what game starts and saves name. "Station" is the model it is built with.
 - **Home port:** the haven a game start docks at. The player's storage, store and refits are there.
@@ -499,8 +504,7 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 - **Archetype:** one of the twenty ship designs the game flies, one per family and weight class.
 - **Character:** who an archetype is (a name, what it is like) and how it is made: an evolved base genome with hand tweaks.
 - **Preset:** a design saved as files (ship and pilot). The archetypes and the part catalogue are presets.
-- **Draft:** a design evolution exported, kept in `database/drafts/` to pick characters' bases from. It is never flown or sold.
-- **Stock hull:** a hand-made hull in `database/registry/assets/ships/`.
+- **Draft:** a design evolution exported, kept in `tools/data/drafts/` to pick characters' bases from. It is never flown or sold.
 - **Agent / pilot:** the settings of who flies a ship. An archetype's pilot holds its behaviour genes and **genome**.
 - **Genome:** the genes a design is made from: hull genes, parts and behaviour.
 - **Law genes:** the genes a part's or hull's stats are made from (`ShipLaws`). Edit these, not the stats.

@@ -6,7 +6,7 @@
 # genomes of each archetype until they have enough lives to be presets (_unproven).
 # Two modes (GameStateManager.mode), their data apart:
 # - Play, the game (`frozen`): evolves nothing and knows no evolution tree. Its havens fly the
-#   presets, the picked archetypes (database/presets/archetypes/; which, by FactionRoster), as
+#   presets, the picked archetypes (database/compiled/archetypes/; which, by FactionRoster), as
 #   their preset files say (Genome.build: the preset ship, its fit and model); no pools, no seeds, no life
 #   log, and a save holds only the NPCs flying, by archetype (read again from the presets on load).
 # - Evolution, the arena (tools/evolution_sim.gd, its own process and save; the tests too): the
@@ -728,7 +728,7 @@ func archetype_genome(faction: String, name: String) -> String:
 	var genome_id: String = "%s-%s" % [faction, name]
 	if genomes.has(genome_id):
 		return genome_id
-	var path: String = Constants.ARCHETYPES_DIR.plus_file("agent_archetype_%s.tres" % name)
+	var path: String = Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name)
 	var agent = load(path) if ResourceLoader.exists(path) else null
 	if agent == null or agent.genome.empty():
 		printerr("Evolution: no archetype genome for ", name)

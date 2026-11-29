@@ -34,7 +34,7 @@ func test_archetypes_are_complete():
 func test_no_archetype_carries_a_bay_without_its_weapon():
 	for name in Validator.archetype_names():
 		var agent = load(Validator._archetype_agent_path(name))
-		var ship = load(Constants.ARCHETYPES_DIR.plus_file(agent.ship_template_id + ".tres"))
+		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres"))
 		var kinds := {}
 		for part_id in ship.equipped_tools + ship.equipped_modules:
 			var part = load(Constants.PARTS_DIR.plus_file(str(part_id) + ".tres"))
@@ -53,7 +53,7 @@ func test_stats_off_their_genes_are_caught():
 	Validator.ShipLaws.reapply(part)
 	assert_eq(Validator.ShipLaws.stale_fields(part), [], "apply_laws puts it back")
 	var agent = load(Validator._archetype_agent_path("fighter_light")).duplicate()
-	var ship = load(Constants.ARCHETYPES_DIR.plus_file(agent.ship_template_id + ".tres")).duplicate()
+	var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres")).duplicate()
 	assert_eq(Validator.archetype_stale(ship, agent, "ship"), [], "An archetype follows its genome")
 	ship.hull_integrity += 10.0
 	var problems: Array = Validator.archetype_stale(ship, agent, "ship")
@@ -141,13 +141,13 @@ func test_a_broken_faction_is_caught():
 
 func test_locations_keep_the_rules():
 	assert_eq(_texts(Validator.locations()), [])
-	assert_eq(Validator.section_for("res://database/registry/locations/sector_elace.tres"), "locations")
+	assert_eq(Validator.section_for("res://database/locations/sector_elace.tres"), "locations")
 
 
 func test_a_broken_sector_graph_is_caught():
 	var dir := "user://test_validator_locations/"
 	Directory.new().make_dir_recursive(dir)
-	var a = load("res://database/registry/locations/sector_cob.tres").duplicate()
+	var a = load("res://database/locations/sector_cob.tres").duplicate()
 	a.template_id = "sector_a"
 	a.connections = PoolStringArray(["sector_b", "sector_nowhere", "sector_a"])
 	a.sector_scene_path = "res://scenes/levels/sectors/sector_a/sector_a.tscn"
@@ -175,7 +175,7 @@ func test_game_starts_keep_the_rules():
 
 
 func test_a_broken_game_start_is_caught():
-	var start = load("res://database/registry/game_starts/start_default.tres").duplicate()
+	var start = load("res://database/game_starts/start_default.tres").duplicate()
 	start.starting_storage = {"tool_nothing": 1, "preset_cannon_medium": 0}
 	start.player_starting_location = "nowhere"
 	start.player_ship_template = "ship_nothing"
@@ -214,10 +214,10 @@ func test_shown_when_rules_name_real_fields():
 	var scripts := [
 		"res://src/scenes/game_world/sector_layout/markers/beacon_marker.gd",
 		"res://src/scenes/game_world/sector_layout/markers/haven_marker.gd",
-		"res://database/definitions/faction_template.gd",
-		"res://database/definitions/asset_module_template.gd",
-		"res://database/definitions/location_template.gd",
-		"res://database/definitions/utility_tool_template.gd",
+		"res://schema/faction_template.gd",
+		"res://schema/asset_module_template.gd",
+		"res://schema/location_template.gd",
+		"res://schema/utility_tool_template.gd",
 	]
 	for path in scripts:
 		var script: Script = load(path)

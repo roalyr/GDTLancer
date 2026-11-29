@@ -39,7 +39,7 @@ static func archetype_shares(spec: Dictionary) -> Dictionary:
 
 
 static func archetype_exists(name: String) -> bool:
-	return ResourceLoader.exists(Constants.ARCHETYPES_DIR.plus_file("agent_archetype_%s.tres" % name))
+	return ResourceLoader.exists(Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name))
 
 
 # An archetype's family and weight class: "trader_medium" -> ["trader", "medium"].

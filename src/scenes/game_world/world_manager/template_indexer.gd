@@ -1,6 +1,7 @@
-# TemplateIndexer: scans database/registry/ and registers every .tres template into TemplateDatabase;
-# then database/presets/ (the archetypes and the part catalogue; evolution's drafts sit apart, in
-# database/drafts/, and are never read), whose ships and parts go to TemplateDatabase.presets;
+# TemplateIndexer: scans database/ (agents, commodities, game_starts, locations) and
+# registers every .tres template into TemplateDatabase; then database/compiled/parts/ and
+# database/compiled/archetypes/ (the archetypes and the part catalogue; evolution's drafts sit apart, in
+# tools/data/drafts/, and are never read), whose ships and parts go to TemplateDatabase.presets;
 # their AgentTemplates (behaviour and classification) to TemplateDatabase.preset_agents by ship,
 # apart from the agents. A preset in several folders is the same design (ids follow the genes): the
 # first is kept.
@@ -13,8 +14,10 @@ extends Node
 func index_all_templates():
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("TemplateIndexer: Indexing all data templates...")
-	_scan_directory_for_templates("res://database/registry/")
-	_scan_presets(Constants.PRESETS_DIR)
+	for dir_path in [Constants.AGENTS_DIR, Constants.COMMODITIES_DIR, Constants.GAME_STARTS_DIR, Constants.LOCATIONS_DIR]:
+		_scan_directory_for_templates(dir_path)
+	_scan_presets(Constants.PARTS_DIR)
+	_scan_presets(Constants.ARCHETYPES_DIR)
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("TemplateIndexer: Template indexing complete.")
 
@@ -41,7 +44,7 @@ func _scan_presets(path: String) -> void:
 			if template is ShipTemplate or template is UtilityToolTemplate or template is ModuleTemplate:
 				if not TemplateDatabase.presets.has(template.template_id) and TemplateDatabase.get_template(template.template_id) == null:
 					TemplateDatabase.presets[template.template_id] = template
-				if template is ShipTemplate and (path.ends_with("min10") or path.ends_with("archetypes")):  # Proven drafts, and the picked archetypes
+				if template is ShipTemplate and (path.ends_with("min10") or full_path.begins_with(Constants.ARCHETYPE_SHIPS_DIR)):  # Proven drafts, and the picked archetypes
 					TemplateDatabase.proven_presets[template.template_id] = true
 		file_name = dir.get_next()
 

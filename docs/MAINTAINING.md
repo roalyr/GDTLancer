@@ -136,8 +136,10 @@ All from Tools, `m`, **Evolution islands**:
 - **Drafts** are evolution's best designs, exported as preset files to `database/drafts/era<N>_min<k>/`: era `N`, designs whose genome flew at least `k` lives. They are committed, but the game never reads them.
   - The new-era flow exports them (below).
   - **Export presets from evolution** exports them while an era runs. Its `clean` option empties the folder first (only a folder inside `database/drafts/`).
-- **Characters** (`database/characters/`) are what each archetype is made from: an evolved base genome and hand tweaks, with a name and words (CONTENT.md, Ships: archetypes). **Pick archetypes from drafts** gives each character the drafts folder's design of the same family and weight class as its new base, and keeps its name, words and tweaks; characters the folder has nothing for stay as they are. Its `add` option also makes the archetypes that are missing (with an unnamed character).
-- **Archetypes** (`database/presets/archetypes/`) are what the game flies, built from their characters by **Build the archetypes** (refit_archetypes, Overview `f`).
+- **Ship designs** (`tools/data/ship_designs/`) are what each archetype is compiled from: an evolved base genome, 3D model (`ship_scene`), name, words, and hand tweaks. **Pick archetypes from drafts** gives each ship design the drafts folder's design of the same family and weight class as its new base, and keeps its name, model, words and tweaks; designs the folder has nothing for stay as they are. Its `add` option also makes the archetypes that are missing.
+- **Part designs** (`tools/data/part_designs/`) are the authored source for `database/compiled/parts/`, compiled via `tools/apply_laws.gd` (Overview `a`).
+- **Compiled runtime data** (`database/compiled/`) is strictly one-way tool output (never edited by hand and never exposed in the DevTool). Any future data kind that grows a compilation step follows the same `tools/data/<kind>_designs/` → `database/compiled/<kind>/` split.
+- **Archetypes** (`database/compiled/archetypes/`) are what the game flies, compiled from their ship designs by **Build the archetypes** (`refit_archetypes`, Overview `f`).
 - **The catalog** (`database/presets/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`c` fixes it).
 
 After changing a law or the part catalogue:

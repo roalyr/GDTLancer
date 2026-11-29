@@ -47,8 +47,8 @@ if __package__ in (None, ""):  # Run as a file: tools/devtool/evolution.py
 
 from .tasks import GODOT, ROOT, environment, user_dir as tasks_user_dir  # noqa: E402
 
-DRAFTS_DIR = os.path.join(ROOT, "database", "drafts")  # era<N>_min<k>/ folders
-CATALOG = "database/presets/CATALOG.md"
+DRAFTS_DIR = os.path.join(ROOT, "tools", "data", "drafts")  # era<N>_min<k>/ folders
+CATALOG = "tools/data/CATALOG.md"
 ERA_FILE = "era.json"
 ERA_NAME = re.compile(r"^(?:drafts_)?era(\d+)_")
 MIN_LIVES = (10, 5)
@@ -225,7 +225,7 @@ class NewEra:
         self.step("3. Export preset drafts from the backup")
         folders = []
         for lives in self.min_lives:
-            out = "res://database/drafts/era%d_min%d/" % (number, lives)
+            out = "res://tools/data/drafts/era%d_min%d/" % (number, lives)
             if os.path.isdir(os.path.join(self.drafts_dir, "era%d_min%d" % (number, lives))) and not self.redo_drafts:
                 self.finish("%s is there already (perhaps edited since): left as it is (redo_drafts=yes exports it again)"
                             % out.replace("res://", ""))
@@ -243,11 +243,11 @@ class NewEra:
         self.step("4. Rewrite the catalog")
         if self.run(godot_script("tools/classify_presets.gd")) != 0:
             raise Step("classify_presets failed")
-        self.finish("database/presets/CATALOG.md rewritten")
+        self.finish("tools/data/CATALOG.md rewritten")
 
         if self.commit:
             self.step("5. Commit the drafts and the catalog")
-            paths = ["database/drafts", CATALOG]
+            paths = ["tools/data/drafts", CATALOG]
             self.run(["git", "add", "--"] + paths)
             if self.run(["git", "diff", "--cached", "--quiet", "--"] + paths) == 0:
                 self.finish("nothing changed in the drafts or the catalog: no commit")
@@ -257,7 +257,7 @@ class NewEra:
                     raise Step("git commit failed")
                 self.finish("committed: " + message)
         else:
-            self.say("\n== 5. (not committing: commit database/drafts and %s yourself)" % CATALOG)
+            self.say("\n== 5. (not committing: commit tools/data/drafts and %s yourself)" % CATALOG)
 
         self.step("6. Record the new era")
         new_number = number + 1

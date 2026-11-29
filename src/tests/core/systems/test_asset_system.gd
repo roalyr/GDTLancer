@@ -3,7 +3,7 @@
 extends GutTest
 
 const AssetSystem = preload("res://src/core/systems/asset_system.gd")
-const ShipTemplate = preload("res://database/definitions/asset_ship_template.gd")
+const ShipTemplate = preload("res://schema/asset_ship_template.gd")
 
 const TEST_SHIP_ID = "ship_test_asset_system"
 

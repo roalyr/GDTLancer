@@ -97,7 +97,7 @@ func test_module_laws_match_the_ship_subsystems():
 
 
 func test_the_catalogue_and_stock_hulls_follow_their_genes():
-	var paths: Array = ["res://database/registry/assets/ships/ship_default.tres", "res://database/registry/assets/ships/ship_hostile_default.tres"]
+	var paths: Array = []
 	for template_id in PartCatalog.ids():
 		if template_id != Constants.HARPOON_TEMPLATE_ID:
 			paths.append(Constants.PARTS_DIR.plus_file(template_id + ".tres"))

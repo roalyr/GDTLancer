@@ -57,8 +57,12 @@ const SOUND_CARRIER_INTERVAL = 0.23  # Which ships and missiles carry loops (the
 
 const PLAYER_AGENT_SCENE_PATH = "res://scenes/prefabs/agents/player_agent.tscn"
 const NPC_AGENT_SCENE_PATH = "res://scenes/prefabs/agents/npc_agent.tscn"
-const PLAYER_DEFAULT_TEMPLATE_PATH = "res://database/registry/agents/player_default.tres"
-const NPC_BASE_TEMPLATE_PATH = "res://database/registry/agents/npc_default.tres"  # Arena NPCs: their ship and fit come from their genome
+const PLAYER_DEFAULT_TEMPLATE_PATH = "res://database/agents/player_default.tres"
+const NPC_BASE_TEMPLATE_PATH = "res://database/agents/npc_default.tres"  # Arena NPCs: their ship and fit come from their genome
+const AGENTS_DIR = "res://database/agents/"
+const COMMODITIES_DIR = "res://database/commodities/"
+const GAME_STARTS_DIR = "res://database/game_starts/"
+const LOCATIONS_DIR = "res://database/locations/"
 
 const CURRENT_ZONE_CONTAINER_NAME = "CurrentZoneContainer"
 const AGENT_CONTAINER_NAME = "AgentContainer"
@@ -74,7 +78,7 @@ const INITIAL_SECTOR_ID: String = "sector_elace"  # Starting sector for a new ga
 const RESPAWN_DELAY = 7.0  # s
 const RESPAWN_FADE_DURATION = 2.0  # s, each way
 const DEFAULT_GAME_START_ID = "start_default"
-const FALLBACK_SHIP_TEMPLATE_ID = "ship_default"  # If the game start names no ship
+const FALLBACK_SHIP_TEMPLATE_ID = "preset_ship_archetype_prospector_light"  # If the game start names no ship
 
 
 # ==================================================================================================
@@ -1093,8 +1097,13 @@ const HULL_FORMS = {
 # A frozen world (Evolution.frozen, the game; the arena sim evolves): each faction's havens fly the
 # archetypes its pilots and archetype shares pick (FactionRoster).
 const EVO_WORLD_FROZEN = true
-const ARCHETYPES_DIR = "res://database/presets/archetypes/"
-const CHARACTERS_DIR = "res://database/characters/"  # Each archetype's CharacterSheet: what its files are built from (refit_archetypes); the game does not read them
+const COMPILED_DIR = "res://database/compiled/"
+const ARCHETYPES_DIR = "res://database/compiled/archetypes/"
+const ARCHETYPE_AGENTS_DIR = "res://database/compiled/archetypes/agents/"
+const ARCHETYPE_SHIPS_DIR = "res://database/compiled/archetypes/ships/"
+const SHIP_DESIGNS_DIR = "res://tools/data/ship_designs/"  # Each archetype's ShipDesign: what its compiled files are built from (refit_archetypes); the game does not read them
+const PART_DESIGNS_DIR = "res://tools/data/part_designs/"  # Each catalogue part's PartDesign: what database/compiled/parts/ is built from (apply_laws); the game does not read them
+const DRAFTS_DIR = "res://tools/data/drafts/"  # Evolution's exported drafts, never read by the game
 # Placeholder stations (PlaceholderStation, scenes/prefabs/station/placeholders/<form>.tscn: a
 # HavenMarker's `model`), PrimitiveForms like the hulls: a haven a hub in a ring,
 # a post a rock with silos, a refinery a spine of tanks and stacks, a den a spiked rock.
@@ -1142,7 +1151,7 @@ const SHIP_DEFAULT_SCENE = "res://scenes/prefabs/ships/placeholders/fighter_medi
 const STATION_DEFAULT_MODEL = "res://scenes/prefabs/station/placeholders/haven.tscn"  # A haven with no model of its own
 # Parts (PartCatalog): three of every kind, light, medium and heavy (type 1, 2, 3), one harpoon; each
 # a preset in PARTS_DIR, its law_genes the part's genes. Names are plain: "<name> <PART_MARK>-<weight>".
-const PARTS_DIR = "res://database/presets/parts/"
+const PARTS_DIR = "res://database/compiled/parts/"
 const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "damper": "Damper", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "magazine": "Shell Bay", "rack": "Missile Bay"}
 const PART_MARK = "Mk I"  # The generation every part and archetype hull is (a later balance pass: Mk II)
 const HARPOON_TEMPLATE_ID = "preset_harpoon"  # Not evolved: the same harpoon for everyone
@@ -1260,7 +1269,6 @@ const EVO_FACTIONS = ["verdant", "violet", "raiders", "xenohive"]  # Each keeps 
 # delivered (all time), up to XENOHIVE_DRONES_MAX extra. A fixed spawner for now; the hive does not grow.
 const XENOHIVE_MASS_PER_DRONE = 5000.0  # kg
 const XENOHIVE_DRONES_MAX = 3
-const PRESETS_DIR = "res://database/presets"  # The game's designs: the archetypes and the part catalogue (evolution's drafts are in database/drafts/, never read by the game)
 const PRESET_WEIGHT_CLASSES = [["light", -0.5], ["medium", 0.5], ["heavy", 1.5], ["superheavy", INF]]  # Hull weight classes: niche size class (half-octaves of size) up to this; s under 0.84, 1.68, 3.36, then up to LAW_SHIP_SIZE_MAX
 # Wages (Wages): escorts take ESCORT_SHARE of their ward's sales; factions that pay patrol wages pay
 # armed ships PATROL_WAGE_SHARE_PER_HOUR of their value an hour spent at their pickets, up to

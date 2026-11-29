@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_missile_heavy"
+kind = "missile"
+variant_type = 3
+law_genes = {
+"count": 3.0,
+"round_mass": 260.0
+}
+overrides = {
+}

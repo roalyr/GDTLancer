@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_afterburner_light"
+kind = "afterburner"
+variant_type = 1
+law_genes = {
+"mass": 167.938
+}
+overrides = {
+}

@@ -262,7 +262,7 @@ def factions():
 
 def archetypes():
     prefix = "agent_archetype_"
-    return sorted(stem(path)[len(prefix):] for path in glob.glob(os.path.join(ROOT, "database/presets/archetypes", prefix + "*.tres")))
+    return sorted(stem(path)[len(prefix):] for path in glob.glob(os.path.join(ROOT, "database/compiled/archetypes/agents", prefix + "*.tres")))
 
 
 def sectors():
@@ -271,7 +271,7 @@ def sectors():
 
 
 def game_starts():
-    return sorted(stem(path) for path in glob.glob(os.path.join(ROOT, "database/registry/game_starts/*.tres")) if stem(path) != "start_evolution")
+    return sorted(stem(path) for path in glob.glob(os.path.join(ROOT, "database/game_starts/*.tres")) if stem(path) != "start_evolution")
 
 
 def saves():
@@ -307,8 +307,8 @@ def next_version():
 
 
 def draft_folders():
-    """Evolution's draft folders (database/drafts/era<N>_min<k>), by era."""
-    return sorted(os.path.basename(path) for path in glob.glob(os.path.join(ROOT, "database/drafts/era*")) if os.path.isdir(path))
+    """Evolution's draft folders (tools/data/drafts/era<N>_min<k>), by era."""
+    return sorted(os.path.basename(path) for path in glob.glob(os.path.join(ROOT, "tools/data/drafts/era*")) if os.path.isdir(path))
 
 
 PERF_MODES = ["base", "base_full", "no_3d", "no_hud", "no_lights", "no_particles", "no_rocks",
@@ -446,7 +446,7 @@ def _export_presets(v):
 def _pick_archetypes(v):
     folder = v["folder"]
     era = folder[len("era"):].split("_")[0]
-    command = godot_script("tools/pick_archetypes.gd", "--", "--from=res://database/drafts/%s/" % folder, "--era=" + era)
+    command = godot_script("tools/pick_archetypes.gd", "--", "--from=res://tools/data/drafts/%s/" % folder, "--era=" + era)
     return command + (["--add"] if yes(v["add"]) else [])
 
 
@@ -516,11 +516,11 @@ TASKS = [
     Task("paint_patterns", "Models", "Paint pattern library", "Regenerates the faction paint patterns and their contact sheet.",
          lambda v: ["python3", "tools/generate_paint_patterns.py", "--library"]),
     # Content (derived data: put right after a change; the Overview says when)
-    Task("apply_laws", "Content", "Apply the ship laws", "Rewrites the part catalogue and hand-made ships from their law genes (after editing law_genes or a law; the Overview says when).",
+    Task("apply_laws", "Content", "Apply the ship laws", "Compiles database/compiled/parts/ from tools/data/part_designs/ and the ship laws (after editing a part design or a law; the Overview says when).",
          lambda v: godot_script("tools/apply_laws.gd")),
-    Task("refit_archetypes", "Content", "Build the archetypes", "Each archetype's files from its character (database/characters/: its base genome and tweaks), with the part catalogue and the laws as they are now. After editing a character, the catalogue or a law (the Overview says when).",
+    Task("refit_archetypes", "Content", "Build the archetypes", "Compiles database/compiled/archetypes/ from tools/data/ship_designs/ (base genome, model and tweaks) with the part catalogue and the laws as they are now. After editing a ship design, the catalogue or a law (the Overview says when).",
          lambda v: godot_script("tools/refit_archetypes.gd")),
-    Task("classify_presets", "Content", "Classify presets + CATALOG.md", "Labels the archetypes and drafts and rewrites database/presets/CATALOG.md (after a draft export or a classifier change; the Overview says when).",
+    Task("classify_presets", "Content", "Classify presets + CATALOG.md", "Labels the archetypes and drafts and rewrites tools/data/CATALOG.md (after a draft export or a classifier change; the Overview says when).",
          lambda v: godot_script("tools/classify_presets.gd", *(["--", "--check"] if yes(v.get("check", "no")) else [])),
          [Ask("check", "Only say what is out of date (writes nothing)", "flag", "no", fresh=True)]),
     # Balance
@@ -528,7 +528,7 @@ TASKS = [
          _duel, [Ask("a", "First (Verdant)", "choice", "fighter_light", archetypes), Ask("b", "Second (Violet)", "choice", "raider_light", archetypes),
                  Ask("duels", "Duels", "int", default="6"), Ask("speed", "Speed", "float", default="6"),
                  Ask("free", "Free: set the first on the second once, then both fly by their genes (how each spends its time)", "flag", "no")]),
-    Task("price_characters", "Balance", "Price the characters", "What each archetype's character tweaks cost in fitness, death and earnings,"
+    Task("price_characters", "Balance", "Price ship designs", "What each archetype's ShipDesign tweaks cost in fitness, death and earnings,"
          " from trait models fitted to the era's lives (tools/devtool/characters.py; about 15 s, needs numpy). The Archetypes tab shows the prices.",
          lambda v: ["python3", "tools/devtool/characters.py", "price", "refit=" + v["refit"]],
          [Ask("refit", "Fit the trait models again (else kept until the life log grows)", "flag", "no", fresh=True)]),
@@ -573,11 +573,11 @@ TASKS = [
          " orphaned nodes or memory growing, wrecks over their caps, bookkeeping growing. Frame rates printed. Needs a display. Takes the minutes asked, plus the game's start.",
          lambda v: ["python3", "tools/devtool/soak.py", "minutes=" + v["minutes"], "every=" + v["every"]],
          [Ask("minutes", "Minutes (real time)", "float", default="5"), Ask("every", "Seconds between report lines", "float", default="30")]),
-    Task("export_presets", "Maintainer", "Export presets from evolution", "The fittest designs of evolution's save as drafts, in database/drafts/export/ (pick_archetypes takes archetypes from drafts).",
+    Task("export_presets", "Maintainer", "Export presets from evolution", "The fittest designs of evolution's save as drafts, in tools/data/drafts/export/ (pick_archetypes takes archetypes from drafts).",
          _export_presets, [Ask("top", "Archetypes", "int", default="60"), Ask("min_lives", "Minimum lives", "int", default="10"),
-                           Ask("clean", "Empty database/drafts/export/ first", "flag", "no"),
+                           Ask("clean", "Empty tools/data/drafts/export/ first", "flag", "no"),
                            Ask("save", "From this save (empty: evolution's, user://evolution/save_0.sav)", default="", optional=True, fresh=True),
-                           Ask("out", "To this folder (empty: res://database/drafts/export/)", default="", optional=True, fresh=True)]),
+                           Ask("out", "To this folder (empty: res://tools/data/drafts/export/)", default="", optional=True, fresh=True)]),
     Task("pick_archetypes", "Maintainer", "Pick archetypes from drafts", "Each archetype the drafts folder has a design for is replaced by it; then classify_presets.",
          _pick_archetypes, [Ask("folder", "Drafts folder", "choice", lambda: max(draft_folders(), key=lambda name: (int(name.split("_")[0][len("era"):]), name.endswith("min10")), default=""), draft_folders),
                             Ask("add", "Also make archetypes there are none of yet", "flag", "no")]),

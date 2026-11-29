@@ -46,7 +46,7 @@ func _ready() -> void:
 				var hull: Spatial = load("res://scenes/prefabs/ships/placeholders/%s_%s.tscn" % [FAMILIES[column], WEIGHTS[row]]).instance()
 				_place(hull, column, row, columns, rows)
 				hull.paint(material)
-				var archetype: String = Constants.ARCHETYPES_DIR.plus_file("preset_ship_archetype_%s_%s.tres" % [FAMILIES[column], WEIGHTS[row]])
+				var archetype: String = Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_%s_%s.tres" % [FAMILIES[column], WEIGHTS[row]])
 				if fits and ResourceLoader.exists(archetype):
 					var ship = load(archetype)
 					hull.mount_parts(hull, {"tools": ship.equipped_tools, "modules": ship.equipped_modules}, material)  # Its default fit, read off the archetype: no template index here

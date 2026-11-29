@@ -50,5 +50,12 @@ class SavesNamingTest(unittest.TestCase):
                 self.assertEqual(data.saves_naming("res://database/tool_y.tres"), [])
 
 
+class OneWayPipelineTest(unittest.TestCase):
+    def test_no_kind_exposes_compiled_or_draft_data(self):
+        for kind in data.KINDS:
+            self.assertFalse(kind.pattern.startswith("database/compiled/"), "%s must not expose compiled output" % kind.key)
+            self.assertFalse(kind.pattern.startswith("tools/data/drafts/"), "%s must not expose evolution drafts" % kind.key)
+
+
 if __name__ == "__main__":
     unittest.main()

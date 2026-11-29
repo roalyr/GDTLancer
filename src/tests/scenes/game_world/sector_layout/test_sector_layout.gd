@@ -269,7 +269,7 @@ func test_the_arena_keeps_elace_as_it_was_for_evolution():
 		var b: Vector3 = havens[pair[1]].at
 		assert_eq(Vector3(a.x, a.y, -a.z), b, "Mirror images: %s and %s" % pair)
 		assert_eq_deep(havens[pair[0]].ships.values(), havens[pair[1]].ships.values())
-	var location = load("res://database/registry/locations/%s.tres" % Constants.EVO_SECTOR_ID)
+	var location = load("res://database/locations/%s.tres" % Constants.EVO_SECTOR_ID)
 	assert_eq(Array(location.connections), [], "Apart: no one jumps there")
 	for id in TemplateDatabase.locations:
 		assert_false(Constants.EVO_SECTOR_ID in Array(TemplateDatabase.locations[id].connections), "%s does not lead there" % id)

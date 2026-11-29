@@ -1,9 +1,10 @@
-# Builds the archetypes (database/presets/archetypes/) from their characters (database/characters/,
-# CharacterSheet): each pilot's genome is its character's base with its tweaks, every part the
-# catalogue's (CharacterSheet.built_genome), and its ship the stats, slot sizes and fit that follow
-# (a bay without its weapon left off, as export does), named as its character. Its origin, lives and fitness are the base's.
-# An archetype without a character keeps its own genome (the content rules flag it). Run after editing
-# a character, or after a law or catalogue change (the Overview says when, f), then classify_presets:
+# Compiles the archetypes (database/compiled/archetypes/) from their ship designs
+# (tools/data/ship_designs/, ShipDesign): each pilot's genome is its design's base with its tweaks,
+# every part the catalogue's (ShipDesign.built_genome), and its ship the stats, slot sizes, model
+# (ship_scene) and fit that follow (a bay without its weapon left off, as export does), named as its
+# design. Its origin, lives and fitness are the base's.
+# An archetype without a ship design keeps its own genome (the content rules flag it). Run after editing
+# a ship design, or after a law or catalogue change (Overview f), then classify_presets:
 #     godot --no-window -s tools/refit_archetypes.gd
 extends SceneTree
 
@@ -26,17 +27,19 @@ func _run() -> void:
 	for name in Validator.archetype_names():
 		var agent_path: String = Validator._archetype_agent_path(name)
 		var agent = ResourceLoader.load(agent_path, "", true)
-		var ship_path: String = constants.ARCHETYPES_DIR.plus_file(agent.ship_template_id + ".tres")
+		var ship_path: String = constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres")
 		var ship = ResourceLoader.load(ship_path, "", true)
 		var genome: Dictionary
-		var from := "its own genome (no character)"
-		if ResourceLoader.exists(Validator.character_path(name)):
-			var sheet = ResourceLoader.load(Validator.character_path(name), "", true)
-			genome = sheet.built_genome()
-			agent.origin = sheet.base_origin + (", tuned by hand" if sheet.tweaked() else "")
-			agent.lives = sheet.base_lives
-			agent.fitness = sheet.base_fitness
-			from = "%s (%s)" % [sheet.display_name, sheet.base_origin]
+		var from := "its own genome (no ship design)"
+		if ResourceLoader.exists(Validator.ship_design_path(name)):
+			var design = ResourceLoader.load(Validator.ship_design_path(name), "", true)
+			genome = design.built_genome()
+			agent.origin = design.base_origin + (", tuned by hand" if design.tweaked() else "")
+			agent.lives = design.base_lives
+			agent.fitness = design.base_fitness
+			if design.ship_scene != null:
+				ship.ship_scene = design.ship_scene
+			from = "%s (%s)" % [design.display_name, design.base_origin]
 		else:
 			genome = agent.genome.duplicate(true)
 			Genome.retire_parts(genome)

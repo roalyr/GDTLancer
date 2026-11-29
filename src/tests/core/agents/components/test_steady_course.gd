@@ -21,11 +21,11 @@ func after_each():
 	Engine.iterations_per_second = _saved[3]
 func _body():
 	var ship_id = "preset_ship_archetype_prospector_light"
-	var preset = load(Constants.ARCHETYPES_DIR.plus_file(ship_id + ".tres"))
+	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship_id + ".tres"))
 	TemplateDatabase.register_evolved(preset)
 	for part_id in preset.equipped_tools + preset.equipped_modules:
 		if TemplateDatabase.get_template(part_id) == null:
-			TemplateDatabase.register_evolved(load("res://database/presets/parts/%s.tres" % part_id))
+			TemplateDatabase.register_evolved(load(Constants.PARTS_DIR.plus_file("%s.tres" % part_id)))
 	var spawner = AgentSystemScript.new()
 	autofree(spawner)
 	var body = spawner.spawn_npc_from_template(Constants.NPC_BASE_TEMPLATE_PATH, Vector3.ZERO, {"faction": "verdant", "ship_template_id": ship_id, "fit": {"tools": preset.equipped_tools, "modules": preset.equipped_modules}})

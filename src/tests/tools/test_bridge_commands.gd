@@ -45,7 +45,7 @@ func test_schema_lists_fields_with_types_and_comments():
 	assert_eq(by_name.starting_standing.type, "float")
 	assert_string_contains(by_name.color.comment, "HUD", "The comment after the field")
 	assert_eq(by_name.hull_material.hint, PROPERTY_HINT_FILE, "File fields say so")
-	assert_eq(_ok(commands.handle("schema", {"script": "res://database/definitions/faction_template.gd"})).fields.size(), schema.fields.size(), "By script too")
+	assert_eq(_ok(commands.handle("schema", {"script": "res://schema/faction_template.gd"})).fields.size(), schema.fields.size(), "By script too")
 
 
 func test_read_and_write_round_trip():
@@ -66,7 +66,7 @@ func test_read_and_write_round_trip():
 
 
 func test_create_makes_new_files_only():
-	var script := "res://database/definitions/faction_template.gd"
+	var script := "res://schema/faction_template.gd"
 	_ok(commands.handle("create", {"path": COPY, "script": script, "values": {"template_id": "test", "display_name": "Test"}}))
 	assert_eq(ResourceLoader.load(COPY, "", true).display_name, "Test")
 	assert_false(commands.handle("create", {"path": COPY, "script": script}).ok, "Not over an existing file")
@@ -96,7 +96,7 @@ func test_numbers_keep_their_types_through_a_save():
 func test_an_empty_starting_kit_saves_whole_counts():
 	var dir := "user://test_bridge_starts/"
 	Directory.new().make_dir_recursive(dir)
-	var start = load("res://database/registry/game_starts/start_default.tres").duplicate()
+	var start = load("res://database/game_starts/start_default.tres").duplicate()
 	start.starting_storage = {}
 	ResourceSaver.save(dir + "start_empty.tres", start)
 	_ok(commands.handle("write", {"path": dir + "start_empty.tres", "values": {"starting_storage": {"preset_cannon_medium": {"$": "int", "v": 2.0}}}}))
@@ -132,9 +132,9 @@ func test_validate_and_models():
 # of the same file, the text the tool's saves are compared to).
 func test_a_read_and_write_back_leaves_every_data_file_as_it_was():
 	var paths: Array = []
-	for dir_path in ["res://database/factions", "res://database/registry/agents", "res://database/registry/assets/ships",
-			"res://database/registry/assets/commodities", "res://database/presets/parts",
-			"res://database/registry/game_starts", "res://database/registry/locations", "res://database/presets/archetypes", "res://database/sounds"]:
+	for dir_path in ["res://database/factions", "res://database/agents",
+			"res://database/commodities", "res://database/compiled/parts",
+			"res://database/game_starts", "res://database/locations", "res://database/compiled/archetypes/agents", "res://database/compiled/archetypes/ships", "res://database/sounds"]:
 		paths += BridgeCommands.Validator._files_in(dir_path, ".tres")
 	assert_gt(paths.size(), 80)
 	var baseline := "user://test_bridge_baseline.tres"
@@ -411,7 +411,7 @@ func test_the_parts_view_has_every_part_and_who_uses_it():
 	# Every part an archetype carries names it (checked against the archetypes' own files, since
 	# they are picked again from evolution's drafts).
 	for name in BridgeCommands.Validator.archetype_names():
-		var ship = load(Constants.ARCHETYPES_DIR.plus_file("preset_ship_archetype_%s.tres" % name))
+		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_%s.tres" % name))
 		for part_id in Array(ship.equipped_tools) + Array(ship.equipped_modules):
 			if part_id != "" and by_id.has(part_id):
 				assert_has(by_id[part_id].used_by, name, "%s fitted to %s" % [part_id, name])
@@ -435,7 +435,7 @@ func test_trade_routes_are_priced_as_the_market_prices_them():
 		GameState.station_markups[id] = 0.0
 		GameState.station_markup_until[id] = INF
 	var saved: Dictionary = TemplateDatabase.assets_commodities
-	TemplateDatabase.assets_commodities = {"commodity_biotech": load("res://database/registry/assets/commodities/commodity_biotech.tres")}
+	TemplateDatabase.assets_commodities = {"commodity_biotech": load("res://database/commodities/commodity_biotech.tres")}
 	var buy: int = Market.commodity_buy_price("commodity_biotech", "verdant_haven")
 	var sale: int = Market.commodity_sale_price("commodity_biotech", "violet_haven")
 	TemplateDatabase.assets_commodities = saved
@@ -470,7 +470,7 @@ func test_a_sector_economy_lists_its_market_routes_ships_and_problems():
 	assert_true(ships.has("trader_medium"), "Every archetype")
 	assert_gt(ships.trader_medium.hold, 0)
 	assert_gt(ships.trader_medium.thrust, 0.0)
-	assert_gt(ships.trader_medium.value, load("res://database/presets/archetypes/preset_ship_archetype_trader_medium.tres").base_value, "Hull and parts")
+	assert_gt(ships.trader_medium.value, load("res://database/compiled/archetypes/ships/preset_ship_archetype_trader_medium.tres").base_value, "Hull and parts")
 	assert_eq(view.drag, Constants.LINEAR_DRAG)
 	var arena: Dictionary = _ok(commands.handle("economy", {"sector": Constants.EVO_SECTOR_ID}))
 	assert_true(arena.practice)
@@ -545,7 +545,7 @@ func test_a_sector_without_a_layout_gets_one_with_its_entry():
 	file.open(folder.plus_file("sector_cob.tscn"), File.WRITE)
 	file.store_string(SectorMaker.SCENE_TEMPLATE % "Sector Cob")
 	file.close()
-	Directory.new().copy("res://database/registry/locations/sector_cob.tres", TEST_LOCATIONS.plus_file("sector_cob.tres"))
+	Directory.new().copy("res://database/locations/sector_cob.tres", TEST_LOCATIONS.plus_file("sector_cob.tres"))
 	var made: Dictionary = _ok(commands.handle("layout_new", dict_with(dirs, {"sector": "sector_cob"})))
 	assert_eq(made.layout, folder.plus_file("sector_cob_layout.tscn"))
 	var scene: Node = load(folder.plus_file("sector_cob.tscn")).instance()
@@ -636,7 +636,7 @@ func test_a_sector_is_cloned_apart_with_its_own_names():
 		file.open(TEST_SECTORS.plus_file("sector_elace/" + name), File.WRITE)
 		file.store_string(_text(real + name).replace(real, TEST_SECTORS + "/sector_elace/"))
 		file.close()
-	Directory.new().copy("res://database/registry/locations/sector_elace.tres", TEST_LOCATIONS.plus_file("sector_elace.tres"))
+	Directory.new().copy("res://database/locations/sector_elace.tres", TEST_LOCATIONS.plus_file("sector_elace.tres"))
 	var made: Dictionary = _ok(commands.handle("sector_clone", dict_with(dirs, {"sector": "sector_elace", "to": "sector_arena"})))
 	var text: String = _text(made.path)
 	assert_string_contains(text, 'path="%s/sector_arena/planet_arena_b/planet_arena_b.tscn"' % TEST_SECTORS)

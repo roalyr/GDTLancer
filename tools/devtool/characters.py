@@ -30,8 +30,8 @@ if __package__ in (None, ""):  # Run as a file: tools/devtool/characters.py
 from . import constants  # noqa: E402
 from .tasks import ROOT, out_file, user_dir  # noqa: E402
 
-PARTS_DIR = os.path.join(ROOT, "database", "presets", "parts")
-ARCHETYPES_DIR = os.path.join(ROOT, "database", "presets", "archetypes")
+PARTS_DIR = os.path.join(ROOT, "database", "compiled", "parts")
+ARCHETYPES_DIR = os.path.join(ROOT, "database", "compiled", "archetypes", "agents")
 EFFECTS_JSON = "character_models.json"  # In .dev/out/: the fitted models, with the log they came from
 PRICES_JSON = "character_prices.json"  # In .dev/out/: archetype -> its price line (the Archetypes tab)
 FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader"]
@@ -393,7 +393,7 @@ def read_sheets(bridge):
     """Archetype -> its character's values (the bridge's read), for those that have one."""
     out = {}
     for name in archetype_names():
-        path = "res://database/characters/character_%s.tres" % name
+        path = "res://tools/data/ship_designs/design_%s.tres" % name
         if os.path.exists(os.path.join(ROOT, path[len("res://"):])):
             out[name] = bridge.call("read", path=path)["values"]
     return out

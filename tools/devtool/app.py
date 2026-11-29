@@ -1,27 +1,22 @@
 """
 The development tool's menu (Textual): the project's content and its checks in one place.
 
-    Overview   every content rule (ContentValidator), models to re-import, stale starters, sound
-               loops, derived data out of date (part stats, archetypes, CATALOG.md: a, f, c fix
-               them), missing programs (Godot, Blender), data changed in git
-    Models     every ship and station model: its files, who uses it, its check; import, open, review
-    Archetypes the twenty designs side by side as the game flies them (fitted mass, speed, guns), each
-               with its character (what it is like, its tweaks and their price), its genes, and who flies each
-    Factions   who is at war with whom (toggled in a matrix), each faction's pilots, archetypes (the mix they fly) and havens
-    Parts      weapons, modules, commodities and the starting kit side by side, with who uses each
-    Look       shaders (shared blocks in date, who uses each), faction paints, paint patterns, music
-    Data       every data file by kind (the material library too), edited in a form made from its
-               script or shader; new, delete (only what nothing names); each save is checked
-    World      each sector: its scene's bodies and belts and its layout's markers (havens, beacons,
-               hazards) on a map, each in a form; add, copy, remove; new sectors, copies of one, new
-               bodies, all named by the sector rules (SectorNames); each save is checked
-    Constants  src/autoload/Constants.gd by section or by kind of value; values changed in place,
-               Godot checks the script before it is saved
-    Tools      the APK and the newest outputs at a glance; every tool (tasks.py) to run; the
-               Maintainer group (evolution, releases, probes) and evolution's status on m
-    Strings    the game's words in every language (database/strings/strings.json): find, edit,
-               add, delete; empty translations, placeholders that differ and keys the code asks
-               for but the file lacks are listed as problems (ctrl+e shows only those)
+    Overview         every content rule (ContentValidator), models to re-import, stale starters, sound
+                     loops, derived data out of date (part stats, archetypes, CATALOG.md: a, f fix
+                     them), missing programs (Godot, Blender), data changed in git
+    World            each sector: its scene's bodies and belts and its layout's markers (havens, beacons,
+                     hazards) on a map, each in a form; add, copy, remove; new sectors, copies of one, new
+                     bodies, all named by the sector rules (SectorNames); each save is checked
+    Factions         who is at war with whom (toggled in a matrix), each faction's pilots, archetypes (the mix they fly) and havens
+    Ships & Parts    compiled archetypes (fitted mass, speed, guns, ShipDesign tweaks & prices, duels)
+                     and the part/commodity/starting-kit/trade tables side by side
+    Art & Audio      3D models (import, Blender, review sheet), shaders, faction paints, paint patterns, and music
+    Data & Constants authored data files (tools/data/*_designs, database/*, materials, UI theme) and Constants.gd
+    Strings          the game's words in every language (database/strings/strings.json): find, edit,
+                     add, delete; empty translations, placeholders that differ and keys the code asks
+                     for but the file lacks are listed as problems (ctrl+e shows only those)
+    Tools            the APK and the newest outputs at a glance; every tool (tasks.py) to run; the
+                     Maintainer group (evolution, releases, probes) and evolution's status on m
 
 Godot does the reading, writing and checking (bridge.py), so the files stay as Godot writes them.
 Keys are listed in the footer and on the help screen (?).
@@ -64,7 +59,7 @@ BODY_SCENES = "scenes/levels/sectors/*/*/*.tscn"  # A body is its folder's <fold
 PREFABS = "scenes/prefabs/celestial/*.tscn"  # Shared celestial scenes a sector places as often as it likes
 BODY_KINDS = ("star", "planet", "moon", "belt")
 SECTORS_DIR = "res://scenes/levels/sectors/"
-LOCATIONS_DIR = "res://database/registry/locations/"
+LOCATIONS_DIR = "res://database/locations/"
 
 
 def home_sector():
@@ -170,8 +165,8 @@ def character_lines(character, price=None):
     """An archetype's character for the Archetypes tab: name and summary, strengths, weakness and
     quirk, looks, its tweaks (the base's value -> its own) and their price (characters.py)."""
     if not character:
-        return ["[yellow]No character[/yellow] (database/characters/): pick_archetypes makes one."]
-    lines = ["Character: [b]%s[/b]%s" % (escape(character.get("name") or "(unnamed)"),
+        return ["[yellow]No ship design[/yellow] (tools/data/ship_designs/): pick_archetypes makes one."]
+    lines = ["Design: [b]%s[/b]%s" % (escape(character.get("name") or "(unnamed)"),
                                         (": " + escape(character["summary"])) if character.get("summary") else "")]
     words = ["%s %s" % (label, escape(character[key])) for key, label in (("strengths", "Strengths:"), ("weakness", "Weakness:"),
                                                                          ("quirk", "Quirk:"), ("looks", "Looks:")) if character.get(key)]
@@ -232,7 +227,7 @@ def write_text(path, text):
 
 
 def catalog_stale():
-    """What database/presets/CATALOG.md and the preset labels lack (classify_presets --check; [] when current)."""
+    """What tools/data/CATALOG.md and the preset labels lack (classify_presets --check; [] when current)."""
     try:
         out = subprocess.run(tasks.godot_script("tools/classify_presets.gd", "--", "--check"), cwd=tasks.ROOT,
                              env=tasks.environment(), capture_output=True, text=True, timeout=300).stdout
@@ -1224,25 +1219,22 @@ HELP = """\
   Plain letters are a tab's own actions (only on tabs where nothing is typed); the footer lists them.
 
 [b]Tabs[/b]
-  1 Overview    every content rule, checked; enter opens a problem's file; a, f, c fix derived data
-  2 Models      every ship, station and rock model: import (i), open in Blender (o), review sheet (s),
-                a placeholder's shape (c), a rock in the asteroid fields or out (f), its scene in Godot (e)
-  3 Archetypes  the twenty designs as the game flies them, each with its character: e edits it, p prices
-                the characters' tweaks; d on one, then d on another: they duel
-  4 Factions    wars (pick a cell, w), pilots and archetypes (e: edit in Data), traffic, havens (enter: World)
-  5 World       a sector: its scene's bodies and belts, its layout's markers, on a map (top or side,
-                e opens the picked body's scene, or the layout, in the Godot editor;
-                filters); New sector and Copy sector buttons; new and copied sectors and bodies are
-                named by the rules; ctrl+n on a sector with no layout makes one; the Economy button:
-                its market (m), routes timed for a ship (r; [ and ] change the ship), hulls (h),
-                problems (p), the 0.x scope (o)
-  6 Parts       weapons (w), modules (m), commodities (c), starting kits (k; p plays one),
-                trade routes (t; e: the highlighted route's sector's economy)
-  7 Look        shaders, faction paints, paint patterns, music; y syncs shader blocks
-  8 Data        every data file in a form made from its script; delete removes one nothing names
-  9 Constants   Constants.gd by section (or by kind, ctrl+g); ctrl+f finds
-  0 Tools       every other tool (enter asks its questions and runs it); the APK and outputs;
-                g reviews the changes since the last commit and commits the ticked ones
+  1 Overview          every content rule, checked; enter opens a problem's file; a compiles parts, f compiles archetypes & catalog
+  2 World             a sector: its scene's bodies and belts, its layout's markers, on a map (top or side,
+                      e opens the picked body's scene, or the layout, in the Godot editor; l opens its Location data;
+                      filters); New sector and Copy sector buttons; new and copied sectors and bodies are
+                      named by the rules; ctrl+n on a sector with no layout makes one; the Economy button:
+                      its market (m), routes timed for a ship (r; [ and ] change the ship), hulls (h),
+                      problems (p), the 0.x scope (o)
+  3 Factions          wars (pick a cell, w), pilots and archetypes (e: edit in Data), traffic, havens (enter: World)
+  4 Ships & Parts     sub-tabs: Archetypes (the twenty compiled designs: e edits ShipDesign, f recompiles, p prices, d duels)
+                      and Parts & Economy (weapons w, modules m, commodities c, starting kits k, trade routes t; a compiles parts)
+  5 Art & Audio       sub-tabs: Models (import i, Blender o, review sheet s, placeholder shape c, field rock f, scene e)
+                      and Shaders, Paints & Music (y syncs shader blocks, g patterns, v pattern sheet, ctrl+s saves music)
+  6 Data & Constants  sub-tabs: Data files (authored .tres forms; delete removes one nothing names) and Constants.gd
+  7 Strings           database/strings/strings.json: find, edit, add, delete, check missing/broken keys (ctrl+e)
+  8 Tools             every other tool (enter asks its questions and runs it); the APK and outputs;
+                      g reviews the changes since the last commit and commits the ticked ones
                 (space unticks; Put back returns a file as committed); m shows the
                 maintainer tasks and evolution (x stops it, n starts a new era)
 
@@ -1282,9 +1274,8 @@ class RunTable(DataTable):
 class OverviewPane(Vertical):
     BINDINGS = [Binding("ctrl+r", "app.check_all", "Check again"),
                 Binding("l", "app.fix_loops", "Fix sound loops"),
-                Binding("a", "app.fix('apply_laws')", "Apply laws"),
-                Binding("f", "app.fix('refit_archetypes')", "Refit archetypes"),
-                Binding("c", "app.fix('classify_presets')", "Rewrite catalog")]
+                Binding("a", "app.fix('apply_laws')", "Compile parts"),
+                Binding("f", "app.fix('refit_archetypes')", "Compile archetypes")]
 
     def compose(self) -> ComposeResult:
         yield Static("Starting Godot...", id="summary")
@@ -1329,8 +1320,8 @@ class DataPane(Horizontal):
 
 class ArchetypesPane(Vertical):
     BINDINGS = [
-        Binding("e", "app.archetype('character')", "Character in Data"), Binding("h", "app.archetype('ship')", "Model in Data"),
-        Binding("p", "app.archetype('price')", "Price the characters"), Binding("d", "app.archetype('duel')", "Duel"),
+        Binding("e", "app.archetype('design')", "Design in Data"), Binding("f", "app.fix('refit_archetypes')", "Compile archetypes"),
+        Binding("p", "app.archetype('price')", "Price designs"), Binding("d", "app.archetype('duel')", "Duel"),
         Binding("s", "app.archetype('sheet')", "Review sheet"),
         Binding("ctrl+r", "app.refresh_views", "Refresh"),
     ]
@@ -1342,7 +1333,7 @@ class ArchetypesPane(Vertical):
 
     def compose(self) -> ComposeResult:
         table = DataTable(id="archetypes", cursor_type="row", zebra_stripes=True)
-        table.add_columns("Archetype", "Character", "Role", "Temper", "Len m", "Mass t", "Hull", "Speed", "Acc", "DPS",
+        table.add_columns("Archetype", "Design", "Role", "Temper", "Len m", "Mass t", "Hull", "Speed", "Acc", "DPS",
                           "Cargo", "Slots", "WP", "Lives", "Fit", "Flown by")
         yield table
         yield Static("[dim]Speed m/s (with afterburner) · Acc m/s² · DPS: guns, as the AI rates a fight · Slots: small/medium/large"
@@ -1433,7 +1424,7 @@ class PartsPane(Vertical):
         Binding("w", "app.parts('weapons')", "Weapons"), Binding("m", "app.parts('modules')", "Modules"),
         Binding("c", "app.parts('commodities')", "Commodities"), Binding("k", "app.parts('starts')", "Starting kit"),
         Binding("t", "app.parts('trade')", "Trade routes"), Binding("e", "app.parts_economy", "Economy"),
-        Binding("p", "app.play_start", "Play this start"),
+        Binding("p", "app.play_start", "Play this start"), Binding("a", "app.fix('apply_laws')", "Compile parts"),
         Binding("ctrl+r", "app.refresh_parts", "Refresh"),
     ]
     DEFAULT_CSS = """
@@ -1500,12 +1491,12 @@ class WorldPane(Horizontal):
         Binding("ctrl+s", "app.save_node", "Save"), Binding("ctrl+r", "app.reload_sector", "Refresh"),
         Binding("ctrl+u", "app.undo_save", "Undo last save"), Binding("ctrl+n", "app.new_marker", "New"),
         Binding("ctrl+d", "app.copy_marker", "Copy"), Binding("delete", "app.remove_marker", "Remove"),
-        Binding("e", "app.edit_world_scene", "Scene in Godot"),
+        Binding("e", "app.edit_world_scene", "Scene in Godot"), Binding("l", "app.open_world_location", "Location in Data"),
     ]
     DEFAULT_CSS = """
     WorldPane #world-left { width: 42; }
     WorldPane #sector-buttons { height: auto; }
-    WorldPane #sector-buttons Button { min-width: 12; margin-right: 1; }
+    WorldPane #sector-buttons Button { min-width: 9; margin-right: 1; }
     WorldPane #world-side { width: 1fr; }
     WorldPane #world-map { height: auto; }
     WorldPane #map-buttons { height: auto; }
@@ -1525,6 +1516,7 @@ class WorldPane(Horizontal):
                 yield Button("New sector", id="sector-new", tooltip="A new sector: its folder, scene, layout and location, named by the rules")
                 yield Button("Copy sector", id="sector-clone", tooltip="The open sector copied apart (no connections), its bodies and havens renamed")
                 yield Button("Economy", id="sector-economy", tooltip="The open sector's market, trade routes timed for a ship, hulls' WP an hour, problems")
+                yield Button("Location", id="sector-location", tooltip="Open this sector's Location data (music, connections, position) in Data")
             tree = Tree("Sectors", id="world-tree")
             tree.show_root = False
             yield tree
@@ -1628,8 +1620,17 @@ class TasksPane(Vertical):
 UNDO_DEPTH = 50  # Saves ctrl+u can step back through in one session
 NAMED_IN_SHOWN = 6  # Files a form's 'Named in' line spells out
 STRING_CELL = 40  # Characters of each language's text the Strings table shows (the whole text is on the right)
-TABS = ["overview", "models-tab", "archetypes-tab", "factions-tab", "world", "parts-tab", "look-tab", "data", "constants", "tasks-tab", "strings-tab"]
-TAB_KEYS = "1234567890-"
+TABS = ["overview", "world", "factions-tab", "ships-parts-tab", "art-audio-tab", "data-constants-tab", "strings-tab", "tasks-tab"]
+TAB_KEYS = "12345678"
+SUB_TABS = {
+    "archetypes-tab": ("ships-parts-tab", "#ships-parts-tabs"),
+    "parts-tab": ("ships-parts-tab", "#ships-parts-tabs"),
+    "models-tab": ("art-audio-tab", "#art-audio-tabs"),
+    "look-tab": ("art-audio-tab", "#art-audio-tabs"),
+    "data": ("data-constants-tab", "#data-constants-tabs"),
+    "constants": ("data-constants-tab", "#data-constants-tabs"),
+}
+PARENT_SUB_TABS = {"ships-parts-tab": "#ships-parts-tabs", "art-audio-tab": "#art-audio-tabs", "data-constants-tab": "#data-constants-tabs"}
 TAB_FOCUS = {"overview": "#problems", "models-tab": "#models", "archetypes-tab": "#archetypes", "factions-tab": "#factions",
              "world": "#world-tree", "parts-tab": "#parts", "look-tab": "#look-tree", "data": "#data-tree", "constants": "#const-tree",
              "tasks-tab": "#tasks", "strings-tab": "#strings"}
@@ -1640,7 +1641,7 @@ class DevApp(App):
     SUB_TITLE = "development tool"
     BINDINGS = [Binding("q", "quit", "Quit"), Binding("question_mark,f1", "help", "Help"),
                 Binding("tab", "app.focus_next", "Next box", show=False), Binding("shift+tab", "app.focus_previous", "Box before", show=False)] + [
-        Binding({"-": "minus"}.get(TAB_KEYS[index], TAB_KEYS[index]), "tab(%d)" % index, tab, show=False) for index, tab in enumerate(TABS)]
+        Binding(TAB_KEYS[index], "tab(%d)" % index, tab, show=False) for index, tab in enumerate(TABS)]
     CSS = """
     #summary, #model-detail, #task-detail { height: auto; padding: 0 1; }
     #problems, #models, #tasks { height: 1fr; }
@@ -1689,29 +1690,35 @@ class DevApp(App):
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with TabbedContent(initial="overview"):
+        with TabbedContent(initial="overview", id="main-tabs"):
             with TabPane("1 Overview", id="overview"):
                 yield OverviewPane()
-            with TabPane("2 Models", id="models-tab"):
-                yield ModelsPane()
-            with TabPane("3 Archetypes", id="archetypes-tab"):
-                yield ArchetypesPane()
-            with TabPane("4 Factions", id="factions-tab"):
-                yield FactionsPane()
-            with TabPane("5 World", id="world"):
+            with TabPane("2 World", id="world"):
                 yield WorldPane()
-            with TabPane("6 Parts", id="parts-tab"):
-                yield PartsPane()
-            with TabPane("7 Look", id="look-tab"):
-                yield LookPane()
-            with TabPane("8 Data", id="data"):
-                yield DataPane()
-            with TabPane("9 Constants", id="constants"):
-                yield ConstantsPane()
-            with TabPane("0 Tools", id="tasks-tab"):
-                yield TasksPane()
-            with TabPane("- Strings", id="strings-tab"):
+            with TabPane("3 Factions", id="factions-tab"):
+                yield FactionsPane()
+            with TabPane("4 Ships & Parts", id="ships-parts-tab"):
+                with TabbedContent(initial="archetypes-tab", id="ships-parts-tabs"):
+                    with TabPane("Archetypes", id="archetypes-tab"):
+                        yield ArchetypesPane()
+                    with TabPane("Parts & Economy", id="parts-tab"):
+                        yield PartsPane()
+            with TabPane("5 Art & Audio", id="art-audio-tab"):
+                with TabbedContent(initial="models-tab", id="art-audio-tabs"):
+                    with TabPane("Models", id="models-tab"):
+                        yield ModelsPane()
+                    with TabPane("Shaders, Paints & Music", id="look-tab"):
+                        yield LookPane()
+            with TabPane("6 Data & Constants", id="data-constants-tab"):
+                with TabbedContent(initial="data", id="data-constants-tabs"):
+                    with TabPane("Data files", id="data"):
+                        yield DataPane()
+                    with TabPane("Constants.gd", id="constants"):
+                        yield ConstantsPane()
+            with TabPane("7 Strings", id="strings-tab"):
                 yield StringsPane()
+            with TabPane("8 Tools", id="tasks-tab"):
+                yield TasksPane()
         yield Footer()
 
     def on_mount(self):
@@ -1722,8 +1729,17 @@ class DevApp(App):
         self._load_strings()
         self.start_bridge()
 
+    def _activate_tab(self, tab_id):
+        main = self.query_one("#main-tabs", TabbedContent)
+        if tab_id in SUB_TABS:
+            parent_id, sub_selector = SUB_TABS[tab_id]
+            main.active = parent_id
+            self.query_one(sub_selector, TabbedContent).active = tab_id
+        else:
+            main.active = tab_id
+
     def action_tab(self, index):
-        self.query_one(TabbedContent).active = TABS[index]
+        self._activate_tab(TABS[index])
 
     def check_action(self, action, parameters):
         """Typing a digit, q or ? into a field types it. Evolution's keys are there with the maintainer tasks only."""
@@ -1739,10 +1755,13 @@ class DevApp(App):
     @on(TabbedContent.TabActivated)
     def _focus_tab(self, event):
         """Focus moves into the tab, so its keys show in the footer."""
-        target = TAB_FOCUS.get(event.pane.id)
+        pane_id = event.pane.id
+        if pane_id in PARENT_SUB_TABS:
+            pane_id = self.query_one(PARENT_SUB_TABS[pane_id], TabbedContent).active
+        target = TAB_FOCUS.get(pane_id)
         if target:
             self.query_one(target).focus()
-        if event.pane.id == "world" and not self.world:
+        if pane_id == "world" and not self.world:
             self._open_first_sector()
 
     # --- Godot ---
@@ -1879,7 +1898,7 @@ class DevApp(App):
     @staticmethod
     def _git_changes():
         try:
-            out = subprocess.run(["git", "status", "--porcelain", "--", "database", "assets", "scenes", "src/autoload/Constants.gd"],
+            out = subprocess.run(["git", "status", "--porcelain", "--", "schema", "database", "tools/data/ship_designs", "tools/data/part_designs", "assets", "scenes", "src/autoload/Constants.gd"],
                                  cwd=tasks.ROOT, capture_output=True, text=True, timeout=20).stdout
         except (OSError, subprocess.TimeoutExpired):
             return []
@@ -1914,7 +1933,7 @@ class DevApp(App):
         if any("refit_archetypes" in problem for _, _, problem in problems):
             lines.append("[yellow]Archetypes are not what their genomes give:[/yellow] f runs refit_archetypes")
         if self.catalog:
-            lines.append("[yellow]database/presets/CATALOG.md is out of date[/yellow] (%s): c rewrites it" % escape(
+            lines.append("[yellow]tools/data/CATALOG.md is out of date[/yellow] (%s): f compiles archetypes & catalog" % escape(
                 ", ".join(self.catalog[:2]) + (" ..." if len(self.catalog) > 2 else "")))
         for problem in self.setup:
             lines.append("[red]Setup:[/red] " + escape(problem))
@@ -1931,16 +1950,24 @@ class DevApp(App):
         if not path:
             self.notify("This problem is not in one file", severity="warning")
             return
-        tabs = self.query_one(TabbedContent)
         if path.endswith("_layout.tscn"):
-            tabs.active = "world"
+            self._activate_tab("world")
             self.load_sector(os.path.basename(os.path.dirname(path)), path, ".")
         elif section == "models" or path.endswith(".tscn"):
-            tabs.active = "models-tab"
+            self._activate_tab("models-tab")
             for index, row in enumerate(self.model_rows):
                 if row.scene == path:
                     self.query_one("#models", DataTable).move_cursor(row=index)
         else:
+            if path.startswith("res://database/compiled/parts/"):
+                stem = os.path.basename(path)[len("preset_"):-len(".tres")]
+                path = "res://tools/data/part_designs/design_%s.tres" % stem
+            elif path.startswith("res://database/compiled/archetypes/ships/"):
+                stem = os.path.basename(path)[len("preset_ship_archetype_"):-len(".tres")]
+                path = "res://tools/data/ship_designs/design_%s.tres" % stem
+            elif path.startswith("res://database/compiled/archetypes/agents/"):
+                stem = os.path.basename(path)[len("agent_archetype_"):-len(".tres")]
+                path = "res://tools/data/ship_designs/design_%s.tres" % stem
             self.open_in_data(path)
 
     @on(DataTable.RowSelected, "#problems")
@@ -2013,7 +2040,7 @@ class DevApp(App):
             name, key = "PLATFORM_FORM", None
         else:
             name, key = "HULL_FORMS", row.name.rsplit("_", 1)[0]
-        self.query_one(TabbedContent).active = "constants"
+        self._activate_tab("constants")
         self._show_constant(name, "[dim]%s's shape: change it, ctrl+s, then s on the Models tab shows it.[/dim]" % row.name)
         entry = self._entry(name)
         if entry is not None and entry.multiline() and key:
@@ -2176,7 +2203,12 @@ class DevApp(App):
             self.call_from_thread(self.notify, "Not saved: %s" % error, severity="error")
             return
         self._undo_point([(path, before)], lambda: self.load_file(path))
-        self.call_from_thread(self.notify, "Saved %s (%s)" % (os.path.basename(path), ", ".join(sorted(values))))
+        if path.startswith("res://tools/data/ship_designs/"):
+            self.call_from_thread(self.notify, "Saved %s — press f on Overview (refit_archetypes) to recompile" % os.path.basename(path), severity="warning", timeout=8)
+        elif path.startswith("res://tools/data/part_designs/"):
+            self.call_from_thread(self.notify, "Saved %s — press a on Overview (apply_laws) to recompile" % os.path.basename(path), severity="warning", timeout=8)
+        else:
+            self.call_from_thread(self.notify, "Saved %s (%s)" % (os.path.basename(path), ", ".join(sorted(values))))
         self.load_file(path, result)
 
     def action_reload_file(self):
@@ -2347,16 +2379,14 @@ class DevApp(App):
                 self.run_task(task, values)
         elif what == "price":
             self.run_task(tasks.TASKS_BY_KEY["price_characters"], tasks.TASKS_BY_KEY["price_characters"].defaults(tasks.load_last()))
-        elif what == "character":
+        elif what in ("design", "character"):
             if not design.get("character"):
-                self.notify("%s has no character (database/characters/): pick_archetypes makes one" % design["name"], severity="warning")
+                self.notify("%s has no ship design (tools/data/ship_designs/): pick_archetypes makes one" % design["name"], severity="warning")
                 return
             self.open_in_data(design["character"]["path"])
-        else:
-            self.open_in_data(design["ship"])
 
     def open_in_data(self, path):
-        self.query_one(TabbedContent).active = "data"
+        self._activate_tab("data")
         self.load_file(path)
 
     def _faction(self, faction_id):
@@ -2433,7 +2463,7 @@ class DevApp(App):
         if faction is None or index >= len(faction["havens"]):
             return
         haven = faction["havens"][index]
-        self.query_one(TabbedContent).active = "world"
+        self._activate_tab("world")
         self.load_sector(haven["sector"], haven["layout"], haven["node"])
 
     def action_edit_faction(self):
@@ -2539,7 +2569,6 @@ class DevApp(App):
                 return "Kit: %d parts, worth %d WP (store price), %.1f t; it waits in home storage to refit from." % (sum(pairs.values()), value, mass / 1000.0)
             ships = [(design["ship"].rsplit("/", 1)[-1][:-5], "%s (%s, %d WP)" % (design["name"], design["role"], design["value"]))
                      for design in self.archetype_view.get("archetypes", []) if "ship" in design]
-            ships += [(os.path.basename(path)[:-5], os.path.basename(path)[:-5] + " (stock)") for path in data.KINDS_BY_KEY["ships"].files()]
             return {
                 "starting_storage": Special(pairs=[(key, "%s (%s, %d WP)" % (row["name"], row.get("type") or row.get("kind") or "module", row["value"]))
                                                    for key, row in sorted(stock.items())], integer=True, default=1, about=part, total=kit),
@@ -2563,9 +2592,11 @@ class DevApp(App):
                                                        for name in sorted(self.faction_view.get("archetypes", []), key=archetype_order)],
                                                 default=0.25, total=lambda pairs: shares_line(pairs, "ships", "Empty: its havens fly nothing.")
                                                 + " A pilot flies only those its level allows (rookies light hulls).")}
-        if name == "character_sheet.gd":
+        if name == "ship_design.gd":
             ranges = self.archetype_view.get("ranges", {})
-            return {"genes": Special(pairs=[(gene, gene) for gene in sorted(ranges)], default=0.5,
+            return {"ship_scene": Special(choices=[(row.scene, "%s  %s" % (os.path.basename(row.scene)[:-5], row.scene.replace("res://", "")))
+                                                   for row in getattr(self, "model_rows", []) if row.kind == "ship"]),
+                    "genes": Special(pairs=[(gene, gene) for gene in sorted(ranges)], default=0.5,
                                      about=lambda key, value: "%s .. %s" % tuple(ranges[key][:2]) if key in ranges else "",
                                      total=lambda pairs: "Each instead of its base's value (the Archetypes tab shows both)."),
                     "shares": Special(pairs=[(share, share) for share in ("structure", "engine", "reactor", "capacitor", "hold")], default=0.2,
@@ -2649,7 +2680,7 @@ class DevApp(App):
     def _part_picked(self, event):
         row = self.parts_rows[int(event.row_key.value)]
         if self.parts_kind == "trade":
-            self.query_one(TabbedContent).active = "world"
+            self._activate_tab("world")
             self.load_sector(row["sector"], row["layout"], row["node"])
             return
         self.open_in_data(row["path"])
@@ -2732,7 +2763,10 @@ class DevApp(App):
         lines = []
         if what in ("shaders", "shader"):
             stale = view.get("stale_shaders", [])
-            lines.append("[b]Shaders[/b] (assets/art/shaders/). [red]Red[/red]: its shared blocks are older than shader_common.glsl; y syncs them.")
+            if stale:
+                lines.append("[b]Shaders[/b] (assets/art/shaders/) — [red]%s out of date with shader_common.glsl (press y to sync).[/red]" % plural(len(stale), "shader"))
+            else:
+                lines.append("[b]Shaders[/b] (assets/art/shaders/) — [green]all shared blocks are up to date with shader_common.glsl.[/green]")
             for shader in view["shaders"]:
                 if what == "shader" and shader["path"] != info.get("path"):
                     continue
@@ -2815,7 +2849,7 @@ class DevApp(App):
             label = sector if os.path.exists(file_path(path)) else "%s  [dim]no layout[/dim]" % sector
             tree.root.add(label, data={"sector": sector, "path": path, "node": "."}, expand=False, allow_expand=True)
         scened = {os.path.basename(os.path.dirname(scene)) for scene in sector_scenes()}
-        for location in sorted(glob.glob(os.path.join(tasks.ROOT, "database/registry/locations/*.tres"))):
+        for location in sorted(glob.glob(os.path.join(tasks.ROOT, "database/locations/*.tres"))):
             sector = os.path.basename(location)[:-len(".tres")]
             if sector not in scened:  # A sector in the graph with no scene yet: its Location file only
                 tree.root.add_leaf("%s  [dim]no scene: a Location only (enter: Data)[/dim]" % sector,
@@ -3543,6 +3577,26 @@ class DevApp(App):
     def _sector_economy(self):
         self.show_economy(self.world.get("sector"))
 
+    @on(Button.Pressed, "#sector-location")
+    def _sector_location(self):
+        self.action_open_world_location()
+
+    def action_open_world_location(self):
+        """Opens the open (or highlighted) sector's LocationTemplate (music, connections, position) in Data."""
+        tree = self.query_one("#world-tree", Tree)
+        data = (tree.cursor_node.data or {}) if tree.cursor_node is not None else {}
+        path = data.get("location")
+        if not path:
+            sector = data.get("sector") or (self.world.get("sector") if self.world else None)
+            if not sector:
+                self.notify("Open a sector first", severity="warning")
+                return
+            path = LOCATIONS_DIR + "%s.tres" % sector
+        if not os.path.exists(file_path(path)):
+            self.notify("No location file at %s" % path, severity="warning")
+            return
+        self.open_in_data(path)
+
     def action_parts_economy(self):
         """The economy of the highlighted trade route's sector (else the open one, else Elace)."""
         table = self.query_one("#parts", DataTable)
@@ -3569,7 +3623,7 @@ class DevApp(App):
     def _economy_done(self, view, picked):
         self.economy_ship = picked["ship"] or self.economy_ship
         if picked["node"]:
-            self.query_one(TabbedContent).active = "world"
+            self._activate_tab("world")
             self.load_sector(view["sector"], view["layout"], picked["node"])
 
     def action_review_changes(self):
@@ -3588,6 +3642,8 @@ class DevApp(App):
         with self.suspend():
             started = time.time()
             code = tasks.run(task, values)
+            if code == 0 and task.key == "refit_archetypes":
+                code = tasks.run(tasks.TASKS_BY_KEY["classify_presets"], {"check": "no"})
             if wait:
                 print("\n[%s] exit %d after %s. Enter: back to the menu" % (task.key, code, tasks.elapsed(time.time() - started)), end="", flush=True)
                 try:

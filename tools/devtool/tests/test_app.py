@@ -27,8 +27,8 @@ HAVEN_FIELDS = [{"name": "translation", "type": "Vector3", "hint_name": "", "hin
 
 
 def read_location(sector):
-    path = devapp.file_path("res://database/registry/locations/%s.tres" % sector)
-    return devapp.read_text("res://database/registry/locations/%s.tres" % sector) if os.path.exists(path) else None
+    path = devapp.file_path("res://database/locations/%s.tres" % sector)
+    return devapp.read_text("res://database/locations/%s.tres" % sector) if os.path.exists(path) else None
 
 
 TRADE_ROUTE = {"commodity": "commodity_ore", "name": "Ore", "mass": 50.0, "sector": "sector_elace", "from": "port", "from_name": "Port",
@@ -154,7 +154,7 @@ class FakeGit:
         self.committed = []
         self.paths = []  # What each commit took (None: everything)
         self.put_back_paths = []
-        self.files = [("changed", "database/factions/verdant.tres"), ("new", "database/registry/game_starts/start_test.tres"),
+        self.files = [("changed", "database/factions/verdant.tres"), ("new", "database/game_starts/start_test.tres"),
                       ("new", "shot.png")]
 
     def status(self):
@@ -229,8 +229,8 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await self._started(pilot, app)
             self.assertFalse(app.outside_checks, "A stand-in bridge runs no programs of its own")
             app.setup = ["Blender not found (blender). Install Blender 3.6"]
-            app.catalog = ["database/presets/CATALOG.md: its text"]
-            app._show_problems([("parts", "res://database/presets/parts/preset_laser_light.tres",
+            app.catalog = ["tools/data/CATALOG.md: its text"]
+            app._show_problems([("parts", "res://database/compiled/parts/preset_laser_light.tres",
                                  "damage not what its law_genes give: change law_genes, not the stats, then run apply_laws (Tools)")], [])
             summary = str(app.query_one("#summary").content)
             self.assertIn("a runs apply_laws", summary)
@@ -528,14 +528,14 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
     async def _sector_without_a_layout(self, fake, app, cob):
         async with app.run_test(size=(160, 60)) as pilot:
             await self._started(pilot, app)
-            app.query_one("TabbedContent").active = "world"
+            app._activate_tab("world")
             await self._started(pilot, app)
             tree = app.query_one("#world-tree")
             sectors = [child.data["sector"] for child in tree.root.children if "sector" in child.data]
             self.assertTrue({"sector_cob", "sector_elace", "sector_lywin"} <= set(sectors), sectors)
             self.assertEqual(app.world["sector"], "sector_elace", "A sector with a layout opens first")
             locations = [child.data["location"] for child in tree.root.children if "location" in child.data]
-            self.assertIn("res://database/registry/locations/sector_vidr.tres", locations, "A Location with no scene is listed too")
+            self.assertIn("res://database/locations/sector_vidr.tres", locations, "A Location with no scene is listed too")
             self.assertNotIn("sector_vidr", sectors)
             app.load_sector("sector_cob", cob, ".")
             await self._started(pilot, app)
@@ -562,7 +562,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await pilot.press("enter")
             await self._started(pilot, app)
             self.assertEqual((fake.writes[-1]["command"], fake.writes[-1]["sector"]), ("sector_new", "sector_vidr"))
-            self.assertIn(("res://database/registry/locations/sector_vidr.tres", read_location("sector_vidr")), app.saved_text[0],
+            self.assertIn(("res://database/locations/sector_vidr.tres", read_location("sector_vidr")), app.saved_text[0],
                           "ctrl+u puts its location back as it was")
             app.load_sector("sector_elace", LAYOUT, ".")
             await self._started(pilot, app)
@@ -672,7 +672,8 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             table.move_cursor(row=[row.name for row in app.model_rows].index("fighter_light"))
             app.action_model("form")
             await pilot.pause()
-            self.assertEqual(app.query_one("TabbedContent").active, "constants")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "data-constants-tab")
+            self.assertEqual(app.query_one("#data-constants-tabs", devapp.TabbedContent).active, "constants")
             self.assertEqual(app.constant_picked, "HULL_FORMS")
             text = app.query_one("#const-text", devapp.TextArea)
             self.assertIn('"fighter":', text.document.get_line(text.cursor_location[0]))
@@ -683,7 +684,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app.changes_source = git
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("0")
+            await pilot.press("8")
             await pilot.pause()
             await pilot.press("g")
             await pilot.pause()
@@ -707,7 +708,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app.changes_source = git
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("0")
+            await pilot.press("8")
             await pilot.pause()
             await pilot.press("g")
             await pilot.pause()
@@ -833,7 +834,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             for index in range(len(devapp.TABS)):
                 await pilot.press(devapp.TAB_KEYS[index])
                 await pilot.pause()
-                self.assertEqual(app.query_one("TabbedContent").active, devapp.TABS[index])
+                self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, devapp.TABS[index])
                 keys = {binding.key for _, binding, enabled, _ in app.active_bindings.values() if binding.show}
                 self.assertIn("question_mark", keys, devapp.TABS[index])
             await pilot.press("1")
@@ -854,19 +855,20 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             app._show_problems([("sectors", LAYOUT, "Broken haven")], [])
             app.action_open_problem()
             await self._started(pilot, app)
-            self.assertEqual(app.query_one("TabbedContent").active, "world")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "world")
             self.assertEqual(app.world["sector"], "sector_elace")
             app._show_problems([("factions", FILE, "Broken")], [])
             app.action_open_problem()
             await self._started(pilot, app)
-            self.assertEqual(app.query_one("TabbedContent").active, "data")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "data-constants-tab")
+            self.assertEqual(app.query_one("#data-constants-tabs", devapp.TabbedContent).active, "data")
             self.assertEqual(app.open_file, FILE)
 
     async def test_parts_switch_kinds_and_open_in_data(self):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("6")
+            app._activate_tab("parts-tab")
             await pilot.pause()
             table = app.query_one("#parts", DataTable)
             self.assertEqual(table.row_count, 2, "Every part")
@@ -876,13 +878,14 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.parts_rows[0]["id"], "start_default")
             await pilot.press("enter")
             await self._started(pilot, app)
-            self.assertEqual(app.query_one("TabbedContent").active, "data")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "data-constants-tab")
+            self.assertEqual(app.query_one("#data-constants-tabs", devapp.TabbedContent).active, "data")
 
     async def test_trade_routes_rank_by_margin_and_open_the_seller(self):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
         async with app.run_test(size=(200, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("6")
+            app._activate_tab("parts-tab")
             await pilot.pause()
             await pilot.press("t")
             await pilot.pause()
@@ -897,14 +900,14 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await pilot.press("enter")
             await pilot.pause()
             self.assertEqual(loaded[0], ("sector_elace", "res://l.tscn", "Havens/Port"))
-            self.assertEqual(app.query_one("TabbedContent").active, "world")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "world")
 
     async def test_a_sector_s_economy_opens_from_a_route_and_opens_a_haven(self):
         fake = FakeBridge()
         app = devapp.DevApp(bridge_factory=lambda: fake)
         async with app.run_test(size=(200, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("6")
+            app._activate_tab("parts-tab")
             await pilot.pause()
             await pilot.press("t")
             await pilot.pause()
@@ -939,7 +942,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             self.assertNotIsInstance(app.screen, devapp.EconomyScreen)
             self.assertIn(("sector_x", "res://l.tscn", "Havens/Mill"), loaded, "The haven picked, in its sector")
-            self.assertEqual(app.query_one("TabbedContent").active, "world")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "world")
             self.assertEqual(app.economy_ship, "shuttle", "The ship picked is kept for next time")
 
     async def test_problems_come_first_and_the_world_tab_opens_its_sector_s_economy(self):
@@ -950,7 +953,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         try:
             async with app.run_test(size=(200, 50)) as pilot:
                 await self._started(pilot, app)
-                await pilot.press("5")
+                await pilot.press("2")
                 await self._started(pilot, app)
                 sector = app.world["sector"]
                 await pilot.click("#sector-economy")
@@ -1004,7 +1007,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             async with app.run_test(size=(180, 50)) as pilot:
                 await self._started(pilot, app)
                 self.assertNotIn("running", str(app.query_one("#tools-status").content), "Evolution shows with the maintainer tasks")
-                await pilot.press("0")
+                await pilot.press("8")
                 await pilot.press("x")
                 self.assertFalse(os.path.exists(os.path.join(user_dir, "evolution", "stop")), "x is not there yet")
                 await pilot.press("m")
@@ -1016,7 +1019,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(os.path.exists(os.path.join(user_dir, "evolution", "stop")))
 
     async def _form_with(self, pilot, app, fields, values, script):
-        await pilot.press("8")
+        await pilot.press("6")
         form = app.query_one("#data-form", devapp.Form)
         form.show("test", fields, values, script)
         await self._started(pilot, app)
@@ -1045,7 +1048,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await self._started(pilot, app)
             ran = []
             app.run_task = lambda task, values, wait=True: ran.append((task.key, values["start"]))
-            await pilot.press("6")
+            app._activate_tab("parts-tab")
             await pilot.pause()
             await pilot.press("p")
             self.assertEqual(ran, [], "Only on a game start")
@@ -1104,9 +1107,10 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
         async with app.run_test(size=(160, 60)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("9")
+            app._activate_tab("constants")
             await pilot.pause()
-            self.assertEqual(app.query_one("TabbedContent").active, "constants")
+            self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "data-constants-tab")
+            self.assertEqual(app.query_one("#data-constants-tabs", devapp.TabbedContent).active, "constants")
             await pilot.press("ctrl+f")
             await pilot.press("q", "3")
             self.assertEqual(app.query_one("#const-filter", Input).value, "q3")
@@ -1122,9 +1126,9 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                 app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
                 async with app.run_test(size=(160, 50)) as pilot:
                     await self._started(pilot, app)
-                    await pilot.press("minus")
+                    await pilot.press("7")
                     await pilot.pause()
-                    self.assertEqual(app.query_one("TabbedContent").active, "strings-tab")
+                    self.assertEqual(app.query_one("#main-tabs", devapp.TabbedContent).active, "strings-tab")
                     table = app.query_one("#strings", DataTable)
                     self.assertEqual(table.row_count, 2)
                     self.assertIn("no uk", str(table.get_row_at(1)[-1]), "An empty translation is a problem")

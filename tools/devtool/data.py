@@ -11,7 +11,7 @@ import struct
 from . import tasks
 from .tasks import ROOT
 
-DEFINITIONS = "res://database/definitions/"
+DEFINITIONS = "res://schema/"
 
 
 class Kind:
@@ -45,25 +45,20 @@ class Kind:
         return self.folder() + "/" + name + ".tres"
 
 
-ARCHETYPES = "database/presets/archetypes/"
 KINDS = [
     Kind("factions", "Factions", "database/factions/*.tres", DEFINITIONS + "faction_template.gd",
          "Who flies where, their paints, enemies, pilots and archetypes."),
-    Kind("characters", "Characters", "database/characters/character_*.tres", None,
-         "Each archetype's character: its name and words, and how it is made: an evolved base genome (pick_archetypes sets it)"
-         " with hand tweaks to pilot genes, hull shares and parts. Then build the archetypes (Overview f)."),
-    Kind("archetype_ships", "Archetype ships", ARCHETYPES + "preset_ship_archetype_*.tres", None,
-         "The twenty designs' hulls, built from their characters (refit_archetypes): set only the model (ship_scene) here."),
-    Kind("parts", "Parts", "database/presets/parts/*.tres", None,
-         "The part catalogue: three of every kind (light, medium, heavy) and the harpoon; the only parts there are."
-         " Tune a part's law genes, then tools/dev.py apply_laws."),
-    Kind("ships", "Stock ships", "database/registry/assets/ships/*.tres", DEFINITIONS + "asset_ship_template.gd",
-         "Hand-made hulls (law genes: tools/dev.py apply_laws)."),
-    Kind("commodities", "Commodities", "database/registry/assets/commodities/*.tres", DEFINITIONS + "asset_commodity_template.gd"),
-    Kind("game_starts", "Game starts", "database/registry/game_starts/*.tres", DEFINITIONS + "game_start_template.gd"),
-    Kind("locations", "Locations", "database/registry/locations/*.tres", DEFINITIONS + "location_template.gd",
+    Kind("ship_designs", "Ship designs", "tools/data/ship_designs/design_*.tres", None,
+         "Each archetype's ship & pilot design: name, 3D model, evolved base, and hand tweaks."
+         " After editing, press f on Overview (refit_archetypes) to recompile into database/compiled/archetypes/."),
+    Kind("part_designs", "Part designs", "tools/data/part_designs/design_*.tres", None,
+         "Each catalogue part's law genes and overrides."
+         " After editing, press a on Overview (apply_laws) to recompile into database/compiled/parts/."),
+    Kind("commodities", "Commodities", "database/commodities/*.tres", DEFINITIONS + "asset_commodity_template.gd"),
+    Kind("game_starts", "Game starts", "database/game_starts/*.tres", DEFINITIONS + "game_start_template.gd"),
+    Kind("locations", "Locations", "database/locations/*.tres", DEFINITIONS + "location_template.gd",
          "The sector graph."),
-    Kind("agents", "Agents", "database/registry/agents/*.tres", DEFINITIONS + "agent_template.gd",
+    Kind("agents", "Agents", "database/agents/*.tres", DEFINITIONS + "agent_template.gd",
          "The player's and NPCs' base templates."),
     Kind("materials", "Material library", "assets/art/materials_generic/mat_*.tres", None,
          "Models take these by name (a model's material mat_x becomes mat_x.tres). New: a copy of the one picked;"
@@ -96,7 +91,10 @@ NOT_IN_GAME = {
 }
 NOT_IN_GAME_TITLE = "Not in the game yet"
 # Scripts whose data only the tools read, by design (no "not in the game yet" notices): script -> who reads it.
-TOOLS_ONLY = {"character_sheet.gd": "tools/refit_archetypes.gd builds the archetypes from it; the game flies those"}
+TOOLS_ONLY = {
+    "ship_design.gd": "tools/refit_archetypes.gd compiles database/compiled/archetypes/ from it; the game flies those",
+    "part_design.gd": "tools/apply_laws.gd compiles database/compiled/parts/ from it; the game fits those",
+}
 
 
 def not_in_game(script, field):

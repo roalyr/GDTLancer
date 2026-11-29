@@ -24,19 +24,19 @@ func after_each():
 func test_applies_game_start_template():
 	var game_start = GameStartTemplate.new()
 	game_start.template_id = TEST_START_ID
-	game_start.player_ship_template = "ship_hostile_default"
+	game_start.player_ship_template = "ship_default"
 	game_start.player_starting_location = "sector_cob"
 	TemplateDatabase.game_starts[TEST_START_ID] = game_start
 
 	generator_instance.generate_new_world(TEST_START_ID)
 
-	assert_eq(GameState.player_ship_template_id, "ship_hostile_default")
+	assert_eq(GameState.player_ship_template_id, "ship_default")
 	assert_eq(GameState.player_docked_at, "sector_cob")
 	assert_eq_deep(GameState.player_storage, {})
 
 
 func test_the_default_start_comes_with_a_starter_pack_of_real_parts():
-	var game_start = load("res://database/registry/game_starts/start_default.tres")
+	var game_start = load("res://database/game_starts/start_default.tres")
 	TemplateDatabase.game_starts[TEST_START_ID] = game_start
 	generator_instance.generate_new_world(TEST_START_ID)
 	assert_false(GameState.player_storage.empty(), "Spare parts at home")

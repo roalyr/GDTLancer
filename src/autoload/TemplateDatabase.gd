@@ -1,4 +1,4 @@
-# TemplateDatabase: data templates indexed from database/registry/, keyed by template_id.
+# TemplateDatabase: data templates indexed from database/, keyed by template_id.
 
 extends Node
 
@@ -11,7 +11,7 @@ var locations: Dictionary = {}
 var utility_tools: Dictionary = {}  # Weapons and other utility tools
 var game_starts: Dictionary = {}
 var evolved: Dictionary = {}  # Ships and parts built from genes at runtime (Evolution); not sold at stations
-var presets: Dictionary = {}  # database/presets/: the archetypes' ships and the part catalogue (ships, tools, modules)
+var presets: Dictionary = {}  # database/compiled/archetypes/ and database/compiled/parts/: the archetypes' ships and the part catalogue (ships, tools, modules)
 var preset_agents: Dictionary = {}  # Preset ship id -> its AgentTemplate (behaviour, classification); nothing spawns from these yet
 var factions: Dictionary setget _set_factions, _get_factions  # Faction id -> FactionTemplate.to_spec(), from Constants.FACTIONS_DIR (loaded on first use)
 var _factions: Dictionary = {}

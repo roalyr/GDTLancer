@@ -17,11 +17,10 @@ const SectorEconomy = preload("res://src/core/validation/sector_economy.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 const SOUND_BANK_PATH = "res://database/sounds/sound_bank.tres"
 const SECTIONS = ["factions", "locations", "sectors", "parts", "archetypes", "starts", "models", "materials", "sounds", "theme"]
-const STARTS_DIR = "res://database/registry/game_starts/"
-const LOCATIONS_DIR = "res://database/registry/locations/"
-const COMMODITIES_DIR = "res://database/registry/assets/commodities/"
+const STARTS_DIR = Constants.GAME_STARTS_DIR
+const LOCATIONS_DIR = Constants.LOCATIONS_DIR
+const COMMODITIES_DIR = Constants.COMMODITIES_DIR
 const PART_DIRS = [Constants.PARTS_DIR]  # The part catalogue (PartCatalog): the only parts there are
-const SHIPS_DIR = "res://database/registry/assets/ships/"
 const ANY_COMMODITY = "*"
 const MATERIALS_DIR = "res://assets/art/materials_generic/"
 const MATERIAL_SHADERS = ["res://assets/art/shaders/solid.gdshader", "res://assets/art/shaders/solid_fading.gdshader", "res://assets/art/shaders/glow.gdshader"]
@@ -74,9 +73,9 @@ static func section_for(path: String) -> String:
 		return "locations"
 	if path.begins_with(Constants.SECTORS_SCENES_DIR):
 		return "sectors"
-	if path.begins_with(Constants.PARTS_DIR):
+	if path.begins_with(Constants.PARTS_DIR) or path.begins_with(Constants.PART_DESIGNS_DIR):
 		return "parts"
-	if path.begins_with(Constants.ARCHETYPES_DIR) or path.begins_with(Constants.CHARACTERS_DIR):
+	if path.begins_with(Constants.ARCHETYPES_DIR) or path.begins_with(Constants.SHIP_DESIGNS_DIR):
 		return "archetypes"
 	if path == SOUND_BANK_PATH:
 		return "sounds"
@@ -306,7 +305,7 @@ static func sectors() -> Array:
 
 static func archetype_names() -> Array:
 	var out: Array = []
-	for path in _files_in(Constants.ARCHETYPES_DIR, ".tres"):
+	for path in _files_in(Constants.ARCHETYPE_AGENTS_DIR, ".tres"):
 		var name: String = path.get_file()
 		if name.begins_with("agent_archetype_"):
 			out.append(name.trim_prefix("agent_archetype_").trim_suffix(".tres"))
@@ -345,26 +344,57 @@ static func parts(dir_path: String = Constants.PARTS_DIR) -> Array:
 	for template_id in expected:
 		out.append(_problem(dir_path.plus_file(template_id + ".tres"), "Missing: every kind comes light, medium and heavy"))
 	if dir_path == Constants.PARTS_DIR:
-		for path in _files_in(Constants.ARCHETYPES_DIR, ".tres"):
-			var name: String = path.get_file()
-			if not (name.begins_with("agent_archetype_") or name.begins_with("preset_ship_archetype_")):
+		var expected_designs := {}
+		for template_id in PartCatalog.ids():
+			expected_designs[part_design_path(template_id)] = template_id
+		for design_path in _files_in(Constants.PART_DESIGNS_DIR, ".tres"):
+			if not expected_designs.has(design_path):
+				out.append(_problem(design_path, "Not a catalogue part design"))
+				continue
+			var design_id: String = expected_designs[design_path]
+			expected_designs.erase(design_path)
+			var design = _fresh(design_path)
+			var compiled_path: String = dir_path.plus_file(design_id + ".tres")
+			if design is PartDesign and _exists(compiled_path):
+				var compiled = _fresh(compiled_path)
+				var built = design.compile()
+				if not _parts_match(compiled, built):
+					out.append(_problem(design_path, "Compiled part differs from its PartDesign (%s): run apply_laws (Overview a)" % design_id))
+		for missing_design in expected_designs:
+			out.append(_problem(missing_design, "Missing PartDesign for %s" % expected_designs[missing_design]))
+		for path in _files_in(Constants.ARCHETYPE_AGENTS_DIR, ".tres"):
+			if not path.get_file().begins_with("agent_archetype_"):
+				out.append(_problem(path, "Not an archetype: archetypes fit the catalogue's parts, kept in %s" % Constants.PARTS_DIR))
+		for path in _files_in(Constants.ARCHETYPE_SHIPS_DIR, ".tres"):
+			if not path.get_file().begins_with("preset_ship_archetype_"):
 				out.append(_problem(path, "Not an archetype: archetypes fit the catalogue's parts, kept in %s" % Constants.PARTS_DIR))
 	return out
 
 
+static func _parts_match(a: Resource, b: Resource) -> bool:
+	if a == null or b == null or a.get_script() != b.get_script():
+		return false
+	for prop in b.get_property_list():
+		if (prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
+			if not ShipLaws.same_value(a.get(prop.name), b.get(prop.name)):
+				return false
+	return true
+
+
 static func archetypes() -> Array:
-	var out: Array = characters()
+	var out: Array = ship_designs()
 	for archetype in archetype_names():
 		var path: String = _archetype_agent_path(archetype)
 		var agent = _fresh(path)
 		if agent.genome.empty():
 			out.append(_problem(path, "No genome"))
-		var character_path: String = character_path(archetype)
-		if not _exists(character_path):
-			out.append(_problem(path, "No character (%s): what the archetype is built from" % character_path))
-		elif not ShipLaws.same_value(agent.genome, _fresh(character_path).built_genome()):
-			out.append(_problem(path, "Its genome is not its character's (the base with its tweaks): run refit_archetypes (Overview f)"))
-		var ship_path: String = Constants.ARCHETYPES_DIR.plus_file(agent.ship_template_id + ".tres")
+		var design_path: String = ship_design_path(archetype)
+		var design = _fresh(design_path) if _exists(design_path) else null
+		if design == null:
+			out.append(_problem(path, "No ship design (%s): what the archetype is built from" % design_path))
+		elif not ShipLaws.same_value(agent.genome, design.built_genome()):
+			out.append(_problem(path, "Its genome is not its ship design's (the base with its tweaks): run refit_archetypes (Overview f)"))
+		var ship_path: String = Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres")
 		if not _exists(ship_path):
 			out.append(_problem(path, "Its ship %s does not exist" % ship_path))
 		else:
@@ -372,6 +402,8 @@ static func archetypes() -> Array:
 			if ship.ship_scene == null:
 				out.append(_problem(ship_path, "No hull scene (ship_scene)"))
 			else:
+				if design != null and design.ship_scene != null and ship.ship_scene != design.ship_scene:
+					out.append(_problem(design_path, "Its model (ship_scene) differs from its ship design: run refit_archetypes (Overview f)"))
 				for problem in ModelCheck.hardpoint_problems(ship.ship_scene.resource_path, ship):
 					out.append(_problem(ship_path, problem))
 			for part in ship.equipped_tools + ship.equipped_modules:
@@ -380,7 +412,7 @@ static func archetypes() -> Array:
 			out += archetype_stale(ship, agent, ship_path)
 			var ship_name: String = archetype_ship_name(archetype)
 			if ship.ship_model_name != ship_name:
-				out.append(_problem(ship_path, "Its name is '%s', not its character's '%s': run refit_archetypes (Overview f)" % [ship.ship_model_name, ship_name]))
+				out.append(_problem(ship_path, "Its name is '%s', not its ship design's '%s': run refit_archetypes (Overview f)" % [ship.ship_model_name, ship_name]))
 			elif not Strings.has(Strings.name_key(ship_name)):
 				out.append(_problem(ship_path, "Its name '%s' has no string %s (Strings tab): the players' other language has no name for it" % [ship_name, Strings.name_key(ship_name)]))
 		for group in ["tools", "modules"]:
@@ -394,10 +426,10 @@ static func archetypes() -> Array:
 	return out
 
 
-# The name an archetype's hull goes by in the game: its character's (display_name), or while it has none
+# The name an archetype's hull goes by in the game: its ship design's (display_name), or while it has none
 # its family, mark and weight ("Trader Mk I-medium"). refit_archetypes writes it.
 static func archetype_ship_name(archetype: String) -> String:
-	var path: String = character_path(archetype)
+	var path: String = ship_design_path(archetype)
 	if _exists(path):
 		var sheet = _fresh(path)
 		if sheet.display_name != "":
@@ -430,7 +462,7 @@ static func archetype_stale(ship: Resource, agent: Resource, ship_path: String) 
 # {"ships": {scene path: [users]}, "stations": {scene path: [users]}}: what flies or places each model.
 static func models_in_use() -> Dictionary:
 	var ships := {}
-	for path in _files_in(Constants.ARCHETYPES_DIR, ".tres") + _files_in("res://database/registry/assets/ships", ".tres"):
+	for path in _files_in(Constants.ARCHETYPE_SHIPS_DIR, ".tres"):
 		if path.get_file().begins_with("agent_"):
 			continue
 		var ship = _fresh(path)
@@ -631,7 +663,7 @@ static func starts(dir_path: String = STARTS_DIR) -> Array:
 	for path in _files_in(dir_path, ".tres"):
 		var start = _fresh(path)
 		var ship: String = start.player_ship_template
-		if not (_exists(SHIPS_DIR.plus_file(ship + ".tres")) or _exists(Constants.ARCHETYPES_DIR.plus_file(ship + ".tres"))):
+		if not _exists(Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship + ".tres")):
 			out.append(_problem(path, "Its ship '%s' is not a ship template" % ship))
 		if not havens.has(start.player_starting_location):
 			out.append(_problem(path, "It starts at '%s', which is not a haven" % start.player_starting_location))
@@ -795,29 +827,35 @@ static func _fresh(path: String) -> Resource:
 
 
 static func _archetype_agent_path(name: String) -> String:
-	return Constants.ARCHETYPES_DIR.plus_file("agent_archetype_%s.tres" % name)
+	return Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name)
 
 
-static func character_path(archetype: String) -> String:
-	return Constants.CHARACTERS_DIR.plus_file("character_%s.tres" % archetype)
+static func ship_design_path(archetype: String) -> String:
+	return Constants.SHIP_DESIGNS_DIR.plus_file("design_%s.tres" % archetype)
 
 
-# The characters (CharacterSheet): one per archetype, named, with a base genome, and tweaks the
-# genome can take (genes in range, hull shares the laws know, catalogue parts, removed ones there).
-static func characters(dir_path: String = Constants.CHARACTERS_DIR) -> Array:
+static func part_design_path(part_id: String) -> String:
+	return Constants.PART_DESIGNS_DIR.plus_file("design_%s.tres" % part_id.trim_prefix("preset_"))
+
+
+# The ship designs (ShipDesign): one per archetype, named, with a model, base genome, and tweaks
+# the genome can take (genes in range, hull shares the laws know, catalogue parts, removed ones there).
+static func ship_designs(dir_path: String = Constants.SHIP_DESIGNS_DIR) -> Array:
 	var out: Array = []
 	var archetypes: Array = archetype_names()
 	for path in _files_in(dir_path, ".tres"):
 		var sheet = _fresh(path)
-		if not sheet is CharacterSheet:
-			out.append(_problem(path, "Not a CharacterSheet"))
+		if not sheet is ShipDesign:
+			out.append(_problem(path, "Not a ShipDesign"))
 			continue
-		if path.get_file() != sheet.template_id + ".tres" or not sheet.template_id.begins_with("character_"):
-			out.append(_problem(path, "Its template_id must be its file name, character_<archetype>"))
-		elif dir_path == Constants.CHARACTERS_DIR and not sheet.archetype() in archetypes:
+		if path.get_file() != sheet.template_id + ".tres" or not sheet.template_id.begins_with("design_"):
+			out.append(_problem(path, "Its template_id must be its file name, design_<archetype>"))
+		elif dir_path == Constants.SHIP_DESIGNS_DIR and not sheet.archetype() in archetypes:
 			out.append(_problem(path, "No archetype %s" % sheet.archetype()))
 		if sheet.display_name == "":
 			out.append(_problem(path, "No name"))
+		if sheet.ship_scene == null:
+			out.append(_problem(path, "No hull scene (ship_scene)"))
 		if sheet.base_genome.empty() or not sheet.base_genome.has("ship"):
 			out.append(_problem(path, "No base genome: pick_archetypes sets it from evolution's drafts"))
 		for gene in sheet.genes:

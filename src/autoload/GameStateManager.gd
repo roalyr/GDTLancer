@@ -81,7 +81,7 @@ func game_start_id() -> String:
 func game_start(id: String) -> Resource:
 	if TemplateDatabase.game_starts.has(id):
 		return TemplateDatabase.game_starts[id]
-	var path: String = "res://database/registry/game_starts/%s.tres" % id
+	var path: String = Constants.GAME_STARTS_DIR.plus_file("%s.tres" % id)
 	return load(path) if ResourceLoader.exists(path) else null
 
 

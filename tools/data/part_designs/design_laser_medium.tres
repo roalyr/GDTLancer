@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_laser_medium"
+kind = "laser"
+variant_type = 2
+law_genes = {
+"energy": 6.5,
+"mass": 450.0
+}
+overrides = {
+}
