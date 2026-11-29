@@ -302,7 +302,8 @@ const CAMERA_STEP = 1.0 / 60.0  # s: a long frame's camera motion is worked out 
 const CAMERA_MAX_STEPS = 8  # Most such steps a frame
 
 # Slowing down on lag (Settings "slow_down_on_lag", FrameGovernor).
-const LAG_MAX_STEPS = 2.0  # Physics steps a frame at most: past that the game slows down
+const LAG_REFERENCE_FPS = 60.0  # Target FPS when frame_cap is 0 (uncapped)
+const LAG_TARGET_SHARE = 0.85  # Slowdown starts below this share of target FPS (~51 at 60, ~25.5 at 30)
 const LAG_MIN_SPEED = 0.25  # Game speed it never goes below
 const LAG_AVERAGE_FRAMES = 10.0  # Frames the frame time is averaged over
 const LAG_RECOVERY = 0.03  # Share of the way back toward full speed each frame (falls at once)
