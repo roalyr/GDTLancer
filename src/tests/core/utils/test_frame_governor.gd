@@ -52,3 +52,27 @@ func test_turned_off_it_puts_the_engine_back_and_otherwise_leaves_it_alone():
 	governor._process(0.0)
 	assert_eq(Engine.time_scale, 8.0, "Off: not its business")
 	assert_eq(Engine.iterations_per_second, 480)
+
+
+func test_recovers_back_to_full_speed_at_30_and_60_fps_without_exceeding_one():
+	Settings.set_option("slow_down_on_lag", true)
+	for fps in [60.0, 30.0]:
+		var governor = FrameGovernor.new()
+		add_child_autofree(governor)
+		for _i in range(20):
+			governor.step(0.2)
+		assert_lt(governor.speed, 0.6, "Lagging slows down at %d FPS path" % int(fps))
+		for _i in range(int(fps * 4)):
+			governor.step(1.0 / fps)
+			assert_true(Engine.time_scale <= 1.0, "Never exceeds 1.0x at %d FPS" % int(fps))
+		assert_eq(governor.speed, 1.0, "Recovers back to full speed at %d FPS" % int(fps))
+		assert_eq(Engine.time_scale, 1.0)
+		assert_eq(Engine.iterations_per_second, Interp.physics_rate())
+
+	var stalled = FrameGovernor.new()
+	add_child_autofree(stalled)
+	stalled._set_speed(0.5)
+	for _i in range(120):
+		stalled.step(1.0 / 30.0)
+		assert_true(Engine.time_scale <= 1.0)
+	assert_eq(stalled.speed, 1.0, "Recovers from 0.5x where quantized lerp used to stall")
