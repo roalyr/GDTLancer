@@ -182,10 +182,24 @@ static func describe_part(part_id: String) -> String:
 static func part_detail(part_id: String) -> String:
 	var part = TemplateDatabase.get_template(part_id)
 	if part is UtilityToolTemplate:
-		var note: String = "" if part.tool_type in ["laser", "harpoon", "missile", "cannon"] else "  " + Strings.t("part.no_use_yet")
-		return Strings.t("part.tool_detail", [Strings.t("size." + str(part.mount_size)), part.optimal_range, part.mass / 1000.0]) + note
+		var size: String = Strings.t("size." + str(part.mount_size))
+		var mass_t: float = part.mass / 1000.0
+		var dps: float = part.damage / max(part.cycle_time, 0.001)
+		match part.tool_type:
+			"laser":
+				return Strings.t("part.tool_laser", [size, dps, part.optimal_range, part.get_max_range(), part.power_per_cycle / max(part.cycle_time, 0.001), mass_t])
+			"cannon":
+				return Strings.t("part.tool_cannon", [size, dps, part.optimal_range, part.get_max_range(), part.ammo, mass_t])
+			"missile":
+				return Strings.t("part.tool_missile", [size, part.damage, part.ammo, part.get_max_range(), mass_t])
+			"harpoon":
+				return Strings.t("part.tool_harpoon", [size, part.get_max_range(), mass_t])
+			_:
+				return Strings.t("part.tool_detail", [size, part.optimal_range, mass_t]) + "  " + Strings.t("part.no_use_yet")
 	if part is ModuleTemplate:
 		var effects: Array = []
+		if not part.lance.empty():
+			effects.append(Strings.t("part.stat.lance", [int(part.lance.get("count", 0)), int(round(float(part.lance.get("damage", 0.0))))]))
 		for stat in part.stat_modifiers:
 			if stat == "damper_mass":  # Its share depends on the hull: the reference hull's
 				effects.append(Strings.t("part.stat.damper", [

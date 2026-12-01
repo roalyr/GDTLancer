@@ -187,6 +187,7 @@ func _update_navigation(delta: float):
 		_tools = agent_body.get_node_or_null("ToolController")
 	var cannon_ok: bool = cmd_type != CommandType.CHARGE and _tools != null and _tools.has_method("cannon_facing")
 	movement_system.facing = _tools.cannon_facing() if cannon_ok else Vector3.ZERO
+	movement_system.align_to_velocity = movement_system.facing == Vector3.ZERO and not (cmd_type in [CommandType.CHARGE, CommandType.ALIGN_TO, CommandType.WATCH, CommandType.STOPPING])
 
 	var handler = _command_handlers.get(cmd_type)
 	if handler == null:
@@ -234,7 +235,10 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 		var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
 		if wanted is Vector3:
 			if not _avoid_threats.empty():
-				movement_system.steer_velocity(steer_round(agent_body.global_transform.origin, wanted, _avoid_threats) - wanted)
+				var steered: Vector3 = steer_round(agent_body.global_transform.origin, wanted, _avoid_threats)
+				movement_system.steer_velocity(steered - wanted)
+				if steered.distance_squared_to(wanted) > 0.01 and steered.length_squared() > 0.01 and get_current_command_type() != CommandType.CHARGE and movement_system.has_method("redirect_rotation_to"):
+					movement_system.redirect_rotation_to(steered, delta)
 		elif _avoid_push != Vector3.ZERO:
 			movement_system.request_thrust_direction(_avoid_push, min(1.0, _avoid_push.length()) * Constants.NAV_AVOID_THRUST)  # A command's own thrust (a charge): pushed aside
 	if not _avoid_contacts.empty() and movement_system.has_method("cancel_thrust_toward"):

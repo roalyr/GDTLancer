@@ -113,3 +113,18 @@ func test_round_a_planet_at_its_keep_out_and_a_roll_fades():
 	for i in range(60 * 3):
 		yield(get_tree(), "physics_frame")
 	assert_lt(body.angular_velocity.length(), 0.01, "The roll faded")
+
+
+func test_drifting_ship_aligns_nose_towards_velocity():
+	Engine.iterations_per_second = 60
+	Engine.time_scale = 2.0
+	var body = _body()
+	yield(get_tree(), "idle_frame")
+	body.linear_velocity = Vector3(100, 0, 0)
+	body.command_idle()
+	for i in range(60 * 5):
+		yield(get_tree(), "physics_frame")
+	var vel_dir: Vector3 = body.linear_velocity.normalized()
+	var off_deg: float = rad2deg((-body.global_transform.basis.z).angle_to(vel_dir))
+	assert_lt(off_deg, 10.0, "Drifting ship aligns nose toward velocity")
+	assert_lt(body.angular_velocity.length(), 0.05, "Settles without oscillating")

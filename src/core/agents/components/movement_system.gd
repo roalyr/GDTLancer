@@ -4,6 +4,7 @@
 extends Node
 
 const Autolevel = preload("res://src/core/agents/components/autolevel.gd")
+const VelocityAlign = preload("res://src/core/agents/components/velocity_align.gd")
 
 # --- Movement Capabilities (Set by AgentBody during initialize) ---
 var linear_thrust: float = Constants.DEFAULT_LINEAR_THRUST
@@ -34,6 +35,7 @@ var last_thrust_vector := Vector3.ZERO  # Its direction too (world space, length
 # ask for it. ZERO: the nose is the commands' again.
 var facing := Vector3.ZERO
 var _heading := Vector3.ZERO
+var align_to_velocity: bool = true  # Set by NavigationSystem; false for aim/charge/align/watch/stop
 
 # Reference to the parent AgentBody RigidBody
 var agent_body: RigidBody = null
@@ -118,7 +120,7 @@ func integrate_forces(state: PhysicsDirectBodyState):
 	# Apply accumulated forces from navigation commands (scaled by throttle)
 	var engines: Vector3 = _accumulated_force * thrust_throttle
 	state.add_central_force(engines + _external_force)
-	state.add_torque(_accumulated_torque + _external_torque + _autolevel_torque())
+	state.add_torque(_accumulated_torque + _external_torque + _autolevel_torque() + _velocity_align_torque(state))
 	
 	last_thrust_fraction = clamp(_accumulated_force.length() * thrust_throttle / max(thrust(), 0.001), 0.0, 1.0)
 	last_thrust_vector = _accumulated_force.normalized() * last_thrust_fraction if last_thrust_fraction > 0.0 else Vector3.ZERO
@@ -135,6 +137,14 @@ func _autolevel_torque() -> Vector3:
 	if not (agent_body.has_method("is_player") and agent_body.is_player() and Settings.get_option("autolevel")):
 		return Vector3.ZERO
 	return Autolevel.torque(agent_body.global_transform.basis, agent_body.mass, angular_thrust)
+
+
+# Gentle nose-to-velocity weathervane torque, suppressed when a cannon aims, a command holds a
+# deliberate nose direction, or the ship is a wreck.
+func _velocity_align_torque(state: PhysicsDirectBodyState) -> Vector3:
+	if not align_to_velocity or facing != Vector3.ZERO or agent_body.get("is_wreck") == true:
+		return Vector3.ZERO
+	return VelocityAlign.torque(agent_body.global_transform.basis, state.linear_velocity, state.angular_velocity, state.inverse_inertia, angular_thrust)
 
 
 # Force from outside the ship's own engines (e.g. a tether), applied on the next physics step.
@@ -344,6 +354,14 @@ func request_rotation_to_pid(target_direction: Vector3, delta: float, gain: floa
 # The same, for callers without a step.
 func request_rotation_to(target_direction: Vector3):
 	request_rotation_to_pid(target_direction, 0.0)
+
+
+# Replaces this step's course rotation when obstacle avoidance bends the wanted velocity.
+func redirect_rotation_to(target_direction: Vector3, delta: float) -> void:
+	if _steer_heading(target_direction):
+		return
+	_accumulated_torque = Vector3.ZERO
+	_rotate_pid(target_direction, delta, 1.0)
 
 
 # A cannon has the nose: the requested direction becomes the course's heading. True if so.

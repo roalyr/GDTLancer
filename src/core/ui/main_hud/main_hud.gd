@@ -686,6 +686,7 @@ const TOOL_ROW_HEIGHT = 100.0  # px at UI scale 1.0
 var _flight_row_width: float = 0.0  # BottomCenterZone's width at UI scale 1.0, as in the scene
 var _flight_row_fit: float = 1.0  # Its scale (fit_flight_row)
 const TOOL_ACTIONS = {"laser": ["FIRE", "CEASE"], "missile": ["LAUNCH", "HOLD"], "cannon": ["FIRE", "CEASE"], "harpoon": ["LAUNCH", "RELEASE"]}
+const TOOL_WEAPON_TYPES = ["laser", "missile", "cannon"]
 
 
 func _update_tool_buttons() -> void:
@@ -722,6 +723,7 @@ func _update_tool_buttons() -> void:
 		if label.text != text:
 			label.text = text
 		_tool_bar(button).set_value(fill)
+		_tool_range_pip(button).visible = _weapon_in_range(player, tools, index, tool_template)
 		_apply_button_toggle_state(button, active)
 
 
@@ -761,6 +763,39 @@ func _tool_bar(button: Control) -> Control:
 		bar.low_share = 0.25
 		button.add_child(bar)
 	return bar
+
+
+# The range pip in a weapon tool button's top-right corner, made the first time.
+func _tool_range_pip(button: Control) -> ColorRect:
+	var pip = button.get_node_or_null("RangePip")
+	if pip == null:
+		pip = ColorRect.new()
+		pip.name = "RangePip"
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pip.color = Color(1, 1, 1, 0.9)
+		pip.anchor_left = 1.0
+		pip.anchor_right = 1.0
+		pip.anchor_top = 0.0
+		pip.anchor_bottom = 0.0
+		pip.margin_left = -18.0
+		pip.margin_top = 10.0
+		pip.margin_right = -10.0
+		pip.margin_bottom = 18.0
+		pip.visible = false
+		button.add_child(pip)
+	return pip
+
+
+# True when `tool_template` is a weapon and `_current_target` is a valid Spatial target within its max reach.
+func _weapon_in_range(player, tools, index: int, tool_template) -> bool:
+	if not (tool_template.tool_type in TOOL_WEAPON_TYPES):
+		return false
+	if not (is_instance_valid(player) and player is Spatial and is_instance_valid(_current_target) and _current_target is Spatial):
+		return false
+	if tools.has_method("can_target") and not tools.can_target(tool_template, _current_target):
+		return false
+	var reach: float = tools.reach_on(index, _current_target) if tools.has_method("reach_on") else tool_template.get_max_range()
+	return player.global_transform.origin.distance_to(_current_target.global_transform.origin) <= reach
 
 
 # The tool rows' shown buttons in order, each with its key's number in the corner where the flight

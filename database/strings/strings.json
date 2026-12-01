@@ -1293,15 +1293,15 @@
  },
  "name.cannon_mk_i_heavy": {
   "en": "Cannon Mk I-heavy",
-  "uk": "Гармата Мк I-важкий"
+  "uk": "Гармата Мк I-важка"
  },
  "name.cannon_mk_i_light": {
   "en": "Cannon Mk I-light",
-  "uk": "Гармата Мк I-легкий"
+  "uk": "Гармата Мк I-легка"
  },
  "name.cannon_mk_i_medium": {
   "en": "Cannon Mk I-medium",
-  "uk": "Гармата Мк I-середній"
+  "uk": "Гармата Мк I-середня"
  },
  "name.core_miner": {
   "en": "Core miner",
@@ -1329,15 +1329,15 @@
  },
  "name.decoy_launcher_mk_i_heavy": {
   "en": "Decoy Launcher Mk I-heavy",
-  "uk": "Пускова пасток Мк I-важкий"
+  "uk": "Пускова пасток Мк I-важка"
  },
  "name.decoy_launcher_mk_i_light": {
   "en": "Decoy Launcher Mk I-light",
-  "uk": "Пускова пасток Мк I-легкий"
+  "uk": "Пускова пасток Мк I-легка"
  },
  "name.decoy_launcher_mk_i_medium": {
   "en": "Decoy Launcher Mk I-medium",
-  "uk": "Пускова пасток Мк I-середній"
+  "uk": "Пускова пасток Мк I-середня"
  },
  "name.escort": {
   "en": "Escort",
@@ -1433,15 +1433,15 @@
  },
  "name.missile_rack_mk_i_heavy": {
   "en": "Missile Rack Mk I-heavy",
-  "uk": "Ракетна установка Мк I-важкий"
+  "uk": "Ракетна установка Мк I-важка"
  },
  "name.missile_rack_mk_i_light": {
   "en": "Missile Rack Mk I-light",
-  "uk": "Ракетна установка Мк I-легкий"
+  "uk": "Ракетна установка Мк I-легка"
  },
  "name.missile_rack_mk_i_medium": {
   "en": "Missile Rack Mk I-medium",
-  "uk": "Ракетна установка Мк I-середній"
+  "uk": "Ракетна установка Мк I-середня"
  },
  "name.ore": {
   "en": "Ore",
@@ -1457,15 +1457,15 @@
  },
  "name.plating_mk_i_heavy": {
   "en": "Plating Mk I-heavy",
-  "uk": "Броня Мк I-важкий"
+  "uk": "Броня Мк I-важка"
  },
  "name.plating_mk_i_light": {
   "en": "Plating Mk I-light",
-  "uk": "Броня Мк I-легкий"
+  "uk": "Броня Мк I-легка"
  },
  "name.plating_mk_i_medium": {
   "en": "Plating Mk I-medium",
-  "uk": "Броня Мк I-середній"
+  "uk": "Броня Мк I-середня"
  },
  "name.power_cell_mk_i_heavy": {
   "en": "Power Cell Mk I-heavy",
@@ -1876,7 +1876,7 @@
   "uk": "(поки без застосування)"
  },
  "part.stat.afterburner_thrust": {
-  "en": "%+d kN thrust lit",
+  "en": "%+d kN thrust when lit",
   "uk": "%+d кН тяги на форсажі"
  },
  "part.stat.angular_thrust": {
@@ -1888,23 +1888,27 @@
   "uk": "%+d вантажу"
  },
  "part.stat.damper": {
-  "en": "jams %d%% of enemy reach on a reference ship, -%.1f power/s",
-  "uk": "глушить %d%% дальності ворога на еталонному кораблі, -%.1f енергії/с"
+  "en": "jams ~%d%% enemy lock range, -%.1f power/s",
+  "uk": "глушить ~%d%% дальності наведення ворога, -%.1f енергії/с"
  },
  "part.stat.decoy_charges": {
-  "en": "%d decoys",
-  "uk": "%d пасток"
+  "en": "%d missile decoys",
+  "uk": "протиракетні пастки: %d"
  },
  "part.stat.hull": {
   "en": "%+d hull",
   "uk": "%+d корпусу"
+ },
+ "part.stat.lance": {
+  "en": "%d lances (%d dmg at 300 m/s, charge to launch)",
+  "uk": "списи: %d (%d шкоди на 300 м/с, запуск із розгону)"
  },
  "part.stat.linear_thrust": {
   "en": "%+d kN thrust",
   "uk": "%+d кН тяги"
  },
  "part.stat.missile_load": {
-  "en": "%d kg more missiles",
+  "en": "+%d kg missile ammo",
   "uk": "+%d кг ракет"
  },
  "part.stat.power_capacity": {
@@ -1920,16 +1924,32 @@
   "uk": "%+.1f сенсорів"
  },
  "part.stat.shell_load": {
-  "en": "%d kg more cannon rounds",
+  "en": "+%d kg cannon ammo",
   "uk": "+%d кг снарядів"
  },
  "part.stat.signature": {
   "en": "%+d m signature",
   "uk": "%+d м сигнатури"
  },
+ "part.tool_cannon": {
+  "en": "%s, %.1f dps, %d/%d m, %d rounds, %.1f t — fixed forward, ship aims",
+  "uk": "%s, %.1f шкоди/с, %d/%d м, %d сн., %.1f т — курсова, корабель наводиться сам"
+ },
  "part.tool_detail": {
   "en": "%s, %d m, %.1f t",
   "uk": "%s, %d м, %.1f т"
+ },
+ "part.tool_harpoon": {
+  "en": "%s, %d m, %.1f t — tethers and salvages wrecks",
+  "uk": "%s, %d м, %.1f т — притягує й розбирає уламки"
+ },
+ "part.tool_laser": {
+  "en": "%s, %.1f dps, %d/%d m, %.1f power/s, %.1f t — turret, intercepts missiles",
+  "uk": "%s, %.1f шкоди/с, %d/%d м, %.1f енергії/с, %.1f т — турель, збиває ракети"
+ },
+ "part.tool_missile": {
+  "en": "%s, %d dmg x%d, %d m, %.1f t — guided",
+  "uk": "%s, %d шкоди x%d, %d м, %.1f т — самонавідні"
  },
  "pilot.at_war": {
   "en": "At war with %s.",

@@ -57,3 +57,10 @@ func test_fill_lays_out_a_caption_over_each_value():
 	assert_eq(cell.get_node("Value").theme_type_variation, "StatHull")
 	ShipStats.fill(grid, ShipStats.entries(STATS, 5600.0, null, true))
 	assert_eq(grid.get_child_count(), 6, "Refilled: the old cells gone")
+
+
+func test_top_speed_includes_afterburner_thrust():
+	var stats: Dictionary = STATS.duplicate()
+	stats["afterburner_thrust"] = 240000.0
+	var items: Dictionary = _by_caption(ShipStats.entries(stats, 5600.0))
+	assert_eq(items["TOP SPEED"].value, "%d m/s" % int((480000.0 + 240000.0) / (5600.0 * Constants.LINEAR_DRAG)))

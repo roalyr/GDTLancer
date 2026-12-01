@@ -91,6 +91,12 @@ const SAVE_SLOT_COUNT = 5  # The player's own save slots (GameStateManager), bes
 const AUTOLEVEL_TIME = 6.0  # s: the player's autolevel (Settings) rolls the ship level at about this pace (MovementSystem)
 const AUTOLEVEL_TORQUE_SHARE = 0.05  # Of the ship's turning torque, at most: steering always wins
 const AUTOLEVEL_MIN_LEVEL_SQ = 0.01  # Nose within ~6 degrees of straight up or down: no level to roll to
+const VELOCITY_ALIGN_MIN_SPEED = 5.0  # m/s: slower than this, no nose-to-velocity torque
+const VELOCITY_ALIGN_FULL_SPEED = 25.0  # m/s: full nose-to-velocity torque from here up
+const VELOCITY_ALIGN_GAIN = 0.6  # 1/s: spin toward the velocity vector per radian off it
+const VELOCITY_ALIGN_MAX_RATE = 0.6  # rad/s: fastest the weathervane turns the nose
+const VELOCITY_ALIGN_RESPONSE = 0.4  # s: near-critically damped with VELOCITY_ALIGN_GAIN (4 * gain * response = 0.96)
+const VELOCITY_ALIGN_TORQUE_SHARE = 0.08  # Of the ship's turning torque, at most: steering always wins
 
 # Defaults when a ship template does not set its own.
 const DEFAULT_LINEAR_THRUST = 5e6  # N

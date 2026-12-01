@@ -302,3 +302,72 @@ func test_docking_view_shows_the_power_flow_too() -> void:
 	assert_string_contains(text, "POWER FLOW   REACTOR +10.0/s   TOOLS ON -")
 
 
+class FakeWeaponTools extends Node:
+	var items: Array = []
+
+	func get_tool_count() -> int:
+		return items.size()
+
+	func get_tool(index: int) -> Resource:
+		return items[index]
+
+	func is_active(_index: int) -> bool:
+		return false
+
+
+func test_weapon_tool_buttons_show_range_pip_when_target_in_max_range() -> void:
+	var hud = MainHUDScene.instance()
+	add_child_autofree(hud)
+	yield(get_tree(), "idle_frame")
+
+	var player := Spatial.new()
+	add_child_autofree(player)
+	var laser := UtilityToolTemplate.new()
+	laser.tool_type = "laser"
+	laser.tool_name = "Laser"
+	laser.optimal_range = 300.0
+	laser.falloff = 150.0  # Max range 600 m
+	var missile := UtilityToolTemplate.new()
+	missile.tool_type = "missile"
+	missile.tool_name = "Missile"
+	missile.optimal_range = 1400.0
+	missile.falloff = 300.0  # Max range 2000 m
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.tool_name = "Harpoon"
+	harpoon.optimal_range = 600.0
+	harpoon.falloff = 200.0  # Max range 1000 m, not a weapon
+	var tools := FakeWeaponTools.new()
+	tools.name = "ToolController"
+	tools.items = [laser, missile, harpoon]
+	player.add_child(tools)
+	GlobalRefs.player_agent_body = player
+
+	hud._current_target = null
+	hud._update_tool_buttons()
+	assert_false(hud.tool_buttons[0].get_node("RangePip").visible, "No target: laser pip hidden")
+	assert_false(hud.tool_buttons[1].get_node("RangePip").visible, "No target: missile pip hidden")
+	assert_false(hud.tool_buttons[2].get_node("RangePip").visible, "No target: harpoon pip hidden")
+
+	var target := Spatial.new()
+	add_child_autofree(target)
+	target.global_transform.origin = Vector3(0, 0, -1200)
+	hud._current_target = target
+	hud._update_tool_buttons()
+	assert_false(hud.tool_buttons[0].get_node("RangePip").visible, "1200 m > 600 m: laser pip hidden")
+	assert_true(hud.tool_buttons[1].get_node("RangePip").visible, "1200 m <= 2000 m: missile pip visible")
+	assert_false(hud.tool_buttons[2].get_node("RangePip").visible, "Harpoon is not a weapon: pip hidden")
+
+	target.global_transform.origin = Vector3(0, 0, -400)
+	hud._update_tool_buttons()
+	assert_true(hud.tool_buttons[0].get_node("RangePip").visible, "400 m <= 600 m: laser pip visible")
+	assert_true(hud.tool_buttons[1].get_node("RangePip").visible, "400 m <= 2000 m: missile pip visible")
+	assert_false(hud.tool_buttons[2].get_node("RangePip").visible, "Harpoon is not a weapon: pip still hidden")
+
+	hud._current_target = null
+	hud._update_tool_buttons()
+	assert_false(hud.tool_buttons[0].get_node("RangePip").visible, "Target cleared: laser pip hidden")
+	assert_false(hud.tool_buttons[1].get_node("RangePip").visible, "Target cleared: missile pip hidden")
+	assert_false(hud.tool_buttons[2].get_node("RangePip").visible, "Target cleared: harpoon pip hidden")
+
+

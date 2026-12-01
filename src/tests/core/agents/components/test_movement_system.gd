@@ -4,6 +4,7 @@ extends GutTest
 
 var MovementSystem = load("res://src/core/agents/components/movement_system.gd")
 const Autolevel = preload("res://src/core/agents/components/autolevel.gd")
+const VelocityAlign = preload("res://src/core/agents/components/velocity_align.gd")
 var agent_body
 var movement_system
 
@@ -208,3 +209,34 @@ func test_speed_cheat_raises_the_players_top_speed_only():
 	assert_almost_eq(force.length(), 5000.0 * Constants.DEV_SPEED_FACTOR, 0.01, "Its velocity force reaches the raised thrust")
 	GameState.dev_cheats.erase("speed_x5")
 	assert_almost_eq(system.top_speed(), plain, 0.001, "Off again: plain")
+
+
+func test_velocity_align_turns_nose_towards_velocity_without_roll():
+	var inv_inertia := Vector3(0.001, 0.001, 0.001)
+	var turning_torque := 5e6
+	var basis := Basis.IDENTITY  # Nose -Z, Up +Y, Right +X
+	assert_eq(
+		VelocityAlign.torque(basis, Vector3(Constants.VELOCITY_ALIGN_MIN_SPEED, 0, 0), Vector3.ZERO, inv_inertia, turning_torque),
+		Vector3.ZERO,
+		"Below or at min speed: no torque"
+	)
+	var sideways: Vector3 = VelocityAlign.torque(basis, Vector3(100, 0, 0), Vector3.ZERO, inv_inertia, turning_torque)
+	assert_lt(sideways.y, 0.0, "Velocity +X from nose -Z: yaw right (-Y)")
+	assert_almost_eq(sideways.z, 0.0, 0.001, "No roll component")
+	var capped: Vector3 = VelocityAlign.torque(basis, Vector3(100, 0, 0), Vector3.ZERO, Vector3(1e-9, 1e-9, 1e-9), turning_torque)
+	assert_almost_eq(capped.length(), turning_torque * Constants.VELOCITY_ALIGN_TORQUE_SHARE, 1.0, "Capped at VELOCITY_ALIGN_TORQUE_SHARE of angular thrust")
+	var backwards: Vector3 = VelocityAlign.torque(basis, Vector3(0, 0, 100), Vector3.ZERO, inv_inertia, turning_torque)
+	assert_gt(backwards.length(), 0.0, "180 deg backwards: turns via local up")
+	var damping: Vector3 = VelocityAlign.torque(basis, Vector3(0, 0, -100), Vector3(0, 0.5, 0), inv_inertia, turning_torque)
+	assert_lt(damping.y, 0.0, "Already aligned with pitch/yaw spin: damps the spin")
+
+
+func test_velocity_align_suppressed_by_facing_flag_or_wreck():
+	movement_system.facing = Vector3.RIGHT
+	assert_false(movement_system.facing == Vector3.ZERO, "Facing set: cannon aim active")
+	movement_system.align_to_velocity = false
+	assert_false(movement_system.align_to_velocity, "Flag disables alignment")
+	movement_system.facing = Vector3.ZERO
+	movement_system.align_to_velocity = true
+	movement_system.redirect_rotation_to(Vector3.RIGHT, 0.016)
+	assert_gt(movement_system._accumulated_torque.length(), 0.0, "redirect_rotation_to replaces course torque")

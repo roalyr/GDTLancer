@@ -72,13 +72,17 @@ func execute(delta: float):
 		if not holding:
 			EventBus.emit_signal("agent_reached_destination", _agent_body)
 			cmd["holding"] = true
-		if direction != Vector3.ZERO:
-			_movement_system.request_rotation_to_pid(direction, delta)
+		var heading: Vector3 = _target_velocity.normalized() if _target_velocity.length() > Constants.VELOCITY_ALIGN_MIN_SPEED else direction
+		if heading != Vector3.ZERO:
+			_movement_system.request_rotation_to_pid(heading, delta)
 		_movement_system.request_velocity_pid(_target_velocity, delta)
 		return
 	cmd["holding"] = false
-	# Nose on it; the velocity its own plus toward it, as fast as it can still stop at the approach
+	# Nose on its travel velocity (or the target when slow); the velocity its own plus toward it, as fast as it can still stop at the approach
 	# distance ("How a ship is flown": no flip to brake)
-	_movement_system.request_rotation_to_pid(direction, delta)
 	var closing: float = _movement_system.arrival_speed(distance - safe_distance, _movement_system.top_speed(), _movement_system.acceleration())
-	_movement_system.request_velocity(_target_velocity + direction * closing)
+	var wanted: Vector3 = _target_velocity + direction * closing
+	var heading: Vector3 = wanted.normalized() if wanted.length() > Constants.VELOCITY_ALIGN_MIN_SPEED else direction
+	if heading != Vector3.ZERO:
+		_movement_system.request_rotation_to_pid(heading, delta)
+	_movement_system.request_velocity(wanted)

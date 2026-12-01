@@ -47,8 +47,9 @@ func execute(delta: float):
 
 	var top_speed: float = _movement_system.top_speed()
 	var desired: Vector3 = get_orbit_velocity(radial_dir, tangent_dir, current_radius, radius, top_speed, _movement_system.acceleration())
-	_movement_system.request_rotation_to_pid(desired.normalized(), delta)
-	_movement_system.request_velocity_pid(target_velocity + desired, delta)
+	var velocity: Vector3 = target_velocity + desired
+	_movement_system.request_rotation_to_pid(velocity.normalized() if velocity.length_squared() > 0.01 else desired.normalized(), delta)
+	_movement_system.request_velocity_pid(velocity, delta)
 
 
 # The radius to hold: the distance at the command, never closer than the target's safe distance.

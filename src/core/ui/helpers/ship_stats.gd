@@ -19,7 +19,8 @@ const HULL_LOW_SHARE = 0.35  # As the HUD's hull bar (awareness_zone.tscn Hull l
 static func entries(stats: Dictionary, mass: float, ship = null, brief: bool = false) -> Array:
 	var out: Array = []
 	var thrust: float = float(stats.get("linear_thrust", 0.0))
-	var top_speed: float = thrust / max(mass * Constants.LINEAR_DRAG, 0.001)
+	var afterburner: float = float(stats.get("afterburner_thrust", 0.0))
+	var top_speed: float = (thrust + afterburner) / max(mass * Constants.LINEAR_DRAG, 0.001)
 	out.append(_entry("HULL", "%d" % int(stats.get("hull", 0.0)), "StatHull"))
 	out.append(_entry("POWER", "%d" % int(stats.get("power_capacity", 0.0)), "StatPower"))
 	out.append(_entry("CHARGE", Strings.t("unit.per_s_plus_int", [int(stats.get("power_regen", 0.0))]), "StatPower"))
