@@ -468,7 +468,7 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 margin_left = -640.0
-margin_top = -270.0
+margin_top = -240.0
 margin_right = 640.0
 margin_bottom = -170.0
 grow_horizontal = 2
@@ -480,7 +480,7 @@ alignment = 1
 margin_left = 170.0
 margin_right = 270.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -497,7 +497,7 @@ autowrap = true
 margin_left = 290.0
 margin_right = 390.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -514,7 +514,7 @@ autowrap = true
 margin_left = 410.0
 margin_right = 510.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -531,7 +531,7 @@ autowrap = true
 margin_left = 530.0
 margin_right = 630.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -549,7 +549,7 @@ visible = false
 margin_left = 650.0
 margin_right = 750.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -567,7 +567,7 @@ visible = false
 margin_left = 770.0
 margin_right = 870.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 
@@ -585,7 +585,7 @@ visible = false
 margin_left = 880.0
 margin_right = 980.0
 margin_bottom = 100.0
-rect_min_size = Vector2( 140, 100 )
+rect_min_size = Vector2( 126, 70 )
 texture_normal = ExtResource( 4 )
 expand = true
 

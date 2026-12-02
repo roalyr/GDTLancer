@@ -30,7 +30,7 @@ onready var _tabs: HBoxContainer = $Panel/Overflow/Layout/Body/Content/Columns/S
 onready var _status: Label = $Panel/Overflow/Layout/Body/Content/Status
 onready var _preview: Control = $Panel/Overflow/Layout/Body/Content/Columns/Store/HullPreview
 
-const STORE_TABS = ["ships", "weapons", "equipment", "modules", "cargo"]
+const STORE_TABS = ["ships", "tools", "modules", "cargo"]
 const WEAPON_TYPES = ["laser", "missile", "cannon"]
 const RowScene = preload("res://scenes/ui/menus/fitting/fitting_row.tscn")
 const RowButtonScene = preload("res://scenes/ui/menus/fitting/fitting_row_button.tscn")
@@ -254,10 +254,8 @@ func _rebuild_store(ship_body) -> void:
 			_add_note(_store, Strings.t("fit.store.ships.note"))
 			_store_ships()
 			preview_ship(_preview.ship_id if _ship_rows.has(_preview.ship_id) else GameState.player_ship_template_id)
-		"weapons":
+		"tools":
 			_store_parts(store_groups(true))
-		"equipment":
-			_store_parts(store_groups(false, true))
 		"modules":
 			_store_parts(store_groups(false))
 		"cargo":
@@ -291,17 +289,13 @@ func _store_ships() -> void:
 			_ship_rows[ship_id] = row
 
 
-# [heading, [part ids]] pairs for a tab (weapons; equipment: other tools; else modules), each
-# kind's parts by mount size then price.
-func store_groups(weapons: bool, equipment: bool = false) -> Array:
+# [heading, [part ids]] pairs for a tab (tools; else modules), each kind's parts by mount size then price.
+func store_groups(tools: bool) -> Array:
 	var kinds := {}
 	for part_id in Fitting.catalog():
 		var part = TemplateDatabase.get_template(part_id)
 		var kind: String = part_kind(part)
-		if part is UtilityToolTemplate:
-			if (part.tool_type in WEAPON_TYPES) != weapons or not (weapons or equipment):
-				continue
-		elif weapons or equipment:
+		if (part is UtilityToolTemplate) != tools:
 			continue
 		if not kinds.has(kind):
 			kinds[kind] = []

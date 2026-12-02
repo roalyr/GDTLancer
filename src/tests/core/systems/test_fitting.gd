@@ -459,6 +459,30 @@ func test_stacked_sensors_and_dampers_have_diminishing_returns():
 	assert_lt(two_dampers.jamming, ShipFit.damper_share(600.0, 6000.0), "Stacked dampers jam less than linear sum")
 
 
+func test_store_tabs_match_hull_slots_tools_and_modules():
+	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
+	add_child_autofree(window)
+	assert_eq(window.STORE_TABS, ["ships", "tools", "modules", "cargo"])
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.template_id = "preset_harpoon"
+	harpoon.tool_type = "harpoon"
+	harpoon.mount_size = "small"
+	TemplateDatabase.utility_tools["preset_harpoon"] = harpoon
+	var tool_groups: Array = window.store_groups(true)
+	var tool_kinds := []
+	for g in tool_groups:
+		tool_kinds.append(g[0])
+	assert_true("laser" in tool_kinds, "Tools tab includes lasers")
+	assert_true("harpoon" in tool_kinds, "Tools tab includes harpoon")
+	var mod_groups: Array = window.store_groups(false)
+	var mod_kinds := []
+	for g in mod_groups:
+		mod_kinds.append(g[0])
+	assert_false("harpoon" in mod_kinds, "Modules tab excludes tools")
+	assert_false("laser" in mod_kinds, "Modules tab excludes lasers")
+	assert_false(mod_kinds.empty(), "Modules tab includes modules")
+
+
 # The hull preview's viewport renders only while it is seen: off on another tab or with the window
 # closed, on in the ships tab.
 func test_the_hull_preview_renders_only_while_seen():

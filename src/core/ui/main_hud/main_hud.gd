@@ -237,6 +237,8 @@ func _ready():
 
 	_pointer_router = PointerRouterClass.new(self)
 	add_child(_pointer_router)
+	for button in tool_buttons + [button_lance, button_afterburner, button_safety]:
+		UiScale.set_base(button, {"rect_min_size": Vector2(Constants.HUD_TOOL_BUTTON_WIDTH, Constants.HUD_TOOL_BUTTON_HEIGHT)})
 	for index in range(tool_buttons.size()):
 		tool_buttons[index].connect("pressed", self, "_on_tool_button_pressed", [index])
 	button_lance.connect("pressed", self, "_on_lance_button_pressed")
@@ -681,8 +683,6 @@ func _on_ButtonInteract_pressed():
 # Buttons past the fitted tools are hidden. The buttons (tools, then LANCE and AFTERBURNER) sit in
 # centred rows of at most TOOL_ROW_MAX, the last row lowest; the rows above are made as needed.
 const TOOL_ROW_MAX = 8
-const TOOL_ROW_STEP = 120.0  # px at UI scale 1.0 between rows: a button and the gap
-const TOOL_ROW_HEIGHT = 100.0  # px at UI scale 1.0
 var _flight_row_width: float = 0.0  # BottomCenterZone's width at UI scale 1.0, as in the scene
 var _flight_row_fit: float = 1.0  # Its scale (fit_flight_row)
 const TOOL_ACTIONS = {"laser": ["FIRE", "CEASE"], "missile": ["LAUNCH", "HOLD"], "cannon": ["FIRE", "CEASE"], "harpoon": ["LAUNCH", "RELEASE"]}
@@ -757,9 +757,9 @@ func _tool_bar(button: Control) -> Control:
 		bar.anchor_top = 1.0
 		bar.anchor_bottom = 1.0
 		bar.margin_left = 10.0
-		bar.margin_right = -34.0  # Clear of the key's number in the corner
-		bar.margin_top = -16.0
-		bar.margin_bottom = -8.0
+		bar.margin_right = -32.0  # Clear of the key's number in the corner
+		bar.margin_top = -12.0
+		bar.margin_bottom = -6.0
 		bar.low_share = 0.25
 		button.add_child(bar)
 	return bar
@@ -777,10 +777,10 @@ func _tool_range_pip(button: Control) -> ColorRect:
 		pip.anchor_right = 1.0
 		pip.anchor_top = 0.0
 		pip.anchor_bottom = 0.0
-		pip.margin_left = -18.0
-		pip.margin_top = 10.0
-		pip.margin_right = -10.0
-		pip.margin_bottom = 18.0
+		pip.margin_left = -16.0
+		pip.margin_top = 8.0
+		pip.margin_right = -8.0
+		pip.margin_bottom = 16.0
 		pip.visible = false
 		button.add_child(pip)
 	return pip
@@ -826,9 +826,9 @@ func _number_tool_items() -> void:
 			label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 			for anchor in ["anchor_left", "anchor_top", "anchor_right", "anchor_bottom"]:
 				label.set(anchor, 1.0)
-			label.margin_left = -40.0  # At UI scale 1.0: UiScale scales it as it enters
-			label.margin_top = -36.0
-			label.margin_right = -9.0
+			label.margin_left = -36.0  # At UI scale 1.0: UiScale scales it as it enters
+			label.margin_top = -28.0
+			label.margin_right = -8.0
 			label.margin_bottom = -4.0
 			item.add_child(label)
 		if item.visible:
@@ -914,9 +914,11 @@ func _place_tool_rows() -> void:
 	var zone: Control = $ScreenControls/TemporaryToolZone
 	var bottom: float = UiScale.base_of($ScreenControls/BottomCenterZone, "margin_top") * _flight_row_fit / UiScale.layout_factor
 	var rows: Array = [zone] + _tool_rows
+	var row_height: float = Constants.HUD_TOOL_BUTTON_HEIGHT
+	var row_step: float = Constants.HUD_TOOL_BUTTON_HEIGHT + Constants.HUD_TOOL_ROW_GAP
 	for index in range(rows.size()):
-		var row_bottom: float = bottom - TOOL_ROW_STEP * index
-		UiScale.set_base(rows[index], {"margin_top": row_bottom - TOOL_ROW_HEIGHT, "margin_bottom": row_bottom})
+		var row_bottom: float = bottom - row_step * index
+		UiScale.set_base(rows[index], {"margin_top": row_bottom - row_height, "margin_bottom": row_bottom})
 
 
 func _on_ui_scale_changed(_factor: float) -> void:

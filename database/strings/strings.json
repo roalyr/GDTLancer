@@ -295,6 +295,10 @@
   "en": "STORE",
   "uk": "КРАМНИЦЯ"
  },
+ "fit.store.tools": {
+  "en": "TOOLS",
+  "uk": "ІНСТРУМЕНТИ"
+ },
  "fit.store.weapons": {
   "en": "WEAPONS",
   "uk": "ЗБРОЯ"
