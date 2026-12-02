@@ -742,7 +742,8 @@ const LAW_HOLD = [600.0, 20.0, 1.0]  # Hold mass -> cargo units
 # The mass splits into structure, engines, reactor, capacitor and hold by the ship's shares.
 const LAW_SHIP_REF_MASS = 6000.0  # kg (the reference ship)
 const LAW_SHIP_SIZE_MIN = 0.2
-const LAW_SHIP_SIZE_MAX = 16.0  # 96 t: the super-heavies (PRESET_WEIGHT_CLASSES)
+const LAW_SHIP_SIZE_MAX = 32.0  # 192 t: sub-capitals (PRESET_WEIGHT_CLASSES)
+const LAW_SUPERHEAVY_SIZE_MAX = 6.0  # Size cap for families without sub-capitals (raider, scavenger)
 const LAW_SHIP_SHARES = {"structure": 0.55, "engine": 0.2, "reactor": 0.1, "capacitor": 0.05, "hold": 0.1}  # The reference ship's
 const LAW_SHIP_SHARE_MIN = {"structure": 0.2, "engine": 0.03, "reactor": 0.02, "capacitor": 0.01, "hold": 0.0}
 const LAW_SHIP_RADIUS = 12.0  # m apparent radius at s = 1, times length
@@ -757,7 +758,7 @@ const LAW_MAX_MODULE_SLOTS = 10  # Module bays per ship, at most
 # a part fits a slot of its size or larger. Parts are small, medium or large as they are light, medium
 # or heavy (PartCatalog; a tool's mount size follows its mass, LAW_MOUNT_*_MASS, and the catalogue's
 # masses are set so the two agree: test_part_catalog).
-const LAW_SLOT_SIZES = {"light": "small", "medium": "medium", "heavy": "large", "superheavy": "large"}
+const LAW_SLOT_SIZES = {"light": "small", "medium": "medium", "heavy": "large", "superheavy": "large", "subcapital": "large"}
 # Values: hulls and parts are priced (LAW_*_VALUE*) so that trading in Elace earns about a hull's
 # value an hour, as patrol wages do (PATROL_WAGE_SHARE_PER_HOUR); commodities keep their own values.
 # 8x the first laws' (2026-11-13: a hull paid for itself in minutes of trading).
@@ -985,7 +986,7 @@ const XENO_HIVE_SEED = 13
 const SHIP_MODEL_LENGTH = 17.0  # m
 const SHIP_MODEL_LENGTH_TOLERANCE = 0.2  # The content test lets a model be this share longer or shorter (imported models fit exactly; the squat scavenger placeholder is 0.18 short)
 const PLACEHOLDER_HULLS_DIR = "res://scenes/prefabs/ships/placeholders/"  # <family>_<weight>.tscn
-const HULL_FORM_GIRTH = {"light": 0.85, "medium": 1.0, "heavy": 1.25, "superheavy": 1.5}  # Across, by weight class
+const HULL_FORM_GIRTH = {"light": 0.85, "medium": 1.0, "heavy": 1.25, "superheavy": 1.5, "subcapital": 1.85}  # Across, by weight class
 const HULL_FORM_EXHAUST_SCALE = 0.7  # A placeholder's nozzles (every direction), times its girth: sizes the exhausts
 const HULL_FORM_HARDPOINT_SCALE = 1.0  # A placeholder's hardpoint markers, times its girth: sizes the parts shown there
 # Parts at hardpoints (ShipModel.mount_parts): a PrimitiveForm per part kind (a tool's tool_type, a
@@ -1286,7 +1287,12 @@ const EVO_FACTIONS = ["verdant", "violet", "raiders", "xenohive"]  # Each keeps 
 # delivered (all time), up to XENOHIVE_DRONES_MAX extra. A fixed spawner for now; the hive does not grow.
 const XENOHIVE_MASS_PER_DRONE = 5000.0  # kg
 const XENOHIVE_DRONES_MAX = 3
-const PRESET_WEIGHT_CLASSES = [["light", -0.5], ["medium", 0.5], ["heavy", 1.5], ["superheavy", INF]]  # Hull weight classes: niche size class (half-octaves of size) up to this; s under 0.84, 1.68, 3.36, then up to LAW_SHIP_SIZE_MAX
+const PRESET_WEIGHT_CLASSES = [["light", -0.5], ["medium", 0.5], ["heavy", 1.5], ["superheavy", 2.5], ["subcapital", INF]]  # Hull weight classes: niche size class (half-octaves of size) up to this; s under 0.84, 1.68, 3.36, 6.72, then up to LAW_SHIP_SIZE_MAX
+const SUBCAPITAL_WEIGHT_CLASS = "subcapital"
+const SUBCAPITAL_FAMILIES = ["fighter", "prospector", "trader"]  # Pirate (raider) and scavenger have no sub-capitals
+const SUBCAPITAL_RESPAWN_DELAY = 300.0  # s between sub-capital respawns per faction
+const SUBCAPITAL_WING_RADIUS = 1200.0  # m around a same-faction sub-capital for role-matched wingmen
+const SUBCAPITAL_SKILL = 0.85  # AI skill for unranked sub-capital crews
 # Wages (Wages): escorts take ESCORT_SHARE of their ward's sales; factions that pay patrol wages pay
 # armed ships PATROL_WAGE_SHARE_PER_HOUR of their value an hour spent at their pickets, up to
 # PATROL_WAGE_MAX_TIME between dockings.
@@ -1303,7 +1309,7 @@ const PATROL_WAGE_MAX_TIME = 3600.0  # s
 const NPC_MAX_LIFETIME = 900.0  # s; after this an NPC retires at its next dock (its record is kept)
 # Times NPC_MAX_LIFETIME by weight class (ShipLaws.weight_class): a heavy hull is slow, and a life of
 # the same length was a trip or two for it against many for a light one (era 57: superheavy traders).
-const NPC_LIFETIME_BY_WEIGHT = {"light": 1.0, "medium": 1.15, "heavy": 1.35, "superheavy": 1.6}
+const NPC_LIFETIME_BY_WEIGHT = {"light": 1.0, "medium": 1.15, "heavy": 1.35, "superheavy": 1.6, "subcapital": 2.2}
 # Rank (Evolution): a faction's ships living from one haven are a group, ranked by renown, what they have
 # won in this life (RENOWN_PER_KILL a kill, RENOWN_PER_ASSIST going to help a friend, RENOWN_PER_DAMAGE
 # per hull point dealt). The first, with RENOWN_LEADER_MIN and a group to lead, is its leader: the
@@ -1398,6 +1404,10 @@ const EVO_FACTION_SEEDS = [
 	{"type": 2, "size": 1.2, "shares": EVO_TRADER_SHARES, "tools": [], "modules": [["plating", 2]], "behavior": {"trade": 1.0, "engage": 3.0, "retreat_hull": 0.5}},
 	{"type": 3, "size": 2.4, "shares": EVO_TRADER_SHARES, "tools": [["laser", 2]], "modules": [["plating", 3]], "behavior": {"trade": 1.0, "engage": 2.5, "retreat_hull": 0.5}},
 	{"type": 4, "size": 6.0, "shares": EVO_TRADER_SHARES, "tools": [["laser", 3]], "modules": [["plating", 3], ["thruster", 3]], "behavior": {"trade": 1.0, "engage": 2.5, "retreat_hull": 0.4}},
+	# Sub-capitals: combat flagship, heavy prospector, bulk freighter (verdant/violet only; not raiders)
+	{"type": 4, "size": 14.0, "tools": [["laser", 3], ["laser", 3], ["cannon", 3], ["missile", 3], ["missile", 3]], "modules": [["plating", 3], ["power_cell", 3], ["sensor", 3]], "behavior": {"teamwork": 1.5, "engage": 0.8}},
+	{"type": 4, "size": 12.0, "tools": [["laser", 3], ["laser", 3], "harpoon", "harpoon"], "modules": [["lance", 3], ["lance", 3], ["plating", 3], ["thruster", 3]], "behavior": {"prospect": 1.0, "engage": 2.0, "retreat_hull": 0.4}},
+	{"type": 4, "size": 14.0, "shares": EVO_TRADER_SHARES, "tools": [["laser", 3], ["laser", 3], ["missile", 3]], "modules": [["plating", 3], ["thruster", 3]], "behavior": {"trade": 1.0, "engage": 2.5, "retreat_hull": 0.4}},
 ]
 const EVO_SEEDS = {
 	"verdant": EVO_FACTION_SEEDS,

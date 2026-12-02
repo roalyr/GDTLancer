@@ -20,7 +20,7 @@ const MATERIALS = {
 	"metal": preload("res://assets/art/materials_generic/mat_hull_dark_metal.tres"),
 	"glow": preload("res://assets/art/materials_generic/mat_hull_glow.tres"),
 }
-const WEIGHTS = ["light", "medium", "heavy", "superheavy"]
+const WEIGHTS = ["light", "medium", "heavy", "superheavy", "subcapital"]
 
 static func build(parts: Array, length: float, girth: float = 1.0, weight: String = "heavy") -> Spatial:
 	var root := Spatial.new()

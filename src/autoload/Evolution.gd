@@ -226,18 +226,35 @@ func begin_life(faction: String, zone_id: String) -> Dictionary:
 	var pick: Dictionary = _pick_archetype(faction, zone_id) if frozen else _pick_genome(faction, _preferred_role(faction, zone_id))
 	if pick.empty():
 		return {}  # Play: a faction that flies nothing
+	return _spawn_life_record(faction, zone_id, pick)
+
+
+func begin_subcapital_life(faction: String, zone_id: String, archetype_name: String) -> Dictionary:
+	var genome_id: String = archetype_genome(faction, archetype_name)
+	if genome_id == "":
+		return {}
+	return _spawn_life_record(faction, zone_id, {
+		"genome_id": genome_id,
+		"how": "subcapital",
+		"level": -1,
+		"skill": Constants.SUBCAPITAL_SKILL,
+	})
+
+
+func _spawn_life_record(faction: String, zone_id: String, pick: Dictionary) -> Dictionary:
 	var genome_id: String = pick.genome_id
 	var entry: Dictionary = genomes[genome_id]
 	var prefix: String = TemplateDatabase.factions.get(faction, {}).get("name", faction).substr(0, 2).to_upper()
 	var record := {
 		"uid": "%s-%05d%s" % [prefix, _next_uid, ("i%d" % island if island > 0 else "")], "faction": faction, "zone": zone_id, "genome_id": genome_id,
-		"parent": entry.parent, "how": pick.how, "born": game_time, "skill": rand_range(0.3, 0.8),
+		"parent": entry.parent, "how": pick.how, "born": game_time, "skill": float(pick.get("skill", rand_range(0.3, 0.8))),
 		"cost": Genome.cost(entry.genome), "hull_value": Genome.hull_value(entry.genome), "kills": 0, "victims": [], "earned": 0, "bounty": 0.0, "spent": 0.0,
 		"damage_dealt": 0.0, "damage_taken": 0.0, "docks": 0,
 	}
-	if pick.has("level"):  # Play: the pilot came first, its hull by its level
+	if pick.has("level"):  # Play: the pilot came first, its hull by its level (-1: unranked sub-capital)
 		record.level = int(pick.level)
-		record.skill = PilotLevel.skill_for(record.level)
+		if not pick.has("skill"):
+			record.skill = PilotLevel.skill_for(record.level)
 	_next_uid += 1
 	totals.births = int(totals.get("births", 0)) + 1
 	_start(record)

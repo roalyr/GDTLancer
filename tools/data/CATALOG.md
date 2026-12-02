@@ -18,10 +18,12 @@ The designs the game flies, one per family and weight class (`database/compiled/
 | fighter_medium | Escort | fighter | cautious | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-light | 25 | +0.54 | 7855 | fighter_medium_23060i2 (era 68), tuned by hand |
 | fighter_heavy | Missile boat | fighter | measured | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light | 8 | +0.44 | 15499 | fighter_heavy_23774i2 (era 68), tuned by hand |
 | fighter_superheavy | Gunship | fighter | cautious | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium | Sensor Mk I-light | 18 | +0.74 | 28349 | fighter_superheavy_23262i2 (era 68), tuned by hand |
+| fighter_subcapital | Cruiser | fighter | measured | Laser Mk I-heavy x2, Cannon Mk I-heavy, Missile Rack Mk I-heavy x2 | Plating Mk I-heavy, Power Cell Mk I-heavy, Sensor Mk I-heavy | 0 | -0.78 | 112000 | fighter_subcapital_10 |
 | prospector_light | Rock-hopper | prospector | cautious | Laser Mk I-light x2, Harpoon Mk I | Lance Mk I-light | 15 | +0.09 | 5472 | prospector_light_22788i4 (era 68), tuned by hand |
 | prospector_medium | Armed miner | prospector | cautious | Missile Rack Mk I-medium, Missile Rack Mk I-light, Harpoon Mk I, Laser Mk I-light | Lance Mk I-medium | 17 | +0.06 | 13306 | prospector_medium_22598i1 (era 68), tuned by hand |
 | prospector_heavy | Core miner | prospector | cautious | Laser Mk I-medium, Harpoon Mk I, Laser Mk I-heavy | Lance Mk I-light, Sensor Mk I-heavy, Lance Mk I-heavy | 26 | +0.10 | 22532 | prospector_heavy_21947i2 (era 68), tuned by hand |
 | prospector_superheavy | Mining barge | prospector | cautious | Laser Mk I-medium, Harpoon Mk I, Missile Rack Mk I-heavy | Lance Mk I-medium, Thruster Mk I-medium, Plating Mk I-heavy, Sensor Mk I-heavy, Decoy Launcher Mk I-heavy | 10 | -0.00 | 29116 | prospector_superheavy_23356i1 (era 68), tuned by hand |
+| prospector_subcapital | Mining Carrier | prospector | cautious | Laser Mk I-heavy x2, Harpoon Mk I | Lance Mk I-heavy x2, Plating Mk I-heavy, Thruster Mk I-heavy | 0 | -0.78 | 96000 | prospector_subcapital_11 |
 | raider_light | Thief | raider | cautious | Harpoon Mk I, Cannon Mk I-light x2 | Power Cell Mk I-light | 15 | +0.26 | 6691 | raider_light_22624i2 (era 68), tuned by hand |
 | raider_medium | Bruiser | raider | measured | Harpoon Mk I, Cannon Mk I-medium x2 | Power Cell Mk I-light | 27 | +0.53 | 7855 | raider_medium_22730i4 (era 68), tuned by hand |
 | raider_heavy | Corsair | raider | cautious | Laser Mk I-medium x2, Harpoon Mk I, Laser Mk I-heavy | Lance Mk I-heavy | 6 | +0.23 | 26814 | raider_heavy_22708i1 (era 68), tuned by hand |
@@ -34,6 +36,7 @@ The designs the game flies, one per family and weight class (`database/compiled/
 | trader_medium | Smuggler | trader | cautious |  | Damper Mk I-medium | 22 | +0.07 | 7832 | trader_medium_21949i2 (era 68), tuned by hand |
 | trader_heavy | Armed merchant | trader | cautious | Missile Rack Mk I-light x2, Laser Mk I-medium x2 |  | 17 | +0.16 | 26240 | trader_heavy_22629i3 (era 68), tuned by hand |
 | trader_superheavy | Bulk hauler | trader | cautious | Missile Rack Mk I-light x2, Missile Rack Mk I-medium x2, Laser Mk I-light |  | 26 | +0.00 | 30409 | trader_superheavy_23861i2 (era 68), tuned by hand |
+| trader_subcapital | Bulk Freighter | trader | cautious | Laser Mk I-heavy x2, Missile Rack Mk I-heavy | Plating Mk I-heavy, Thruster Mk I-heavy | 0 | -0.78 | 112000 | trader_subcapital_12 |
 
 ## Fighter
 

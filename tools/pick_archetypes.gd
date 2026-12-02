@@ -44,7 +44,7 @@ func _run() -> void:
 			if archetype in existing or add:
 				var design: String = str(agent.template_id).trim_prefix("agent_preset_")
 				var sheet_path: String = Validator.ship_design_path(archetype)
-				var sheet = ResourceLoader.load(sheet_path, "", true) if ResourceLoader.exists(sheet_path) else ShipDesign.new()
+				var sheet = ResourceLoader.load(sheet_path, "", true) if ResourceLoader.exists(sheet_path) else load("res://schema/ship_design.gd").new()
 				sheet.template_id = "design_" + archetype
 				sheet.base_genome = agent.genome.duplicate(true)
 				sheet.base_origin = "%s (era %s)" % [design, era] if era != "" else design

@@ -62,7 +62,7 @@ static func family_archetypes(family: String) -> Array:
 # the rest spread evenly over the lighter ones (a rookie: always light).
 static func weight_odds(level: int) -> Array:
 	var odds: Array = []
-	for index in range(Constants.PRESET_WEIGHT_CLASSES.size()):
+	for index in range(Constants.PILOT_LEVELS.size()):
 		odds.append(0.0)
 	var own: int = int(min(level, odds.size() - 1))
 	if own <= 0:
@@ -103,17 +103,40 @@ static func _pick_key(table: Dictionary) -> String:
 static func odds_for(shares: Dictionary, level: int) -> Dictionary:
 	var odds: Array = weight_odds(level)
 	var out := {}
-	var least: int = Constants.PRESET_WEIGHT_CLASSES.size()
+	var least: int = Constants.PILOT_LEVELS.size()
 	for name in shares:
-		var weight: int = weight_index(split(name)[1])
+		var wclass: String = split(name)[1]
+		if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS:
+			continue
+		var weight: int = weight_index(wclass)
 		if weight < odds.size() and float(odds[weight]) > 0.0:
 			out[name] = float(shares[name]) * float(odds[weight])
 		elif weight > level:
 			least = int(min(least, weight))
 	if out.empty():
 		for name in shares:
-			if weight_index(split(name)[1]) == least:
+			var wclass: String = split(name)[1]
+			if wclass != Constants.SUBCAPITAL_WEIGHT_CLASS and weight_index(wclass) == least:
 				out[name] = float(shares[name])
+	return out
+
+
+# Sub-capital archetypes a faction may field (1-per-faction timed spawns; outlaw factions excluded).
+static func subcapital_archetypes(spec: Dictionary) -> Array:
+	if bool(spec.get("outlaw", false)):
+		return []
+	var shares: Dictionary = spec.get("archetype_shares", {})
+	var families := {}
+	for name in shares:
+		if float(shares[name]) > 0.0:
+			families[split(str(name))[0]] = true
+	var out: Array = []
+	for family in Constants.SUBCAPITAL_FAMILIES:
+		if not families.has(family):
+			continue
+		var candidate: String = "%s_%s" % [family, Constants.SUBCAPITAL_WEIGHT_CLASS]
+		if archetype_exists(candidate):
+			out.append(candidate)
 	return out
 
 

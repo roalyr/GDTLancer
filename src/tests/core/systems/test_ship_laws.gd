@@ -73,7 +73,7 @@ func test_laser_energy_trades_reach_and_punch_for_cycle_time():
 
 func test_weight_classes_set_the_slot_sizes():
 	var expect := [[0.3, "light", "small"], [0.8, "light", "small"], [1.0, "medium", "medium"], [1.6, "medium", "medium"],
-		[2.0, "heavy", "large"], [3.3, "heavy", "large"], [4.0, "superheavy", "large"], [16.0, "superheavy", "large"]]
+		[2.0, "heavy", "large"], [3.3, "heavy", "large"], [4.0, "superheavy", "large"], [16.0, "subcapital", "large"]]
 	for row in expect:
 		assert_eq(ShipLaws.weight_class(row[0]), row[1], "s=%.1f" % row[0])
 		assert_eq(ShipLaws.slot_size_for(row[0]), row[2], "s=%.1f" % row[0])

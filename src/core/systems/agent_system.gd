@@ -5,6 +5,7 @@ const Interp = preload("res://src/core/utils/interp.gd")
 
 const Traffic = preload("res://src/core/systems/traffic.gd")
 const Offscreen = preload("res://src/core/systems/offscreen.gd")
+const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 const PlatformController = preload("res://src/modules/piloting/platform_controller.gd")
 const OreChunk = preload("res://src/scenes/game_world/celestial/ore_chunk.gd")
 
@@ -19,6 +20,7 @@ var traffic: Node = null  # The travelling NPCs (Traffic)
 var offscreen: Node = null  # Far ships resolved by rule (Offscreen)
 var _haven_slots: Array = []  # [{"haven", "faction", "body", "ready_at", "extra"}], reset per sector
 var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon platforms round havens (HavenMarker.platforms), reset per sector
+var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
 
 
 func _ready():
@@ -52,6 +54,7 @@ func _on_Zone_Loaded(_zone_instance, _zone_path, agent_container_node):
 		_npc_bodies.clear()
 		_haven_slots = []
 		_platform_slots = []
+		_subcapital_slots = []
 		Evolution.suspend_all()  # Ships left behind with the last sector fly again when it is back
 		if populate_sectors:
 			_top_up_population(true)
@@ -261,7 +264,33 @@ func _top_up_population(_fill: bool = false) -> void:
 		if now >= slot.ready_at:
 			slot.body = _spawn_haven_npc(layout, slot.haven, slot.faction)
 	_top_up_platforms(layout, now)
+	_top_up_subcapitals(layout, now)
 	clear_old_wrecks()
+
+
+func _top_up_subcapitals(layout: Node, now: float) -> void:
+	if not Evolution.frozen:
+		return
+	if _subcapital_slots.empty():
+		var seen := {}
+		for haven in layout.havens:
+			for faction in haven.factions:
+				if seen.has(faction):
+					continue
+				seen[faction] = true
+				var archetypes: Array = FactionRoster.subcapital_archetypes(TemplateDatabase.factions.get(faction, {}))
+				if not archetypes.empty():
+					_subcapital_slots.append({"faction": faction, "haven": haven, "archetypes": archetypes, "body": null, "ready_at": 0.0})
+	for slot in _subcapital_slots:
+		var body = slot.body
+		if is_instance_valid(body) and body.is_inside_tree() and not body.is_wreck:
+			continue
+		if body != null:
+			slot.body = null
+			slot.ready_at = now + Constants.SUBCAPITAL_RESPAWN_DELAY
+		if now >= slot.ready_at:
+			var pick: String = str(slot.archetypes[randi() % slot.archetypes.size()])
+			slot.body = _spawn_haven_life(layout, slot.haven, slot.faction, Evolution.begin_subcapital_life(slot.faction, slot.haven.id, pick))
 
 
 # Weapon platforms round each haven that has them, spread evenly in its station's plane
@@ -302,7 +331,10 @@ func spawn_platform(station: Spatial, faction: String, at: Vector3) -> RigidBody
 # A new life for a haven slot, spawned docked at its haven. It may dock wherever it is welcome
 # (SectorLayout.refuges_for) and roams the sector's play area by its beacons.
 func _spawn_haven_npc(layout: Node, haven: Dictionary, faction: String) -> RigidBody:
-	var life: Dictionary = Evolution.begin_life(faction, haven.id)
+	return _spawn_haven_life(layout, haven, faction, Evolution.begin_life(faction, haven.id))
+
+
+func _spawn_haven_life(layout: Node, haven: Dictionary, faction: String, life: Dictionary) -> RigidBody:
 	if life.empty():
 		return null
 	var station: Spatial = haven.station

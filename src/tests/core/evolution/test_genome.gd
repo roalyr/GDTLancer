@@ -190,5 +190,7 @@ func test_niches_are_family_and_weight_class():
 	genome.ship.size = 0.7
 	assert_eq(Genome.niche(genome), light, "Two light hulls share a niche")
 	assert_true(light.begins_with("s-1.0|"), light)
-	genome.ship.size = 12.0
+	genome.ship.size = 5.0
 	assert_true(Genome.niche(genome).begins_with("s+2.0|"), "Superheavy")
+	genome.ship.size = 12.0
+	assert_true(Genome.niche(genome).begins_with("s+3.5|"), "Subcapital")

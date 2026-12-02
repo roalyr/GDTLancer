@@ -1303,6 +1303,10 @@
   "en": "Bruiser",
   "uk": "Громило"
  },
+ "name.bulk_freighter": {
+  "en": "Bulk Freighter",
+  "uk": "Важкий вантажник"
+ },
  "name.bulk_hauler": {
   "en": "Bulk hauler",
   "uk": "Вантажовоз"
@@ -1342,6 +1346,10 @@
  "name.courier": {
   "en": "Courier",
   "uk": "Кур'єр"
+ },
+ "name.cruiser": {
+  "en": "Cruiser",
+  "uk": "Крейсер"
  },
  "name.damper_mk_i_heavy": {
   "en": "Damper Mk I-heavy",
@@ -1430,6 +1438,10 @@
  "name.mining_barge": {
   "en": "Mining barge",
   "uk": "Гірнича баржа"
+ },
+ "name.mining_carrier": {
+  "en": "Mining Carrier",
+  "uk": "Рудовоз-носій"
  },
  "name.missile_bay_mk_i_heavy": {
   "en": "Missile Bay Mk I-heavy",

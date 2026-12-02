@@ -194,6 +194,9 @@ static func mutate(genome: Dictionary, behavior_on: bool) -> Dictionary:
 			child.modules[i] = _mutate_weight(child.modules[i], scale, slot)
 	if behavior_on:
 		_mutate_behavior(child, scale)
+	if ShipLaws.weight_class(float(child.ship["size"])) == Constants.SUBCAPITAL_WEIGHT_CLASS and not (family(niche(child)) in Constants.SUBCAPITAL_FAMILIES):
+		child.ship["size"] = Constants.LAW_SUPERHEAVY_SIZE_MAX
+		_fit_slots(child)
 	return child
 
 
@@ -379,12 +382,14 @@ static func preset_build(model: String, faction: String) -> Dictionary:
 static func placeholder_model(family_name: String, weight: String) -> String:
 	if not Constants.HULL_FORMS.has(family_name):
 		family_name = "scavenger"
+	if weight == Constants.SUBCAPITAL_WEIGHT_CLASS and not (family_name in Constants.SUBCAPITAL_FAMILIES):
+		weight = "superheavy"
 	return "%s_%s" % [family_name, weight]
 
 
 # A weight class's size class in a niche's name ("s-1.0|..."): one per class, so the niche name keeps
 # its form (PresetExporter.weight_class reads it back) but a class is one niche, not several.
-const WEIGHT_SIZE_CLASS = {"light": -1.0, "medium": 0.0, "heavy": 1.0, "superheavy": 2.0}
+const WEIGHT_SIZE_CLASS = {"light": -1.0, "medium": 0.0, "heavy": 1.0, "superheavy": 2.0, "subcapital": 3.5}
 
 
 static func family(niche_name: String) -> String:

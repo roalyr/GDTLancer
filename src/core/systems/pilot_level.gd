@@ -37,6 +37,10 @@ static func may_fly(level: int, weight_class: String) -> bool:
 	return level >= least_for_weight(weight_class)
 
 
+static func is_unranked_weight(weight_class: String) -> bool:
+	return weight_class == Constants.SUBCAPITAL_WEIGHT_CLASS
+
+
 static func skill_for(level: int) -> float:
 	var span: Array = Constants.PILOT_LEVEL_SKILL[int(clamp(level, 0, Constants.PILOT_LEVEL_SKILL.size() - 1))]
 	return rand_range(span[0], span[1])

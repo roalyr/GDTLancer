@@ -60,7 +60,7 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	for niche in Evolution.pools.verdant.cells:
 		if niche.find("|prospector|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 3, "Three prospector seeds, light, medium and superheavy")
+	assert_eq(prospectors, 4, "Four prospector seeds, light, medium, superheavy and subcapital")
 	assert_eq(Evolution.plant_seeds(), 0, "Planted once")
 	var life: Dictionary = Evolution.begin_life("xenohive", "frontier")
 	assert_true(TemplateDatabase.get_template(life.ship_template_id) is ShipTemplate)

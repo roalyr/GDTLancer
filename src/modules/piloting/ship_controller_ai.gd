@@ -41,6 +41,7 @@ const Market = preload("res://src/core/systems/market.gd")
 const Radio = preload("res://src/core/systems/radio.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
+const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 enum AIState { IDLE, PATROL, COMBAT, FLEE, DISABLED, SALVAGE, DEPART, HESITATE, DOCKED, MINE }
@@ -553,9 +554,65 @@ func cruise_speed() -> float:
 	return _cruise_share * max(agent_script.get_top_speed(), 1.0)
 
 
-# Its group's leader (Evolution ranks; Constants RENOWN_*), unless it leads or has none.
+static func is_subcapital(ship) -> bool:
+	if not is_instance_valid(ship):
+		return false
+	var tpl = ship.get("ship_template")
+	if tpl == null:
+		return false
+	return ShipLaws.weight_class(float(tpl.mass) / Constants.LAW_SHIP_REF_MASS) == Constants.SUBCAPITAL_WEIGHT_CLASS
+
+
+static func _wing_role_of(ship) -> String:
+	if not is_instance_valid(ship):
+		return ""
+	var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+	if ai != null:
+		if ai.has_method("is_trader") and ai.is_trader():
+			return "trader"
+		if ai.has_method("is_prospector") and ai.is_prospector():
+			return "prospector"
+	if ship.has_method("get_damage_per_second") and ship.get_damage_per_second() > 0.0:
+		return "combat"
+	return ""
+
+
+# Nearest live same-faction sub-capital matching this ship's role (combat, trader, prospector),
+# if this ship is not itself a sub-capital, not escorting a ward, and not following the player.
+func find_subcapital_leader() -> Node:
+	if not is_instance_valid(agent_script) or is_subcapital(agent_script) or is_instance_valid(_ward) or _wing or is_instance_valid(_player_mate):
+		return null
+	var my_role: String = _wing_role_of(agent_script)
+	if my_role == "":
+		return null
+	var tree = get_tree()
+	if tree == null:
+		return null
+	var best: Node = null
+	var best_dist: float = INF
+	var here: Vector3 = agent_script.global_transform.origin
+	for ship in StepCache.group(tree, "agent_body"):
+		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck"):
+			continue
+		if str(ship.get("faction")) != str(agent_script.get("faction")):
+			continue
+		if not is_subcapital(ship) or _wing_role_of(ship) != my_role:
+			continue
+		var d: float = here.distance_to(ship.global_transform.origin)
+		if d < best_dist:
+			best_dist = d
+			best = ship
+	return best
+
+
+# Its group's leader (same-faction role-matched sub-capital first, then Evolution ranks), unless it leads or has none.
 func get_leader() -> Node:
-	if _havens.empty() or agent_script.evo_uid == "" or _teamwork < Constants.AI_FOLLOW_MIN_TEAMWORK:
+	if _teamwork < Constants.AI_FOLLOW_MIN_TEAMWORK:
+		return null
+	var subcap: Node = find_subcapital_leader()
+	if subcap != null:
+		return subcap
+	if _havens.empty() or agent_script.evo_uid == "":
 		return null
 	var leader = Evolution.leader_of(agent_script.faction, _havens.zone_id)
 	return leader if leader != agent_script else null
@@ -1883,7 +1940,7 @@ func _pick_patrol_destination() -> Vector3:
 	var leader = get_leader()
 	if leader != null:
 		centre = leader.global_transform.origin
-		radius = Constants.AI_FOLLOW_RADIUS
+		radius = Constants.SUBCAPITAL_WING_RADIUS if is_subcapital(leader) else Constants.AI_FOLLOW_RADIUS
 	elif roams():
 		if _route.empty() and not (is_instance_valid(_beacon) and _loiter_left > 0.0):
 			_choose_beacon()
