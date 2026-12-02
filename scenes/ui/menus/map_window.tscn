@@ -52,9 +52,21 @@ text = "[SECTOR]"
 
 [node name="TabGlobal" type="Button" parent="Panel/Overflow/Layout/Header"]
 theme_type_variation = "TabButton"
-rect_min_size = Vector2( 200, 64 )
+rect_min_size = Vector2( 160, 64 )
 focus_mode = 0
 text = "GLOBAL"
+
+[node name="TabRadio" type="Button" parent="Panel/Overflow/Layout/Header"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 160, 64 )
+focus_mode = 0
+text = "RADIO"
+
+[node name="TabTrades" type="Button" parent="Panel/Overflow/Layout/Header"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 160, 64 )
+focus_mode = 0
+text = "TRADES"
 
 [node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
 rect_min_size = Vector2( 160, 64 )
@@ -136,6 +148,15 @@ focus_mode = 0
 text = "TARGET"
 __meta__ = {
 "str": "map.button.target"
+}
+
+[node name="ButtonTravel" type="Button" parent="Panel/Overflow/Layout/Body/Side"]
+visible = false
+rect_min_size = Vector2( 0, 56 )
+focus_mode = 0
+text = "TRAVEL"
+__meta__ = {
+"str": "map.button.travel"
 }
 
 [node name="Note" type="Label" parent="Panel/Overflow/Layout"]

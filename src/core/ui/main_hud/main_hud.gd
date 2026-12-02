@@ -83,6 +83,7 @@ var debug_map: Control = null
 var map_window: Control = null  # MAP: the sector and the sectors from above (MapWindow)
 var debug_tools: Control = null
 var radio_lines: Array = []  # The radio lines heard last (Radio), oldest first, with their time: the debug overlay's (the top strip keeps its own, fading)
+var radio_history: Array = []  # Longer radio history for the map window Radio Log tab (capped at Constants.RADIO_LOG_MAX)
 var threat_ring: Control = null
 var damage_indicator: Control = null
 var awareness_zone: Control = null  # The top strip (AwarenessZone)
@@ -1230,7 +1231,11 @@ func _on_radio_message(speaker, text: String) -> void:
 	if speaker.global_transform.origin.distance_to(player.global_transform.origin) > Constants.RADIO_RANGE:
 		return
 	var seconds: int = int(Evolution.game_time)
-	radio_lines.append("%02d:%02d %s: %s" % [(seconds / 60) % 60, seconds % 60, RadioScript.call_sign(speaker), text])
+	var entry: String = "%02d:%02d %s: %s" % [(seconds / 60) % 60, seconds % 60, RadioScript.call_sign(speaker), text]
+	radio_lines.append(entry)
+	radio_history.append(entry)
+	while radio_history.size() > Constants.RADIO_LOG_MAX:
+		radio_history.pop_front()
 	if is_instance_valid(awareness_zone):
 		awareness_zone.add_radio_line("%s: %s" % [RadioScript.call_sign(speaker), text])  # No clock: it fades instead
 	while radio_lines.size() > Constants.RADIO_LOG_LINES:

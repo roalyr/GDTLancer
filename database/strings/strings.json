@@ -311,6 +311,10 @@
   "en": "MARKET",
   "uk": "РИНОК"
  },
+ "fit.tab.trades": {
+  "en": "TRADES",
+  "uk": "ТОРГІВЛЯ"
+ },
  "fit.title": {
   "en": "DOCKED AT %s  -  BANK %d WP",
   "uk": "ПРИЧАЛЕНО: %s  -  РАХУНОК %d WP"
@@ -711,6 +715,10 @@
   "en": "TARGET",
   "uk": "ЦІЛЬ"
  },
+ "map.button.travel": {
+  "en": "TRAVEL",
+  "uk": "СТРИБОК"
+ },
  "map.filter.area": {
   "en": "PLAY AREA",
   "uk": "МЕЖІ ГРИ"
@@ -823,6 +831,14 @@
   "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. DRAG TO MOVE, WHEEL OR + AND − TO ZOOM, TAP TO PICK.",
   "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТЯГНІТЬ, ЩОБ РУХАТИ, КОЛЕСО АБО + І − ДЛЯ МАСШТАБУ, ТОРКНІТЬСЯ, ЩОБ ОБРАТИ."
  },
+ "map.radio.empty": {
+  "en": "No radio transmissions logged yet.",
+  "uk": "Радіопередач ще не зафіксовано."
+ },
+ "map.radio.title": {
+  "en": "RADIO LOG",
+  "uk": "РАДІОЖУРНАЛ"
+ },
  "map.rock_field": {
   "en": "ROCK FIELD",
   "uk": "ПОЛЕ СКЕЛЬ"
@@ -843,9 +859,17 @@
   "en": "GLOBAL",
   "uk": "ГАЛАКТИКА"
  },
+ "map.tab.radio": {
+  "en": "RADIO",
+  "uk": "РАДІО"
+ },
  "map.tab.sector": {
   "en": "SECTOR",
   "uk": "СЕКТОР"
+ },
+ "map.tab.trades": {
+  "en": "TRADES",
+  "uk": "ТОРГІВЛЯ"
  },
  "map.tap_sector": {
   "en": "TAP A SECTOR TO SEE IT.",
@@ -2434,6 +2458,66 @@
  "time.minutes": {
   "en": "%d min",
   "uk": "%d хв"
+ },
+ "trade.access.all": {
+  "en": "ALL STATIONS",
+  "uk": "УСІ СТАНЦІЇ"
+ },
+ "trade.access.hostile": {
+  "en": "HOSTILE",
+  "uk": "ВОРОЖА"
+ },
+ "trade.access.welcome": {
+  "en": "DOCKABLE ONLY",
+  "uk": "ЛИШЕ ДОСТУПНІ"
+ },
+ "trade.col.buy": {
+  "en": "BUY",
+  "uk": "КУПІВЛЯ"
+ },
+ "trade.col.commodity": {
+  "en": "COMMODITY",
+  "uk": "ТОВАР"
+ },
+ "trade.col.sector": {
+  "en": "SECTOR",
+  "uk": "СЕКТОР"
+ },
+ "trade.col.sell": {
+  "en": "SELL",
+  "uk": "ПРОДАЖ"
+ },
+ "trade.col.standing": {
+  "en": "STANDING",
+  "uk": "РЕПУТАЦІЯ"
+ },
+ "trade.col.station": {
+  "en": "STATION",
+  "uk": "СТАНЦІЯ"
+ },
+ "trade.empty": {
+  "en": "No matching trade routes.",
+  "uk": "Немає відповідних торгових маршрутів."
+ },
+ "trade.filter.commodity": {
+  "en": "COMMODITY: %s",
+  "uk": "ТОВАР: %s"
+ },
+ "trade.filter.commodity_all": {
+  "en": "ALL COMMODITIES",
+  "uk": "УСІ ТОВАРИ"
+ },
+ "trade.filter.sector": {
+  "en": "SECTOR: %s",
+  "uk": "СЕКТОР: %s"
+ },
+ "trade.filter.sector_all": {
+  "en": "ALL SECTORS",
+  "uk": "УСІ СЕКТОРИ"
+ },
+ "trade.standing.none": {
+  "en": "INDEPENDENT",
+  "uk": "НЕЗАЛЕЖНА"
  },
  "unit.km": {
   "en": "%.1f km",

@@ -11,10 +11,14 @@ const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
 const MapItems = preload("res://src/core/ui/map_window/map_items.gd")
 const MapView = preload("res://src/core/ui/map_window/map_view.gd")
+const RouteTargetProvider = preload("res://src/core/targeting/route_target_provider.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
+const TradeRoutesView = preload("res://src/core/ui/helpers/trade_routes_view.gd")
 
 const SECTOR = "sector"
 const GLOBAL = "global"
+const RADIO = "radio"
+const TRADES = "trades"
 const FILTERS = {  # Per tab, the side bar's switches: [filter key (MapItems'), its name]
 	SECTOR: [["stars", "STARS"], ["planets", "PLANETS"], ["moons", "MOONS"], ["belts", "BELTS"], ["rocks", "ROCKS"],
 		["stations", "STATIONS"], ["ships", "SHIPS"], ["wrecks", "WRECKS"], ["beacons", "BEACONS"], ["pickups", "PICKUPS"],
@@ -39,13 +43,26 @@ onready var _target: Button = $Panel/Overflow/Layout/Body/Side/ButtonTarget
 onready var _centre: Button = $Panel/Overflow/Layout/Body/Side/ButtonCentre
 
 
+var _travel: Button = null
+var _radio_panel: VBoxContainer = null
+var _radio_box: VBoxContainer = null
+var _radio_empty: Label = null
+var _trades_panel: TradeRoutesView = null
+var _radio_source_override = null  # Optional Array or object with .radio_history for tests
+
+
 func _ready() -> void:
 	pause_mode = PAUSE_MODE_PROCESS
 	var header = $Panel/Overflow/Layout/Header
 	header.get_node("ButtonClose").connect("pressed", self, "close")
 	header.get_node("TabSector").connect("pressed", self, "show_tab", [SECTOR])
 	header.get_node("TabGlobal").connect("pressed", self, "show_tab", [GLOBAL])
+	header.get_node("TabRadio").connect("pressed", self, "show_tab", [RADIO])
+	header.get_node("TabTrades").connect("pressed", self, "show_tab", [TRADES])
 	var side = $Panel/Overflow/Layout/Body/Side
+	_travel = side.get_node("ButtonTravel")
+	_travel.connect("pressed", self, "travel_picked")
+	_build_extra_tabs()
 	side.get_node("Zoom/ButtonZoomIn").connect("pressed", _view, "zoom", [MapView.ZOOM_STEP])
 	side.get_node("Zoom/ButtonZoomOut").connect("pressed", _view, "zoom", [1.0 / MapView.ZOOM_STEP])
 	side.get_node("Zoom/ButtonFit").connect("pressed", _view, "fit")
@@ -89,6 +106,22 @@ func show_tab(which: String) -> void:
 	var header = $Panel/Overflow/Layout/Header
 	TabLook.show(header.get_node("TabSector"), Strings.t("map.tab.sector"), tab == SECTOR)
 	TabLook.show(header.get_node("TabGlobal"), Strings.t("map.tab.global"), tab == GLOBAL)
+	TabLook.show(header.get_node("TabRadio"), Strings.t("map.tab.radio"), tab == RADIO)
+	TabLook.show(header.get_node("TabTrades"), Strings.t("map.tab.trades"), tab == TRADES)
+	var is_map: bool = tab == SECTOR or tab == GLOBAL
+	_view.visible = is_map
+	$Panel/Overflow/Layout/Body/Side.visible = is_map
+	$Panel/Overflow/Layout/Note.visible = is_map
+	if is_instance_valid(_radio_panel):
+		_radio_panel.visible = tab == RADIO
+	if is_instance_valid(_trades_panel):
+		_trades_panel.visible = tab == TRADES
+	if tab == RADIO:
+		_refresh_radio()
+		return
+	if tab == TRADES:
+		_trades_panel.refresh()
+		return
 	_view.selected = {}
 	refresh()
 	_build_filters()
@@ -178,6 +211,87 @@ func target_picked() -> void:
 func _on_picked(item: Dictionary) -> void:
 	_info.text = describe(item) if not item.empty() else (Strings.t("map.tap_thing") if tab == SECTOR else Strings.t("map.tap_sector"))
 	_target.visible = tab == SECTOR and not item.empty() and item.kind in TARGETABLE and is_instance_valid(item.get("ref"))
+	if is_instance_valid(_travel):
+		_travel.visible = tab == GLOBAL and not item.empty() and _is_adjacent_sector(str(item.get("ref", "")))
+
+
+func _is_adjacent_sector(sector_id: String) -> bool:
+	if sector_id == "" or sector_id == GameState.current_sector_id:
+		return false
+	return sector_id in TemplateDatabase.get_sector_connections(GameState.current_sector_id)
+
+
+func travel_picked() -> void:
+	if tab != GLOBAL or _view.selected.empty():
+		return
+	var sector_id: String = str(_view.selected.get("ref", ""))
+	if not _is_adjacent_sector(sector_id):
+		return
+	var targets: Array = RouteTargetProvider.new().build_targets_for_sector(GameState.current_sector_id)
+	for rt in targets:
+		if rt.target_sector_id == sector_id:
+			EventBus.emit_signal("player_target_selection_requested", rt)
+			break
+	close()
+	EventBus.emit_signal("player_dock_pressed")
+
+
+func _build_extra_tabs() -> void:
+	var body = $Panel/Overflow/Layout/Body
+	_radio_panel = VBoxContainer.new()
+	_radio_panel.name = "RadioPanel"
+	_radio_panel.visible = false
+	_radio_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_radio_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_radio_panel.add_constant_override("separation", 10)
+	body.add_child(_radio_panel)
+
+	var radio_title := Label.new()
+	radio_title.text = Strings.t("map.radio.title")
+	_radio_panel.add_child(radio_title)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_radio_panel.add_child(scroll)
+
+	_radio_box = VBoxContainer.new()
+	_radio_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_radio_box.add_constant_override("separation", 6)
+	scroll.add_child(_radio_box)
+
+	_radio_empty = Label.new()
+	_radio_empty.text = Strings.t("map.radio.empty")
+	_radio_empty.visible = false
+	_radio_box.add_child(_radio_empty)
+
+	_trades_panel = TradeRoutesView.new()
+	_trades_panel.name = "TradesPanel"
+	_trades_panel.visible = false
+	body.add_child(_trades_panel)
+
+
+func _refresh_radio() -> void:
+	if not is_instance_valid(_radio_box):
+		return
+	for child in _radio_box.get_children():
+		if child != _radio_empty:
+			child.queue_free()
+	var lines: Array = _get_radio_history()
+	_radio_empty.visible = lines.empty()
+	for i in range(lines.size() - 1, -1, -1):
+		var lbl := Label.new()
+		lbl.text = str(lines[i])
+		lbl.autowrap = true
+		_radio_box.add_child(lbl)
+
+
+func _get_radio_history() -> Array:
+	if _radio_source_override is Array:
+		return _radio_source_override
+	if is_instance_valid(GlobalRefs.main_hud) and "radio_history" in GlobalRefs.main_hud:
+		return GlobalRefs.main_hud.radio_history
+	return []
 
 
 # The side bar's lines on a picked item: its name, what it is, how far.

@@ -25,6 +25,7 @@ const COLOR_GRID = Color(1, 1, 1, 0.06)
 const COLOR_AXES = Color(1, 1, 1, 0.14)
 const COLOR_TEXT = Color(1, 1, 1, 0.55)
 const COLOR_ROUTE = Color(0.5, 0.8, 0.5, 0.6)
+const COLOR_ROUTE_ADJACENT = Color(0.55, 0.95, 1.0, 0.95)
 const SEGMENTS = 64
 const NICE = [1.0, 2.0, 5.0]
 const LABEL_ORDER = [["sector", "star", "planet"], ["station", "moon"], ["beacon", "distress", "hazard", "belt"], ["ship", "wreck", "pickup", "jump", "other"]]
@@ -160,7 +161,10 @@ func _draw() -> void:
 	if shown.get("routes", true):
 		for route in routes:
 			if by_id.has(route[0]) and by_id.has(route[1]):
-				draw_line(to_px(by_id[route[0]].at), to_px(by_id[route[1]].at), COLOR_ROUTE, 2.0, true)
+				var a = by_id[route[0]]
+				var b = by_id[route[1]]
+				var adjacent: bool = a.get("here", false) or b.get("here", false)
+				draw_line(to_px(a.at), to_px(b.at), COLOR_ROUTE_ADJACENT if adjacent else COLOR_ROUTE, 3.0 if adjacent else 2.0, true)
 	for layer in [["area", "hazard", "belt"], ["star", "planet", "moon"], ["rock"], ["mark"], ["sector"], ["player"]]:
 		for item in items:
 			if is_shown(item) and (item.kind in layer or (layer[0] == "mark" and _is_mark(item))):

@@ -1188,6 +1188,7 @@ const SECTOR_LAYOUT_SUFFIX = "_layout.tscn"
 const RADIO_RANGE = 20000.0  # m
 const RADIO_SPEAKER_COOLDOWN = 15.0  # s
 const RADIO_LOG_LINES = 8  # Lines the debug overlay keeps
+const RADIO_LOG_MAX = 50  # Lines kept in the map window radio log history
 const HAZARD_RADIATION_DPS = 12.0  # Hull a second at a star's surface (a reference ship has 120)
 # Beacons (BeaconNetwork) remember what goes on round them: heat (hull lost to enemy fire within
 # BEACON_HEAT_RADIUS, as shares of the victims' hulls, a kill counting BEACON_HEAT_PER_KILL more) and

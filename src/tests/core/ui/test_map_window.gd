@@ -208,3 +208,106 @@ func test_the_hud_map_button_opens_and_closes_the_map():
 	button.emit_signal("pressed")
 	assert_false(hud.map_window.visible, "Pressed again, it shuts")
 	assert_false(get_tree().paused, "and the game goes on.")
+
+
+func test_global_map_adjacent_travel_button_and_sequence():
+	var prev_sector: String = GameState.current_sector_id
+	var saved_locations: Dictionary = TemplateDatabase.locations.duplicate()
+	TemplateDatabase.locations["sector_elace"] = load("res://database/locations/sector_elace.tres")
+	TemplateDatabase.locations["sector_vidr"] = load("res://database/locations/sector_vidr.tres")
+	var sector_id: String = "sector_elace"
+	var connections: Array = TemplateDatabase.get_sector_connections(sector_id)
+	assert_false(connections.empty(), "sector_elace should have connections")
+	GameState.current_sector_id = sector_id
+	var adjacent_id: String = str(connections[0])
+	TemplateDatabase.locations[adjacent_id] = load("res://database/locations/%s.tres" % adjacent_id)
+
+	var map = preload("res://scenes/ui/menus/map_window.tscn").instance()
+	add_child_autofree(map)
+	yield(get_tree(), "idle_frame")
+	map.open()
+	map.show_tab(map.GLOBAL)
+
+	var current_item: Dictionary = {}
+	var adjacent_item: Dictionary = {}
+	for it in map._view.items:
+		if str(it.ref) == sector_id:
+			current_item = it
+		elif str(it.ref) == adjacent_id:
+			adjacent_item = it
+	assert_false(current_item.empty(), "Current sector item should be in global map")
+	assert_false(adjacent_item.empty(), "Adjacent sector item should be in global map")
+
+	map._on_picked(current_item)
+	assert_false(map._travel.visible, "Current sector should not show TRAVEL")
+
+	map._view.selected = adjacent_item
+	map._on_picked(adjacent_item)
+	assert_true(map._travel.visible, "Adjacent sector should show TRAVEL")
+
+	watch_signals(EventBus)
+	map.travel_picked()
+	assert_false(map.visible, "TRAVEL closes the map window")
+	assert_signal_emitted(EventBus, "player_target_selection_requested")
+	assert_signal_emitted(EventBus, "player_dock_pressed")
+	GameState.current_sector_id = prev_sector
+	TemplateDatabase.locations = saved_locations
+
+
+func test_map_radio_tab_displays_history():
+	var map = preload("res://scenes/ui/menus/map_window.tscn").instance()
+	add_child_autofree(map)
+	yield(get_tree(), "idle_frame")
+	map._radio_source_override = ["00:05 Alpha-1: Copy", "00:12 Bravo-2: Bandits"]
+	map.show_tab(map.RADIO)
+	assert_true(map._radio_panel.visible, "RADIO tab shows radio panel")
+	assert_false(map._view.visible, "RADIO tab hides map view")
+	var texts: Array = []
+	for child in map._radio_box.get_children():
+		if child != map._radio_empty:
+			texts.append(child.text)
+	assert_eq(texts, ["00:12 Bravo-2: Bandits", "00:05 Alpha-1: Copy"], "Radio log lists newest entries first")
+
+
+func test_trade_routes_view_builds_and_filters_rows():
+	var saved_commodities: Dictionary = TemplateDatabase.assets_commodities.duplicate()
+	var dir := Directory.new()
+	if dir.open("res://database/commodities") == OK:
+		dir.list_dir_begin(true, true)
+		var fn: String = dir.get_next()
+		while fn != "":
+			if fn.ends_with(".tres"):
+				var res = load("res://database/commodities".plus_file(fn))
+				if res != null and res.get("template_id") != "":
+					TemplateDatabase.assets_commodities[res.template_id] = res
+			fn = dir.get_next()
+	var TradeRoutesView = preload("res://src/core/ui/helpers/trade_routes_view.gd")
+	var all_rows: Array = TradeRoutesView.build_rows()
+	assert_true(all_rows.size() > 0, "TradeRoutesView should find station commodity rows")
+	var first: Dictionary = all_rows[0]
+	for key in ["commodity_id", "buy", "sell", "sector_id", "station_id", "standing_word"]:
+		assert_true(first.has(key), "Row should include " + key)
+
+	var filtered: Array = TradeRoutesView.build_rows(first.sector_id, first.commodity_id, false)
+	assert_true(filtered.size() > 0, "Filtered query should match at least the seed row")
+	for row in filtered:
+		assert_eq(row.sector_id, first.sector_id)
+		assert_eq(row.commodity_id, first.commodity_id)
+
+	var hostile_faction: String = ""
+	for row in all_rows:
+		if row.faction_id != "" and TemplateDatabase.factions.has(row.faction_id) and not TemplateDatabase.factions[row.faction_id].get("no_standing", false):
+			hostile_faction = row.faction_id
+			break
+	if hostile_faction != "":
+		var had_prev: bool = GameState.player_standing.has(hostile_faction)
+		var prev_val = GameState.player_standing.get(hostile_faction, 0.0)
+		GameState.player_standing[hostile_faction] = -1.0
+		var welcome_rows: Array = TradeRoutesView.build_rows("", "", true)
+		for row in welcome_rows:
+			assert_ne(row.faction_id, hostile_faction, "Dockable-only filter should exclude hostile factions")
+		if had_prev:
+			GameState.player_standing[hostile_faction] = prev_val
+		else:
+			GameState.player_standing.erase(hostile_faction)
+	TemplateDatabase.assets_commodities = saved_commodities

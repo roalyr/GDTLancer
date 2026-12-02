@@ -38,16 +38,19 @@ const ButtonScene = preload("res://scenes/ui/menus/fitting/fitting_button.tscn")
 const GroupHeadingScene = preload("res://scenes/ui/menus/fitting/fitting_group_heading.tscn")
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
 const NoteScene = preload("res://scenes/ui/menus/fitting/fitting_note.tscn")
+const TradeRoutesView = preload("res://src/core/ui/helpers/trade_routes_view.gd")
 const STORE_STAT_COLUMNS = 4  # A store hull's numbers (ShipStats, brief: eight) in two rows
 const GROUP_OPEN_MAX = 12  # A part heading over more rows than this starts folded (tap it to unfold)
 
 const FITTING = "fitting"  # The view: the ship (stats, its hull turning, its slots) and storage
 const MARKET = "market"  # storage and the store
+const TRADES = "trades"  # trade routes table
 
 var view: String = FITTING
 var _tab: String = "ships"
 var _folded: Dictionary = {}  # Tab/heading -> folded, once tapped
 var _ship_rows: Dictionary = {}  # Ships tab: ship id -> its row (tapping one shows it in the preview)
+var _trades_panel: TradeRoutesView = null
 const SELECTED_SHADE = Color(1, 1, 1, 0.16)  # The previewed ship's row
 
 
@@ -56,6 +59,11 @@ func _ready() -> void:
 	$Panel/Overflow/Layout/Header/ButtonMenu.connect("pressed", EventBus, "emit_signal", ["main_menu_requested"])  # The HUD's menu button is under the store
 	$Panel/Overflow/Layout/Header/TabFitting.connect("pressed", self, "show_view", [FITTING])
 	$Panel/Overflow/Layout/Header/TabMarket.connect("pressed", self, "show_view", [MARKET])
+	$Panel/Overflow/Layout/Header/TabTrades.connect("pressed", self, "show_view", [TRADES])
+	_trades_panel = TradeRoutesView.new()
+	_trades_panel.name = "TradesPanel"
+	_trades_panel.visible = false
+	$Panel/Overflow/Layout/Body/Content.add_child(_trades_panel)
 	EventBus.connect("player_docked", self, "_on_player_docked")
 	EventBus.connect("player_undocked", self, "_on_player_undocked")
 
@@ -91,11 +99,22 @@ func refresh() -> void:
 	var flow: Dictionary = power_numbers(ship_body)
 	ShipStats.fill(_stats.get_node("Power"), ShipStats.power_entries(flow.regen, flow.damper, flow.tools_draw, flow.power_max, flow.afterburner))
 	var home: bool = Fitting.is_available()
+	if not home and view == FITTING:
+		view = MARKET
 	var header: Node = $Panel/Overflow/Layout/Header
-	header.get_node("TabFitting").visible = home  # Away from home: the cargo market alone
-	header.get_node("TabMarket").visible = home
+	header.get_node("TabFitting").visible = home  # Away from home: cargo market and trade routes
+	header.get_node("TabMarket").visible = true
+	header.get_node("TabTrades").visible = true
 	TabLook.show(header.get_node("TabFitting"), Strings.t("fit.tab.fitting"), view == FITTING)
 	TabLook.show(header.get_node("TabMarket"), Strings.t("fit.tab.market"), view == MARKET)
+	TabLook.show(header.get_node("TabTrades"), Strings.t("fit.tab.trades"), view == TRADES)
+	var show_trades: bool = view == TRADES
+	$Panel/Overflow/Layout/Body/Content/Columns.visible = not show_trades
+	if is_instance_valid(_trades_panel):
+		_trades_panel.visible = show_trades
+	if show_trades:
+		_trades_panel.refresh()
+		return
 	_slots.get_parent().visible = home and view == FITTING
 	_storage.get_parent().get_parent().visible = home
 	_store.get_parent().get_parent().visible = not home or view == MARKET
