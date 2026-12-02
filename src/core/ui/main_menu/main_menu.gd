@@ -13,10 +13,13 @@ onready var btn_load_game = $ScreenControls/MainButtonsHBoxContainer/ButtonLoadG
 onready var btn_save_game = $ScreenControls/MainButtonsHBoxContainer/ButtonSaveGame
 onready var btn_exit_game = $ScreenControls/MainButtonsHBoxContainer/ButtonExitgame
 onready var btn_close = $ScreenControls/ButtonClose
+onready var btn_help = $ScreenControls/ButtonHelp
 onready var btn_settings = $ScreenControls/MainButtonsHBoxContainer/ButtonSettings
 onready var time_label: Label = $ScreenControls/TimeLabel
 var options_window: Control = null
+var help_window: Control = null
 const OptionsWindowScene = preload("res://scenes/ui/menus/options_window.tscn")
+const HelpWindowScene = preload("res://scenes/ui/menus/help_window.tscn")
 
 const PromptDialog = preload("res://src/core/ui/helpers/prompt_dialog.gd")
 
@@ -43,6 +46,10 @@ func _ready() -> void:
 	if is_instance_valid(btn_settings):
 		btn_settings.disabled = false
 		btn_settings.connect("pressed", options_window, "open")
+	help_window = HelpWindowScene.instance()
+	add_child(help_window)
+	if is_instance_valid(btn_help):
+		btn_help.connect("pressed", help_window, "open")
 
 	if is_instance_valid(EventBus) and EventBus.has_signal("main_menu_requested"):
 		if not EventBus.is_connected("main_menu_requested", self, "_show_menu"):

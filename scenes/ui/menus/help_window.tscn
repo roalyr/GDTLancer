@@ -1,0 +1,87 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://assets/themes/main_theme.tres" type="Theme" id=1]
+[ext_resource path="res://src/core/ui/help_window/help_window.gd" type="Script" id=2]
+
+[node name="HelpWindow" type="Control"]
+pause_mode = 2
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+
+[node name="Shade" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = "Shade"
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 20.0
+margin_top = 20.0
+margin_right = -20.0
+margin_bottom = -20.0
+
+[node name="Overflow" type="ScrollContainer" parent="Panel"]
+theme_type_variation = "OverflowScroll"
+scroll_horizontal_enabled = false
+
+[node name="Layout" type="VBoxContainer" parent="Panel/Overflow"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Panel/Overflow/Layout"]
+custom_constants/separation = 16
+
+[node name="Title" type="Label" parent="Panel/Overflow/Layout/Header"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = "TitleLabel"
+text = "HELP"
+autowrap = true
+
+[node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
+rect_min_size = Vector2( 160, 64 )
+focus_mode = 0
+theme_type_variation = "CloseButton"
+text = "CLOSE"
+
+[node name="Body" type="HBoxContainer" parent="Panel/Overflow/Layout"]
+size_flags_vertical = 3
+custom_constants/separation = 24
+
+[node name="SidebarScroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body"]
+rect_min_size = Vector2( 300, 0 )
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="TopicList" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/SidebarScroll"]
+size_flags_horizontal = 3
+custom_constants/separation = 8
+
+[node name="TextScroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="TextBox" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TextScroll"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 12
+
+[node name="TopicTitle" type="Label" parent="Panel/Overflow/Layout/Body/TextScroll/TextBox"]
+theme_type_variation = "HeadingLabel"
+autowrap = true
+
+[node name="TopicBody" type="Label" parent="Panel/Overflow/Layout/Body/TextScroll/TextBox"]
+size_flags_horizontal = 3
+autowrap = true
+theme_type_variation = "LargeLabel"
+
+[node name="Note" type="Label" parent="Panel/Overflow/Layout"]
+theme_type_variation = "SmallNoteLabel"
+autowrap = true
+text = "SELECT A TOPIC ON THE LEFT."

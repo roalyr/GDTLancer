@@ -326,3 +326,18 @@ __meta__ = {
 "_editor_description_": "Back to the game: where every window has its CLOSE (the window's 20 px margin and 16 px padding)",
 "_edit_lock_": true
 }
+
+[node name="ButtonHelp" type="Button" parent="ScreenControls"]
+margin_left = 36.0
+margin_top = 36.0
+margin_right = 196.0
+margin_bottom = 100.0
+rect_min_size = Vector2( 160, 64 )
+focus_mode = 0
+theme = ExtResource( 2 )
+theme_type_variation = "MainMenuButton"
+text = "HELP"
+__meta__ = {
+"str": "menu.button.help",
+"_edit_lock_": true
+}

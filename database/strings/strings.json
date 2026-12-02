@@ -319,6 +319,78 @@
   "en": "DOCKED AT %s  -  BANK %d WP",
   "uk": "ПРИЧАЛЕНО: %s  -  РАХУНОК %d WP"
  },
+ "help.note": {
+  "en": "SELECT A TOPIC ON THE LEFT.",
+  "uk": "ОБЕРІТЬ ТЕМУ ЛІВОРУЧ."
+ },
+ "help.title": {
+  "en": "HELP",
+  "uk": "ДОВІДКА"
+ },
+ "help.topic.combat.body": {
+  "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys can spoof incoming missiles, while Sensors and Sensor Dampers affect lock range and signature. Distress beacons draw nearby friendlies and scavengers.",
+  "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі збивають наведення ракет, а сенсори та глушники впливають на дальність виявлення. Сигнали лиха приваблюють союзників і збирачів."
+ },
+ "help.topic.combat.title": {
+  "en": "Combat & Weapons",
+  "uk": "Бій і зброя"
+ },
+ "help.topic.factions.body": {
+  "en": "Factions control stations, trade routes, and patrols. Attacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Hostile stations refuse docking.\n\nLawful factions periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role (combat, trader, or miner) naturally form wings around their sub-capital if not already escorting a ward.",
+  "uk": "Фракції контролюють станції, маршрути та патрулі. Атака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Ворожі станції відмовляють у стиковці.\n\nФракції періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі (бойові, торговці, шахтарі) формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+ },
+ "help.topic.factions.title": {
+  "en": "Factions & Sub-Capitals",
+  "uk": "Фракції та субкапітали"
+ },
+ "help.topic.fitting.body": {
+  "en": "When docked at a home station, use FITTING, MARKET, and TRADES. Away stations offer Cargo Market and TRADES.\n\nMarket categories match ship slots: SHIPS, TOOLS (weapons, harpoons, utility tools), MODULES (hull, engine, reactor, sensor, and defense upgrades), and CARGO.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility/EW modules (such as Sensors and Dampers) applies diminishing returns across slots.",
+  "uk": "На домашній станції доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. На інших станціях — ринок вантажів і ТОРГІВЛЯ.\n\nКатегорії ринку відповідають слотам корабля: КОРАБЛІ, ІНСТРУМЕНТИ (зброя, гарпуни, спецзасоби), МОДУЛІ (корпус, двигун, реактор, сенсори та захист) і ВАНТАЖ.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних утилітарних/РЕБ модулів (сенсори, глушники) дає спадну віддачу."
+ },
+ "help.topic.fitting.title": {
+  "en": "Docking & Fitting",
+  "uk": "Станція і спорядження"
+ },
+ "help.topic.flight.body": {
+  "en": "Steer your ship with the virtual stick (touch) or keyboard/mouse controls, and set throttle or engage the afterburner for bursts of speed.\n\nApproach a station or jump route within docking/jump range and press DOCK / TRAVEL to dock or initiate a sector jump. Jumps consume starship fuel based on ship mass.\n\nYou can also start a sector jump directly from the Global Map by selecting an adjacent connected sector and pressing TRAVEL.",
+  "uk": "Керуйте кораблем віртуальним джойстиком або клавіатурою й мишею, регулюйте тягу та вмикайте форсаж для прискорення.\n\nПідлетіть до станції або точки стрибка в межах радіуса взаємодії та натисніть СТИКОВКА / СТРИБОК. Стрибок витрачає пальне залежно від маси корабля.\n\nТакож можна розпочати переліт безпосередньо з Глобальної мапи, обравши сусідній з’єднаний сектор і натиснувши СТРИБОК."
+ },
+ "help.topic.flight.title": {
+  "en": "Flight & Controls",
+  "uk": "Політ і керування"
+ },
+ "help.topic.hud.body": {
+  "en": "The HUD shows your hull, power, speed, target bracket, and bottom tool buttons (up to 10 tools and 10 modules per ship).\n\nWhen a target is locked, weapon tool buttons display a range pip whenever the target is within that weapon’s maximum range.\n\nNPC pilot rank pips under a target bracket indicate rookie-to-ace skill and judgement. Sub-capital ships are flown by unranked crews with 100% judgement and show no rank pips.",
+  "uk": "HUD показує міцність корпусу, енергію, швидкість, маркер цілі та нижні кнопки інструментів (до 10 інструментів і 10 модулів на корабель).\n\nКоли ціль захоплена, на кнопках зброї з’являється індикатор дальності, щойно ціль потрапляє в межі максимальної дальності цієї зброї.\n\nПозначки рангу під маркером NPC показують рівень пілота від новачка до аса. Субкапітальні кораблі керуються безранговими екіпажами зі 100% точністю оцінки та не мають позначок рангу."
+ },
+ "help.topic.hud.title": {
+  "en": "HUD & Targeting",
+  "uk": "Інтерфейс і цілі"
+ },
+ "help.topic.map.body": {
+  "en": "The Map window has four tabs:\n\n- SECTOR: live radar view of planets, belts, stations, ships, and wrecks; tap objects to inspect or target.\n- GLOBAL: connected sectors with adjacent routes highlighted. Select an adjacent sector and press TRAVEL to jump.\n- RADIO: scrollable log of the latest radio transmissions heard in range.\n- TRADES: filterable table of commodity buy/sell prices, sectors, stations, and your faction standing.",
+  "uk": "Вікно мапи має чотири вкладки:\n\n- СЕКТОР: огляд планет, поясів, станцій, кораблів і уламків; натискайте на об’єкти для огляду чи захоплення.\n- ГАЛАКТИКА: мапа секторів із підсвіченими суміжними маршрутами. Оберіть сусідній сектор і натисніть СТРИБОК.\n- РАДІО: журнал останніх радіопередач у межах досяжності.\n- ТОРГІВЛЯ: таблиця цін купівлі/продажу товарів із фільтрами за сектором, товаром і доступом до стиковки."
+ },
+ "help.topic.map.title": {
+  "en": "Map, Radio & Trades",
+  "uk": "Мапа, радіо й торгівля"
+ },
+ "help.topic.mining.body": {
+  "en": "Prospectors break asteroid shells with lasers, strike exposed cores with kinetic lances, and haul ore chunks using harpoons.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
+  "uk": "Старателі руйнують оболонку астероїдів лазерами, б’ють по оголеному ядру кінетичними списами та притягують руду гарпунами.\n\nЗбирачі розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (Wreck LOD, за замовчуванням LOD0) та максимальну кількість уламків у секторі."
+ },
+ "help.topic.mining.title": {
+  "en": "Mining, Salvage & Settings",
+  "uk": "Видобуток і налаштування"
+ },
+ "help.topic.overview.body": {
+  "en": "GDTLancer is an open-sector space sandbox.\n\nYou start in a Light Prospector hull with standard equipment, starting starship fuel in your cargo hold, empty station storage, and 1000 WP in the bank.\n\nIf your ship is destroyed, the live sector state (NPCs, asteroid timers, and wrecks) is preserved. You are resupplied at a station with a Light Prospector and standard equipment (with no free fuel), while your station storage and bank balance remain intact.",
+  "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на легкому корпусі розвідника зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з легким розвідником і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
+ },
+ "help.topic.overview.title": {
+  "en": "Overview",
+  "uk": "Огляд"
+ },
  "hud.bar.cargo": {
   "en": "CARGO",
   "uk": "ВАНТАЖ"
@@ -902,6 +974,10 @@
  "menu.button.exit": {
   "en": "Exit",
   "uk": "Вихід"
+ },
+ "menu.button.help": {
+  "en": "HELP",
+  "uk": "ДОВІДКА"
  },
  "menu.button.load": {
   "en": "Load",
