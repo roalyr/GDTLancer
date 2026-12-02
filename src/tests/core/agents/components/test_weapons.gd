@@ -279,3 +279,22 @@ func test_afterburner_on_the_signature_and_a_damper_off_it():
 	body.power = 0.0
 	body.set_afterburner(false)
 	assert_false(body.set_afterburner(true), "No power: it will not light")
+
+
+func test_missile_explodes_at_max_range_or_when_target_wrecks():
+	var m_range = MissileScript.new()
+	m_range.setup({"projectile_speed": 300.0, "projectile_accel": 300.0, "turn_rate": 2.0, "round_mass": 100.0, "max_range": 400.0})
+	target.global_transform.origin = Vector3(0, 0, -2000)
+	m_range.launch(shooter, target, Vector3.ZERO, Vector3(0, 0, -300), 50.0, 20.0)
+	_fly(2.0)
+	assert_true(m_range.done, "Missile exploded upon reaching max_range")
+	assert_eq(target.hull, 300.0, "Never flew past max_range to hit target")
+
+	var m_wreck = MissileScript.new()
+	m_wreck.setup({"projectile_speed": 300.0, "projectile_accel": 300.0, "turn_rate": 2.0, "round_mass": 100.0, "max_range": 2000.0})
+	m_wreck.launch(shooter, target, Vector3.ZERO, Vector3(0, 0, -300), 50.0, 20.0)
+	_fly(0.2)
+	assert_false(m_wreck.done, "Still tracking live target")
+	target.is_wreck = true
+	_fly(0.05)
+	assert_true(m_wreck.done, "Missile exploded when target wrecked and tracking ceased")

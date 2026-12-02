@@ -21,6 +21,8 @@ var size: float = 1.0  # Model scale: 1 for a missile of Constants.LAW_MISSILE_R
 var hp: float = 6.0  # Laser damage that destroys it
 var linear_velocity: Vector3 = Vector3.ZERO  # What the exhaust reads (it draws ships' engines)
 var is_wreck: bool = false
+var max_range: float = 0.0  # m; 0 = unlimited (legacy callers without range)
+var _distance_travelled: float = 0.0
 var _launch_velocity: Vector3 = Vector3.ZERO  # The launcher's: speeds count from it
 
 
@@ -28,6 +30,7 @@ func setup(stats: Dictionary) -> void:
 	top_speed = float(stats.get("projectile_speed", top_speed))
 	accel = float(stats.get("projectile_accel", accel))
 	turn_rate = float(stats.get("turn_rate", turn_rate))
+	max_range = float(stats.get("max_range", max_range))
 	size = pow(float(stats.get("round_mass", Constants.LAW_MISSILE_REF_MASS)) / Constants.LAW_MISSILE_REF_MASS, 1.0 / 3.0)
 	hp = ShipLaws.apply_law(Constants.LAW_MISSILE_HP, float(stats.get("round_mass", Constants.LAW_MISSILE_REF_MASS)))
 
@@ -76,24 +79,34 @@ func get_top_speed() -> float:
 	return top_speed
 
 
+func _detonate() -> void:
+	done = true
+	_explode(Vector3.ZERO)
+	queue_free()
+	emit_signal("expired", self)
+
+
 func _steer(delta: float) -> void:
 	if is_instance_valid(target) and target.is_in_group("decoy") and global_transform.origin.distance_to(target.global_transform.origin) <= Constants.DECOY_BURST_DISTANCE:
-		done = true  # Took the flare for its ship: bursts on it
-		_explode(Vector3.ZERO)
-		queue_free()
-		emit_signal("expired", self)
+		_detonate()  # Took the flare for its ship: bursts on it
+		return
+	if not is_instance_valid(target) or target.get("is_wreck") != false:
+		_detonate()  # Target gone or wrecked: ceases tracking and explodes
+		return
+	_distance_travelled += velocity.length() * delta
+	if max_range > 0.0 and _distance_travelled >= max_range:
+		_detonate()  # Never fly further than max range
 		return
 	var own: Vector3 = velocity - _launch_velocity
 	var speed: float = min(top_speed, own.length() + accel * delta)
 	var heading: Vector3 = own.normalized() if own.length_squared() > 0.01 else -global_transform.basis.z
-	if is_instance_valid(target) and target.get("is_wreck") == false:
-		var aim: Vector3 = intercept_direction(global_transform.origin, _launch_velocity, target.global_transform.origin, target.linear_velocity, max(speed, 1.0))
-		var angle: float = heading.angle_to(aim)
-		if angle > 0.0001:
-			var axis: Vector3 = heading.cross(aim)
-			if axis.length_squared() < 0.000001:
-				axis = heading.cross(Vector3.UP if abs(heading.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT)
-			heading = heading.rotated(axis.normalized(), min(angle, turn_rate * delta))
+	var aim: Vector3 = intercept_direction(global_transform.origin, _launch_velocity, target.global_transform.origin, target.linear_velocity, max(speed, 1.0))
+	var angle: float = heading.angle_to(aim)
+	if angle > 0.0001:
+		var axis: Vector3 = heading.cross(aim)
+		if axis.length_squared() < 0.000001:
+			axis = heading.cross(Vector3.UP if abs(heading.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT)
+		heading = heading.rotated(axis.normalized(), min(angle, turn_rate * delta))
 	velocity = _launch_velocity + heading * speed
 	linear_velocity = velocity
 
@@ -136,8 +149,8 @@ func take_hit(amount: float) -> bool:
 
 
 func _burst_effect(body) -> void:
-	if body == null or not is_inside_tree():
-		return  # Burnt out: it just goes dark
+	if not is_inside_tree():
+		return
 	_explode(body.linear_velocity if body is RigidBody else Vector3.ZERO)
 
 

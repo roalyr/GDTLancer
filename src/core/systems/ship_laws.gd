@@ -58,23 +58,25 @@ static func ship_length(size: float) -> float:
 
 
 static func tool_slot_count(size: float) -> int:
-	return int(max(1, round(Constants.LAW_TOOL_SLOTS * pow(clamp_size(size), 2.0 / 3.0))))
+	return int(clamp(round(Constants.LAW_TOOL_SLOTS * pow(clamp_size(size), 2.0 / 3.0)), 1, Constants.LAW_MAX_TOOL_SLOTS))
 
 
 static func module_slot_count(size: float) -> int:
-	return int(max(0, round(Constants.LAW_MODULE_SLOTS * sqrt(clamp_size(size)))))
+	return int(clamp(round(Constants.LAW_MODULE_SLOTS * sqrt(clamp_size(size))), 0, Constants.LAW_MAX_MODULE_SLOTS))
 
 
 # [tool hardpoints, module bays]. The size sets how many slots in all (the two counts above); the
 # `tool_share` gene (0..1, an evolved hull's; below 0: none) splits them otherwise, keeping at least
-# one of each.
+# one of each and never exceeding LAW_MAX_TOOL_SLOTS / LAW_MAX_MODULE_SLOTS.
 static func slot_counts(size: float, tool_share: float = -1.0) -> Array:
 	var tools: int = tool_slot_count(size)
 	var modules: int = module_slot_count(size)
 	var total: int = tools + modules
 	if tool_share < 0.0 or total < 2:
 		return [tools, modules]
-	tools = int(clamp(round(total * tool_share), 1, total - 1))
+	var min_tools: int = int(max(1, total - Constants.LAW_MAX_MODULE_SLOTS))
+	var max_tools: int = int(min(total - 1, Constants.LAW_MAX_TOOL_SLOTS))
+	tools = int(clamp(round(total * tool_share), min_tools, max_tools))
 	return [tools, total - tools]
 
 

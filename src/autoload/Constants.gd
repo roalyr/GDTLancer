@@ -746,6 +746,8 @@ const LAW_SHIP_SIGNATURE = 1500.0  # m at s = 1, times length (cross-section see
 const LAW_TORQUE_PER_THRUST = 1.11  # N*m of turning torque per N of engine thrust at s = 1, times length (lever)
 const LAW_TOOL_SLOTS = 2.0  # Hardpoints at s = 1, times surface (rounded, at least 1)
 const LAW_MODULE_SLOTS = 2.0  # Module bays at s = 1, times s^(1/2) (rounded)
+const LAW_MAX_TOOL_SLOTS = 10  # Hardpoints per ship, at most
+const LAW_MAX_MODULE_SLOTS = 10  # Module bays per ship, at most
 # A hull's hardpoints and module bays are all of one size, its weight class's (ShipLaws.weight_class):
 # a part fits a slot of its size or larger. Parts are small, medium or large as they are light, medium
 # or heavy (PartCatalog; a tool's mount size follows its mass, LAW_MOUNT_*_MASS, and the catalogue's
@@ -793,6 +795,8 @@ const LAW_DAMPER_REF_SHARE = 0.05
 const LAW_DAMPER_MAX = 0.75
 const LAW_DAMPER_POWER_PER_KG = 0.007  # The reference 300 kg damper: 2.1 a second (a reference ship makes 10)
 const EWAR_SIGHT_PER_METRE = 80.0
+const MODULE_STACK_DECAY = 0.6  # Each additional stacked utility module contributes this share of the previous one (1.0, 0.6, 0.36...)
+const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "damper_mass"]
 # Decoy launcher: a charge per LAW_DECOY_CHARGE_MASS kg. A missile coming at the ship within
 # DECOY_TRIGGER_TIME s of impact draws a decoy (one each); DECOY_SEDUCE_CHANCE of them take the missile
 # off after the flare, which drifts off at DECOY_EJECT_SPEED and burns DECOY_LIFETIME s. Refilled at a
@@ -852,9 +856,9 @@ const LAW_MISSILE_DAMAGE = [100.0, 50.0, 0.9]  # Round mass -> warhead damage: t
 const LAW_MISSILE_SPEED = [100.0, 320.0, -0.1]  # -> top speed, m/s past the launcher's
 const LAW_MISSILE_ACCEL = [100.0, 120.0, -0.2]  # -> m/s^2
 const LAW_MISSILE_TURN = [100.0, 1.2, -0.25]  # -> rad/s: heavy missiles turn wide, so an agile ship can make them overshoot
-const LAW_MISSILE_FLIGHT = [100.0, 20.0, 0.2]  # -> s of fuel
+const LAW_MISSILE_FLIGHT = [100.0, 12.0, 0.2]  # -> s of fuel
 const LAW_MISSILE_CYCLE = [100.0, 3.0, 0.3]  # -> s between launches
-const LAW_MISSILE_RANGE_SHARE = 0.5  # Launch range: this share of top speed times flight time
+const LAW_MISSILE_RANGE_SHARE = 0.85  # Launch range: this share of top speed times flight time
 const LAW_MISSILE_HP = [100.0, 18.0, 0.8]  # -> laser damage that shoots it down (three reference laser shots square-on)
 const LAW_MISSILE_RACK_ROUNDS = 1.0
 const LAW_MISSILE_POWER = 2.0  # Per launch

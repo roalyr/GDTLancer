@@ -584,7 +584,7 @@ func _process_missile(index: int, target: Node) -> void:
 	var direction: Vector3 = (target.global_transform.origin - from_pos).normalized()
 	var missile = MissileScript.new()
 	missile.setup({"projectile_speed": tool_template.projectile_speed, "projectile_accel": tool_template.projectile_accel,
-		"turn_rate": tool_template.turn_rate, "round_mass": tool_template.round_mass})
+		"turn_rate": tool_template.turn_rate, "round_mass": tool_template.round_mass, "max_range": tool_template.get_max_range()})
 	var start: Vector3 = from_pos + direction * (_apparent_radius(_agent_body) + 2.0)
 	missile.launch(_agent_body, target, start, _agent_body.linear_velocity + direction * Constants.MISSILE_LAUNCH_SPEED, tool_template.damage, tool_template.flight_time)
 	_in_flight.append(missile)

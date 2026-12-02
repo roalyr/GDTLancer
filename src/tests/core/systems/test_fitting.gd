@@ -444,6 +444,21 @@ func test_the_home_port_sells_its_goods_and_fuel_not_ore():
 		"Elace's free port: what it makes, and fuel for jumps (as travellers buy it); no ore, which comes from the rocks")
 
 
+func test_stacked_sensors_and_dampers_have_diminishing_returns():
+	assert_almost_eq(ShipFit.stacked_sum([1.0, 0.5], 0.6), 1.0 + 0.5 * 0.6, 0.0001)
+	TemplateDatabase.assets_modules["m_sensor"] = _module("m_sensor", 50, 250.0, {"sensor_strength": 0.5})
+	TemplateDatabase.assets_modules["m_damper"] = _module("m_damper", 75, 300.0, {"damper_mass": 300.0})
+	var one_sensor: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_sensor"]})
+	var two_sensors: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_sensor", "m_sensor"]})
+	assert_almost_eq(one_sensor.sensor_strength, 1.5, 0.0001, "Single sensor unchanged")
+	assert_almost_eq(two_sensors.sensor_strength, 1.0 + 0.5 * (1.0 + Constants.MODULE_STACK_DECAY), 0.0001, "Second sensor scaled by MODULE_STACK_DECAY")
+	var one_damper: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_damper"]})
+	var two_dampers: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_damper", "m_damper"]})
+	assert_almost_eq(two_dampers.jamming, ShipFit.damper_share(300.0 * (1.0 + Constants.MODULE_STACK_DECAY), 6000.0), 0.0001, "Second damper mass scaled by MODULE_STACK_DECAY")
+	assert_gt(two_dampers.jamming, one_damper.jamming)
+	assert_lt(two_dampers.jamming, ShipFit.damper_share(600.0, 6000.0), "Stacked dampers jam less than linear sum")
+
+
 # The hull preview's viewport renders only while it is seen: off on another tab or with the window
 # closed, on in the ships tab.
 func test_the_hull_preview_renders_only_while_seen():

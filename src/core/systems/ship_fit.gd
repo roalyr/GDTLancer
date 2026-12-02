@@ -178,17 +178,45 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 		var tool_template = TemplateDatabase.get_template(str(tool_id))
 		if tool_template is UtilityToolTemplate:
 			stats.mass += tool_template.mass
+	var stacked := {}
+	for stat in Constants.MODULE_STACK_PENALTY_STATS:
+		stacked[stat] = []
 	for module_id in fit.get("modules", []):
 		var module = TemplateDatabase.get_template(str(module_id))
 		if module is ModuleTemplate:
 			stats.mass += module.mass
 			for stat in module.stat_modifiers:
-				if stats.has(stat):
-					stats[stat] += float(module.stat_modifiers[stat])
+				if not stats.has(stat):
+					continue
+				var value: float = float(module.stat_modifiers[stat])
+				if stacked.has(stat) and value > 0.0:
+					stacked[stat].append(value)
+				else:
+					stats[stat] += value
+	var raw_damper_mass: float = 0.0
+	for value in stacked["damper_mass"]:
+		raw_damper_mass += float(value)
+	stats["damper_mass"] = raw_damper_mass
+	stats["sensor_strength"] += stacked_sum(stacked["sensor_strength"])
 	stats.signature *= reactor_signature_factor(float(ship.mass), float(ship.power_regen), stats.power_regen)
-	stats["jamming"] = damper_share(stats.damper_mass, float(ship.mass))
-	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_DAMPER_POWER_PER_KG * stats.damper_mass)  # A damper runs off the reactor
+	stats["jamming"] = damper_share(stacked_sum(stacked["damper_mass"]), float(ship.mass))
+	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_DAMPER_POWER_PER_KG * raw_damper_mass)  # A damper runs off the reactor
 	return stats
+
+
+# Diminishing returns for stacked utility modules: strongest first, each next scaled by `decay`^i.
+static func stacked_sum(values: Array, decay: float = Constants.MODULE_STACK_DECAY) -> float:
+	if values.empty():
+		return 0.0
+	var sorted: Array = values.duplicate()
+	sorted.sort()
+	sorted.invert()
+	var total := 0.0
+	var weight := 1.0
+	for value in sorted:
+		total += float(value) * weight
+		weight *= decay
+	return total
 
 
 # Share of enemy weapons' reach a ship's sensor dampers jam (Constants LAW_DAMPER_*), before the

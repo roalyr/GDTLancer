@@ -146,3 +146,12 @@ func test_special_modules():
 	assert_almost_eq(ShipLaws.module_stats("magazine", {"mass": 200.0}).stat_modifiers.shell_load, 200.0 * Constants.LAW_BAY_LOAD_SHARE, 0.01, "Rounds are most of a bay")
 	assert_almost_eq(ShipLaws.module_stats("rack", {"mass": 300.0}).stat_modifiers.missile_load, 300.0 * Constants.LAW_BAY_LOAD_SHARE, 0.01)
 	assert_false("capacitor" in ShipLaws.MODULE_KINDS, "Power cells only: no capacitor modules")
+
+
+func test_slots_are_capped_at_ten_each():
+	assert_true(ShipLaws.tool_slot_count(Constants.LAW_SHIP_SIZE_MAX) <= Constants.LAW_MAX_TOOL_SLOTS)
+	assert_true(ShipLaws.module_slot_count(Constants.LAW_SHIP_SIZE_MAX) <= Constants.LAW_MAX_MODULE_SLOTS)
+	for share in [-1.0, 0.0, 0.5, 1.0]:
+		var counts: Array = ShipLaws.slot_counts(Constants.LAW_SHIP_SIZE_MAX, share)
+		assert_true(counts[0] <= Constants.LAW_MAX_TOOL_SLOTS, "Tools capped at %d (share=%s)" % [Constants.LAW_MAX_TOOL_SLOTS, share])
+		assert_true(counts[1] <= Constants.LAW_MAX_MODULE_SLOTS, "Modules capped at %d (share=%s)" % [Constants.LAW_MAX_MODULE_SLOTS, share])
