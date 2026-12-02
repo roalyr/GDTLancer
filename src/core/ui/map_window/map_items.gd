@@ -12,7 +12,7 @@ extends Reference
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 
 const BELT_MIN_ROCKS = 3  # Rocks under one node before it is drawn as a belt's circle
-const FILTER_OF_KIND = {"ship": "ships", "station": "stations", "beacon": "beacons", "distress": "beacons", "rock": "rocks",
+const FILTER_OF_KIND = {"ship": "ships", "platform": "stations", "station": "stations", "beacon": "beacons", "distress": "beacons", "rock": "rocks",
 	"wreck": "wrecks", "pickup": "pickups"}
 
 
@@ -61,7 +61,7 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 			out.append(field)
 		var item := _item(FILTER_OF_KIND.get(kind, "other"), kind, at, 0.0, TargetKinds.color_of(target, player),
 			"" if kind == "rock" else name, target)
-		if kind == "ship":
+		if kind == "ship" or kind == "platform":
 			item.hostile = TargetKinds.side_of(target, player) == "hostile"
 			item.filled = not target.has_method("detects") or not is_instance_valid(player) or target.detects(player)  # Has seen the player
 		out.append(item)

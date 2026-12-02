@@ -18,6 +18,8 @@ static func kind_of(target) -> String:
 		return "jump"
 	if target.get("is_wreck"):
 		return "wreck"
+	if target.get("is_platform"):
+		return "platform"
 	if target.has_method("get_faction_color"):
 		return "ship"
 	if target.is_in_group("dockable_station"):
@@ -74,7 +76,7 @@ static func is_xenohive(target) -> bool:
 static func color_of(target, player) -> Color:
 	var kind: String = kind_of(target)
 	match kind:
-		"ship", "station":
+		"ship", "platform", "station":
 			return graded(Constants.COLOR_UI_XENOHIVE) if is_xenohive(target) else side_color(side_of(target, player))
 		"wreck":
 			return graded(Constants.COLOR_UI_WRECK)

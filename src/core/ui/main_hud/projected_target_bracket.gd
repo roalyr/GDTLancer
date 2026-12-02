@@ -164,11 +164,13 @@ func _apply_bracket_style() -> void:
 				_normal_bracket.modulate.a *= Constants.UI_CELESTIAL_ALPHA
 			if kind == "rock" and is_worked_out(target_ref):
 				_normal_bracket.modulate.a *= Constants.UI_WORKED_OUT_ALPHA
-		var hostile: bool = kind in ["ship", "station"] and TargetKinds.side_of(target_ref, GlobalRefs.player_agent_body) == "hostile"
+		var hostile: bool = kind in ["ship", "platform", "station"] and TargetKinds.side_of(target_ref, GlobalRefs.player_agent_body) == "hostile"
 		if is_instance_valid(_marker):
 			var partner: bool = kind == "ship" and _is_partner()  # In an interaction with the player: filled in its side's colour
 			var level: int = PilotLevel.of(target_ref) if kind == "ship" and hostile and _is_live_ship() else -1  # Pips: a hostile's pilot level
-			_marker.set_mark(kind, hostile, kind == "ship" and (partner or hostile and _is_live_ship() and _sees_player()), level)
+			var is_filled: bool = (kind == "ship" and (partner or hostile and _is_live_ship() and _sees_player())) or (kind == "platform" and hostile and _sees_player())
+			var scale_factor: float = TargetMarker.ship_scale_for(target_ref) if kind == "ship" else 1.0
+			_marker.set_mark(kind, hostile, is_filled, level, scale_factor)
 			var player = GlobalRefs.player_agent_body
 			var near: bool = not (target_ref is Spatial and is_instance_valid(player) and player.is_inside_tree() and target_ref.is_inside_tree())
 			_marker.modulate.a = 1.0 if near else mark_fade(player.global_transform.origin.distance_to(target_ref.global_transform.origin))
@@ -195,7 +197,7 @@ func _selected_color() -> Color:
 	var kind: String = TargetKinds.kind_of(target_ref)
 	if kind == "ship" and _is_live_ship():
 		return _awareness_shade(_get_ship_color())
-	if kind == "station":
+	if kind in ["station", "platform"]:
 		return _get_ship_color()
 	return TargetKinds.graded(Constants.COLOR_UI_TARGET_SELECTED)
 
@@ -288,7 +290,7 @@ func _sync_distance_label() -> void:
 	var color: Color = TargetKinds.graded(Constants.COLOR_UI_TARGET_SELECTED)
 	if _is_selected:
 		var kind: String = TargetKinds.kind_of(target_ref)
-		if kind == "ship" and _is_live_ship() or kind == "station":
+		if kind == "ship" and _is_live_ship() or kind in ["station", "platform"]:
 			color = _get_ship_color()  # As its bracket, at full strength: never dimmed for awareness
 	elif _is_hostile_to_player():
 		color = _hostile_color()

@@ -77,3 +77,56 @@ func test_a_maydays_beacon_is_its_own_kind_in_red():
 	add_child_autofree(beacon)
 	assert_eq(TargetKinds.kind_of(beacon), "distress")
 	assert_eq(TargetKinds.color_of(beacon, null), Constants.COLOR_UI_DISTRESS)
+
+
+class FakePlatform extends Node:
+	var is_platform: bool = true
+	var faction: String = "verdant"
+
+	func get_faction_color() -> Color:
+		return Color.green
+
+
+class FakeShipForScale extends Node:
+	var ship_template = null
+
+
+func test_weapon_platform_has_dedicated_kind_and_side_color():
+	var prev = GameState.player_standing.get("verdant", null)
+	var platform := FakePlatform.new()
+	add_child_autofree(platform)
+	assert_eq(TargetKinds.kind_of(platform), "platform")
+	GameState.player_standing["verdant"] = -1.0
+	assert_eq(TargetKinds.color_of(platform, null), TargetKinds.side_color("hostile"))
+	GameState.player_standing["verdant"] = 1.0
+	assert_eq(TargetKinds.color_of(platform, null), TargetKinds.side_color("allied"))
+	if prev == null:
+		GameState.player_standing.erase("verdant")
+	else:
+		GameState.player_standing["verdant"] = prev
+
+
+func test_ship_marker_scale_tracks_weight_class_from_light_to_subcapital():
+	var TargetMarker = preload("res://src/core/ui/main_hud/target_marker.gd")
+	var cases := [
+		[0.5, 1.0],
+		[1.0, 1.25],
+		[2.4, 1.5],
+		[5.0, 1.75],
+		[14.0, 2.0],
+	]
+	for pair in cases:
+		var ship := FakeShipForScale.new()
+		var tpl := ShipTemplate.new()
+		tpl.mass = float(pair[0]) * Constants.LAW_SHIP_REF_MASS
+		ship.ship_template = tpl
+		add_child_autofree(ship)
+		assert_almost_eq(TargetMarker.ship_scale_for(ship), float(pair[1]), 0.001, "s=%.1f" % pair[0])
+
+	var marker = TargetMarker.new()
+	add_child_autofree(marker)
+	marker.set_mark("ship", false, false, -1, 1.75)
+	assert_almost_eq(marker.size_scale, 1.75, 0.001)
+	marker.set_mark("platform", true, false, -1, 1.0)
+	assert_eq(marker.kind, "platform")
+	assert_almost_eq(marker.size_scale, 1.0, 0.001)

@@ -25,8 +25,8 @@ const FILTERS = {  # Per tab, the side bar's switches: [filter key (MapItems'), 
 		["hazards", "HAZARDS"], ["area", "PLAY AREA"], ["labels", "NAMES"]],
 	GLOBAL: [["routes", "ROUTES"], ["labels", "NAMES"]],
 }
-const TARGETABLE = ["ship", "station", "beacon", "distress", "wreck", "pickup", "rock", "star", "planet", "moon"]
-const KIND_NAMES = {"ship": "SHIP", "station": "STATION", "beacon": "BEACON", "distress": "MAYDAY", "wreck": "WRECK",
+const TARGETABLE = ["ship", "platform", "station", "beacon", "distress", "wreck", "pickup", "rock", "star", "planet", "moon"]
+const KIND_NAMES = {"ship": "SHIP", "platform": "PLATFORM", "station": "STATION", "beacon": "BEACON", "distress": "MAYDAY", "wreck": "WRECK",
 	"pickup": "PICKUP", "rock": "ROCK", "star": "STAR", "planet": "PLANET", "moon": "MOON", "belt": "BELT", "hazard": "HAZARD"}
 const FILTER_HEIGHT = 48.0
 

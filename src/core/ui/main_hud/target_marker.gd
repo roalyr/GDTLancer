@@ -9,6 +9,8 @@
 
 extends Control
 
+const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
+
 const LINE = 2.5  # px
 const SIZE = 1.5  # Every mark's size, times (a phone held at arm's length wants them this big)
 const SEGMENTS = 24
@@ -20,6 +22,7 @@ var kind: String = "other"  # TargetKinds.kind_of
 var hostile: bool = false
 var filled: bool = false
 var level: int = -1  # Pips under the mark: level + 1 of them; -1 none
+var size_scale: float = 1.0  # Weight-class multiplier for ships (1.0 light .. 2.0 sub-capital)
 
 
 func _ready() -> void:
@@ -28,26 +31,37 @@ func _ready() -> void:
 	anchor_bottom = 1.0
 
 
-func set_mark(new_kind: String, new_hostile: bool, new_filled: bool = false, new_level: int = -1) -> void:
-	if new_kind == kind and new_hostile == hostile and new_filled == filled and new_level == level:
+static func ship_scale_for(target) -> float:
+	if not is_instance_valid(target):
+		return 1.0
+	var tpl = target.get("ship_template")
+	if tpl == null:
+		return 1.0
+	var weight: String = ShipLaws.weight_class(float(tpl.mass) / Constants.LAW_SHIP_REF_MASS)
+	return float(Constants.HUD_SHIP_MARK_SCALE_BY_WEIGHT.get(weight, 1.0))
+
+
+func set_mark(new_kind: String, new_hostile: bool, new_filled: bool = false, new_level: int = -1, new_size_scale: float = 1.0) -> void:
+	if new_kind == kind and new_hostile == hostile and new_filled == filled and new_level == level and is_equal_approx(new_size_scale, size_scale):
 		return
 	kind = new_kind
 	hostile = new_hostile
 	filled = new_filled
 	level = new_level
+	size_scale = new_size_scale
 	update()
 
 
 func _draw() -> void:
-	paint(self, rect_size * 0.5, kind, hostile, filled, Color.white, level)
+	paint(self, rect_size * 0.5, kind, hostile, filled, Color.white, level, 1.0, size_scale)
 
 
 # Draws the mark of a `kind` target (TargetKinds.kind_of) centred on `centre`, on any CanvasItem in
 # its _draw: the brackets draw it white and tint it, the map (MapView) in its colour. `scale`: of
 # the mark's size (the map's are smaller).
 static func paint(canvas: CanvasItem, centre: Vector2, mark_kind: String, is_hostile: bool, is_filled: bool, color: Color,
-		pips: int = -1, scale: float = 1.0) -> void:
-	var grow: float = (1.35 if is_hostile else 1.0) * SIZE * scale
+		pips: int = -1, scale: float = 1.0, mark_scale: float = 1.0) -> void:
+	var grow: float = (1.35 if is_hostile else 1.0) * SIZE * scale * (mark_scale if mark_kind == "ship" else 1.0)
 	_shape(canvas, centre, mark_kind, grow, SIZE * scale, is_filled, color)
 	if pips >= 0:
 		_pips(canvas, centre + Vector2(0, 5.0 * grow + PIP_GAP * scale), pips + 1, color, scale)  # Under the diamond
@@ -63,6 +77,8 @@ static func _shape(canvas: CanvasItem, centre: Vector2, mark_kind: String, grow:
 	match mark_kind:
 		"ship":
 			_polygon(canvas, centre, [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)], 5.0 * grow, is_filled, color)
+		"platform":
+			_polygon(canvas, centre, [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)], 6.0 * Constants.HUD_PLATFORM_MARK_SCALE * grow, is_filled, color)
 		"station":
 			_polygon(canvas, centre, [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)], 6.0 * grow, false, color)
 		"beacon":
