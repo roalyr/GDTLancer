@@ -34,6 +34,9 @@ func _ready() -> void:
 static func ship_scale_for(target) -> float:
 	if not is_instance_valid(target):
 		return 1.0
+	var wc = target.get("weight_class")
+	if wc is String and wc != "":
+		return float(Constants.HUD_SHIP_MARK_SCALE_BY_WEIGHT.get(wc, 1.0))
 	var tpl = target.get("ship_template")
 	if tpl == null:
 		return 1.0

@@ -688,12 +688,28 @@ var _flight_row_width: float = 0.0  # BottomCenterZone's width at UI scale 1.0, 
 var _flight_row_fit: float = 1.0  # Its scale (fit_flight_row)
 const TOOL_ACTIONS = {"laser": ["FIRE", "CEASE"], "missile": ["LAUNCH", "HOLD"], "cannon": ["FIRE", "CEASE"], "harpoon": ["LAUNCH", "RELEASE"]}
 const TOOL_WEAPON_TYPES = ["laser", "missile", "cannon"]
+var _tool_btn_cache: Dictionary = {}  # button -> {"label": Label, "bar": Control, "pip": ColorRect}
+
+
+func _tool_btn_parts(button: Control) -> Dictionary:
+	var cached: Dictionary = _tool_btn_cache.get(button, {})
+	if cached.empty():
+		cached = {
+			"label": button.get_node("Label"),
+			"bar": _tool_bar(button),
+			"pip": _tool_range_pip(button),
+		}
+		_tool_btn_cache[button] = cached
+	return cached
 
 
 func _update_tool_buttons() -> void:
 	var player = GlobalRefs.player_agent_body
 	var tools = player.get_node_or_null("ToolController") if is_instance_valid(player) else null
 	var count: int = tools.get_tool_count() if is_instance_valid(tools) else 0
+	var target_dist: float = -1.0
+	if count > 0 and is_instance_valid(player) and player is Spatial and is_instance_valid(_current_target) and _current_target is Spatial:
+		target_dist = player.global_transform.origin.distance_to(_current_target.global_transform.origin)
 	while tool_buttons.size() < count:
 		var button: TextureButton = tool_buttons[0].duplicate(Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS)  # Not its signals: it gets its own index
 		button.name = "ButtonTool%d" % (tool_buttons.size() + 1)
@@ -720,11 +736,12 @@ func _update_tool_buttons() -> void:
 		if action == "" and active and tool_template.tool_type == "cannon":
 			action = cannon_word(player, tools, index)
 		var text: String = name if action == "" else "%s\n%s" % [name, action]
-		var label: Label = button.get_node("Label")
+		var parts: Dictionary = _tool_btn_parts(button)
+		var label: Label = parts.label
 		if label.text != text:
 			label.text = text
-		_tool_bar(button).set_value(fill)
-		_tool_range_pip(button).visible = _weapon_in_range(player, tools, index, tool_template)
+		parts.bar.set_value(fill)
+		parts.pip.visible = _weapon_in_range(player, tools, index, tool_template, target_dist)
 		_apply_button_toggle_state(button, active)
 
 
@@ -788,7 +805,7 @@ func _tool_range_pip(button: Control) -> ColorRect:
 
 
 # True when `tool_template` is a weapon and `_current_target` is a valid Spatial target within its max reach.
-func _weapon_in_range(player, tools, index: int, tool_template) -> bool:
+func _weapon_in_range(player, tools, index: int, tool_template, target_dist: float = -1.0) -> bool:
 	if not (tool_template.tool_type in TOOL_WEAPON_TYPES):
 		return false
 	if not (is_instance_valid(player) and player is Spatial and is_instance_valid(_current_target) and _current_target is Spatial):
@@ -796,7 +813,8 @@ func _weapon_in_range(player, tools, index: int, tool_template) -> bool:
 	if tools.has_method("can_target") and not tools.can_target(tool_template, _current_target):
 		return false
 	var reach: float = tools.reach_on(index, _current_target) if tools.has_method("reach_on") else tool_template.get_max_range()
-	return player.global_transform.origin.distance_to(_current_target.global_transform.origin) <= reach
+	var dist: float = target_dist if target_dist >= 0.0 else player.global_transform.origin.distance_to(_current_target.global_transform.origin)
+	return dist <= reach
 
 
 # The tool rows' shown buttons in order, each with its key's number in the corner where the flight

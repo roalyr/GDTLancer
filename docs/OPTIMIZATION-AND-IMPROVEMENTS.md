@@ -640,3 +640,101 @@ In `_draw()` (`src/core/ui/main_hud/threat_ring.gd:93-100`), also skip stale wea
   - `test_awareness_zone.gd`: verify 4-bucket `ships_seen` counts (`hostile`, `xenohive`, `allied`, `neutral`), `HudPips` overflow switch to 2-digit numbers, and `"ship_indicators"` setting toggle.
   - `test_options_window.gd` / `test_hardpoints.gd`: verify 3-way `"engine_exhausts"` (`"all"`, `"player"`, `"off"`) and legacy bool migration.
   - `test_ship_controller_ai.gd` / `test_bounty.gd`: verify xenohive prospectors/scavengers/patrols roam outside `territory` and remain neutral when unprovoked and outside hive territory.
+
+---
+
+## Part 4 — Performance Analysis of Recent Features (Phases 1–6 & HUD Markers)
+
+Analysis of the changes introduced across Phases 1–6 (`f18df816` through `9bb789af`) and the HUD marker scaling pass (`2ae294ee`), ranked by expected runtime impact on Android and headless evolution runs.
+
+### P4.1 `ShipControllerAI.find_subcapital_leader()` $O(N^2)$ scan of `"agent_body"` with `log()` and `get_node_or_null()`
+
+`ShipControllerAI.get_leader()` (`src/modules/piloting/ship_controller_ai.gd:609-617`) now calls `find_subcapital_leader()` (`:582-605`), which is invoked from `_think()` / `_pick_patrol_destination()`. Every non-subcapital ship iterates **every** node in `StepCache.group(tree, "agent_body")` and, for each same-faction ship, calls:
+1. `is_subcapital(ship)` (`:557-563`) -> `ShipLaws.weight_class(float(tpl.mass) / Constants.LAW_SHIP_REF_MASS)` (`log()` + division + table scan).
+2. `_wing_role_of(ship)` (`:566-577`) -> `ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)` on every candidate.
+
+Because there are at most **1 sub-capital per faction** in play (`_top_up_subcapitals()`), scanning all `N` bodies (including drones, fighters, traders, prospectors, and wrecks) is $O(N^2)$ across the sector when $O(F)$ (where $F \le 4$ factions) suffices.
+
+**Fixes:**
+- Tag sub-capitals in a `"subcapital"` group (and cache `is_subcapital` / `weight_class` on `Agent` once in `initialize()`), then iterate `StepCache.group(tree, "subcapital")` instead of `"agent_body"`.
+- Cache the resolved `_subcapital_leader` on `ShipControllerAI` with a short TTL (e.g. `2.0–5.0 s`) or clear only when invalid/wrecked, avoiding repeated scans during patrol ticks.
+
+---
+
+### P4.2 Repeated `TargetMarker.ship_scale_for()` (`ShipLaws.weight_class()` / `log()`) in `ProjectedTargetBracket`
+
+`ProjectedTargetBracket._apply_bracket_style()` (`src/core/ui/main_hud/projected_target_bracket.gd:171-172`) calls `TargetMarker.ship_scale_for(target_ref)` (`src/core/ui/main_hud/target_marker.gd:34-41`), which recomputes `ShipLaws.weight_class(float(tpl.mass) / Constants.LAW_SHIP_REF_MASS)` (including `log()` and `PRESET_WEIGHT_CLASSES` iteration) whenever bracket style is refreshed across all visible ships on screen.
+
+**Fixes:**
+- Cache `weight_class: String` (or `hud_mark_scale: float`) once on `Agent` / `ShipTemplate` rather than recomputing `log()` per bracket update.
+- Cache `_cached_mark_scale` inside `ProjectedTargetBracket` when `target_ref` is assigned (`set_target()`).
+
+---
+
+### P4.3 Per-frame `distance_to()` (`sqrt`) and node lookups in `MainHUD._update_tool_buttons()`
+
+In `src/core/ui/main_hud/main_hud.gd:723-728` and `791-799`, `_update_tool_buttons()` runs every frame for up to `10` mounted tool slots (`LAW_MAX_TOOL_SLOTS = 10`). For each slot:
+- `button.get_node("Label")`, `_tool_bar(button)` (`button.get_node_or_null("Bar")`), and `_tool_range_pip(button)` (`button.get_node_or_null("RangePip")`) perform scene-tree name lookups every frame.
+- `_weapon_in_range()` computes `player.global_transform.origin.distance_to(_current_target.global_transform.origin)` (`sqrt`) independently for each weapon slot, even though the player-to-target distance is identical for all 10 slots on that frame.
+
+**Fixes:**
+- Compute `var target_dist: float = player.global_transform.origin.distance_to(_current_target.global_transform.origin)` once before the slot loop (only when `is_instance_valid(_current_target) and _current_target is Spatial`), and pass `target_dist` into `_weapon_in_range()`.
+- Cache each button's `Label`, `Bar`, and `RangePip` references when the button is built/configured instead of calling `get_node` / `get_node_or_null` 30 times per frame.
+
+---
+
+### P4.4 `TradeRoutesView.build_rows()` dynamic `load()` and Control node thrashing
+
+In `src/core/ui/helpers/trade_routes_view.gd:71-140`:
+- `build_rows()` calls `load("res://src/core/ui/helpers/trade_routes_view.gd")` on every invocation inside `rows.sort_custom(...)`, and iterates every sector $\times$ haven $\times$ commodity recalculating `Market.commodity_buy_price()` / `commodity_sale_price()` and `Standing.label()` from scratch on every filter button click.
+- `refresh()` calls `queue_free()` on every row `HBoxContainer` (each with 6 `Label` children) and allocates fresh `HBoxContainer` + 6 `Label` nodes every time a filter cycles (`_cycle_sector`, `_cycle_commodity`, `_toggle_access`). On mobile (`Android`), freeing and instantiating hundreds of `Label` controls causes noticeable UI stutter when toggling filters.
+
+**Fixes:**
+- Use `sort_custom(self, "_sort_rows")` on a cached `TradeRoutesView` helper/instance or a preloaded script constant instead of `load("res://...")` inside `build_rows()`.
+- Build and sort the full station-commodity table once when `MapWindow` (`TRADES` tab) or `FittingWindow` (`TRADES` tab) opens, and filter the cached `Array` in-memory on filter clicks.
+- Reuse/pool existing row containers (update `.text` and `.visible`) rather than `queue_free()` + `new()` on every filter toggle.
+
+---
+
+### P4.5 `AgentSystem.clear_old_wrecks()` unconditional sort & uncached `"agent_body"` / `Settings` reads
+
+In `src/core/systems/agent_system.gd:343-385` (called every `1.0 s` by `_respawn_timer`):
+- Calls `get_tree().get_nodes_in_group("agent_body")` (allocating an array), sorts both `loose` and `wrecks` (`sort_custom(self, "_older_wreck_first")`) unconditionally even when `loose.size() <= Constants.LANCE_LOOSE_MAX` and `wrecks.size() <= looted_cap`, and queries `Settings.get_option("max_wrecks")` every tick.
+
+**Fixes:**
+- Guard both `loose.sort_custom(...)` and `wrecks.sort_custom(...)` behind `loose.size() > Constants.LANCE_LOOSE_MAX` and `wrecks.size() > looted_cap` so zero sorting runs in the common case.
+- Cache `_max_wrecks` in `AgentSystem` and update it via `Settings.connect("changed", ...)` (and reuse `StepCache.group` if moved into physics tick, or keep the 1 Hz timer with early exit).
+
+---
+
+### P4.6 `MapWindow._refresh_radio()` allocating up to 50 `Label` nodes per open
+
+In `src/core/ui/map_window/map_window.gd:274-288`, `_refresh_radio()` frees all existing children in `_radio_box` and instantiates up to `Constants.RADIO_LOG_MAX` (`50`) separate `Label` nodes with `autowrap = true` every time the `RADIO` tab is opened.
+
+**Fix:**
+- Render the radio history inside a single `Label` (or `RichTextLabel`) using `PoolStringArray(reversed_lines).join("\n")`, eliminating 49 Control allocations and layout passes per tab switch.
+
+---
+
+### P4.7 `ShipFit.compute_stats()` per-slot bucket allocation
+
+In `src/core/systems/ship_fit.gd:182`, `compute_stats()` iterates `Constants.MODULE_STACK_PENALTY_STATS` (`sensor_strength`, `damper_mass`) and allocates bucket arrays even when `modules` has 0 or 1 module affecting that stat.
+
+**Fix:**
+- Skip `stacked_sum()` when a stat bucket has `size() <= 1` (single value needs no sort or diminishing-returns loop) and only allocate buckets for stats actually present on the fitted modules.
+
+---
+
+### P4.8 Priority Summary & Synergy with Part 1
+
+| ID | Target | Impact Area | Complexity | Expected Gain |
+| :--- | :--- | :--- | :--- | :--- |
+| **P4.1** | `ShipControllerAI.find_subcapital_leader()` | Sector AI / Physics FPS & Evo Sim | Low | Eliminates $O(N^2)$ scan + `log()` + `get_node_or_null()` per ship |
+| **P4.3** | `MainHUD._update_tool_buttons()` | Main HUD `_process` (Android FPS) | Low | Cuts 10× `sqrt` + ~30 `get_node` lookups/frame to 1 `sqrt` + 0 lookups |
+| **P4.4** | `TradeRoutesView` | Map / Docked UI responsiveness | Medium | Eliminates filter-click UI hitching from hundreds of `Label` allocations |
+| **P4.2** | `ProjectedTargetBracket` / `TargetMarker` | HUD brackets (Android FPS) | Low | Removes repeated `log()` weight-class computation per bracket |
+| **P4.5** | `AgentSystem.clear_old_wrecks()` | 1 Hz sector tick | Trivial | Skips array sorts when below `max_wrecks` / `LANCE_LOOSE_MAX` |
+| **P4.6** | `MapWindow._refresh_radio()` | Map `RADIO` tab open | Trivial | Replaces 50 `Label` nodes with 1 `Label` |
+| **P4.7** | `ShipFit.compute_stats()` | Fitting / spawn stats | Trivial | Fast-path for 0–1 stacked modules |
+
+> **Synergy with Part 1:** Implementing **P4.1** alongside **P1.2** (`StepCache.group`) and **P1.3** (`Evolution` frozen-mode guard) removes the heaviest per-ship physics-step overhead in populated sectors with sub-capital wings, while **P4.2 + P4.3** pair directly with **P2.1** to keep Android HUD frame times low during large fleet engagements.

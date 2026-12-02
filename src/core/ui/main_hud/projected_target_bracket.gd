@@ -65,9 +65,13 @@ func _process(_delta: float) -> void:
 		_sync_distance_label()
 
 
+var _cached_mark_scale: float = 1.0
+
+
 func configure_target(new_target_ref, new_target_label: String = "") -> void:
 	target_ref = new_target_ref
 	_target_label = new_target_label
+	_cached_mark_scale = TargetMarker.ship_scale_for(target_ref) if TargetKinds.kind_of(target_ref) == "ship" else 1.0
 	_apply_bracket_style()
 	_sync_label()
 	_sync_distance_label()
@@ -169,7 +173,7 @@ func _apply_bracket_style() -> void:
 			var partner: bool = kind == "ship" and _is_partner()  # In an interaction with the player: filled in its side's colour
 			var level: int = PilotLevel.of(target_ref) if kind == "ship" and hostile and _is_live_ship() else -1  # Pips: a hostile's pilot level
 			var is_filled: bool = (kind == "ship" and (partner or hostile and _is_live_ship() and _sees_player())) or (kind == "platform" and hostile and _sees_player())
-			var scale_factor: float = TargetMarker.ship_scale_for(target_ref) if kind == "ship" else 1.0
+			var scale_factor: float = _cached_mark_scale if kind == "ship" else 1.0
 			_marker.set_mark(kind, hostile, is_filled, level, scale_factor)
 			var player = GlobalRefs.player_agent_body
 			var near: bool = not (target_ref is Spatial and is_instance_valid(player) and player.is_inside_tree() and target_ref.is_inside_tree())

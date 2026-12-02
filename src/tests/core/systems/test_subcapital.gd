@@ -81,6 +81,8 @@ func _make_ship(p_faction: String, mass: float, p_dps: float, p_trader: bool, p_
 	ai.prospector_flag = p_prospector
 	ship.add_child(ai)
 	ship.add_to_group("agent_body")
+	if mass >= 7.0 * Constants.LAW_SHIP_REF_MASS:
+		ship.add_to_group("subcapital")
 	add_child_autofree(ship)
 	return ship
 

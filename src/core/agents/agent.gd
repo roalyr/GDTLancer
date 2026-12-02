@@ -2,6 +2,7 @@
 
 extends RigidBody
 const Interp = preload("res://src/core/utils/interp.gd")
+const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 signal decoy_launched(decoy)  # A decoy flare thrown at an incoming missile (SoundEffects)
@@ -21,6 +22,7 @@ var ship_template = null  # ShipTemplate this agent flies
 var evo_uid: String = ""  # Arena NPCs: their life in Evolution
 var pilot_level: int = -1  # PilotLevel (Constants PILOT_LEVELS), -1 for none (the player, platforms, evolution's runs)
 var is_platform: bool = false  # A weapon platform (PlatformController): turns, never moves; no one's prey
+var weight_class: String = ""  # Cached ShipLaws.weight_class(ship_template.mass / LAW_SHIP_REF_MASS)
 var wallet: float = 0.0  # WP a non-evolving NPC has (random at spawn; see get_wallet)
 var _fit_override: Dictionary = {}  # A fit given at spawn (evolving NPCs' genomes); otherwise random
 
@@ -135,6 +137,9 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 	
 	# Instance the ship visual scene if defined in the template
 	if is_instance_valid(ship_template):
+		weight_class = ShipLaws.weight_class(float(ship_template.mass) / Constants.LAW_SHIP_REF_MASS)
+		if weight_class == Constants.SUBCAPITAL_WEIGHT_CLASS and not is_in_group("subcapital"):
+			add_to_group("subcapital")
 		if ship_template.ship_scene != null:
 			var ship_visual = ship_template.ship_scene.instance()
 			var model_node = get_node_or_null("Model")

@@ -21,10 +21,15 @@ var offscreen: Node = null  # Far ships resolved by rule (Offscreen)
 var _haven_slots: Array = []  # [{"haven", "faction", "body", "ready_at", "extra"}], reset per sector
 var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon platforms round havens (HavenMarker.platforms), reset per sector
 var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
+var _max_wrecks: int = Constants.WRECK_MAX
 
 
 func _ready():
 	GlobalRefs.set_agent_spawner(self)
+	if is_instance_valid(Settings):
+		_max_wrecks = int(Settings.get_option("max_wrecks"))
+		if Settings.has_signal("changed"):
+			Settings.connect("changed", self, "_on_setting_changed")
 
 	# Listen for the zone_loaded signal to know when it's safe to spawn.
 	EventBus.connect("zone_loaded", self, "_on_Zone_Loaded")
@@ -391,32 +396,42 @@ func clear_old_wrecks() -> void:
 				if is_instance_valid(tools.get_target(index)):
 					held[tools.get_target(index)] = true
 	OreChunk.trim(get_tree(), Constants.ORE_CHUNK_MAX)
-	loose.sort_custom(self, "_older_wreck_first")
 	var spare: int = loose.size() - Constants.LANCE_LOOSE_MAX
-	for lance in loose:
-		if spare <= 0:
-			break
-		if not held.has(lance):
-			lance.despawn()
-			spare -= 1
-	wrecks.sort_custom(self, "_older_wreck_first")
-	var max_wrecks: int = int(Settings.get_option("max_wrecks"))
+	if spare > 0:
+		loose.sort_custom(self, "_older_wreck_first")
+		for lance in loose:
+			if spare <= 0:
+				break
+			if not held.has(lance):
+				lance.despawn()
+				spare -= 1
+	var max_wrecks: int = _max_wrecks
 	var looted_cap: int = int(min(Constants.WRECK_LOOTED_CAP, max_wrecks))
 	var excess: int = wrecks.size() - looted_cap
-	for wreck in wrecks.duplicate():
-		if excess <= 0:
-			break
-		if wreck.get_salvage_units() <= 0 and not held.has(wreck):
-			wrecks.erase(wreck)
-			wreck.despawn()
-			excess -= 1
+	if excess > 0:
+		wrecks.sort_custom(self, "_older_wreck_first")
+		for wreck in wrecks.duplicate():
+			if excess <= 0:
+				break
+			if wreck.get_salvage_units() <= 0 and not held.has(wreck):
+				wrecks.erase(wreck)
+				wreck.despawn()
+				excess -= 1
 	excess = wrecks.size() - max_wrecks
-	for wreck in wrecks:
-		if excess <= 0:
-			break
-		if not held.has(wreck):
-			wreck.despawn()
-			excess -= 1
+	if excess > 0:
+		if looted_cap >= wrecks.size():
+			wrecks.sort_custom(self, "_older_wreck_first")
+		for wreck in wrecks:
+			if excess <= 0:
+				break
+			if not held.has(wreck):
+				wreck.despawn()
+				excess -= 1
+
+
+func _on_setting_changed(key: String, value) -> void:
+	if key == "max_wrecks":
+		_max_wrecks = int(value)
 
 
 func _older_wreck_first(a, b) -> bool:

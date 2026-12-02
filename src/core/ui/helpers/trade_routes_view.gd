@@ -3,7 +3,6 @@
 # Embedded in both MapWindow (TRADES tab) and FittingWindow (TRADES tab).
 extends VBoxContainer
 
-const Havens = preload("res://src/core/systems/havens.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
 
@@ -16,6 +15,18 @@ var _commodity_btn: Button = null
 var _access_btn: Button = null
 var _rows_box: VBoxContainer = null
 var _empty_label: Label = null
+var _all_rows: Array = []
+var _standing_sig: String = ""
+var _row_pool: Array = []  # [{"row": HBoxContainer, "cells": [Label x6]}]
+
+
+class _RowSorter:
+	static func compare(a: Dictionary, b: Dictionary) -> bool:
+		if a.sector_name != b.sector_name:
+			return a.sector_name < b.sector_name
+		if a.station_name != b.station_name:
+			return a.station_name < b.station_name
+		return a.commodity_name < b.commodity_name
 
 
 func _init() -> void:
@@ -75,22 +86,49 @@ func refresh() -> void:
 	_commodity_btn.text = Strings.t("trade.filter.commodity", [com_label])
 	_access_btn.text = Strings.t("trade.access.welcome") if welcome_only else Strings.t("trade.access.all")
 
-	for child in _rows_box.get_children():
-		if child != _empty_label:
-			child.queue_free()
+	var sig: String = var2str(GameState.player_standing)
+	if _all_rows.empty() or sig != _standing_sig:
+		_all_rows = build_rows()
+		_standing_sig = sig
 
-	var rows: Array = build_rows(sector_filter, commodity_filter, welcome_only)
+	var rows: Array = []
+	for row in _all_rows:
+		if sector_filter != "" and row.sector_id != sector_filter:
+			continue
+		if commodity_filter != "" and row.commodity_id != commodity_filter:
+			continue
+		if welcome_only and not row.welcome:
+			continue
+		rows.append(row)
+
 	_empty_label.visible = rows.empty()
-	for row in rows:
+	while _row_pool.size() < rows.size():
 		var line := _make_row_container()
 		_rows_box.add_child(line)
-		_add_cell(line, row.commodity_name, 2.0, Label.ALIGN_LEFT)
-		_add_cell(line, "%d" % row.buy if row.buy > 0 else "-", 0.8, Label.ALIGN_RIGHT)
-		_add_cell(line, "%d" % row.sell if row.sell > 0 else "-", 0.8, Label.ALIGN_RIGHT)
-		_add_cell(line, row.sector_name, 1.6, Label.ALIGN_LEFT)
-		_add_cell(line, row.station_name, 1.8, Label.ALIGN_LEFT)
-		var standing_text: String = row.standing_word if row.welcome else Strings.t("trade.access.hostile")
-		_add_cell(line, standing_text, 1.3, Label.ALIGN_RIGHT)
+		var cells: Array = [
+			_add_cell(line, "", 2.0, Label.ALIGN_LEFT),
+			_add_cell(line, "", 0.8, Label.ALIGN_RIGHT),
+			_add_cell(line, "", 0.8, Label.ALIGN_RIGHT),
+			_add_cell(line, "", 1.6, Label.ALIGN_LEFT),
+			_add_cell(line, "", 1.8, Label.ALIGN_LEFT),
+			_add_cell(line, "", 1.3, Label.ALIGN_RIGHT),
+		]
+		_row_pool.append({"row": line, "cells": cells})
+
+	for idx in range(_row_pool.size()):
+		var entry: Dictionary = _row_pool[idx]
+		if idx >= rows.size():
+			entry.row.visible = false
+			continue
+		var row: Dictionary = rows[idx]
+		var cells: Array = entry.cells
+		cells[0].text = row.commodity_name
+		cells[1].text = "%d" % row.buy if row.buy > 0 else "-"
+		cells[2].text = "%d" % row.sell if row.sell > 0 else "-"
+		cells[3].text = row.sector_name
+		cells[4].text = row.station_name
+		cells[5].text = row.standing_word if row.welcome else Strings.t("trade.access.hostile")
+		entry.row.visible = true
 
 
 # Returns filtered, sorted trade rows across all havens in TemplateDatabase.
@@ -136,16 +174,8 @@ static func build_rows(p_sector_filter: String = "", p_commodity_filter: String 
 					"standing_word": standing_word,
 					"welcome": welcome,
 				})
-	rows.sort_custom(load("res://src/core/ui/helpers/trade_routes_view.gd"), "_sort_rows")
+	rows.sort_custom(_RowSorter, "compare")
 	return rows
-
-
-static func _sort_rows(a: Dictionary, b: Dictionary) -> bool:
-	if a.sector_name != b.sector_name:
-		return a.sector_name < b.sector_name
-	if a.station_name != b.station_name:
-		return a.station_name < b.station_name
-	return a.commodity_name < b.commodity_name
 
 
 static func _location_name(location_id: String) -> String:
@@ -205,7 +235,7 @@ func _make_row_container() -> HBoxContainer:
 	return row
 
 
-func _add_cell(row: HBoxContainer, text: String, stretch: float, align_mode: int, muted: bool = false) -> void:
+func _add_cell(row: HBoxContainer, text: String, stretch: float, align_mode: int, muted: bool = false) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.align = align_mode
@@ -215,3 +245,4 @@ func _add_cell(row: HBoxContainer, text: String, stretch: float, align_mode: int
 	if muted:
 		lbl.modulate = Color(0.8, 0.85, 0.9, 0.85)
 	row.add_child(lbl)
+	return lbl

@@ -179,8 +179,6 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 		if tool_template is UtilityToolTemplate:
 			stats.mass += tool_template.mass
 	var stacked := {}
-	for stat in Constants.MODULE_STACK_PENALTY_STATS:
-		stacked[stat] = []
 	for module_id in fit.get("modules", []):
 		var module = TemplateDatabase.get_template(str(module_id))
 		if module is ModuleTemplate:
@@ -189,17 +187,25 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 				if not stats.has(stat):
 					continue
 				var value: float = float(module.stat_modifiers[stat])
-				if stacked.has(stat) and value > 0.0:
+				if value > 0.0 and stat in Constants.MODULE_STACK_PENALTY_STATS:
+					if not stacked.has(stat):
+						stacked[stat] = []
 					stacked[stat].append(value)
 				else:
 					stats[stat] += value
+	var sensor_vals: Array = stacked.get("sensor_strength", [])
+	if sensor_vals.size() == 1:
+		stats["sensor_strength"] += float(sensor_vals[0])
+	elif sensor_vals.size() > 1:
+		stats["sensor_strength"] += stacked_sum(sensor_vals)
+	var damper_vals: Array = stacked.get("damper_mass", [])
 	var raw_damper_mass: float = 0.0
-	for value in stacked["damper_mass"]:
+	for value in damper_vals:
 		raw_damper_mass += float(value)
 	stats["damper_mass"] = raw_damper_mass
-	stats["sensor_strength"] += stacked_sum(stacked["sensor_strength"])
 	stats.signature *= reactor_signature_factor(float(ship.mass), float(ship.power_regen), stats.power_regen)
-	stats["jamming"] = damper_share(stacked_sum(stacked["damper_mass"]), float(ship.mass))
+	var effective_damper: float = float(damper_vals[0]) if damper_vals.size() == 1 else (stacked_sum(damper_vals) if damper_vals.size() > 1 else 0.0)
+	stats["jamming"] = damper_share(effective_damper, float(ship.mass))
 	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_DAMPER_POWER_PER_KG * raw_damper_mass)  # A damper runs off the reactor
 	return stats
 

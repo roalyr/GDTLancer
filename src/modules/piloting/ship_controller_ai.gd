@@ -557,6 +557,9 @@ func cruise_speed() -> float:
 static func is_subcapital(ship) -> bool:
 	if not is_instance_valid(ship):
 		return false
+	var wc = ship.get("weight_class")
+	if wc is String and wc != "":
+		return wc == Constants.SUBCAPITAL_WEIGHT_CLASS
 	var tpl = ship.get("ship_template")
 	if tpl == null:
 		return false
@@ -591,7 +594,7 @@ func find_subcapital_leader() -> Node:
 	var best: Node = null
 	var best_dist: float = INF
 	var here: Vector3 = agent_script.global_transform.origin
-	for ship in StepCache.group(tree, "agent_body"):
+	for ship in StepCache.group(tree, "subcapital"):
 		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck"):
 			continue
 		if str(ship.get("faction")) != str(agent_script.get("faction")):
@@ -605,13 +608,25 @@ func find_subcapital_leader() -> Node:
 	return best
 
 
+var _subcap_leader: Node = null
+var _subcap_leader_due: float = 0.0
+
+
 # Its group's leader (same-faction role-matched sub-capital first, then Evolution ranks), unless it leads or has none.
 func get_leader() -> Node:
 	if _teamwork < Constants.AI_FOLLOW_MIN_TEAMWORK:
 		return null
-	var subcap: Node = find_subcapital_leader()
-	if subcap != null:
-		return subcap
+	var now: float = Evolution.game_time
+	if is_instance_valid(_subcap_leader) and not _subcap_leader.get("is_wreck") and not is_instance_valid(_ward) and not _wing and not is_instance_valid(_player_mate):
+		if now < _subcap_leader_due:
+			return _subcap_leader
+	else:
+		_subcap_leader = null
+	if now >= _subcap_leader_due:
+		_subcap_leader = find_subcapital_leader()
+		_subcap_leader_due = now + 2.0
+		if _subcap_leader != null:
+			return _subcap_leader
 	if _havens.empty() or agent_script.evo_uid == "":
 		return null
 	var leader = Evolution.leader_of(agent_script.faction, _havens.zone_id)

@@ -47,6 +47,7 @@ var _travel: Button = null
 var _radio_panel: VBoxContainer = null
 var _radio_box: VBoxContainer = null
 var _radio_empty: Label = null
+var _radio_log_label: Label = null
 var _trades_panel: TradeRoutesView = null
 var _radio_source_override = null  # Optional Array or object with .radio_history for tests
 
@@ -265,6 +266,12 @@ func _build_extra_tabs() -> void:
 	_radio_empty.visible = false
 	_radio_box.add_child(_radio_empty)
 
+	_radio_log_label = Label.new()
+	_radio_log_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_radio_log_label.autowrap = true
+	_radio_log_label.visible = false
+	_radio_box.add_child(_radio_log_label)
+
 	_trades_panel = TradeRoutesView.new()
 	_trades_panel.name = "TradesPanel"
 	_trades_panel.visible = false
@@ -272,18 +279,18 @@ func _build_extra_tabs() -> void:
 
 
 func _refresh_radio() -> void:
-	if not is_instance_valid(_radio_box):
+	if not is_instance_valid(_radio_log_label):
 		return
-	for child in _radio_box.get_children():
-		if child != _radio_empty:
-			child.queue_free()
 	var lines: Array = _get_radio_history()
 	_radio_empty.visible = lines.empty()
+	_radio_log_label.visible = not lines.empty()
+	if lines.empty():
+		_radio_log_label.text = ""
+		return
+	var reversed := PoolStringArray()
 	for i in range(lines.size() - 1, -1, -1):
-		var lbl := Label.new()
-		lbl.text = str(lines[i])
-		lbl.autowrap = true
-		_radio_box.add_child(lbl)
+		reversed.append(str(lines[i]))
+	_radio_log_label.text = reversed.join("\n")
 
 
 func _get_radio_history() -> Array:

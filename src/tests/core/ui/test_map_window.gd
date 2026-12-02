@@ -262,11 +262,8 @@ func test_map_radio_tab_displays_history():
 	map.show_tab(map.RADIO)
 	assert_true(map._radio_panel.visible, "RADIO tab shows radio panel")
 	assert_false(map._view.visible, "RADIO tab hides map view")
-	var texts: Array = []
-	for child in map._radio_box.get_children():
-		if child != map._radio_empty:
-			texts.append(child.text)
-	assert_eq(texts, ["00:12 Bravo-2: Bandits", "00:05 Alpha-1: Copy"], "Radio log lists newest entries first")
+	assert_true(map._radio_log_label.visible, "Radio log label is visible")
+	assert_eq(map._radio_log_label.text, "00:12 Bravo-2: Bandits\n00:05 Alpha-1: Copy", "Radio log lists newest entries first")
 
 
 func test_trade_routes_view_builds_and_filters_rows():
