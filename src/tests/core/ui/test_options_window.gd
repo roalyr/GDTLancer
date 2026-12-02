@@ -171,3 +171,16 @@ func test_the_open_tab_is_bracketed_and_amber():
 	assert_eq(button.theme_type_variation, "TabButtonOpen", "Shown open twice: still one suffix")
 	TabLook.show(button, "MAP", false)
 	assert_eq([button.text, button.theme_type_variation], ["MAP", "TabButton"])
+
+
+func test_wreck_lod_and_max_wrecks_step_and_format():
+	var window = OptionsScene.instance()
+	add_child_autofree(window)
+	assert_eq(window.row_text("ButtonWreckLod"), "WRECK LOD: LOD0")
+	assert_eq(window.row_text("ButtonMaxWrecks"), "MAX WRECKS: 16")
+	window.step("wreck_lod")
+	assert_eq(Settings.get_option("wreck_lod"), 1)
+	assert_eq(window.row_text("ButtonWreckLod"), "WRECK LOD: LOD1")
+	window.step("max_wrecks")
+	assert_eq(Settings.get_option("max_wrecks"), 24)
+	assert_eq(window.row_text("ButtonMaxWrecks"), "MAX WRECKS: 24")

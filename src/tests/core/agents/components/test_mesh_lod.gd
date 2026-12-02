@@ -109,3 +109,21 @@ func test_material_key_drops_blender_duplicate_suffixes():
 	assert_eq(MeshLod.material_key(material), "paint 1 main color")
 	material.resource_name = "v1.5 alloy"
 	assert_eq(MeshLod.material_key(material), "v1.5 alloy", "Only a numeric suffix is dropped.")
+
+
+func test_min_level_clamps_lowest_detail_for_wrecks():
+	var lod := MeshLod.new()
+	var n0 := Spatial.new()
+	var n1 := Spatial.new()
+	var n2 := Spatial.new()
+	lod.levels = [n0, n1, n2]
+	lod.set_min_level(2)
+	lod.show_band(Constants.VIEW_CLOSE)
+	assert_eq(lod.level, 2, "Close band still uses min_level=2 when set")
+	lod.set_min_level(0)
+	lod.show_band(Constants.VIEW_CLOSE)
+	assert_eq(lod.level, 0, "Restored to LOD0")
+	lod.free()
+	n0.free()
+	n1.free()
+	n2.free()

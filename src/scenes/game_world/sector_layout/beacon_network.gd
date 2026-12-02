@@ -327,8 +327,10 @@ func choose(ship: Dictionary) -> Dictionary:
 func interest(beacon: Node, ship: Dictionary) -> float:
 	var faction: String = ship.faction
 	var stale: float = 1.0 + (time - float(beacon.last_visit.get(faction, 0.0))) / Constants.CHOICE_STALE_TIME
-	if beacon.kind == "distress":  # Fresh trouble, fading as it ages: patrols only
+	if beacon.kind == "distress":  # Fresh trouble, fading as it ages: patrols and scavengers
 		var fresh: float = clamp((beacon.expires - time) / Constants.DISTRESS_TIME, 0.0, 1.0) * float(ship.get("keen", 1.0)) * (1.0 + beacon.heat)
+		if ship.job == "scavenge":
+			return Constants.CHOICE_SCAVENGE_DISTRESS * fresh
 		if ship.job != "patrol":
 			return 0.0
 		if beacon.faction == faction:

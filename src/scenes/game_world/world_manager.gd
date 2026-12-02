@@ -132,15 +132,19 @@ func _on_agent_disabled(agent_body) -> void:
 	var fade_state = _fade_transition_overlay(1.0, Constants.RESPAWN_FADE_DURATION)
 	if fade_state is GDScriptFunctionState:
 		yield(fade_state, "completed")
+	var died_in_sector: String = GameState.current_sector_id
 	GameStateManager.lose_ship()
 	_reset_camera_input_state()
-	_cleanup_all_agents()
-	_cleanup_current_zone()
-	yield(get_tree(), "idle_frame")
-	load_sector(GameState.current_sector_id)
-	var dock_state = _emit_loaded_dock_signal()
-	if dock_state is GDScriptFunctionState:
-		yield(dock_state, "completed")
+	if died_in_sector == GameState.current_sector_id and is_instance_valid(GlobalRefs.current_zone) and is_instance_valid(GlobalRefs.agent_system):
+		GlobalRefs.agent_system.respawn_player_in_place()
+	else:
+		_cleanup_all_agents()
+		_cleanup_current_zone()
+		yield(get_tree(), "idle_frame")
+		load_sector(GameState.current_sector_id)
+		var dock_state = _emit_loaded_dock_signal()
+		if dock_state is GDScriptFunctionState:
+			yield(dock_state, "completed")
 	GameStateManager.autosave()  # The autosave's slot: the player's own saves are kept
 	EventBus.emit_signal("announcement", Strings.t("msg.respawn", [GameState.player_bank]), "info")
 	_respawning = false

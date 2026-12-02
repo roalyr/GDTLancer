@@ -12,6 +12,8 @@ extends Node
 var levels: Array = []  # Spatial roots, LOD0 (the original) first
 var levels_by_band: Array = Constants.LOD_LEVEL_BY_BAND
 var level: int = 0
+var min_level: int = 0
+var _last_band: int = 0
 
 
 
@@ -103,7 +105,13 @@ static func level_for_band(band: int, count: int, by_band: Array = Constants.LOD
 
 
 func show_band(band: int) -> void:
-	show_level(level_for_band(band, levels.size(), levels_by_band))
+	_last_band = band
+	show_level(int(max(min_level, level_for_band(band, levels.size(), levels_by_band))))
+
+
+func set_min_level(new_min: int) -> void:
+	min_level = int(max(0, new_min))
+	show_band(_last_band)
 
 
 func show_level(new_level: int) -> void:

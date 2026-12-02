@@ -79,6 +79,8 @@ const DEFAULTS = {
 	"jump_animation": true,
 	"bracket_fade": true,
 	"ship_indicators": "pips",
+	"wreck_lod": 0,
+	"max_wrecks": Constants.WRECK_MAX,
 }
 
 

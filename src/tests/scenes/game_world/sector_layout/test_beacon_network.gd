@@ -151,3 +151,17 @@ func test_from_against_a_planet_a_leg_may_leave_but_not_go_deeper():
 	assert_true(network.blocked(pinned, Vector3(0, 20000, 0)), "Up through it")
 	assert_false(network.blocked(pinned, Vector3(0, -20000, 0)), "Away")
 	assert_false(network.blocked(pinned, Vector3(20000, -1100, 0)), "Off along its face")
+
+
+func test_scavengers_gravitate_toward_distress_beacons():
+	var net := NetworkScript.new()
+	add_child_autofree(net)
+	var distress = BeaconScript.new()
+	distress.kind = "distress"
+	distress.faction = "verdant"
+	distress.expires = net.time + Constants.DISTRESS_TIME
+	add_child_autofree(distress)
+	var scav := {"faction": "scavenger", "job": "scavenge", "caution": 0.0, "keen": 1.0}
+	var trader := {"faction": "verdant", "job": "trade", "caution": 0.0, "keen": 1.0}
+	assert_gt(net.interest(distress, scav), 0.0, "Scavengers are drawn to distress beacons")
+	assert_eq(net.interest(distress, trader), 0.0, "Non-patrol/non-scavenger jobs ignore distress beacons")

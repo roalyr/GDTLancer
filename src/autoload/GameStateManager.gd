@@ -190,7 +190,7 @@ func lose_ship() -> void:
 	GameState.player_hull = -1.0
 	GameState.player_lance_nails = -1
 	GameState.player_tool_ammo = []
-	GameState.player_cargo = {Constants.FUEL_COMMODITY: Constants.FUEL_STARTING_UNITS}  # Fuelled for a jump or two
+	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
 	GameState.player_hull_scars = []
 	GameState.player_bounties = {}  # Lapse with the ship (a killer has collected them)
 	GameState.player_docked_at = GameState.home_location_id

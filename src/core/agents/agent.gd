@@ -76,6 +76,7 @@ var _decoy_watch := 0.0  # s to the next look for missiles coming in
 var _leaks: Array = []
 var _smoulders: Array = []  # HullSmoulder spots, oldest first
 var _hull_scars = null  # HullScars under the visual root
+var _mesh_lods: Array = []  # MeshLod nodes attached to the ship's model
 var _pending_hull: CollisionShape = null  # The collision shape until it is added (deferred); freed with the body if it never was
 var _damage_trails: Array = []  # DamageTrail nodes: one per Constants.DAMAGE_TRAIL_HULL_STEP of hull lost
 var _last_hit: Array = []  # [world point, outward] of the latest hit: where a new damage trail starts
@@ -146,7 +147,7 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 					ship_visual.visible = true
 				_add_collision_hull(ship_visual, model_node.transform * ship_visual.transform)
 				_measure_hull_bounds(ship_visual)
-				MeshLod.attach(ship_visual, ViewDetail.attach(self, get_apparent_radius()))  # One view band for the model, scars and effects
+				_mesh_lods = MeshLod.attach(ship_visual, ViewDetail.attach(self, get_apparent_radius()))  # One view band for the model, scars and effects
 				if Settings.get_option("hit_effects"):  # Off (Options): shots land on the convex hull, no scars
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
 				_mount_parts()  # After the collision hull and hit surface: fitted parts are looks, not hull
@@ -727,8 +728,23 @@ func become_wreck() -> void:
 	cargo.clear()
 	_update_mass()
 	_spawn_explosion()
+	_apply_wreck_lod()
 	add_to_group("wreck")
 	EventBus.emit_signal("agent_disabled", self)
+
+
+func _apply_wreck_lod() -> void:
+	if not is_wreck:
+		return
+	var min_lod: int = int(Settings.get_option("wreck_lod"))
+	for lod in _mesh_lods:
+		if is_instance_valid(lod):
+			lod.set_min_level(min_lod)
+
+
+func _on_settings_changed(key: String, _value) -> void:
+	if key == "wreck_lod":
+		_apply_wreck_lod()
 
 
 func try_spend_power(amount: float) -> bool:
@@ -1305,6 +1321,8 @@ func _ready():
 	add_to_group("Agents")
 	add_to_group("agent_body")
 	EventBus.connect("agent_charged", self, "_on_agent_charged")
+	if Settings and not Settings.is_connected("changed", self, "_on_settings_changed"):
+		Settings.connect("changed", self, "_on_settings_changed")
 	# RigidBody settings for 6DOF space flight
 	mode = RigidBody.MODE_RIGID
 	gravity_scale = 0.0  # No gravity in space

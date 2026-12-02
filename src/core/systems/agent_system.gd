@@ -165,6 +165,23 @@ func replace_player() -> void:
 		EventBus.emit_signal("player_docked", GameState.player_docked_at)
 
 
+# Respawns the player at home in the live sector without wiping NPCs, wrecks, or asteroid timers.
+# Converts the old player wreck to a non-player wreck so it remains salvageable and subject to clear_old_wrecks().
+func respawn_player_in_place() -> void:
+	var old_body = _player_agent_body
+	if is_instance_valid(old_body):
+		old_body.agent_type = "npc"
+		var old_root: Node = old_body.get_parent() if old_body.get_parent() != GlobalRefs.agent_container else old_body
+		for holder in [old_root, old_body]:
+			if is_instance_valid(holder) and holder.has_node(Constants.PLAYER_INPUT_HANDLER_NAME):
+				holder.get_node(Constants.PLAYER_INPUT_HANDLER_NAME).free()
+	_player_agent_body = null
+	GameState.player_position = Vector3.ZERO
+	spawn_player()
+	if GameState.player_docked_at != "":
+		EventBus.emit_signal("player_docked", GameState.player_docked_at)
+
+
 func _get_dock_position_in_zone(location_id: String):
 	# Prefer the actual station instance position in the current zone.
 	if location_id == "":
@@ -351,7 +368,9 @@ func clear_old_wrecks() -> void:
 			lance.despawn()
 			spare -= 1
 	wrecks.sort_custom(self, "_older_wreck_first")
-	var excess: int = wrecks.size() - Constants.WRECK_LOOTED_CAP
+	var max_wrecks: int = int(Settings.get_option("max_wrecks"))
+	var looted_cap: int = int(min(Constants.WRECK_LOOTED_CAP, max_wrecks))
+	var excess: int = wrecks.size() - looted_cap
 	for wreck in wrecks.duplicate():
 		if excess <= 0:
 			break
@@ -359,7 +378,7 @@ func clear_old_wrecks() -> void:
 			wrecks.erase(wreck)
 			wreck.despawn()
 			excess -= 1
-	excess = wrecks.size() - Constants.WRECK_MAX
+	excess = wrecks.size() - max_wrecks
 	for wreck in wrecks:
 		if excess <= 0:
 			break

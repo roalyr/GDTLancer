@@ -39,14 +39,9 @@ func test_the_default_start_comes_with_a_starter_pack_of_real_parts():
 	var game_start = load("res://database/game_starts/start_default.tres")
 	TemplateDatabase.game_starts[TEST_START_ID] = game_start
 	generator_instance.generate_new_world(TEST_START_ID)
-	assert_false(GameState.player_storage.empty(), "Spare parts at home")
-	for part_id in GameState.player_storage:  # The catalogue's parts (read from their files: the test run indexes nothing)
-		var part = load(Constants.PARTS_DIR.plus_file(part_id + ".tres"))
-		assert_true(part is UtilityToolTemplate or part is ModuleTemplate, part_id + " is a catalogue part")
-	GameState.player_storage["preset_cannon_medium"] = 0
-	generator_instance.generate_new_world(TEST_START_ID)
-	assert_eq(GameState.player_storage["preset_cannon_medium"], 1, "Each run gets its own copy")
-	assert_eq(game_start.starting_storage["preset_cannon_medium"], 1)
+	assert_eq(GameState.player_bank, 1000, "Starter bank is 1000 WP")
+	assert_eq_deep(GameState.player_storage, {})
+	assert_eq_deep(GameState.player_cargo, {Constants.FUEL_COMMODITY: Constants.FUEL_STARTING_UNITS})
 
 
 func test_a_start_sets_its_standings_and_leaves_the_rest_to_the_factions():

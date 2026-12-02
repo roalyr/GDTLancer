@@ -7,14 +7,5 @@ script = ExtResource( 1 )
 template_id = "start_default"
 player_ship_template = "preset_ship_archetype_prospector_light"
 player_starting_location = "station_elace_home"
-starting_bank = 15000
-starting_storage = {
-"preset_afterburner_medium": 1,
-"preset_decoy_medium": 1,
-"preset_magazine_medium": 1,
-"preset_plating_medium": 1,
-"preset_sensor_medium": 1,
-"preset_laser_medium": 1,
-"preset_missile_medium": 1,
-"preset_cannon_medium": 1
-}
+starting_bank = 1000
+starting_storage = {}

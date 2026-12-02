@@ -42,15 +42,17 @@ const OPTIONS = {
 	"ButtonHudLook": ["hud_preset", "HUD_PRESET_ORDER"],
 	"ButtonBracketFade": ["bracket_fade", null],
 	"ButtonShipIndicators": ["ship_indicators", "SHIP_INDICATOR_MODES"],
+	"ButtonWreckLod": ["wreck_lod", "WRECK_LOD_LEVELS"],
+	"ButtonMaxWrecks": ["max_wrecks", "WRECK_MAX_STEPS"],
 }
 
 # Tabs, in order: [id, rows (OPTIONS keys) in order]. Every option is in one. Graphics runs from
 # the picture (resolution, smoothing, frame rate) to the effects that cost the most.
 const CATEGORIES = [
-	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera"]],
+	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera", "ButtonMaxWrecks"]],
 	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonExhausts",
-		"ButtonDynamicLights", "ButtonTetherRope", "ButtonJumpAnimation", "ButtonShowFps"]],
+		"ButtonDynamicLights", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
 	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade", "ButtonShipIndicators"]],
 ]
@@ -245,6 +247,10 @@ static func shown_value(key: String, value) -> String:
 			return Strings.LANGUAGE_NAMES.get(str(value), str(value).to_upper())
 		"frame_cap":
 			return Strings.t("options.value.no_cap") if int(value) == 0 else Strings.t("options.value.fps", [int(value)])
+		"wreck_lod":
+			return "LOD%d" % int(value)
+		"max_wrecks":
+			return str(int(value))
 	if key in PERCENT:
 		return percent_text(value)
 	return value_text(value)

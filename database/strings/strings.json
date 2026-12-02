@@ -1683,6 +1683,14 @@
   "en": "LANGUAGE",
   "uk": "МОВА"
  },
+ "options.max_wrecks.about": {
+  "en": "Maximum number of ship wrecks kept in the local sector at once. Oldest unheld wrecks are cleared past this limit.",
+  "uk": "Максимальна кількість уламків кораблів у поточному секторі одночасно. Найстаріші незахоплені уламки прибираються понад цю межу."
+ },
+ "options.max_wrecks.name": {
+  "en": "MAX WRECKS",
+  "uk": "МАКС. УЛАМКІВ"
+ },
  "options.msaa.about": {
   "en": "Multisample anti-aliasing: smooths the jagged edges of ships and planets. Each step costs more on the graphics card; some old and mobile chips do not support it.",
   "uk": "Мультисемплінгове згладжування: прибирає зубчасті краї кораблів і планет. Кожен крок дорожчий для відеокарти; деякі старі та мобільні чипи його не підтримують."
@@ -1866,6 +1874,14 @@
  "options.vsync.name": {
   "en": "VSYNC",
   "uk": "ВЕРТИКАЛЬНА СИНХРОНІЗАЦІЯ"
+ },
+ "options.wreck_lod.about": {
+  "en": "Highest mesh detail level used for ship wrecks (LOD0 is full detail; higher numbers use simpler meshes for better performance).",
+  "uk": "Найвищий рівень деталізації моделей для уламків кораблів (LOD0 — повна деталізація; більші значення використовують простіші моделі для кращої швидкодії)."
+ },
+ "options.wreck_lod.name": {
+  "en": "WRECK LOD",
+  "uk": "ДЕТАЛІЗАЦІЯ УЛАМКІВ"
  },
  "part.module_detail": {
   "en": "%s, %s, %.1f t",

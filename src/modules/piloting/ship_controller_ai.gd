@@ -2000,7 +2000,10 @@ func _heard_distress() -> bool:
 	if network == null or network.distress_serial == _distress_seen:
 		return false
 	_distress_seen = network.distress_serial
-	if get_job() != "patrol" or (is_instance_valid(_beacon) and _beacon.kind == "distress"):
+	var job: String = get_job()
+	if not (job in ["patrol", "scavenge"]) or (is_instance_valid(_beacon) and _beacon.kind == "distress"):
+		return false
+	if job == "scavenge" and scan_for_wreck() != null:
 		return false
 	_choose_beacon()
 	if not (is_instance_valid(_beacon) and _beacon.kind == "distress"):

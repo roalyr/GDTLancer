@@ -715,6 +715,8 @@ const PRICE_PART_SELL_SHARE = 0.5  # and for parts and a traded-in hull
 # Wrecks pile up in a long fight: past this many, the oldest stripped ones are removed.
 const WRECK_LOOTED_CAP: int = 6
 const WRECK_MAX: int = 16  # Past this, the oldest are removed even with salvage left
+const WRECK_LOD_LEVELS = [0, 1, 2, 3]
+const WRECK_MAX_STEPS = [4, 8, 16, 24, 32]
 
 
 # ==================================================================================================
@@ -1234,6 +1236,7 @@ const DISTRESS_TIME = 120.0  # s
 const DISTRESS_MERGE = 3000.0  # m
 const DISTRESS_COOLDOWN = 60.0  # s between one ship's calls
 const CHOICE_DISTRESS = 3.0
+const CHOICE_SCAVENGE_DISTRESS = 2.0  # Fresh distress beacon draw for scavengers (potential wrecks)
 const HAVEN_RESPAWN_DELAY = 8.0  # s between a loss and its replacement undocking
 # Weapon platforms (PlatformController; HavenMarker.platforms): stationary ships round a station that
 # turn to aim, built by the ship laws from PLATFORM_SEED (a heavy hull: its engine share turns it,
