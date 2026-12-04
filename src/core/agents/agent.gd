@@ -177,6 +177,7 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 			"judgement": PilotLevel.judgement_for(pilot_level),
 			"havens": overrides.get("havens", {}),
 			"behavior": overrides.get("behavior", template.behavior),
+			"job_override": str(overrides.get("job_override", "")),
 			"docked_at": overrides.get("docked_at", null),
 		})
 

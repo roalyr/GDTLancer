@@ -18,6 +18,7 @@ salvage_as = ""
 escorts = true
 patrol_wages = true
 open_havens = false
+subcapitals = true
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_verdant.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_verdant.tres"
 ship_scene = ""

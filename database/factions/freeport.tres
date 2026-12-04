@@ -17,6 +17,7 @@ salvage_as = ""
 escorts = true
 patrol_wages = true
 open_havens = true
+subcapitals = true
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 ship_scene = ""

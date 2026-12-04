@@ -28,13 +28,42 @@ static func pilot_shares(spec: Dictionary) -> Array:
 	return out
 
 
-# Archetype -> share, those above 0 whose archetype exists.
+# Per-entry roster: [{"archetype", "share", "job", "behavior"}] for positive shares of existing archetypes.
+# When `spec.roster` is non-empty, it supersedes `spec.archetype_shares`.
+static func entries(spec: Dictionary) -> Array:
+	var out: Array = []
+	var given_roster = spec.get("roster", [])
+	if given_roster is Array and not given_roster.empty():
+		for item in given_roster:
+			if not (item is Dictionary):
+				continue
+			var name: String = str(item.get("archetype", ""))
+			var share: float = float(item.get("share", 0.0))
+			if share > 0.0 and archetype_exists(name):
+				var behavior_val = item.get("behavior", {})
+				out.append({
+					"archetype": name,
+					"share": share,
+					"job": str(item.get("job", "")),
+					"behavior": behavior_val.duplicate(true) if behavior_val is Dictionary else {},
+				})
+		return out
+	var given: Dictionary = spec.get("archetype_shares", {})
+	var names: Array = given.keys()
+	names.sort()
+	for name in names:
+		var share: float = float(given[name])
+		if share > 0.0 and archetype_exists(str(name)):
+			out.append({"archetype": str(name), "share": share, "job": "", "behavior": {}})
+	return out
+
+
+# Archetype -> share, summed over entries(spec).
 static func archetype_shares(spec: Dictionary) -> Dictionary:
 	var out := {}
-	var given: Dictionary = spec.get("archetype_shares", {})
-	for name in given:
-		if float(given[name]) > 0.0 and archetype_exists(str(name)):
-			out[str(name)] = float(given[name])
+	for entry in entries(spec):
+		var name: String = entry.archetype
+		out[name] = float(out.get(name, 0.0)) + float(entry.share)
 	return out
 
 
@@ -121,17 +150,23 @@ static func odds_for(shares: Dictionary, level: int) -> Dictionary:
 	return out
 
 
-# Sub-capital archetypes a faction may field (1-per-faction timed spawns; outlaw factions excluded).
+# Sub-capital archetypes a faction may field (1-per-faction timed spawns).
 static func subcapital_archetypes(spec: Dictionary) -> Array:
-	if bool(spec.get("outlaw", false)):
+	if spec.has("subcapitals"):
+		if not bool(spec["subcapitals"]):
+			return []
+	elif bool(spec.get("outlaw", false)):
 		return []
-	var shares: Dictionary = spec.get("archetype_shares", {})
+	var shares: Dictionary = archetype_shares(spec)
 	var families := {}
 	for name in shares:
 		if float(shares[name]) > 0.0:
 			families[split(str(name))[0]] = true
+	var allowed_families: Array = spec.get("subcapital_families", [])
 	var out: Array = []
 	for family in Constants.SUBCAPITAL_FAMILIES:
+		if not allowed_families.empty() and not (family in allowed_families):
+			continue
 		if not families.has(family):
 			continue
 		var candidate: String = "%s_%s" % [family, Constants.SUBCAPITAL_WEIGHT_CLASS]
@@ -140,34 +175,87 @@ static func subcapital_archetypes(spec: Dictionary) -> Array:
 	return out
 
 
-# The shares a spawn rolls from: the faction's, or its archetypes of `family` only (all that family's
-# alike if it lists none of them).
-static func _narrowed(shares: Dictionary, family: String) -> Dictionary:
+# The entries a spawn rolls from: the faction's, or its entries of `family` only (all that family's
+# archetypes alike if it lists none of them).
+static func _narrowed_entries(pool: Array, family: String) -> Array:
 	if family == "":
-		return shares
-	var out := {}
-	for name in shares:
-		if split(name)[0] == family:
-			out[name] = shares[name]
+		return pool
+	var out: Array = []
+	for entry in pool:
+		if split(entry.archetype)[0] == family:
+			out.append(entry)
 	if out.empty():
 		for name in family_archetypes(family):
-			out[name] = 1.0
+			out.append({"archetype": name, "share": 1.0, "job": "", "behavior": {}})
 	return out
 
 
-# One spawn: {"name": archetype, "level": pilot level}, or {} if the faction flies nothing.
+# Weights for `pool` entries for a pilot of `level` (matching `odds_for` rules).
+static func _entry_odds_for(pool: Array, level: int) -> Array:
+	var odds: Array = weight_odds(level)
+	var weights: Array = []
+	var least: int = Constants.PILOT_LEVELS.size()
+	var any := false
+	for entry in pool:
+		var wclass: String = split(entry.archetype)[1]
+		if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS:
+			weights.append(0.0)
+			continue
+		var weight: int = weight_index(wclass)
+		if weight < odds.size() and float(odds[weight]) > 0.0:
+			weights.append(float(entry.share) * float(odds[weight]))
+			any = true
+		else:
+			weights.append(0.0)
+			if weight > level:
+				least = int(min(least, weight))
+	if not any and least < Constants.PILOT_LEVELS.size():
+		for i in range(pool.size()):
+			var wclass: String = split(pool[i].archetype)[1]
+			if wclass != Constants.SUBCAPITAL_WEIGHT_CLASS and weight_index(wclass) == least:
+				weights[i] = float(pool[i].share)
+	return weights
+
+
+# One spawn: {"name": archetype, "level": pilot level, "job": String, "behavior": Dictionary}, or {} if the faction flies nothing.
 # `prefer_role`: a family the roll is narrowed to, prefer_share of the time (if it has archetypes).
 static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float = 0.0) -> Dictionary:
-	var shares: Dictionary = archetype_shares(spec)
-	if shares.empty():
+	var pool: Array = entries(spec)
+	if pool.empty():
 		return {}
-	var level: int = _pick_index(pilot_shares(spec))
 	if prefer_role != "" and randf() < prefer_share and not family_archetypes(prefer_role).empty():
-		shares = _narrowed(shares, prefer_role)
-	var name: String = _pick_key(odds_for(shares, level))
-	if name == "":
+		pool = _narrowed_entries(pool, prefer_role)
+	if bool(spec.get("unrated_pilots", false)):
+		var raw_odds: Array = []
+		var any_raw := false
+		for entry in pool:
+			var wclass: String = split(entry.archetype)[1]
+			var w: float = 0.0 if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS else float(entry.share)
+			raw_odds.append(w)
+			any_raw = any_raw or w > 0.0
+		if not any_raw:
+			return {}
+		var chosen: Dictionary = pool[_pick_index(raw_odds)]
+		return {
+			"name": chosen.archetype,
+			"level": -1,
+			"job": str(chosen.get("job", "")),
+			"behavior": chosen.get("behavior", {}).duplicate(true),
+		}
+	var level: int = _pick_index(pilot_shares(spec))
+	var entry_odds: Array = _entry_odds_for(pool, level)
+	var total := 0.0
+	for w in entry_odds:
+		total += float(w)
+	if total <= 0.0:
 		return {}
-	return {"name": name, "level": int(max(level, weight_index(split(name)[1])))}
+	var chosen: Dictionary = pool[_pick_index(entry_odds)]
+	return {
+		"name": chosen.archetype,
+		"level": int(max(level, weight_index(split(chosen.archetype)[1]))),
+		"job": str(chosen.get("job", "")),
+		"behavior": chosen.get("behavior", {}).duplicate(true),
+	}
 
 
 # A weight class's index in PRESET_WEIGHT_CLASSES (0 if unknown): the least pilot level flying it.

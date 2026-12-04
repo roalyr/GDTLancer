@@ -55,6 +55,10 @@ func test_who_is_welcome():
 
 func test_outlaws_come_from_the_faction_flag_not_its_name():
 	var factions: Dictionary = TemplateDatabase.factions  # Read-only from outside: flipped in place, then back
+	var saved_raider_enemies: Array = factions["raiders"]["enemies"].duplicate()
+	var saved_freeport_enemies: Array = factions["freeport"]["enemies"].duplicate()
+	factions["raiders"]["enemies"] = []
+	factions["freeport"]["enemies"] = []
 	factions["raiders"]["outlaw"] = false
 	factions["verdant"]["outlaw"] = true
 	var raiders_at_port: bool = Havens.welcome("raiders", "station_elace_home")
@@ -62,6 +66,8 @@ func test_outlaws_come_from_the_faction_flag_not_its_name():
 	var freeport_at_verdant: bool = Havens.welcome("freeport", "verdant_haven")
 	factions["raiders"]["outlaw"] = true
 	factions["verdant"]["outlaw"] = false
+	factions["raiders"]["enemies"] = saved_raider_enemies
+	factions["freeport"]["enemies"] = saved_freeport_enemies
 	assert_true(raiders_at_port, "Raiders no longer outlaws: the free port takes them")
 	assert_false(verdant_at_refinery, "An outlaw faction docks only at its own")
 	assert_false(freeport_at_verdant, "and nobody docks at an outlaw's haven")

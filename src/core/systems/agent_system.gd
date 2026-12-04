@@ -254,7 +254,7 @@ func _top_up_population(_fill: bool = false) -> void:
 	if _haven_slots.empty():
 		for haven in layout.havens:
 			for faction in haven.factions:
-				for index in range(int(haven.factions[faction]) + (Constants.XENOHIVE_DRONES_MAX if TemplateDatabase.factions.get(faction, {}).has("territory") else 0)):
+				for index in range(int(haven.factions[faction]) + (Constants.XENOHIVE_DRONES_MAX if bool(TemplateDatabase.factions.get(faction, {}).get("hive_growth", false)) else 0)):
 					_haven_slots.append({"haven": haven, "faction": faction, "body": null, "ready_at": 0.0, "extra": int(max(0, index - int(haven.factions[faction]) + 1))})
 	var now: float = Evolution.game_time
 	for slot in _haven_slots:
@@ -354,6 +354,7 @@ func _spawn_haven_life(layout: Node, haven: Dictionary, faction: String, life: D
 		"skill": life.skill,
 		"pilot_level": int(life.get("level", -1)),
 		"behavior": life.behavior,
+		"job_override": str(life.get("job_override", "")),
 		"patrol_center": station.global_transform.origin,
 		"home_point": station.global_transform.origin,
 		"havens": {"zone_id": haven.id, "stations": refuges[faction], "refuges": refuges,

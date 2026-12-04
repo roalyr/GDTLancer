@@ -67,9 +67,14 @@ static func graded(color: Color) -> Color:
 	return Color(lerp(grey, color.r, saturation), lerp(grey, color.g, saturation), lerp(grey, color.b, saturation), color.a)
 
 
-# True for the xenohive's ships and hives: purple whatever their side.
+# True for alien-colored factions (FactionTemplate.alien_hud_color, or legacy XENOHIVE_FACTION): purple whatever their side.
 static func is_xenohive(target) -> bool:
-	return is_instance_valid(target) and target.get("faction") == Constants.XENOHIVE_FACTION
+	if not is_instance_valid(target):
+		return false
+	var faction = target.get("faction")
+	if not (faction is String):
+		return false
+	return bool(TemplateDatabase.factions.get(faction, {}).get("alien_hud_color", false)) or faction == Constants.XENOHIVE_FACTION
 
 
 # The colour of `target`'s mark and label (before dimming for awareness and faintness).

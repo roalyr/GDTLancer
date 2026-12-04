@@ -251,10 +251,15 @@ func _spawn_life_record(faction: String, zone_id: String, pick: Dictionary) -> D
 		"cost": Genome.cost(entry.genome), "hull_value": Genome.hull_value(entry.genome), "kills": 0, "victims": [], "earned": 0, "bounty": 0.0, "spent": 0.0,
 		"damage_dealt": 0.0, "damage_taken": 0.0, "docks": 0,
 	}
-	if pick.has("level"):  # Play: the pilot came first, its hull by its level (-1: unranked sub-capital)
+	if pick.has("level"):  # Play: the pilot came first, its hull by its level (-1: unranked sub-capital or unrated)
 		record.level = int(pick.level)
 		if not pick.has("skill"):
-			record.skill = PilotLevel.skill_for(record.level)
+			record.skill = Constants.SUBCAPITAL_SKILL if record.level == -1 else PilotLevel.skill_for(record.level)
+	if str(pick.get("job_override", "")) != "":
+		record["job_override"] = str(pick.job_override)
+	var b_ovr = pick.get("behavior_override", {})
+	if b_ovr is Dictionary and not b_ovr.empty():
+		record["behavior_override"] = b_ovr.duplicate(true)
 	_next_uid += 1
 	totals.births = int(totals.get("births", 0)) + 1
 	_start(record)
@@ -272,7 +277,11 @@ func _start(record: Dictionary) -> void:
 	var built: Dictionary = Genome.build(entry.genome, record.genome_id, record.faction)
 	record.ship_template_id = built.ship_template_id
 	record.fit = built.fit
-	record.behavior = entry.genome.get("behavior", Genome.default_behavior())
+	var behavior: Dictionary = entry.genome.get("behavior", Genome.default_behavior()).duplicate(true)
+	var overrides: Dictionary = record.get("behavior_override", {})
+	for gene in overrides:
+		behavior[gene] = float(overrides[gene])
+	record.behavior = behavior
 	record.combat = Genome.is_combat_role(Genome.niche(entry.genome))
 	live[record.uid] = record
 
@@ -308,7 +317,7 @@ func attach_body(uid: String, body: Node) -> void:
 
 # Extra drones a xenohive has grown from what its drones brought home (Constants XENOHIVE_*).
 func grown_drones(faction: String) -> int:
-	if not TemplateDatabase.factions.get(faction, {}).has("territory"):
+	if not bool(TemplateDatabase.factions.get(faction, {}).get("hive_growth", false)):
 		return 0
 	var delivered: float = float(pools.get(faction, {}).get("delivered", 0.0))
 	return int(min(Constants.XENOHIVE_DRONES_MAX, floor(delivered / Constants.XENOHIVE_MASS_PER_DRONE)))
@@ -370,8 +379,10 @@ func on_docked(body: Node, location_id: String = "") -> bool:
 	var hull_max: float = max(float(body.hull_max), 1.0)
 	var repaired: float = body.repair_hull() if Havens.offers(location_id, "repair") else 0.0
 	var repair_cost: float = Constants.EVO_REPAIR_COST_SHARE * float(record.get("hull_value", record.cost)) * repaired / hull_max
-	if Havens.offers(location_id, "rearm"):
-		repair_cost += _rearm(uid, body)
+	var utility: bool = Havens.offers(location_id, "rearm_utility")
+	var weapons: bool = Havens.offers(location_id, "rearm_weapons")
+	if utility or weapons:
+		repair_cost += _rearm(uid, body, utility, weapons)
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	var escorts: int = ai.get_escorts().size() if ai != null and ai.has_method("get_escorts") else 0
 	var escort_share: int = Wages.pay_escorts(body, int(max(value - goods_cost, 0.0)))  # Its escorts' share of the sale (a trader's: of its margin)
@@ -395,24 +406,26 @@ func on_docked(body: Node, location_id: String = "") -> bool:
 
 
 # Lances, rounds and decoys used are bought anew at their value; returns what that cost.
-func _rearm(uid: String, body: Node) -> float:
+func _rearm(uid: String, body: Node, utility: bool = true, weapons: bool = true) -> float:
 	var cost := 0.0
 	var rearmed := false
-	for lance in (body.get_lances() if body.has_method("get_lances") else []):
-		var lances: int = lance.restock()
-		cost += lances * float(lance.lance.nail_value)
-		rearmed = rearmed or lances > 0
-	if rearmed:
-		note(uid, "rearmed")
-	var tools = body.get_node_or_null("ToolController")
-	if tools != null and tools.has_method("restock_ammo"):
-		var added: Dictionary = tools.restock_ammo()
-		for index in added:
-			cost += int(added[index]) * float(tools.get_tool(index).round_value)
-		if not added.empty():
-			note(uid, "reloaded")
-	if body.has_method("restock_decoys"):
-		cost += body.restock_decoys() * Constants.LAW_DECOY_VALUE
+	if utility:
+		for lance in (body.get_lances() if body.has_method("get_lances") else []):
+			var lances: int = lance.restock()
+			cost += lances * float(lance.lance.nail_value)
+			rearmed = rearmed or lances > 0
+		if rearmed:
+			note(uid, "rearmed")
+		if body.has_method("restock_decoys"):
+			cost += body.restock_decoys() * Constants.LAW_DECOY_VALUE
+	if weapons:
+		var tools = body.get_node_or_null("ToolController")
+		if tools != null and tools.has_method("restock_ammo"):
+			var added: Dictionary = tools.restock_ammo()
+			for index in added:
+				cost += int(added[index]) * float(tools.get_tool(index).round_value)
+			if not added.empty():
+				note(uid, "reloaded")
 	return cost
 
 
@@ -736,7 +749,15 @@ func _pick_archetype(faction: String, zone_id: String) -> Dictionary:
 	if picked.empty():
 		return {}
 	var genome_id: String = archetype_genome(faction, picked.name)
-	return {} if genome_id == "" else {"genome_id": genome_id, "how": "archetype", "level": picked.level}
+	if genome_id == "":
+		return {}
+	return {
+		"genome_id": genome_id,
+		"how": "archetype",
+		"level": picked.level,
+		"job_override": str(picked.get("job", "")),
+		"behavior_override": picked.get("behavior", {}),
+	}
 
 
 # The genome id an archetype flies as for `faction` ("verdant-fighter_light"), registered from its

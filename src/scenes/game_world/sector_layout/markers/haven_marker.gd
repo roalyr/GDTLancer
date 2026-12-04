@@ -19,7 +19,10 @@ export var ships: Dictionary = {}  # Faction id -> ships living from it (each ha
 export var prefer_role: String = ""  # A family its ships are more often (Evolution), prefer_share of the time
 export var prefer_share: float = 0.0  # 0-1: how often its ships are of prefer_role
 export var repair: bool = false  # Services: repairs hulls
-export var rearm: bool = false  # refills lances, rounds and decoys
+export var rearm: bool = false  # refills lances, rounds and decoys (sets both rearm_utility and rearm_weapons)
+export var rearm_utility: bool = false  # refills lances and decoys only
+export var rearm_weapons: bool = false  # refills cannon rounds and missiles only
+export var shipyard: bool = false  # sells faction ship hulls and equipment
 export var buys: Dictionary = {}  # Commodity id (or "*" for any) -> price factor on its cargo price; it buys nothing else
 export var sells: Dictionary = {}  # Commodity id -> price factor on its value: what it makes and sells (traders buy it)
 export var platforms: int = 0  # Weapon platforms round its station (PlatformController), rebuilt when lost
@@ -36,7 +39,15 @@ func _ring_color() -> Color:
 func to_spec(at: Vector3) -> Dictionary:
 	var spec := {
 		"id": haven_id, "name": display_name, "faction": faction, "at": at, "ships": ships.duplicate(),
-		"services": {"repair": repair, "rearm": rearm, "buys": buys.duplicate(), "sells": sells.duplicate()},
+		"services": {
+			"repair": repair,
+			"rearm": rearm or (rearm_utility and rearm_weapons),
+			"rearm_utility": rearm or rearm_utility,
+			"rearm_weapons": rearm or rearm_weapons,
+			"shipyard": shipyard,
+			"buys": buys.duplicate(),
+			"sells": sells.duplicate(),
+		},
 	}
 	if seen_anywhere:
 		spec["seen_anywhere"] = true

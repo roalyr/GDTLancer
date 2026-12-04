@@ -5,50 +5,55 @@
 extends Reference
 
 const Market = preload("res://src/core/systems/market.gd")
+const Havens = preload("res://src/core/systems/havens.gd")
 
 
 static func is_home(location_id: String) -> bool:
 	return location_id != "" and location_id == GameState.home_location_id
 
 
-# Repairs the ship and refills its lance quiver and magazines (paid from the bank, a lance's part
-# value and a round's value each at the station's prices, as many as the bank covers). Returns
+# Repairs the ship and refills its lance quiver, magazines and decoys according to the station's
+# services (paid from the bank at the station's prices, as many as the bank covers). Returns
 # {"repaired": hull points restored, "lances": lances bought,
 # "lance_cost": WP paid, "rounds": missiles and rounds bought, "ammo_cost": WP paid, "decoys": decoys
 # bought, at LAW_DECOY_VALUE each before the markup, "decoy_cost"}.
-static func service(ship: Node) -> Dictionary:
+static func service(ship: Node, location_id: String = "") -> Dictionary:
 	var result := {"repaired": 0.0, "lances": 0, "lance_cost": 0, "rounds": 0, "ammo_cost": 0, "decoys": 0, "decoy_cost": 0}
 	if not is_instance_valid(ship):
 		return result
-	result.repaired = ship.repair_hull()
-	for lance in (ship.get_lances() if ship.has_method("get_lances") else []):
-		var price: int = Market.price(float(lance.lance.nail_value), GameState.home_location_id)
-		var bought: int = lance.restock(-1 if price <= 0 else int(max(0, GameState.player_bank / price)))
-		result.lances += bought
-		result.lance_cost += bought * price
-		GameState.player_bank -= bought * price
-	var tools = ship.get_node_or_null("ToolController")
-	if tools != null and tools.has_method("restock_ammo"):
-		for index in range(tools.get_tool_count()):
-			if not tools.has_magazine(index):
-				continue
-			var tool_template = tools.get_tool(index)
-			var price: int = int(max(1, Market.price(float(tool_template.round_value), GameState.home_location_id)))
-			var room: int = tools.get_capacity(index) - tools.get_ammo(index)
-			var take: int = int(min(room, max(0, GameState.player_bank / price)))
-			if take <= 0:
-				continue
-			tools._set_ammo(index, tools.get_ammo(index) + take)
-			result.rounds += take
-			result.ammo_cost += take * price
-			GameState.player_bank -= take * price
-	if ship.has_method("restock_decoys"):
-		var want: int = ship.get_decoy_capacity() - ship.decoys
-		var decoy_price: int = int(max(1, Market.price(float(Constants.LAW_DECOY_VALUE), GameState.home_location_id)))
-		var afford: int = int(min(want, max(0, GameState.player_bank / decoy_price)))
-		if afford > 0:
-			ship.decoys += afford
-			result.decoys = afford
-			result.decoy_cost = afford * decoy_price
-			GameState.player_bank -= result.decoy_cost
+	var loc: String = location_id if location_id != "" else (GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id)
+	if Havens.offers(loc, "repair"):
+		result.repaired = ship.repair_hull()
+	if Havens.offers(loc, "rearm_utility"):
+		for lance in (ship.get_lances() if ship.has_method("get_lances") else []):
+			var price: int = Market.price(float(lance.lance.nail_value), loc)
+			var bought: int = lance.restock(-1 if price <= 0 else int(max(0, GameState.player_bank / price)))
+			result.lances += bought
+			result.lance_cost += bought * price
+			GameState.player_bank -= bought * price
+		if ship.has_method("restock_decoys"):
+			var want: int = ship.get_decoy_capacity() - ship.decoys
+			var decoy_price: int = int(max(1, Market.price(float(Constants.LAW_DECOY_VALUE), loc)))
+			var afford: int = int(min(want, max(0, GameState.player_bank / decoy_price)))
+			if afford > 0:
+				ship.decoys += afford
+				result.decoys = afford
+				result.decoy_cost = afford * decoy_price
+				GameState.player_bank -= result.decoy_cost
+	if Havens.offers(loc, "rearm_weapons"):
+		var tools = ship.get_node_or_null("ToolController")
+		if tools != null and tools.has_method("restock_ammo"):
+			for index in range(tools.get_tool_count()):
+				if not tools.has_magazine(index):
+					continue
+				var tool_template = tools.get_tool(index)
+				var price: int = int(max(1, Market.price(float(tool_template.round_value), loc)))
+				var room: int = tools.get_capacity(index) - tools.get_ammo(index)
+				var take: int = int(min(room, max(0, GameState.player_bank / price)))
+				if take <= 0:
+					continue
+				tools._set_ammo(index, tools.get_ammo(index) + take)
+				result.rounds += take
+				result.ammo_cost += take * price
+				GameState.player_bank -= take * price
 	return result

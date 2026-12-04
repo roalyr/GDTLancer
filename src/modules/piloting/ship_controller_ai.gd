@@ -87,6 +87,7 @@ var _beacon: Node = null  # The beacon it is going to or staying at (BeaconNetwo
 var _ward: Node = null  # The worker it escorts (Wages), if any; or the player, who hired it or leads it (Interactions)
 var _wing: bool = false  # Its ward is the player leading it: it also joins the player's fights (Interactions)
 var _player_mate: Node = null  # The player, travelling in its caravan at its asking (a trader: Interactions)
+var _job_override: String = ""  # Optional per-roster-entry job ("mine", "scavenge", "hunt", "patrol", "trade")
 var _charge_log: Dictionary = {}  # The charge under way, for Evolution.log_charge (_begin_charge_log)
 var _last_outlook: Dictionary = {}  # charge_outlook as charge_worth last weighed it
 var _orbiting_ward: bool = false
@@ -158,6 +159,7 @@ func initialize(config: Dictionary) -> void:
 	skill = clamp(float(config.get("skill", skill)), 0.0, 1.0)
 	judgement = clamp(float(config.get("judgement", judgement)), 0.0, 1.0)
 	_havens = config.get("havens", {})
+	_job_override = str(config.get("job_override", ""))
 	_hive_guard = bool(config.get("hive_guard", randf() < 0.5))
 	var behavior: Dictionary = config.get("behavior", {})
 	_engage_desire = float(behavior.get("engage", Constants.AI_ENGAGE_DESIRE))
@@ -2013,16 +2015,34 @@ func roams() -> bool:
 	return not _hive_guard
 
 
-# What it is out for (BeaconNetwork.choose): mining, if it can; hunting, an outlaw (FactionTemplate.outlaw); scavenging, unarmed;
-# patrolling otherwise.
+# What it is out for (BeaconNetwork.choose): roster job_override if set, else mining if it can;
+# scavenging if unarmed or a scavenger hull; hunting if a raider hull or outlaw; patrolling otherwise.
 func get_job() -> String:
+	if _job_override != "":
+		if _job_override != "mine" or can_mine():
+			return _job_override
 	if can_mine():
 		return "mine"
-	if agent_script.get_damage_per_second() <= 0.0 and not can_charge():
+	if (agent_script.get_damage_per_second() <= 0.0 and not can_charge()) or _is_scavenger_hull():
 		return "scavenge"
-	if TemplateDatabase.factions.get(agent_script.faction, {}).get("outlaw", false):
+	if _is_raider_hull() or TemplateDatabase.factions.get(agent_script.faction, {}).get("outlaw", false):
 		return "hunt"
 	return "patrol"
+
+
+func _is_scavenger_hull() -> bool:
+	return _ship_template_id().find("scavenger_") >= 0
+
+
+func _is_raider_hull() -> bool:
+	return _ship_template_id().find("raider_") >= 0
+
+
+func _ship_template_id() -> String:
+	var tid: String = str(agent_script.get("ship_template_id"))
+	if tid == "" and is_instance_valid(agent_script.get("ship_template")):
+		tid = str(agent_script.ship_template.template_id)
+	return tid
 
 
 # The next beacon to go to (BeaconNetwork.choose by its job; a miner with nothing worth mining
@@ -2115,6 +2135,8 @@ func _assist(friend, source) -> void:
 		return
 	if friend == _ward:
 		_guard(source)
+		return
+	if bool(TemplateDatabase.factions.get(agent_script.faction, {}).get("loose_affiliation", false)):
 		return
 	if not _current_state in [AIState.PATROL, AIState.SALVAGE, AIState.HESITATE]:
 		return

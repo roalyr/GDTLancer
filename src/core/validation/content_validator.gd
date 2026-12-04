@@ -119,14 +119,27 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 	var files: Dictionary = faction_files(dir_path)
 	if files.empty():
 		out.append(_problem(dir_path, "No factions"))
+	var specs := {}
+	for id in files:
+		specs[id] = _fresh(files[id]).to_spec()
 	for id in files:
 		var path: String = files[id]
-		var faction: Dictionary = _fresh(path).to_spec()
+		var faction: Dictionary = specs[id]
 		if faction.name == "":
 			out.append(_problem(path, "No name"))
 		for enemy in faction.enemies:
 			if not files.has(enemy):
 				out.append(_problem(path, "Enemy '%s' is not a faction" % enemy))
+			elif specs.has(enemy) and not (id in specs[enemy].enemies):
+				out.append(_problem(path, "Enemy '%s' is not mutual ('%s' does not list '%s' in enemies)" % [enemy, enemy, id]))
+		for rival in faction.get("rivals", []):
+			if not files.has(rival):
+				out.append(_problem(path, "Rival '%s' is not a faction" % rival))
+			else:
+				if specs.has(rival) and not (id in specs[rival].get("rivals", [])):
+					out.append(_problem(path, "Rival '%s' is not mutual ('%s' does not list '%s' in rivals)" % [rival, rival, id]))
+				if rival in faction.enemies:
+					out.append(_problem(path, "Faction '%s' is listed as both enemy and rival" % rival))
 		for key in ["hull_material", "station_material"]:
 			if not _exists(faction[key]):
 				out.append(_problem(path, "%s '%s' does not exist" % [key, faction[key]]))
@@ -147,6 +160,25 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 				out.append(_problem(path, "Archetype '%s': a share below 0" % name))
 			elif float(faction.archetype_shares[name]) > 0.0:
 				families[FactionRoster.split(str(name))[0]] = true
+		for entry in faction.get("roster", []):
+			if not (entry is Dictionary):
+				out.append(_problem(path, "Roster entry must be a Dictionary"))
+				continue
+			var arch: String = str(entry.get("archetype", ""))
+			if not FactionRoster.archetype_exists(arch):
+				out.append(_problem(path, "Roster archetype '%s' does not exist" % arch))
+			elif float(entry.get("share", 0.0)) < 0.0:
+				out.append(_problem(path, "Roster archetype '%s': a share below 0" % arch))
+			elif float(entry.get("share", 0.0)) > 0.0:
+				families[FactionRoster.split(arch)[0]] = true
+			var job: String = str(entry.get("job", ""))
+			if not job in ["", "mine", "scavenge", "hunt", "patrol", "trade"]:
+				out.append(_problem(path, "Roster job '%s' is not valid" % job))
+			var behavior = entry.get("behavior", {})
+			if behavior is Dictionary:
+				for gene in behavior:
+					if not Constants.EVO_BEHAVIOR_RANGES.has(gene):
+						out.append(_problem(path, "Roster behavior gene '%s' is not in EVO_BEHAVIOR_RANGES" % gene))
 		for family in faction.traffic:
 			if int(faction.traffic[family]) < 0:
 				out.append(_problem(path, "Traffic '%s': a count below 0" % family))
@@ -298,6 +330,33 @@ static func sectors() -> Array:
 				out.append(_problem(path, "Beacon '%s': kind '%s' is not one of %s" % [beacon.name, beacon.kind, BEACON_KINDS]))
 			elif beacon.kind == "patrol" and not factions.has(beacon.get("owner", "")):
 				out.append(_problem(path, "Beacon '%s': owner '%s' is not a faction" % [beacon.name, beacon.get("owner", "")]))
+	var layout_specs := {}
+	var any_shipyard := false
+	for sector_id in layouts:
+		var lspec: Dictionary = _spec_of(layouts[sector_id])
+		layout_specs[sector_id] = lspec
+		for haven in lspec.get("havens", []):
+			if bool(haven.get("services", {}).get("shipyard", false)):
+				any_shipyard = true
+	if any_shipyard:
+		out += shipyard_problems(factions, layout_specs)
+	return out
+
+
+# Checks that every human faction flying ships has at least one haven offering `shipyard`.
+static func shipyard_problems(factions: Dictionary, layout_specs: Dictionary) -> Array:
+	var out: Array = []
+	var has_yard := {}
+	for sector_id in layout_specs:
+		for haven in layout_specs[sector_id].get("havens", []):
+			if bool(haven.get("services", {}).get("shipyard", false)) and str(haven.get("faction", "")) != "":
+				has_yard[str(haven.faction)] = true
+	for id in factions:
+		var spec: Dictionary = factions[id]
+		if bool(spec.get("no_standing", false)) or FactionRoster.mix(spec).empty():
+			continue
+		if not has_yard.has(id):
+			out.append(_problem(Constants.FACTIONS_DIR.plus_file(id + ".tres"), "Human faction '%s' has no haven with shipyard = true" % id))
 	return out
 
 

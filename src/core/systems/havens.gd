@@ -63,10 +63,20 @@ static func sells(location_id: String) -> Dictionary:
 	return spec(location_id).get("services", {}).get("sells", {})
 
 
-# Whether the station repairs ("repair") or refills lances, rounds and decoys ("rearm").
+# Whether the station repairs ("repair"), refills utility gear ("rearm_utility"), refills weapon
+# ammo ("rearm_weapons"), refills both ("rearm"), or operates a shipyard ("shipyard").
 static func offers(location_id: String, service: String) -> bool:
 	var haven: Dictionary = spec(location_id)
-	return haven.empty() or bool(haven.get("services", {}).get(service, false))
+	if service == "shipyard":
+		return not haven.empty() and bool(haven.get("services", {}).get("shipyard", false))
+	if haven.empty():
+		return true
+	var services: Dictionary = haven.get("services", {})
+	if service == "rearm_utility":
+		return bool(services.get("rearm_utility", false)) or bool(services.get("rearm", false))
+	if service == "rearm_weapons":
+		return bool(services.get("rearm_weapons", false)) or bool(services.get("rearm", false))
+	return bool(services.get(service, false))
 
 
 static func faction_of(location_id: String) -> String:
@@ -94,10 +104,20 @@ static func welcome(faction: String, location_id: String) -> bool:
 static func welcome_at(faction: String, owner: String, factions: Dictionary) -> bool:
 	if owner == faction and owner != "":
 		return true
-	if keeps_to_itself(faction, factions):
+	var f_spec: Dictionary = factions.get(faction, {})
+	var o_spec: Dictionary = factions.get(owner, {})
+	if bool(f_spec.get("no_standing", false)) or bool(o_spec.get("no_standing", false)):
 		return false
-	if owner == "" or factions.get(owner, {}).get("open_havens", false):
+	if owner in f_spec.get("enemies", []) or faction in o_spec.get("enemies", []):
+		return false
+	if owner in f_spec.get("rivals", []) or faction in o_spec.get("rivals", []):
+		return false
+	if bool(f_spec.get("outlaw", false)):
+		if bool(f_spec.get("grey_market", false)):
+			return owner == "" or bool(o_spec.get("grey_market", false)) or bool(o_spec.get("open_havens", false))
+		return false
+	if bool(o_spec.get("outlaw", false)):
+		return bool(f_spec.get("grey_market", false)) and bool(o_spec.get("grey_market", false))
+	if owner == "" or bool(o_spec.get("open_havens", false)):
 		return true
-	if not factions.get(faction, {}).get("open_havens", false) or keeps_to_itself(owner, factions):
-		return false
-	return not (owner in factions.get(faction, {}).get("enemies", []) or faction in factions.get(owner, {}).get("enemies", []))
+	return bool(f_spec.get("open_havens", false))
