@@ -1250,7 +1250,7 @@ const FIELD_ROCK_MODELS = [
 const FIELD_ROCK_SCENE = "res://scenes/prefabs/celestial/asteroid.tscn"
 const EVO_SECTOR_ID = "sector_arena"  # Evolution's sector: Elace as it was (symmetric), apart (no one jumps there); its havens hold the evolving NPCs
 const EVO_GAME_START_ID = "start_evolution"  # Evolution's run starts here (docked in EVO_SECTOR_ID); the game's at DEFAULT_GAME_START_ID
-const EVO_FACTIONS = ["verdant", "violet", "raiders", "xenohive"]  # Each keeps a gene pool
+const EVO_FACTIONS = ["verdant", "violet", "freeport", "scavengers", "raiders", "syndicate", "xenohive"]  # Each keeps a gene pool
 # The xenohive's drones grow with what they bring home: one more per XENOHIVE_MASS_PER_DRONE kg of cargo
 # delivered (all time), up to XENOHIVE_DRONES_MAX extra. A fixed spawner for now; the hive does not grow.
 const XENOHIVE_MASS_PER_DRONE = 5000.0  # kg
@@ -1308,6 +1308,7 @@ const EVO_UPKEEP_PER_HOUR = 0.4  # Running costs: this share of the ship's value
 # and lost. Each hit is worth its share of the victim's hull times the victim's cost, credited only
 # when the victim dies (and to attackers still flying): damage on a ship that gets away counts nothing.
 const EVO_COMBAT_EXCHANGE_WEIGHT = 1.0
+const EVO_MUTATION_LAYER_WEIGHTS = {"hull": 0.30, "loadout": 0.40, "behavior": 0.30}  # Isolated mutation layer per child
 const EVO_PRIOR_LIVES = 2.0  # Fitness mean = sum / (lives + this)
 # Archive places, proving and export rank a genome by a cautious estimate (PresetExporter.ranked): its
 # shrunk mean less EVO_RANK_SE_WEIGHT standard errors, its lives' spread taken with EVO_PRIOR_LIVES lives

@@ -173,31 +173,62 @@ static func _mutate_weight(part: Dictionary, scale: float, slot: String) -> Dict
 
 # --- Mutation ---
 
-# A mutant copy. Behaviour genes vary only with `behavior_on` (they start once the hardware has
-# settled a little: Constants EVO_BEHAVIOR_START_LIVES).
-static func mutate(genome: Dictionary, behavior_on: bool) -> Dictionary:
+# A mutant copy: mutates one layer at a time ("hull", "loadout", or "behavior") so fitness deltas
+# stay attributable. Behaviour genes vary only with `behavior_on` (Constants EVO_BEHAVIOR_START_LIVES).
+static func mutate(genome: Dictionary, behavior_on: bool, layer: String = "") -> Dictionary:
 	var child: Dictionary = genome.duplicate(true)
+	var chosen_layer: String = layer if layer in ["hull", "loadout", "behavior"] else _pick_mutation_layer(behavior_on)
+	if chosen_layer == "behavior" and not behavior_on:
+		chosen_layer = "loadout"
 	var scale: float = 5.0 if randf() < Constants.EVO_MACRO_MUTATION_CHANCE else 1.0
-	_mutate_ship(child.ship, scale)
-	_fit_slots(child)
-	var slot: String = slot_size(child)
-	for i in range(child.tools.size()):
-		if randf() < Constants.EVO_PART_SWAP_CHANCE * scale:
-			child.tools[i] = random_part(_random_tool_kind(_harpoons_in(child.tools, i)), slot)
-		else:
-			child.tools[i] = _mutate_weight(child.tools[i], scale, slot)
-	for i in range(child.modules.size()):
-		if randf() < Constants.EVO_PART_SWAP_CHANCE * scale:
-			var kind: String = "" if randf() < Constants.EVO_EMPTY_SLOT_CHANCE else ShipLaws.MODULE_KINDS[randi() % ShipLaws.MODULE_KINDS.size()]
-			child.modules[i] = random_part(kind, slot)
-		else:
-			child.modules[i] = _mutate_weight(child.modules[i], scale, slot)
-	if behavior_on:
+	if chosen_layer == "hull":
+		_mutate_ship(child.ship, scale, str(child.get("weight_class", "")) if str(child.get("model", "")) != "" else "")
+		_fit_slots(child)
+	elif chosen_layer == "loadout":
+		var slot: String = slot_size(child)
+		for i in range(child.tools.size()):
+			if randf() < Constants.EVO_PART_SWAP_CHANCE * scale:
+				child.tools[i] = random_part(_random_tool_kind(_harpoons_in(child.tools, i)), slot)
+			else:
+				child.tools[i] = _mutate_weight(child.tools[i], scale, slot)
+		for i in range(child.modules.size()):
+			if randf() < Constants.EVO_PART_SWAP_CHANCE * scale:
+				var kind: String = "" if randf() < Constants.EVO_EMPTY_SLOT_CHANCE else ShipLaws.MODULE_KINDS[randi() % ShipLaws.MODULE_KINDS.size()]
+				child.modules[i] = random_part(kind, slot)
+			else:
+				child.modules[i] = _mutate_weight(child.modules[i], scale, slot)
+	elif chosen_layer == "behavior" and behavior_on:
 		_mutate_behavior(child, scale)
-	if ShipLaws.weight_class(float(child.ship["size"])) == Constants.SUBCAPITAL_WEIGHT_CLASS and not (family(niche(child)) in Constants.SUBCAPITAL_FAMILIES):
+	child["mutated_layer"] = chosen_layer
+	if str(child.get("model", "")) == "" and ShipLaws.weight_class(float(child.ship["size"])) == Constants.SUBCAPITAL_WEIGHT_CLASS and not (family(niche(child)) in Constants.SUBCAPITAL_FAMILIES):
 		child.ship["size"] = Constants.LAW_SUPERHEAVY_SIZE_MAX
 		_fit_slots(child)
 	return child
+
+
+static func _pick_mutation_layer(behavior_on: bool) -> String:
+	var weights: Dictionary = Constants.EVO_MUTATION_LAYER_WEIGHTS
+	var layers: Array = ["hull", "loadout"] + (["behavior"] if behavior_on else [])
+	var total := 0.0
+	for l in layers:
+		total += float(weights.get(l, 0.33))
+	var roll: float = randf() * total
+	for l in layers:
+		roll -= float(weights.get(l, 0.33))
+		if roll <= 0.0:
+			return l
+	return "loadout"
+
+
+static func _weight_size_bounds(wclass: String) -> Array:
+	var prev := -INF
+	for entry in Constants.PRESET_WEIGHT_CLASSES:
+		if entry[0] == wclass:
+			var lo: float = Constants.LAW_SHIP_SIZE_MIN if prev == -INF else pow(2.0, prev) * 1.01
+			var hi: float = Constants.LAW_SHIP_SIZE_MAX if is_inf(float(entry[1])) else pow(2.0, float(entry[1])) * 0.99
+			return [max(Constants.LAW_SHIP_SIZE_MIN, lo), min(Constants.LAW_SHIP_SIZE_MAX, hi)]
+		prev = float(entry[1])
+	return [Constants.LAW_SHIP_SIZE_MIN, Constants.LAW_SHIP_SIZE_MAX]
 
 
 static func _step(scale: float) -> float:
@@ -208,9 +239,13 @@ static func _gauss() -> float:
 	return sqrt(-2.0 * log(max(randf(), 1e-9))) * cos(TAU * randf())
 
 
-static func _mutate_ship(ship: Dictionary, scale: float) -> void:
+static func _mutate_ship(ship: Dictionary, scale: float, locked_weight: String = "") -> void:
 	if randf() < Constants.EVO_GENE_MUTATION_CHANCE * scale:
-		ship["size"] = ShipLaws.clamp_size(float(ship["size"]) * _step(scale))
+		var next_size: float = ShipLaws.clamp_size(float(ship["size"]) * _step(scale))
+		if locked_weight != "":
+			var bounds: Array = _weight_size_bounds(locked_weight)
+			next_size = clamp(next_size, float(bounds[0]), float(bounds[1]))
+		ship["size"] = next_size
 	for key in ShipLaws.SHARE_KEYS:
 		if randf() < Constants.EVO_GENE_MUTATION_CHANCE * scale:
 			ship.shares[key] = max(0.001, float(ship.shares.get(key, Constants.LAW_SHIP_SHARES[key])) * _step(scale))
@@ -344,6 +379,9 @@ static func hull_value(genome: Dictionary) -> float:
 # judged on the exchange (Evolution.fitness_of).
 static func is_combat_role(niche_name: String) -> bool:
 	var role: String = niche_name.split("|")[1] if niche_name.count("|") >= 2 else niche_name
+	if role.find(":") >= 0:
+		var tag: String = role.split(":")[1]
+		return tag in ["patrol", "escort", "hunt", "combat"]
 	return role.ends_with("fighter") or role.ends_with("raider")
 
 
@@ -401,6 +439,8 @@ const WEIGHT_SIZE_CLASS = {"light": -1.0, "medium": 0.0, "heavy": 1.0, "superhea
 
 static func family(niche_name: String) -> String:
 	var role: String = niche_name.split("|")[1] if niche_name.count("|") >= 2 else niche_name
+	if role.find(":") >= 0:
+		return role.split(":")[1]
 	for kind in ["raider", "fighter"]:
 		if role.ends_with(kind):
 			return kind
@@ -408,6 +448,23 @@ static func family(niche_name: String) -> String:
 
 
 static func niche(genome: Dictionary) -> String:
+	var model: String = str(genome.get("model", ""))
+	if model != "":
+		var lasers := 0
+		var range_sum := 0.0
+		for part in genome.tools:
+			if not part.empty() and part.kind == "laser":
+				lasers += 1
+				range_sum += ShipLaws.laser_stats(part.genes).optimal_range
+		var role_tag: String = str(genome.get("job", ""))
+		if role_tag == "":
+			role_tag = str(genome.get("hull_line", "combat"))
+		var range_class: String = "-"
+		if lasers > 0 and not role_tag in ["trade", "logistics"]:
+			var mean_range: float = range_sum / lasers
+			range_class = "short" if mean_range < 800.0 else ("mid" if mean_range < 1400.0 else "long")
+		var wclass: String = ShipLaws.weight_class(float(genome.ship["size"]))
+		return "s%+.1f|%s:%s|%s" % [WEIGHT_SIZE_CLASS[wclass], model, role_tag, range_class]
 	var lasers := 0
 	var harpoons := 0
 	var kinds := {}

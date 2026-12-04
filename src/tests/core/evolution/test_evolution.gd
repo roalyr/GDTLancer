@@ -54,13 +54,13 @@ func _empty_run() -> void:
 
 func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	Evolution.new_run()
-	for faction in Constants.EVO_SEEDS:
+	for faction in Constants.EVO_FACTIONS:
 		assert_gt(Evolution.pools[faction].cells.size(), 0, faction)
 	var prospectors := 0
 	for niche in Evolution.pools.verdant.cells:
-		if niche.find("|prospector|") >= 0:
+		if niche.find(":mine|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 4, "Four prospector seeds, light, medium, superheavy and subcapital")
+	assert_eq(prospectors, 4, "Four industrial miner seeds: basalt, quartz, cobalt, crag")
 	assert_eq(Evolution.plant_seeds(), 0, "Planted once")
 	var life: Dictionary = Evolution.begin_life("xenohive", "frontier")
 	assert_true(TemplateDatabase.get_template(life.ship_template_id) is ShipTemplate)
@@ -109,16 +109,16 @@ func test_each_family_gets_its_share_of_lives_whatever_its_fitness():
 	for niche in cells:
 		var entry: Dictionary = Evolution.genomes[cells[niche]]
 		entry.lives = 50
-		entry.fitness_sum = 50.0 * (2.0 if Genome.family(niche) != "prospector" else -2.0)  # Prospectors far behind
+		entry.fitness_sum = 50.0 * (2.0 if Genome.family(niche) != "mine" else -2.0)  # Miners far behind
 		families[Genome.family(niche)] = 0
-	assert_true(families.has("prospector") and families.size() > 1)
+	assert_true(families.has("mine") and families.size() > 1)
 	for i in range(400):
 		var pick: Dictionary = Evolution._pick_genome("verdant")
 		var entry: Dictionary = Evolution.genomes[pick.genome_id]
 		var source: Dictionary = Evolution.genomes[entry.parent] if pick.how == "mutant" else entry
 		families[Genome.family(Genome.niche(source.genome))] += 1
-	var share: float = float(families.prospector) / 400.0
-	assert_almost_eq(share, 1.0 / families.size(), 0.08, "Prospectors fly their family's share though far less fit")
+	var share: float = float(families.mine) / 400.0
+	assert_almost_eq(share, 1.0 / families.size(), 0.08, "Miners fly their family's share though far less fit")
 	assert_eq(Genome.family("s+0.0|missile-cannon-raider|-"), "raider")
 	assert_eq(Genome.family("s+0.0|cannon-fighter|mid"), "fighter")
 	assert_eq(Genome.family("s+0.0|scavenger|-"), "scavenger")
@@ -336,15 +336,18 @@ func test_a_free_port_ships_life_ends_on_record_though_evolution_has_no_pool_for
 	Evolution.frozen = true
 	var record: Dictionary = Evolution.begin_life("freeport", "station_elace_home")
 	Evolution.frozen = false
+	var saved: Dictionary = Evolution.pools.duplicate(true)
+	Evolution.pools.erase("freeport")
 	assert_false(Evolution.pools.has("freeport"), "Not an evolved faction")
-	var saved: Array = [Evolution.log_lives, Evolution.log_dir]
+	var saved_log: Array = [Evolution.log_lives, Evolution.log_dir]
 	Evolution.log_lives = true
 	Evolution.log_dir = "user://test_evolution_logs/"
 	var path: String = Evolution.log_dir + "run_%s.jsonl" % Evolution.run_id
 	Directory.new().remove(path)
 	Evolution._end_life(record.uid, true, "")
-	Evolution.log_lives = saved[0]
-	Evolution.log_dir = saved[1]
+	Evolution.log_lives = saved_log[0]
+	Evolution.log_dir = saved_log[1]
+	Evolution.pools = saved
 	var file := File.new()
 	assert_eq(file.open(path, File.READ), OK, "Its life written to the log (the end of _end_life)")
 	var text: String = file.get_as_text() if file.is_open() else ""
@@ -445,3 +448,56 @@ func test_frozen_mode_tracks_renown_and_bounty_without_evolving():
 	assert_eq(int(Evolution.genomes[prey.genome_id].lives), 0, "Play mode skips genome scoring/archiving")
 	assert_eq(to_json(Evolution.pools), pools_before)
 	Evolution.frozen = false
+
+
+func test_plant_seeds_uses_faction_rosters_with_overrides():
+	Evolution.frozen = false
+	Evolution.new_run()
+	for faction in Constants.EVO_FACTIONS:
+		assert_gt(Evolution.pools[faction].cells.size(), 0, "%s seeded from FactionRoster" % faction)
+	var found_raider_harpoon := false
+	for niche in Evolution.pools.raiders.cells:
+		var gid: String = Evolution.pools.raiders.cells[niche]
+		var g: Dictionary = Evolution.genomes[gid].genome
+		assert_ne(str(g.get("model", "")), "", "Seed has explicit model")
+		assert_eq(str(g.get("job", "")), "hunt", "Raiders seed carries hunt job")
+		for t in g.get("tools", []):
+			if not t.empty() and t.kind == "harpoon":
+				found_raider_harpoon = true
+	assert_true(found_raider_harpoon, "Raiders seed applies add_parts harpoon override")
+
+
+func test_layered_mutations_isolate_hull_loadout_and_behavior():
+	Evolution.frozen = false
+	Evolution.new_run()
+	var gid: String = Evolution.pools.verdant.cells.values()[0]
+	var base: Dictionary = Evolution.genomes[gid].genome
+	var beh_mut: Dictionary = Genome.mutate(base, true, "behavior")
+	assert_eq(beh_mut.get("mutated_layer", ""), "behavior")
+	assert_eq_deep(beh_mut.ship, base.ship)
+	assert_eq_deep(beh_mut.tools, base.tools)
+	assert_eq_deep(beh_mut.modules, base.modules)
+	var hull_mut: Dictionary = Genome.mutate(base, true, "hull")
+	assert_eq(hull_mut.get("mutated_layer", ""), "hull")
+	assert_eq_deep(hull_mut.behavior, base.behavior)
+	assert_eq(str(hull_mut.get("model", "")), str(base.get("model", "")))
+	var load_mut: Dictionary = Genome.mutate(base, true, "loadout")
+	assert_eq(load_mut.get("mutated_layer", ""), "loadout")
+	assert_eq_deep(load_mut.ship, base.ship)
+	assert_eq_deep(load_mut.behavior, base.behavior)
+
+
+func test_record_combat_follows_explicit_job():
+	Evolution.frozen = false
+	Evolution.new_run()
+	var hunt_gid: String = Evolution.pools.raiders.cells.values()[0]
+	var hunt_rec: Dictionary = Evolution._spawn_life_record("raiders", "arena_raider_den", {"genome_id": hunt_gid, "how": "refly", "job_override": "hunt"})
+	assert_true(hunt_rec.combat, "hunt job is combat")
+	var trade_gid := ""
+	for gid in Evolution.pools.freeport.cells.values():
+		if str(Evolution.genomes[gid].genome.get("job", "")) == "trade":
+			trade_gid = gid
+			break
+	assert_ne(trade_gid, "", "Freeport seeds a trade genome")
+	var trade_rec: Dictionary = Evolution._spawn_life_record("freeport", "station_arena_home", {"genome_id": trade_gid, "how": "refly", "job_override": "trade"})
+	assert_false(trade_rec.combat, "trade job is not combat")

@@ -30,23 +30,33 @@ radius = 15000.0
 script = ExtResource( 1 )
 haven_id = "station_arena_home"
 display_name = "Arena Free Port"
-faction = ""
+faction = "freeport"
 model = ExtResource( 6 )
 seen_anywhere = true
 platforms = 3
 ships = {
+"freeport": 5
 }
 prefer_role = ""
 prefer_share = 0.0
+shipyard = true
 repair = true
 rearm = true
+rearm_utility = true
+rearm_weapons = true
 buys = {
 "*": 1.0,
-"commodity_biotech": 1.2,
+"commodity_alloys": 1.15,
+"commodity_fuel": 1.15,
+"commodity_machinery": 1.15,
+"commodity_supplies": 1.15,
 "commodity_tech": 1.2
 }
 sells = {
-"commodity_biotech": 1.0,
+"commodity_alloys": 0.95,
+"commodity_fuel": 0.95,
+"commodity_machinery": 0.95,
+"commodity_supplies": 0.95,
 "commodity_tech": 1.0
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 28000, 0, 0 )
@@ -60,18 +70,24 @@ faction = "verdant"
 platforms = 3
 model = ExtResource( 6 )
 ships = {
-"verdant": 7
+"verdant": 6
 }
 prefer_role = ""
 prefer_share = 0.0
+shipyard = true
 repair = true
 rearm = true
+rearm_utility = true
+rearm_weapons = true
 buys = {
 "*": 0.9,
+"commodity_ore": 1.15,
+"commodity_supplies": 1.3,
 "commodity_tech": 1.3
 }
 sells = {
-"commodity_biotech": 0.7
+"commodity_alloys": 0.7,
+"commodity_machinery": 0.75
 }
 
 [node name="VerdantPost" type="Position3D" parent="Havens"]
@@ -84,10 +100,12 @@ model = ExtResource( 7 )
 ships = {
 "verdant": 2
 }
-prefer_role = "prospector"
+prefer_role = "industrial"
 prefer_share = 0.7
 repair = true
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
 "commodity_ore": 0.8
 }
@@ -101,18 +119,24 @@ faction = "violet"
 platforms = 3
 model = ExtResource( 6 )
 ships = {
-"violet": 7
+"violet": 6
 }
 prefer_role = ""
 prefer_share = 0.0
+shipyard = true
 repair = true
 rearm = true
+rearm_utility = true
+rearm_weapons = true
 buys = {
 "*": 0.9,
-"commodity_biotech": 1.3
+"commodity_alloys": 1.3,
+"commodity_biotech": 1.3,
+"commodity_machinery": 1.3
 }
 sells = {
-"commodity_tech": 0.7
+"commodity_supplies": 0.7,
+"commodity_tech": 0.75
 }
 
 [node name="VioletPost" type="Position3D" parent="Havens"]
@@ -125,10 +149,12 @@ model = ExtResource( 7 )
 ships = {
 "violet": 2
 }
-prefer_role = "prospector"
+prefer_role = "industrial"
 prefer_share = 0.7
 repair = true
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
 "commodity_ore": 0.8
 }
@@ -146,9 +172,70 @@ prefer_role = ""
 prefer_share = 0.0
 repair = false
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
 "commodity_ore": 1.4,
-"commodity_relic": 1.2
+"commodity_relic": 1.2,
+"commodity_scrap": 1.3
+}
+sells = {
+"commodity_alloys": 0.85,
+"commodity_fuel": 0.75
+}
+
+[node name="ScavengerYard" type="Position3D" parent="Havens"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -24000, 14000, 0 )
+script = ExtResource( 1 )
+haven_id = "arena_scavenger_yard"
+display_name = "Arena Scavenger Yard"
+faction = "scavengers"
+model = ExtResource( 7 )
+ships = {
+"scavengers": 4
+}
+prefer_role = ""
+prefer_share = 0.0
+shipyard = true
+repair = true
+rearm = false
+rearm_utility = true
+rearm_weapons = false
+buys = {
+"commodity_intact_components": 1.25,
+"commodity_salvaged_parts": 1.3,
+"commodity_scrap": 1.3
+}
+sells = {
+"commodity_salvaged_parts": 0.85,
+"commodity_scrap": 0.8
+}
+
+[node name="SyndicateOutpost" type="Position3D" parent="Havens"]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -24000, -14000, 0 )
+script = ExtResource( 1 )
+haven_id = "arena_syndicate_outpost"
+display_name = "Arena Syndicate Outpost"
+faction = "syndicate"
+model = ExtResource( 5 )
+ships = {
+"syndicate": 4
+}
+prefer_role = ""
+prefer_share = 0.0
+shipyard = true
+repair = true
+rearm = true
+rearm_utility = true
+rearm_weapons = true
+buys = {
+"commodity_biotech": 1.35,
+"commodity_intact_components": 1.35,
+"commodity_tech": 1.25
+}
+sells = {
+"commodity_fuel": 0.85,
+"commodity_supplies": 0.85
 }
 
 [node name="RaiderDen" type="Position3D" parent="Havens"]
@@ -163,10 +250,13 @@ ships = {
 }
 prefer_role = ""
 prefer_share = 0.0
+shipyard = true
 repair = true
 rearm = true
+rearm_utility = true
+rearm_weapons = true
 buys = {
-"*": 0.7
+"*": 0.75
 }
 
 [node name="Xenohive" type="Position3D" parent="Havens"]
@@ -177,7 +267,7 @@ display_name = "Xenohive"
 faction = "xenohive"
 model = ExtResource( 9 )
 ships = {
-"xenohive": 3
+"xenohive": 4
 }
 prefer_role = ""
 prefer_share = 0.0

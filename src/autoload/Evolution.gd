@@ -88,15 +88,62 @@ func new_run() -> void:
 		plant_seeds()  # Play has no evolution tree
 
 
-# Puts each starting design (Constants EVO_SEEDS) into its pool, where its niche is still empty.
+# Puts each starting design into its faction's pool from FactionRoster entries (falling back to
+# Constants EVO_SEEDS when a faction has no roster), where its niche is still empty.
 # Returns how many were planted.
 func plant_seeds() -> int:
 	var planted := 0
-	for faction in Constants.EVO_SEEDS:
+	var ShipDesignScript = load("res://schema/ship_design.gd")
+	var PartCatalogScript = load("res://src/core/systems/part_catalog.gd")
+	for faction in Constants.EVO_FACTIONS:
 		if not pools.has(faction):
 			pools[faction] = {"cells": {}, "lives": 0}
-		for spec in Constants.EVO_SEEDS[faction]:
-			var genome: Dictionary = Genome.seed_genome(spec)
+		var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
+		var roster_entries: Array = FactionRoster.entries(spec)
+		if not roster_entries.empty():
+			for entry in roster_entries:
+				var arch: String = str(entry.get("archetype", ""))
+				var path: String = Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % arch)
+				var agent = load(path) if ResourceLoader.exists(path) else null
+				if agent == null or agent.genome.empty():
+					continue
+				if str(agent.get("weight_class")) == Constants.SUBCAPITAL_WEIGHT_CLASS:
+					continue
+				var genome: Dictionary = agent.genome.duplicate(true)
+				genome["model"] = arch
+				genome["hull_line"] = str(agent.get("hull_line")) if agent.get("hull_line") != null else ""
+				genome["weight_class"] = str(agent.get("weight_class")) if agent.get("weight_class") != null else ""
+				var job: String = str(entry.get("job", ""))
+				if job == "" and agent.get("default_role") != null:
+					job = str(agent.get("default_role"))
+				genome["job"] = job
+				genome["mutated_layer"] = "seed"
+				if not genome.has("behavior"):
+					genome["behavior"] = Genome.default_behavior()
+				var beh = entry.get("behavior", {})
+				if beh is Dictionary:
+					for gene in beh:
+						genome.behavior[gene] = float(beh[gene])
+				for rem_id in entry.get("remove_parts", []):
+					for group in ["tools", "modules"]:
+						var idx: int = ShipDesignScript._index_of(genome.get(group, []), str(rem_id))
+						if idx >= 0:
+							genome[group][idx] = {}
+							break
+				for add_id in entry.get("add_parts", []):
+					var part: Dictionary = ShipDesignScript.part_of(str(add_id))
+					if not part.empty():
+						var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
+						if not genome.has(group):
+							genome[group] = []
+						genome[group].append(part)
+				var niche: String = Genome.niche(genome)
+				if not pools[faction].cells.has(niche):
+					pools[faction].cells[niche] = _add_genome(genome, faction, "")
+					planted += 1
+			continue
+		for spec_seed in Constants.EVO_SEEDS.get(faction, []):
+			var genome: Dictionary = Genome.seed_genome(spec_seed)
 			var niche: String = Genome.niche(genome)
 			if not pools[faction].cells.has(niche):
 				pools[faction].cells[niche] = _add_genome(genome, faction, "")
@@ -289,7 +336,13 @@ func _start(record: Dictionary) -> void:
 	for gene in overrides:
 		behavior[gene] = float(overrides[gene])
 	record.behavior = behavior
-	record.combat = Genome.is_combat_role(Genome.niche(entry.genome))
+	var job_tag: String = str(entry.genome.get("job", ""))
+	if job_tag != "":
+		record.combat = job_tag in ["patrol", "escort", "hunt"]
+	elif str(entry.genome.get("hull_line", "")) != "":
+		record.combat = str(entry.genome.get("hull_line", "")) == "combat"
+	else:
+		record.combat = Genome.is_combat_role(Genome.niche(entry.genome))
 	live[record.uid] = record
 
 
@@ -822,12 +875,16 @@ func _pick_genome(faction: String, role: String = "") -> Dictionary:
 	var pool: Dictionary = pools[faction]
 	var family: String = "" if role != "" else _pick_family(pool)
 	var by_weight := {}  # Weight class -> the cells' genome ids
+	var target_line: String = FactionRoster._hull_line_for(role) if role != "" else ""
 	for niche in pool.cells:
-		if genomes.has(pool.cells[niche]) and (role == "" or niche.find(role) >= 0) and (family == "" or Genome.family(niche) == family):
-			var weight_class: String = niche_weight(niche)
-			if not by_weight.has(weight_class):
-				by_weight[weight_class] = []
-			by_weight[weight_class].append(pool.cells[niche])
+		if genomes.has(pool.cells[niche]):
+			var g: Dictionary = genomes[pool.cells[niche]].genome
+			var role_ok: bool = role == "" or niche.find(role) >= 0 or (target_line != "" and str(g.get("hull_line", "")) == target_line)
+			if role_ok and (family == "" or Genome.family(niche) == family):
+				var weight_class: String = niche_weight(niche)
+				if not by_weight.has(weight_class):
+					by_weight[weight_class] = []
+				by_weight[weight_class].append(pool.cells[niche])
 	var cells: Array = by_weight.values()[randi() % by_weight.size()] if not by_weight.empty() else []
 	if Constants.EVO_PROVING and role == "" and not cells.empty() and randf() < Constants.EVO_PROVE_REFLY_CHANCE:
 		var unproven: Array = []
@@ -835,10 +892,12 @@ func _pick_genome(faction: String, role: String = "") -> Dictionary:
 			if family == "" or Genome.family(Genome.niche(genomes[genome_id].genome)) == family:
 				unproven.append(genome_id)
 		if not unproven.empty():
-			return {"genome_id": unproven[randi() % unproven.size()], "how": "refly"}
+			var u_id: String = unproven[randi() % unproven.size()]
+			return {"genome_id": u_id, "how": "refly", "job_override": str(genomes[u_id].genome.get("job", ""))}
 	var immigrant_chance: float = 0.0 if Constants.EVO_PROVING or role != "" else Constants.EVO_IMMIGRANT_CHANCE
 	if cells.empty() or randf() < immigrant_chance:
-		return {"genome_id": _add_genome(Genome.random_genome(), faction, ""), "how": "immigrant"}
+		var imm_id: String = _add_genome(Genome.random_genome(), faction, "")
+		return {"genome_id": imm_id, "how": "immigrant", "job_override": str(genomes[imm_id].genome.get("job", ""))}
 	var weights: Array = []
 	var total := 0.0
 	for genome_id in cells:
@@ -853,9 +912,10 @@ func _pick_genome(faction: String, role: String = "") -> Dictionary:
 			parent = cells[i]
 			break
 	if randf() < Constants.EVO_REFLY_CHANCE:
-		return {"genome_id": parent, "how": "refly"}
+		return {"genome_id": parent, "how": "refly", "job_override": str(genomes[parent].genome.get("job", ""))}
 	var behavior_on: bool = int(pool.lives) >= Constants.EVO_BEHAVIOR_START_LIVES
-	return {"genome_id": _add_genome(Genome.mutate(genomes[parent].genome, behavior_on), faction, parent), "how": "mutant"}
+	var child_id: String = _add_genome(Genome.mutate(genomes[parent].genome, behavior_on), faction, parent)
+	return {"genome_id": child_id, "how": "mutant", "job_override": str(genomes[child_id].genome.get("job", ""))}
 
 
 # A niche's weight class, from its size class ("s+1.5|...").
@@ -963,6 +1023,9 @@ func _write_life(record: Dictionary, died: bool, killer: String, fitness: float,
 		"kills": record.kills, "victims": record.victims, "earned": record.earned, "bounty": record.bounty, "spent": record.get("spent", 0.0),
 		"damage_dealt": record.damage_dealt, "damage_taken": record.damage_taken, "destroyed": record.get("destroyed", 0.0), "docks": record.docks, "events": record.get("events", {}),
 		"cost": record.cost, "skill": record.skill, "fitness": fitness,
+		"model": str(entry.get("genome", {}).get("model", "")),
+		"job": str(entry.get("genome", {}).get("job", "")),
+		"mutated_layer": str(entry.get("genome", {}).get("mutated_layer", "")),
 		"niche": Genome.niche(entry.genome) if not entry.empty() else "", "genome": entry.get("genome", {}),
 	}
 	file.store_line(to_json(line))

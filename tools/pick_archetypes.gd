@@ -40,7 +40,9 @@ func _run() -> void:
 	while name != "":
 		if name.begins_with("agent_preset_") and name.ends_with(".tres"):
 			var agent = ResourceLoader.load(from_dir.plus_file(name), "", true)
-			var archetype: String = "%s_%s" % [agent.family, agent.weight_class]
+			var archetype: String = str(agent.get("archetype")) if agent.get("archetype") != null and str(agent.get("archetype")) != "" else str(agent.genome.get("model", ""))
+			if archetype == "":
+				archetype = "%s_%s" % [agent.family, agent.weight_class]
 			if archetype in existing or add:
 				var design: String = str(agent.template_id).trim_prefix("agent_preset_")
 				var sheet_path: String = Validator.ship_design_path(archetype)
