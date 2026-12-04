@@ -107,18 +107,19 @@ func test_escorts_near_the_ward_share_its_sales():
 
 
 func test_patrol_wages_by_faction_time_and_standing():
-	assert_eq(Wages.patrol_wage("verdant", 1000.0, 1800.0), int(round(1000.0 * Constants.PATROL_WAGE_SHARE_PER_HOUR * 0.5)))
-	assert_eq(Wages.patrol_wage("verdant", 1000.0, 1e6), Wages.patrol_wage("verdant", 1000.0, Constants.PATROL_WAGE_MAX_TIME), "Up to its cap")
+	assert_eq(Wages.patrol_wage("freeport", 1000.0, 1800.0), int(round(1000.0 * Constants.PATROL_WAGE_SHARE_PER_HOUR * 0.5)))
+	assert_eq(Wages.patrol_wage("freeport", 1000.0, 1e6), Wages.patrol_wage("freeport", 1000.0, Constants.PATROL_WAGE_MAX_TIME), "Up to its cap")
 	assert_eq(Wages.patrol_wage("raiders", 1000.0, 1800.0), 0, "Raiders pay none")
 	var player = _ship(Vector3.ZERO, "", true, "player")
 	GameState.player_bank = 0
-	assert_eq(Wages.pay_player_patrol(player, "verdant", 3600.0), 0, "Not friendly yet: nothing")
-	GameState.player_standing["verdant"] = Constants.STANDING_FRIENDLY
-	var wage: int = Wages.pay_player_patrol(player, "verdant", 3600.0)
+	GameState.player_standing["freeport"] = 0.0
+	assert_eq(Wages.pay_player_patrol(player, "freeport", 3600.0), 0, "Not friendly yet: nothing")
+	GameState.player_standing["freeport"] = Constants.STANDING_FRIENDLY
+	var wage: int = Wages.pay_player_patrol(player, "freeport", 3600.0)
 	assert_gt(wage, 0, "Friendly: its wage")
 	assert_eq(GameState.player_bank, wage)
 	var unarmed = _ship(Vector3.ZERO, "", false, "player")
-	assert_eq(Wages.pay_player_patrol(unarmed, "verdant", 3600.0), 0, "An unarmed ship patrols nothing")
+	assert_eq(Wages.pay_player_patrol(unarmed, "freeport", 3600.0), 0, "An unarmed ship patrols nothing")
 
 
 func test_a_ward_docking_to_sell_still_pays_its_escort():
@@ -132,36 +133,37 @@ func test_a_ward_docking_to_sell_still_pays_its_escort():
 
 class Picket:
 	var kind := "patrol"
-	var faction := "verdant"
+	var faction := "freeport"
 	func get_display_name() -> String:
 		return "Picket"
 
 
 func test_patrol_time_counts_only_at_a_paying_factions_pickets():
-	var own = _ship(Vector3.ZERO, "verdant", true)
+	var own = _ship(Vector3.ZERO, "freeport", true)
 	var picket = Picket.new()
 	Wages.on_patrol(own, picket, 10.0, true)
 	Wages.on_patrol(own, picket, 5.0, false)
 	var raider = _ship(Vector3.ZERO, "raiders", true)
 	Wages.on_patrol(raider, picket, 10.0, true)
-	var unarmed = _ship(Vector3.ZERO, "verdant", false)
+	var unarmed = _ship(Vector3.ZERO, "freeport", false)
 	Wages.on_patrol(unarmed, picket, 10.0, true)
 	picket.kind = "field"
 	Wages.on_patrol(own, picket, 100.0, false)
-	assert_almost_eq(Wages.take_patrol_time(own, "verdant"), 15.0, 0.01, "Its own picket, armed: on patrol")
-	assert_almost_eq(Wages.take_patrol_time(own, "verdant"), 0.0, 0.01, "Taken: the count starts over")
-	assert_almost_eq(Wages.take_patrol_time(raider, "verdant"), 0.0, 0.01, "Not its faction's")
-	assert_almost_eq(Wages.take_patrol_time(unarmed, "verdant"), 0.0, 0.01, "Unarmed patrols nothing")
+	assert_almost_eq(Wages.take_patrol_time(own, "freeport"), 15.0, 0.01, "Its own picket, armed: on patrol")
+	assert_almost_eq(Wages.take_patrol_time(own, "freeport"), 0.0, 0.01, "Taken: the count starts over")
+	assert_almost_eq(Wages.take_patrol_time(raider, "freeport"), 0.0, 0.01, "Not its faction's")
+	assert_almost_eq(Wages.take_patrol_time(unarmed, "freeport"), 0.0, 0.01, "Unarmed patrols nothing")
 
 
 func test_the_player_patrols_only_as_a_friend():
 	var player = _ship(Vector3.ZERO, "", true, "player")
 	var picket = Picket.new()
+	GameState.player_standing["freeport"] = 0.0
 	Wages.on_patrol(player, picket, 10.0, true)
-	assert_almost_eq(Wages.take_patrol_time(player, "verdant"), 0.0, 0.01, "Not friendly yet")
-	GameState.player_standing["verdant"] = Constants.STANDING_FRIENDLY
+	assert_almost_eq(Wages.take_patrol_time(player, "freeport"), 0.0, 0.01, "Not friendly yet")
+	GameState.player_standing["freeport"] = Constants.STANDING_FRIENDLY
 	Wages.on_patrol(player, picket, 10.0, true)
-	assert_almost_eq(Wages.take_patrol_time(player, "verdant"), 10.0, 0.01, "Friendly: its patrol")
+	assert_almost_eq(Wages.take_patrol_time(player, "freeport"), 10.0, 0.01, "Friendly: its patrol")
 
 
 func test_escorting_counts_as_patrol_time_paid_by_the_ships_value():

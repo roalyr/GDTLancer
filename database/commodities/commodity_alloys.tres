@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_commodity_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "commodity_alloys"
+commodity_name = "Alloy Billets"
+base_value = 75
+unit_mass = 60.0

@@ -5,9 +5,10 @@
 [resource]
 script = ExtResource( 1 )
 template_id = "xenohive"
-display_name = "Xenohive"
+display_name = "Hive"
 color = Color( 0.35, 0.95, 0.75, 1.0 )
-enemies = [  ]
+enemies = [ "raiders" ]
+rivals = [  ]
 starting_standing = 0.0
 no_standing = true
 distress = false
@@ -15,29 +16,57 @@ silent = true
 territory = 5000.0
 hive_growth = true
 alien_hud_color = true
+unrated_pilots = true
 salvage_as = "commodity_biotech"
 escorts = false
 patrol_wages = false
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_xenohive.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_xenohive.tres"
 ship_scene = "res://scenes/prefabs/ships/xenohive_vessel.tscn"
+traffic = {
+}
 pilot_shares = {
-"rookie": 0.3,
-"regular": 0.3,
-"veteran": 0.25,
-"ace": 0.15
 }
 archetype_shares = {
-"fighter_light": 0.5,
-"fighter_medium": 0.5,
-"fighter_heavy": 0.5,
-"fighter_superheavy": 0.5,
-"prospector_light": 0.3,
-"prospector_medium": 0.3,
-"prospector_heavy": 0.3,
-"prospector_superheavy": 0.3,
-"scavenger_light": 0.2,
-"scavenger_medium": 0.2,
-"scavenger_heavy": 0.2,
-"scavenger_superheavy": 0.2
 }
+roster = [ {
+"archetype": "fighter_light",
+"share": 0.33
+}, {
+"archetype": "fighter_medium",
+"share": 0.33
+}, {
+"archetype": "fighter_heavy",
+"share": 0.33
+}, {
+"archetype": "fighter_superheavy",
+"share": 0.33
+}, {
+"archetype": "prospector_light",
+"share": 0.33
+}, {
+"archetype": "prospector_medium",
+"share": 0.33
+}, {
+"archetype": "prospector_heavy",
+"share": 0.33
+}, {
+"archetype": "prospector_superheavy",
+"share": 0.33
+}, {
+"archetype": "scavenger_light",
+"job": "scavenge",
+"share": 0.34
+}, {
+"archetype": "scavenger_medium",
+"job": "scavenge",
+"share": 0.34
+}, {
+"archetype": "scavenger_heavy",
+"job": "scavenge",
+"share": 0.34
+}, {
+"archetype": "scavenger_superheavy",
+"job": "scavenge",
+"share": 0.34
+} ]

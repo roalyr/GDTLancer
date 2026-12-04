@@ -97,7 +97,7 @@ func test_an_off_screen_ship_closes_on_an_enemy_it_detects_and_damages_it_by_rul
 	var player = _ship("player", Vector3.ZERO, "player")
 	GlobalRefs.player_agent_body = player
 	var hunter = _ship("verdant", Vector3(50000, 0, 0))
-	var prey = _ship("violet", Vector3(50000, 0, 1400))  # Within a bare hull's 1500 m signature
+	var prey = _ship("raiders", Vector3(50000, 0, 1400))  # Within a bare hull's 1500 m signature
 	offscreen.check()
 	assert_true(offscreen.is_offscreen(hunter))
 	offscreen.resolve(1.0)

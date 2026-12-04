@@ -7,7 +7,8 @@ script = ExtResource( 1 )
 template_id = "raiders"
 display_name = "Raiders"
 color = Color( 1.0, 0.55, 0.3, 1.0 )
-enemies = [ "verdant", "violet", "freeport" ]
+enemies = [ "verdant", "violet", "freeport", "xenohive" ]
+rivals = [ "scavengers" ]
 starting_standing = -1.0
 no_standing = false
 outlaw = true
@@ -17,25 +18,47 @@ territory = 0.0
 salvage_as = ""
 escorts = false
 patrol_wages = false
+subcapitals = false
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_raiders.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_raiders.tres"
 ship_scene = ""
 traffic = {
-"": 4
+"raider": 3
 }
 pilot_shares = {
-"rookie": 0.35,
-"regular": 0.3,
-"veteran": 0.2,
-"ace": 0.15
 }
 archetype_shares = {
-"fighter_light": 0.2,
-"fighter_medium": 0.2,
-"fighter_heavy": 0.2,
-"fighter_superheavy": 0.2,
-"raider_light": 0.8,
-"raider_medium": 0.8,
-"raider_heavy": 0.8,
-"raider_superheavy": 0.8
 }
+roster = [ {
+"archetype": "raider_light",
+"job": "hunt",
+"share": 0.75
+}, {
+"archetype": "raider_medium",
+"job": "hunt",
+"share": 0.75
+}, {
+"archetype": "raider_heavy",
+"job": "hunt",
+"share": 0.75
+}, {
+"archetype": "raider_superheavy",
+"job": "hunt",
+"share": 0.75
+}, {
+"archetype": "fighter_light",
+"behavior": {
+"mercy": 0.15,
+"pursuit": 1.8
+},
+"job": "hunt",
+"share": 0.25
+}, {
+"archetype": "fighter_medium",
+"behavior": {
+"mercy": 0.15,
+"pursuit": 1.8
+},
+"job": "hunt",
+"share": 0.25
+} ]

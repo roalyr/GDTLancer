@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource( 1 )
 template_id = "commodity_relic"
-commodity_name = "Relic"
+commodity_name = "Relic Alloys"
 base_value = 120
 unit_mass = 40.0

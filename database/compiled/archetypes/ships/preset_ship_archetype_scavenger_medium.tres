@@ -23,8 +23,8 @@ module_slot_size = "medium"
 equipped_tools = [ "preset_harpoon" ]
 equipped_modules = [ "preset_lance_medium", "preset_afterburner_light" ]
 salvage_yield = {
-"commodity_scrap": 26,
-"commodity_tech": 21
+"commodity_salvaged_parts": 9,
+"commodity_scrap": 38
 }
 power_capacity = 114.051
 power_regen = 7.36338

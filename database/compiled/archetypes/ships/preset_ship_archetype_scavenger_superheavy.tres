@@ -23,8 +23,9 @@ module_slot_size = "large"
 equipped_tools = [ "preset_harpoon" ]
 equipped_modules = [ "preset_damper_medium", "preset_decoy_heavy", "preset_thruster_heavy", "preset_power_cell_light", "preset_damper_light", "preset_decoy_light", "preset_decoy_medium" ]
 salvage_yield = {
-"commodity_scrap": 75,
-"commodity_tech": 37
+"commodity_intact_components": 22,
+"commodity_salvaged_parts": 39,
+"commodity_scrap": 51
 }
 power_capacity = 277.613
 power_regen = 39.0237

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/faction_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "scavengers"
+display_name = "Scavengers"
+color = Color( 0.9, 0.75, 0.35, 1.0 )
+enemies = [  ]
+rivals = [ "verdant", "violet", "raiders" ]
+starting_standing = 0.0
+no_standing = false
+outlaw = false
+grey_market = true
+distress = false
+silent = false
+territory = 0.0
+salvage_as = ""
+escorts = false
+patrol_wages = false
+open_havens = true
+subcapitals = false
+hull_material = "res://assets/art/materials_generic/mat_hull_faction_scavengers.tres"
+station_material = "res://assets/art/materials_generic/mat_hull_faction_scavengers.tres"
+ship_scene = ""
+traffic = {
+"scavenger": 2
+}
+pilot_shares = {
+}
+archetype_shares = {
+}
+roster = [ {
+"archetype": "scavenger_light",
+"job": "scavenge",
+"share": 0.75
+}, {
+"archetype": "scavenger_medium",
+"job": "scavenge",
+"share": 0.75
+}, {
+"archetype": "scavenger_heavy",
+"job": "scavenge",
+"share": 0.75
+}, {
+"archetype": "scavenger_superheavy",
+"job": "scavenge",
+"share": 0.75
+}, {
+"archetype": "trader_light",
+"job": "trade",
+"share": 0.25
+}, {
+"archetype": "trader_medium",
+"job": "trade",
+"share": 0.25
+} ]

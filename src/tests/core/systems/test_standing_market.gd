@@ -45,8 +45,8 @@ func test_the_first_hit_on_a_ship_costs_standing_once_and_a_kill_more_and_please
 	victim.apply_damage(200.0, player)
 	assert_almost_eq(Standing.of("verdant"), -Constants.STANDING_ATTACK - Constants.STANDING_KILL, 0.0001)
 	var gain: float = Constants.STANDING_ATTACK_ENEMY + Constants.STANDING_KILL_ENEMY
-	assert_almost_eq(Standing.of("violet"), gain, 0.0001, "Verdant's enemy")
-	assert_almost_eq(Standing.of("raiders"), -1.0 + gain, 0.0001, "Raiders are at war with Verdant too")
+	assert_almost_eq(Standing.of("violet"), 0.0, 0.0001, "Peaceful with Verdant")
+	assert_almost_eq(Standing.of("raiders"), -1.0 + gain, 0.0001, "Raiders are at war with Verdant")
 	assert_almost_eq(Standing.of("freeport"), float(TemplateDatabase.factions["freeport"].get("standing", 0.0)), 0.0001, "Not at war with Verdant: as it started")
 
 
@@ -55,8 +55,8 @@ func test_the_first_hit_on_a_ship_costs_standing_once_and_a_kill_more_and_please
 # it); hitting or killing any of those pleases the raiders. Aliens have no standing.
 func test_each_kill_pleases_the_victims_rivals_whichever_side_names_the_war():
 	var cases = {
-		"verdant": ["violet", "raiders"],
-		"violet": ["verdant", "raiders"],
+		"verdant": ["raiders"],
+		"violet": ["raiders"],
 		"freeport": ["raiders"],
 		"raiders": ["freeport", "verdant", "violet"],
 	}
@@ -124,26 +124,26 @@ func test_buying_and_selling_at_one_station_never_pays_whatever_the_standing():
 
 func test_a_war_kill_pays_the_war_bounty_and_posts_one_on_the_killer():
 	var hunter = _ship("verdant")
-	var prey = _ship("violet")
+	var prey = _ship("raiders")
 	hunter.wallet = 0.0
 	prey.apply_damage(500.0, hunter)
 	var war: float = Constants.BOUNTY_WAR_SHARE * prey.get_value()
 	assert_true(war > 0.0)
 	assert_almost_eq(prey.bounty_paid, war, 0.01)
 	assert_almost_eq(hunter.wallet, war, 0.01, "Paid into the wallet")
-	assert_almost_eq(float(hunter.bounties.get("violet", 0.0)), Constants.BOUNTY_POST_SHARE * prey.get_value(), 0.01, "Violet wants it dead")
+	assert_almost_eq(float(hunter.bounties.get("raiders", 0.0)), Constants.BOUNTY_POST_SHARE * prey.get_value(), 0.01, "Raiders want it dead")
 
 
 func test_the_player_collects_a_posting_from_a_faction_that_is_not_hostile_and_carries_its_own():
 	var player = _ship("player", "player")
-	var ace = _ship("violet")
-	ace.bounties = {"verdant": 300.0, "violet": 50.0}
+	var ace = _ship("raiders")
+	ace.bounties = {"verdant": 300.0, "raiders": 50.0}
 	GameState.player_bank = 0
 	ace.apply_damage(500.0, player)
-	var expected: float = 300.0 + 50.0 + Constants.BOUNTY_WAR_SHARE * ace.get_value()  # Verdant's war bounty
+	var expected: float = 300.0 + Constants.BOUNTY_WAR_SHARE * ace.get_value()  # Raiders is hostile so its own posting isn't paid
 	assert_eq(GameState.player_bank, int(round(expected)))
 	assert_true(ace.bounties.empty(), "Postings lapse with the ship")
-	assert_true(GameState.player_bounties.has("violet"), "Violet posts on the player")
+	assert_true(GameState.player_bounties.has("raiders"), "Raiders post on the player")
 
 
 func test_ships_hunt_a_ship_with_a_claimable_posting_worth_their_while():
@@ -152,7 +152,8 @@ func test_ships_hunt_a_ship_with_a_claimable_posting_worth_their_while():
 	assert_false(hunter.is_enemy_of(player))
 	GameState.player_bounties = {"verdant": 1000000.0}
 	assert_true(hunter.is_enemy_of(player), "Verdant pays its own postings")
-	assert_false(_ship("violet").is_enemy_of(player), "Violet is at war with Verdant: it does not claim Verdant's postings")
+	assert_true(_ship("violet").is_enemy_of(player), "Violet is not at war with Verdant: it claims Verdant's postings")
+	assert_false(load("res://src/core/systems/bounty.gd").is_worth_hunting(_ship("raiders"), player), "Raiders are at war with Verdant: they do not claim Verdant's postings")
 
 
 func test_a_jump_burns_fuel_by_mass_and_selling_the_hold_keeps_it():

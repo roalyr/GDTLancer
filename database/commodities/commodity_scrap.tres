@@ -6,5 +6,5 @@
 script = ExtResource( 1 )
 template_id = "commodity_scrap"
 commodity_name = "Scrap Metal"
-base_value = 5
+base_value = 12
 unit_mass = 100.0

@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource( 1 )
 template_id = "commodity_tech"
-commodity_name = "Tech Components"
-base_value = 60
+commodity_name = "Tech & Electronics"
+base_value = 90
 unit_mass = 20.0

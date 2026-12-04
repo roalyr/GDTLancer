@@ -23,8 +23,8 @@ module_slot_size = "medium"
 equipped_tools = [  ]
 equipped_modules = [ "preset_damper_medium" ]
 salvage_yield = {
-"commodity_scrap": 20,
-"commodity_tech": 6
+"commodity_salvaged_parts": 5,
+"commodity_scrap": 21
 }
 power_capacity = 103.334
 power_regen = 5.26676

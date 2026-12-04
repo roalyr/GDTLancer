@@ -128,11 +128,39 @@ static func ship_stats(genes: Dictionary) -> Dictionary:
 		"module_slots": counts[1],
 		"module_slot_size": slot_size,
 		"base_value": int(round(Constants.LAW_SHIP_VALUE_PER_KG * mass)),
-		"salvage_yield": {
-			"commodity_scrap": int(round(Constants.LAW_SCRAP_PER_KG * mass)),
-			"commodity_tech": int(round(Constants.LAW_TECH_PER_KG * mass * (shares.engine + shares.reactor))),
-		},
+		"salvage_yield": salvage_yield_for(mass, shares.engine + shares.reactor, size),
 	}
+
+
+# 3-tier wreck salvage yield scaled by hull weight class:
+# Bulk Scrap Metal -> Salvaged Parts -> rare Intact Components.
+static func salvage_yield_for(mass: float, engine_reactor_share: float, size: float) -> Dictionary:
+	var total: int = int(max(1, round(Constants.LAW_SCRAP_PER_KG * mass + Constants.LAW_TECH_PER_KG * mass * engine_reactor_share)))
+	var wclass: String = weight_class(size)
+	var parts := 0
+	var intact := 0
+	match wclass:
+		"heavy":
+			parts = int(round(total * 0.30))
+			intact = int(max(1 if total >= 10 else 0, round(total * 0.10)))
+		"superheavy", "subcapital":
+			parts = int(round(total * 0.35))
+			intact = int(round(total * 0.20))
+		_:
+			parts = int(round(total * 0.20))
+			intact = 1 if total >= 50 else 0
+	if parts + intact > total:
+		intact = int(min(intact, total))
+		parts = int(max(0, total - intact))
+	var scrap: int = total - parts - intact
+	var out := {}
+	if scrap > 0:
+		out["commodity_scrap"] = scrap
+	if parts > 0:
+		out["commodity_salvaged_parts"] = parts
+	if intact > 0:
+		out["commodity_intact_components"] = intact
+	return out
 
 
 static func build_ship_template(genes: Dictionary, template_id: String, model_name: String, faction: String) -> ShipTemplate:

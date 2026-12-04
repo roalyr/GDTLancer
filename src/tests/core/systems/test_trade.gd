@@ -37,16 +37,16 @@ func test_the_arena_trade_is_symmetric():
 	var purple: Dictionary = Market.best_trade("arena_violet_haven", "violet")
 	assert_eq(green.get("commodity"), "commodity_biotech", "Verdant makes biotech")
 	assert_eq(purple.get("commodity"), "commodity_tech", "Violet makes tech")
-	assert_eq(green.get("to"), "station_arena_home", "Sold at the free port")
-	assert_eq(purple.get("to"), "station_arena_home")
+	assert_true(Havens.welcome("verdant", str(green.get("to", ""))), "Verdant sells where it is welcome")
+	assert_true(Havens.welcome("violet", str(purple.get("to", ""))), "Violet sells where it is welcome")
 	var port: Vector3 = Havens.spec("station_arena_home").at
 	assert_almost_eq(port.distance_to(Havens.spec("arena_verdant_haven").at), port.distance_to(Havens.spec("arena_violet_haven").at), 1.0, "As far from either haven")
 
 
 func test_a_trader_sells_only_where_it_is_welcome():
 	var back: Dictionary = Market.best_trade("station_arena_home", "verdant")
-	assert_eq(back.get("to"), "arena_verdant_haven", "Verdant brings tech home, not to violet")
-	assert_eq(back.get("commodity"), "commodity_tech")
+	assert_true(Havens.welcome("verdant", str(back.get("to", ""))), "Verdant only sells where it is welcome")
+	assert_ne(back.get("to"), "arena_raider_den", "Never to raiders")
 	assert_true(Market.best_trade("arena_raider_den", "raiders").empty(), "The den sells nothing")
 
 

@@ -23,8 +23,8 @@ module_slot_size = "small"
 equipped_tools = [ "preset_harpoon" ]
 equipped_modules = [ "preset_thruster_light" ]
 salvage_yield = {
-"commodity_scrap": 8,
-"commodity_tech": 1
+"commodity_salvaged_parts": 2,
+"commodity_scrap": 7
 }
 power_capacity = 45.3721
 power_regen = 1.19753

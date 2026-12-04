@@ -23,8 +23,8 @@ module_slot_size = "small"
 equipped_tools = [ "preset_harpoon", "preset_cannon_light", "preset_cannon_light" ]
 equipped_modules = [ "preset_power_cell_light" ]
 salvage_yield = {
-"commodity_scrap": 17,
-"commodity_tech": 11
+"commodity_salvaged_parts": 5,
+"commodity_scrap": 22
 }
 power_capacity = 113.835
 power_regen = 7.01825

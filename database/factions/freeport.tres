@@ -5,12 +5,14 @@
 [resource]
 script = ExtResource( 1 )
 template_id = "freeport"
-display_name = "Free Port"
+display_name = "Freelancers"
 color = Color( 0.45, 0.75, 1.0, 1.0 )
 enemies = [ "raiders" ]
+rivals = [  ]
 starting_standing = 0.7
 no_standing = false
-distress = true
+loose_affiliation = true
+distress = false
 silent = false
 territory = 0.0
 salvage_as = ""
@@ -18,26 +20,41 @@ escorts = true
 patrol_wages = true
 open_havens = true
 subcapitals = true
+subcapital_families = [  ]
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 ship_scene = ""
+traffic = {
+"prospector": 2,
+"trader": 3
+}
 pilot_shares = {
-"rookie": 0.45,
-"regular": 0.4,
-"veteran": 0.1,
-"ace": 0.05
 }
 archetype_shares = {
-"fighter_light": 0.3,
-"fighter_medium": 0.3,
-"fighter_heavy": 0.3,
-"fighter_superheavy": 0.3,
-"prospector_light": 0.3,
-"prospector_medium": 0.3,
-"prospector_heavy": 0.3,
-"prospector_superheavy": 0.3,
-"trader_light": 0.4,
-"trader_medium": 0.4,
-"trader_heavy": 0.4,
-"trader_superheavy": 0.4
 }
+roster = [ {
+"archetype": "trader_light",
+"share": 0.35
+}, {
+"archetype": "trader_medium",
+"share": 0.35
+}, {
+"archetype": "prospector_light",
+"share": 0.3
+}, {
+"archetype": "prospector_medium",
+"share": 0.3
+}, {
+"archetype": "scavenger_light",
+"job": "scavenge",
+"share": 0.15
+}, {
+"archetype": "fighter_light",
+"share": 0.2
+}, {
+"archetype": "fighter_medium",
+"share": 0.2
+}, {
+"archetype": "fighter_heavy",
+"share": 0.2
+} ]

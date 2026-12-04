@@ -23,8 +23,8 @@ module_slot_size = "small"
 equipped_tools = [  ]
 equipped_modules = [  ]
 salvage_yield = {
-"commodity_scrap": 9,
-"commodity_tech": 4
+"commodity_salvaged_parts": 3,
+"commodity_scrap": 10
 }
 power_capacity = 49.3922
 power_regen = 1.28273

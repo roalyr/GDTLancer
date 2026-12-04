@@ -41,7 +41,8 @@ func test_ore_sells_best_at_the_refinery_and_not_everywhere():
 
 func test_who_is_welcome():
 	assert_true(Havens.welcome("verdant", "verdant_haven"))
-	assert_false(Havens.welcome("violet", "verdant_haven"))
+	assert_true(Havens.welcome("violet", "verdant_haven"), "Verdant and Violet are peaceful specialists with open_havens")
+	assert_false(Havens.welcome("scavengers", "verdant_haven"), "Rivals are turned away")
 	assert_true(Havens.welcome("violet", "station_elace_home"), "The free port takes the factions (open_havens)")
 	assert_false(Havens.welcome("raiders", "station_elace_home"), "but not raiders")
 	assert_true(Havens.welcome("raiders", "raider_den"))
