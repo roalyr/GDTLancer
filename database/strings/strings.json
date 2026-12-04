@@ -336,16 +336,16 @@
   "uk": "Бій і зброя"
  },
  "help.topic.factions.body": {
-  "en": "Factions control stations, trade routes, and patrols. Attacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Hostile stations refuse docking.\n\nLawful factions periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role (combat, trader, or miner) naturally form wings around their sub-capital if not already escorting a ward.",
-  "uk": "Фракції контролюють станції, маршрути та патрулі. Атака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Ворожі станції відмовляють у стиковці.\n\nФракції періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі (бойові, торговці, шахтарі) формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+  "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the territorial Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Freelancers have loose affiliation and react individually rather than swarming. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
+  "uk": "На фронтирі діють сім фракцій: Зелені старателі (видобуток руди та сплави), Агрофордж Вайлет груп (припаси й техніка), Найманці (відкриті порти, патрулі та вільні перевізники), Збирателі (нейтральні пункти брухту), Рейдери (безжальні пірати), Синдикат (сірі контрабандисти) та територіальний Рій.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Найманці не мають жорсткої координації й реагують індивідуально. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа.\n\nВеликі кооперативи та Найманці періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
  },
  "help.topic.factions.title": {
   "en": "Factions & Sub-Capitals",
   "uk": "Фракції та субкапітали"
  },
  "help.topic.fitting.body": {
-  "en": "When docked at a home station, use FITTING, MARKET, and TRADES. Away stations offer Cargo Market and TRADES.\n\nMarket categories match ship slots: SHIPS, TOOLS (weapons, harpoons, utility tools), MODULES (hull, engine, reactor, sensor, and defense upgrades), and CARGO.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility/EW modules (such as Sensors and Dampers) applies diminishing returns across slots.",
-  "uk": "На домашній станції доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. На інших станціях — ринок вантажів і ТОРГІВЛЯ.\n\nКатегорії ринку відповідають слотам корабля: КОРАБЛІ, ІНСТРУМЕНТИ (зброя, гарпуни, спецзасоби), МОДУЛІ (корпус, двигун, реактор, сенсори та захист) і ВАНТАЖ.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних утилітарних/РЕБ модулів (сенсори, глушники) дає спадну віддачу."
+  "en": "When docked at a home port or a faction Shipyard, use FITTING, MARKET, and TRADES. Faction Shipyards sell their own faction’s hulls alongside parts and cargo; other stations offer Cargo Market, TRADES, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances and decoys), while full hubs, Shipyards, and dens also restock weapon ammunition.\n\nMarket categories match ship slots: SHIPS, TOOLS (weapons, harpoons, utility tools), MODULES (hull, engine, reactor, sensor, and defense upgrades), and CARGO.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility/EW modules (such as Sensors and Dampers) applies diminishing returns across slots.",
+  "uk": "На домашній станції або фракційній верфі доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. Фракційні верфі продають корпуси своєї фракції разом із запчастинами та вантажами; інші станції пропонують ринок вантажів, ТОРГІВЛЮ та ремонт.\n\nАванпости й переробні заводи поповнюють лише спецзасоби (кінетичні списи та пастки), тоді як великі вузли, верфі й лігва також поповнюють боєзапас зброї.\n\nКатегорії ринку відповідають слотам корабля: КОРАБЛІ, ІНСТРУМЕНТИ (зброя, гарпуни, спецзасоби), МОДУЛІ (корпус, двигун, реактор, сенсори та захист) і ВАНТАЖ.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних утилітарних/РЕБ модулів (сенсори, глушники) дає спадну віддачу."
  },
  "help.topic.fitting.title": {
   "en": "Docking & Fitting",
@@ -376,8 +376,8 @@
   "uk": "Мапа, радіо й торгівля"
  },
  "help.topic.mining.body": {
-  "en": "Prospectors break asteroid shells with lasers, strike exposed cores with kinetic lances, and haul ore chunks using harpoons.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
-  "uk": "Старателі руйнують оболонку астероїдів лазерами, б’ють по оголеному ядру кінетичними списами та притягують руду гарпунами.\n\nЗбирачі розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (Wreck LOD, за замовчуванням LOD0) та максимальну кількість уламків у секторі."
+  "en": "Prospectors break asteroid shells with lasers, strike exposed cores with kinetic lances, and haul ore chunks using harpoons. Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
+  "uk": "Старателі руйнують оболонку астероїдів лазерами, б’ють по оголеному ядру кінетичними списами та притягують руду гарпунами. Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nЗбирачі розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Рою дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (Wreck LOD, за замовчуванням LOD0) та максимальну кількість уламків у секторі."
  },
  "help.topic.mining.title": {
   "en": "Mining, Salvage & Settings",
@@ -1363,6 +1363,14 @@
   "en": "Afterburner Mk I-medium",
   "uk": "Форсаж Мк I-середній"
  },
+ "name.agri_forge_violet_group": {
+  "en": "Agri-Forge Violet Group",
+  "uk": "Агрофордж Вайлет груп"
+ },
+ "name.alloy_billets": {
+  "en": "Alloy Billets",
+  "uk": "Сплавні заготовки"
+ },
  "name.armed_merchant": {
   "en": "Armed merchant",
   "uk": "Озброєний купець"
@@ -1455,6 +1463,10 @@
   "en": "Escort",
   "uk": "Супровідник"
  },
+ "name.freelancers": {
+  "en": "Freelancers",
+  "uk": "Найманці"
+ },
  "name.ghost_barge": {
   "en": "Ghost barge",
   "uk": "Баржа-привид"
@@ -1471,9 +1483,21 @@
   "en": "Harpoon Mk I",
   "uk": "Гарпун Мк I"
  },
+ "name.heavy_machinery": {
+  "en": "Heavy Machinery",
+  "uk": "Важке обладнання"
+ },
+ "name.hive": {
+  "en": "Hive",
+  "uk": "Рій"
+ },
  "name.hostile_fighter": {
   "en": "Hostile Fighter",
   "uk": "Ворожий винищувач"
+ },
+ "name.intact_components": {
+  "en": "Intact Components",
+  "uk": "Неушкоджені компоненти"
  },
  "name.lance_mk_i_heavy": {
   "en": "Lance Mk I-heavy",
@@ -1595,9 +1619,21 @@
   "en": "Power Cell Mk I-medium",
   "uk": "Енергоелемент Мк I-середній"
  },
+ "name.raiders": {
+  "en": "Raiders",
+  "uk": "Рейдери"
+ },
+ "name.rations_meds": {
+  "en": "Rations & Meds",
+  "uk": "Пайки та медикаменти"
+ },
  "name.relic": {
   "en": "Relic",
   "uk": "Реліквія"
+ },
+ "name.relic_alloys": {
+  "en": "Relic Alloys",
+  "uk": "Реліктові сплави"
  },
  "name.rock_hopper": {
   "en": "Rock-hopper",
@@ -1606,6 +1642,14 @@
  "name.salvage_tug": {
   "en": "Salvage tug",
   "uk": "Рятувальний буксир"
+ },
+ "name.salvaged_parts": {
+  "en": "Salvaged Parts",
+  "uk": "Вцілілі деталі"
+ },
+ "name.scavengers": {
+  "en": "Scavengers",
+  "uk": "Збирателі"
  },
  "name.scrap_metal": {
   "en": "Scrap Metal",
@@ -1651,9 +1695,17 @@
   "en": "Stock Hull",
   "uk": "Базовий корпус"
  },
+ "name.syndicate": {
+  "en": "Syndicate",
+  "uk": "Синдикат"
+ },
  "name.tech_components": {
   "en": "Tech Components",
   "uk": "Техкомпоненти"
+ },
+ "name.tech_electronics": {
+  "en": "Tech & Electronics",
+  "uk": "Техніка та електроніка"
  },
  "name.thief": {
   "en": "Thief",
@@ -1671,9 +1723,17 @@
   "en": "Thruster Mk I-medium",
   "uk": "Двигун Мк I-середній"
  },
+ "name.verdant_prospectors": {
+  "en": "Verdant Prospectors",
+  "uk": "Зелені старателі"
+ },
  "name.vulture": {
   "en": "Vulture",
   "uk": "Стерв'ятник"
+ },
+ "name.xeno_biotech": {
+  "en": "Xeno-Biotech",
+  "uk": "Ксенобіотех"
  },
  "options.autolevel.about": {
   "en": "Slowly rolls your ship about its nose until its top points as near the sector's up as the heading allows, so the view stays level.",
