@@ -23,7 +23,7 @@
 
 #### Q1.1 — How should ships display in the UI (HUD, Store, Map, Info)?
 - [ ] **Option A (`Model + Class`):** e.g., `Kestrel Interceptor`, `Badger Tug`, `Mule Hauler`
-- [ ] **Option B (`Model (Class)`):** e.g., `Kestrel (Interceptor)`, `Badger (Tug)`
+- [x] **Option B (`Model (Class)`):** e.g., `Kestrel (Interceptor)`, `Badger (Tug)`
 - [ ] **Option C (`Model` only in short labels, `Model — Class` in details):** e.g., `Kestrel` on HUD bracket, `Kestrel — Interceptor` in Fitting/Info
 
 > Notes / Naming Rules:
@@ -35,7 +35,7 @@ Since Combat and Industrial each unify two existing lines (`fighter_*` + `raider
 - [ ] **Option B (Archive unused `.tres`):** Same as A, but move unused `design_*.tres` into an archive/reference folder instead of deleting.
 
 > Notes:
-> 
+> Delete unused scenes (they are placeholders of no value), preserve designs renamed to match their class, they will be used for new ships later.
 
 ---
 
@@ -49,53 +49,53 @@ For each slot, pick the base design/3D scene (or mix), assign a **Model ID** (lo
 
 #### 1. **Interceptor** (`combat` / `light`)
 - **Candidate Bases:**
-  - `fighter_light` (*Skirmisher*, `fighter_light.tscn`): Laser + 2× Light Cannon + Power Cell. Fast, fragile, chases runners, never spares.
-  - `raider_light` (*Thief*, `raider_light.tscn`): Harpoon + 2× Light Cannon + Power Cell. Fast, cheap, harpoons cargo and runs, merciful.
-- **Base & 3D Scene to use:** `[ ] fighter_light   [ ] raider_light   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+  - (use) `fighter_light` (*Skirmisher*, `fighter_light.tscn`): Laser + 2× Light Cannon + Power Cell. Fast, fragile, chases runners, never spares.
+  - (archive) `raider_light` (*Thief*, `raider_light.tscn`): Harpoon + 2× Light Cannon + Power Cell. Fast, cheap, harpoons cargo and runs, merciful.
+- **Base & 3D Scene to use:** `[x] fighter_light   [ ] raider_light   [ ] Mix (specify below)`
+- **Model ID (slug):** `> hornet`
+- **Model Name (`en` / `uk`):** `> Hornet / Шершень`
+- **Default Role:** `[x] patrol   [ ] escort   [ ] hunt`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 2. **Corvette** (`combat` / `medium`)
 - **Candidate Bases:**
-  - `fighter_medium` (*Escort*, `fighter_medium.tscn`): Medium Missile + Light/Med Cannon + Power Cell. Guards wards, opens with missile from range.
-  - `raider_medium` (*Bruiser*, `raider_medium.tscn`): Harpoon + 2× Medium Cannon + Power Cell. Hits hard, relentless, fights to the last.
-- **Base & 3D Scene to use:** `[ ] fighter_medium   [ ] raider_medium   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+  - (use) `fighter_medium` (*Escort*, `fighter_medium.tscn`): Medium Missile + Light/Med Cannon + Power Cell. Guards wards, opens with missile from range.
+  - (archive) `raider_medium` (*Bruiser*, `raider_medium.tscn`): Harpoon + 2× Medium Cannon + Power Cell. Hits hard, relentless, fights to the last.
+- **Base & 3D Scene to use:** `[x] fighter_medium   [ ] raider_medium   [ ] Mix (specify below)`
+- **Model ID (slug):** `> boar`
+- **Model Name (`en` / `uk`):** `> Boar / Вепр`
+- **Default Role:** `[ ] patrol   [x] escort   [ ] hunt`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 3. **Frigate** (`combat` / `heavy`)
 - **Candidate Bases:**
-  - `fighter_heavy` (*Missile boat*, `fighter_heavy.tscn`): Med Cannon + 2× Light Missile + Heavy Missile + Power Cell. Standoff missile volley boat.
-  - `raider_heavy` (*Corsair*, `raider_heavy.tscn`): Harpoon + 2× Med Laser + Heavy Laser + Heavy Lance. Long-beam pursuer with big loot hold.
-- **Base & 3D Scene to use:** `[ ] fighter_heavy   [ ] raider_heavy   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+  - (use) `fighter_heavy` (*Missile boat*, `fighter_heavy.tscn`): Med Cannon + 2× Light Missile + Heavy Missile + Power Cell. Standoff missile volley boat.
+  - (archive) `raider_heavy` (*Corsair*, `raider_heavy.tscn`): Harpoon + 2× Med Laser + Heavy Laser + Heavy Lance. Long-beam pursuer with big loot hold.
+- **Base & 3D Scene to use:** `[x] fighter_heavy   [ ] raider_heavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> tiger`
+- **Model Name (`en` / `uk`):** `> Tiger / Тигр`
+- **Default Role:** `[x] patrol   [ ] escort   [ ] hunt`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 4. **Gunship** (`combat` / `superheavy`)
 - **Candidate Bases:**
-  - `fighter_superheavy` (*Gunship*, `fighter_superheavy.tscn`): Heavy/Med Missiles + Heavy Cannons + Heavy/Med Lasers + Light Sensor. Slow fortress, leads groups.
-  - `raider_superheavy` (*Pirate flagship*, `raider_superheavy.tscn`): Heavy Missile + Heavy/Med Cannon + Harpoon + Heavy Laser + Sensors + Power Cell. Fast for its size, leads packs.
-- **Base & 3D Scene to use:** `[ ] fighter_superheavy   [ ] raider_superheavy   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+  - (use) `fighter_superheavy` (*Gunship*, `fighter_superheavy.tscn`): Heavy/Med Missiles + Heavy Cannons + Heavy/Med Lasers + Light Sensor. Slow fortress, leads groups.
+  - (archive) `raider_superheavy` (*Pirate flagship*, `raider_superheavy.tscn`): Heavy Missile + Heavy/Med Cannon + Harpoon + Heavy Laser + Sensors + Power Cell. Fast for its size, leads packs.
+- **Base & 3D Scene to use:** `[x] fighter_superheavy   [ ] raider_superheavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> condor`
+- **Model Name (`en` / `uk`):** `> Condor / Кондор`
+- **Default Role:** `[x] patrol   [ ] escort   [ ] hunt`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 5. **Cruiser** (`combat` / `subcapital`)
 - **Existing Base:** `fighter_subcapital` (*Cruiser*, `fighter_subcapital.tscn`): 2× Heavy Laser + Heavy Cannon + 2× Heavy Missile + Heavy Plating/Power Cell/Sensor. Rallies faction fighters.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] patrol`
+- **Model ID (slug):** `> orca`
+- **Model Name (`en` / `uk`):** `> Orca / Косатка`
+- **Default Role:** `[x] patrol`
 - **Equipment / Fit Tweaks:** `> `
 - **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
@@ -105,53 +105,53 @@ For each slot, pick the base design/3D scene (or mix), assign a **Model ID** (lo
 
 #### 6. **Skiff** (`industrial` / `light`)
 - **Candidate Bases:**
-  - `prospector_light` (*Rock-hopper*, `prospector_light.tscn`): 2× Light Laser + Harpoon + Light Lance. Cheap, careful miner that flees armed ships.
-  - `scavenger_light` (*Picker*, `scavenger_light.tscn`): Harpoon + Light Thruster. Tiny, sneaky, creeps in for scraps and flees.
-- **Base & 3D Scene to use:** `[ ] prospector_light   [ ] scavenger_light   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] mine   [ ] scavenge`
+  - (use) `prospector_light` (*Rock-hopper*, `prospector_light.tscn`): 2× Light Laser + Harpoon + Light Lance. Cheap, careful miner that flees armed ships.
+  - (archive) `scavenger_light` (*Picker*, `scavenger_light.tscn`): Harpoon + Light Thruster. Tiny, sneaky, creeps in for scraps and flees.
+- **Base & 3D Scene to use:** `[x] prospector_light   [ ] scavenger_light   [ ] Mix (specify below)`
+- **Model ID (slug):** `> basalt`
+- **Model Name (`en` / `uk`):** `> Basalt / Базальт`
+- **Default Role:** `[x] mine   [ ] scavenge`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 7. **Cutter** (`industrial` / `medium`)
 - **Candidate Bases:**
-  - `prospector_medium` (*Armed miner*, `prospector_medium.tscn`): Med/Light Missile + Harpoon + Light Laser + Med Lance. Tough, mines with defensive missiles.
-  - `scavenger_medium` (*Vulture*, `scavenger_medium.tscn`): Harpoon + Med Lance + Light Afterburner. Fastest medium, circles fights, finishes cripples.
-- **Base & 3D Scene to use:** `[ ] prospector_medium   [ ] scavenger_medium   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] mine   [ ] scavenge`
+  - (use) `prospector_medium` (*Armed miner*, `prospector_medium.tscn`): Med/Light Missile + Harpoon + Light Laser + Med Lance. Tough, mines with defensive missiles.
+  - (archive) `scavenger_medium` (*Vulture*, `scavenger_medium.tscn`): Harpoon + Med Lance + Light Afterburner. Fastest medium, circles fights, finishes cripples.
+- **Base & 3D Scene to use:** `[x] prospector_medium   [ ] scavenger_medium   [ ] Mix (specify below)`
+- **Model ID (slug):** `> quartz`
+- **Model Name (`en` / `uk`):** `> Quartz / Кварц`
+- **Default Role:** `[x] mine   [ ] scavenge`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 8. **Tug** (`industrial` / `heavy`)
 - **Candidate Bases:**
-  - `prospector_heavy` (*Core miner*, `prospector_heavy.tscn`): Med/Heavy Laser + Harpoon + Light/Heavy Lance + Heavy Sensor. Deep-core miner, sees rock first.
-  - `scavenger_heavy` (*Salvage tug*, `scavenger_heavy.tscn`): Harpoon + Heavy Plating + Power Cells + Light Thruster + Med Decoy. Armoured, slow, never runs.
-- **Base & 3D Scene to use:** `[ ] prospector_heavy   [ ] scavenger_heavy   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] mine   [ ] scavenge`
+  - (use) `prospector_heavy` (*Core miner*, `prospector_heavy.tscn`): Med/Heavy Laser + Harpoon + Light/Heavy Lance + Heavy Sensor. Deep-core miner, sees rock first.
+  - (archive) `scavenger_heavy` (*Salvage tug*, `scavenger_heavy.tscn`): Harpoon + Heavy Plating + Power Cells + Light Thruster + Med Decoy. Armoured, slow, never runs.
+- **Base & 3D Scene to use:** `[x] prospector_heavy   [ ] scavenger_heavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> cobalt`
+- **Model Name (`en` / `uk`):** `> Cobalt / Кобальт`
+- **Default Role:** `[x] mine   [ ] scavenge`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 9. **Barge** (`industrial` / `superheavy`)
 - **Candidate Bases:**
-  - `prospector_superheavy` (*Mining barge*, `prospector_superheavy.tscn`): Med Laser + Harpoon + Heavy Missile + Med Lance + Med Thruster + Heavy Plating/Sensor/Decoy.
-  - `scavenger_superheavy` (*Ghost barge*, `scavenger_superheavy.tscn`): Harpoon + Dampers + Decoys + Heavy Thruster + Power Cell. Jams sensors, slips in quietly.
-- **Base & 3D Scene to use:** `[ ] prospector_superheavy   [ ] scavenger_superheavy   [ ] Mix (specify below)`
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] mine   [ ] scavenge`
+  - (use) `prospector_superheavy` (*Mining barge*, `prospector_superheavy.tscn`): Med Laser + Harpoon + Heavy Missile + Med Lance + Med Thruster + Heavy Plating/Sensor/Decoy.
+  - (archive) `scavenger_superheavy` (*Ghost barge*, `scavenger_superheavy.tscn`): Harpoon + Dampers + Decoys + Heavy Thruster + Power Cell. Jams sensors, slips in quietly.
+- **Base & 3D Scene to use:** `[x] prospector_superheavy   [ ] scavenger_superheavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> crag`
+- **Model Name (`en` / `uk`):** `> Crag / Скеля`
+- **Default Role:** `[x] mine   [ ] scavenge`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 10. **Carrier** (`industrial` / `subcapital`)
 - **Existing Base:** `prospector_subcapital` (*Mining Carrier*, `prospector_subcapital.tscn`): 2× Heavy Laser + Harpoon + 2× Heavy Lance + Heavy Plating/Thruster.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Model ID (slug):** `> dune`
+- **Model Name (`en` / `uk`):** `> Dune / Дюна`
+- **Default Role:** `[x] mine   [ ] scavenge`
 - **Equipment / Fit Tweaks:** `> `
 - **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
@@ -161,41 +161,41 @@ For each slot, pick the base design/3D scene (or mix), assign a **Model ID** (lo
 
 #### 11. **Shuttle** (`logistics` / `light`)
 - **Existing Base:** `trader_light` (*Courier*, `trader_light.tscn`): Unarmed, fast, outruns trouble.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] trade`
+- **Model ID (slug):** `> pulse`
+- **Model Name (`en` / `uk`):** `> Pulse / Пульс`
+- **Default Role:** `[x] trade`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 12. **Transport** (`logistics` / `medium`)
 - **Existing Base:** `trader_medium` (*Smuggler*, `trader_medium.tscn`): Unarmed + Med Damper. Jams pursuers and runs quiet.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] trade`
+- **Model ID (slug):** `> courier`
+- **Model Name (`en` / `uk`):** `> Courier / Кур'єр`
+- **Default Role:** `[x] trade`
 - **Equipment / Fit Tweaks:** `> ` *(e.g. keep Damper as default utility or swap for Thruster/Plating)*
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 13. **Freighter** (`logistics` / `heavy`)
 - **Existing Base:** `trader_heavy` (*Armed merchant*, `trader_heavy.tscn`): 2× Med Laser + 2× Light Missile. Travels in caravans, shoots back.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] trade`
+- **Model ID (slug):** `> transit`
+- **Model Name (`en` / `uk`):** `> Transit / Транзит`
+- **Default Role:** `[x] trade`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 14. **Hauler** (`logistics` / `superheavy`)
 - **Existing Base:** `trader_superheavy` (*Bulk hauler*, `trader_superheavy.tscn`): 2× Light Missile + 2× Med Missile + Light Laser. Huge hold, waits longest for caravan.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] trade`
+- **Model ID (slug):** `> frontier`
+- **Model Name (`en` / `uk`):** `> Frontier / Рубіж`
+- **Default Role:** `[x] trade`
 - **Equipment / Fit Tweaks:** `> `
 - **Summary / Strengths / Weakness / Quirk:** `> `
 
 #### 15. **Bulk Freighter** (`logistics` / `subcapital`)
 - **Existing Base:** `trader_subcapital` (*Bulk Freighter*, `trader_subcapital.tscn`): 2× Heavy Laser + Heavy Missile + Heavy Plating/Thruster. Massive hold, heavy defensive batteries.
-- **Model ID (slug):** `> `
-- **Model Name (`en` / `uk`):** `> `
-- **Default Role:** `[ ] trade`
+- **Model ID (slug):** `> epoch`
+- **Model Name (`en` / `uk`):** `> Epoch / Епоха`
+- **Default Role:** `[x] trade`
 - **Equipment / Fit Tweaks:** `> `
 - **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
@@ -207,7 +207,7 @@ With **Option B**, `FactionRoster`, `ShipControllerAI`, and `ContentValidator` s
 
 #### Q3.1 — Industrial Mining vs. Salvage on One Hull per Tier
 When `prospector_*` and `scavenger_*` share one Industrial hull line (`Skiff`, `Cutter`, `Tug`, `Barge`, `Carrier`):
-- [ ] **Option A (Dual-Capable Industrial Kit — Recommended):** Every Industrial hull carries **laser + lance + harpoon** by default so it can *both* mine asteroids and strip wrecks; the pilot's `job` (`"mine"` vs. `"scavenge"`) decides what it does!
+- [x] **Option A (Dual-Capable Industrial Kit — Recommended):** Every Industrial hull carries **laser + lance + harpoon** by default so it can *both* mine asteroids and strip wrecks; the pilot's `job` (`"mine"` vs. `"scavenge"`) decides what it does!
 - [ ] **Option B (Split by Tier):** Some tiers are mining-focused (`laser + lance + harpoon`) and others are pure salvage/utility (`harpoon + decoys/dampers`).
 
 > Notes:
@@ -216,10 +216,10 @@ When `prospector_*` and `scavenger_*` share one Industrial hull line (`Skiff`, `
 #### Q3.2 — Combat Patrol vs. Raider on One Hull per Tier
 When `fighter_*` and `raider_*` share one Combat hull line (`Interceptor`, `Corvette`, `Frigate`, `Gunship`, `Cruiser`):
 - [ ] **Option A (Harpoon on Light/Heavy Combat):** Select Combat tiers (e.g., Interceptor & Frigate) include a harpoon so raiders flying them can loot cargo, while `job` (`"patrol"` vs. `"hunt"`) is set by the faction roster.
-- [ ] **Option B (Pure Combat Hulls):** Combat hulls carry weapons only (no harpoons); raiders strip wrecks using Industrial hulls or future Raider variants.
+- [x] **Option B (Pure Combat Hulls):** Combat hulls carry weapons only (no harpoons); raiders strip wrecks using Industrial hulls or future Raider variants.
 
 > Notes:
-> 
+> Option B is for default layout, but it would make sense to have faction roster entries to also allow equipment overrides.
 
 ---
 
