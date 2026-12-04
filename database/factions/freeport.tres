@@ -25,36 +25,36 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tr
 station_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 ship_scene = ""
 traffic = {
-"prospector": 2,
-"trader": 3
+"industrial": 2,
+"logistics": 3
 }
 pilot_shares = {
 }
 archetype_shares = {
 }
 roster = [ {
-"archetype": "trader_light",
+"archetype": "pulse",
 "share": 0.35
 }, {
-"archetype": "trader_medium",
+"archetype": "courier",
 "share": 0.35
 }, {
-"archetype": "prospector_light",
+"archetype": "basalt",
 "share": 0.3
 }, {
-"archetype": "prospector_medium",
+"archetype": "quartz",
 "share": 0.3
 }, {
-"archetype": "scavenger_light",
+"archetype": "basalt",
 "job": "scavenge",
 "share": 0.15
 }, {
-"archetype": "fighter_light",
+"archetype": "hornet",
 "share": 0.2
 }, {
-"archetype": "fighter_medium",
+"archetype": "boar",
 "share": 0.2
 }, {
-"archetype": "fighter_heavy",
+"archetype": "tiger",
 "share": 0.2
 } ]

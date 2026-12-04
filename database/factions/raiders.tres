@@ -30,23 +30,27 @@ pilot_shares = {
 archetype_shares = {
 }
 roster = [ {
-"archetype": "raider_light",
+"add_parts": [ "preset_harpoon" ],
+"archetype": "hornet",
 "job": "hunt",
 "share": 0.75
 }, {
-"archetype": "raider_medium",
+"add_parts": [ "preset_harpoon" ],
+"archetype": "boar",
 "job": "hunt",
 "share": 0.75
 }, {
-"archetype": "raider_heavy",
+"add_parts": [ "preset_harpoon" ],
+"archetype": "tiger",
 "job": "hunt",
 "share": 0.75
 }, {
-"archetype": "raider_superheavy",
+"add_parts": [ "preset_harpoon" ],
+"archetype": "condor",
 "job": "hunt",
 "share": 0.75
 }, {
-"archetype": "fighter_light",
+"archetype": "hornet",
 "behavior": {
 "mercy": 0.15,
 "pursuit": 1.8
@@ -54,7 +58,7 @@ roster = [ {
 "job": "hunt",
 "share": 0.25
 }, {
-"archetype": "fighter_medium",
+"archetype": "boar",
 "behavior": {
 "mercy": 0.15,
 "pursuit": 1.8

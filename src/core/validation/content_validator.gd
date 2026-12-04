@@ -159,7 +159,11 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 			elif float(faction.archetype_shares[name]) < 0.0:
 				out.append(_problem(path, "Archetype '%s': a share below 0" % name))
 			elif float(faction.archetype_shares[name]) > 0.0:
-				families[FactionRoster.split(str(name))[0]] = true
+				var meta: Dictionary = FactionRoster._meta(str(name))
+				if meta.hull_line != "":
+					families[meta.hull_line] = true
+				if meta.family != "":
+					families[meta.family] = true
 		for entry in faction.get("roster", []):
 			if not (entry is Dictionary):
 				out.append(_problem(path, "Roster entry must be a Dictionary"))
@@ -170,7 +174,11 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 			elif float(entry.get("share", 0.0)) < 0.0:
 				out.append(_problem(path, "Roster archetype '%s': a share below 0" % arch))
 			elif float(entry.get("share", 0.0)) > 0.0:
-				families[FactionRoster.split(arch)[0]] = true
+				var meta: Dictionary = FactionRoster._meta(arch)
+				if meta.hull_line != "":
+					families[meta.hull_line] = true
+				if meta.family != "":
+					families[meta.family] = true
 			var job: String = str(entry.get("job", ""))
 			if not job in ["", "mine", "scavenge", "hunt", "patrol", "trade"]:
 				out.append(_problem(path, "Roster job '%s' is not valid" % job))
@@ -182,8 +190,10 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 		for family in faction.traffic:
 			if int(faction.traffic[family]) < 0:
 				out.append(_problem(path, "Traffic '%s': a count below 0" % family))
-			elif family != "" and not families.has(family):
-				out.append(_problem(path, "Traffic family '%s': it flies none of its archetypes (its travellers would fly any)" % family))
+			else:
+				var target_line: String = FactionRoster._hull_line_for(str(family))
+				if family != "" and not families.has(family) and (target_line == "" or not families.has(target_line)):
+					out.append(_problem(path, "Traffic family '%s': it flies none of its archetypes (its travellers would fly any)" % family))
 	return out
 
 
@@ -480,19 +490,27 @@ static func archetypes() -> Array:
 					continue
 				if PartCatalog.genes(part.kind, int(part.type)).hash() != part.genes.hash():
 					out.append(_problem(path, "Its genome's %s %s is not the catalogue's (its genes differ): run refit_archetypes (Tools)" % [PartCatalog.weight_name(int(part.type)), part.kind]))
-		if not _exists(Constants.PLACEHOLDER_HULLS_DIR.plus_file(archetype + ".tscn")):
-			out.append(_problem(path, "No placeholder hull %s" % Constants.PLACEHOLDER_HULLS_DIR.plus_file(archetype + ".tscn")))
 	return out
 
 
-# The name an archetype's hull goes by in the game: its ship design's (display_name), or while it has none
-# its family, mark and weight ("Trader Mk I-medium"). refit_archetypes writes it.
+static func hull_class_title(hull_class: String) -> String:
+	if hull_class == "":
+		return ""
+	var words: Array = []
+	for word in hull_class.split("_", false):
+		words.append(word.substr(0, 1).to_upper() + word.substr(1))
+	return PoolStringArray(words).join(" ")
+
+
+# The name an archetype's hull goes by in the game: "Model (Class)" when hull_class is set,
+# or its design's display_name, or its family and weight while it has no design. refit_archetypes writes it.
 static func archetype_ship_name(archetype: String) -> String:
 	var path: String = ship_design_path(archetype)
 	if _exists(path):
 		var sheet = _fresh(path)
 		if sheet.display_name != "":
-			return sheet.display_name
+			var class_title: String = hull_class_title(sheet.hull_class)
+			return "%s (%s)" % [sheet.display_name, class_title] if class_title != "" else sheet.display_name
 	var words: Array = archetype.split("_")
 	return PartCatalog.hull_name(words[0], words[1]) if words.size() == 2 else archetype
 

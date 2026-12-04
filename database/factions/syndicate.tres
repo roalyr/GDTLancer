@@ -25,14 +25,15 @@ station_material = "res://assets/art/materials_generic/mat_hull_faction_syndicat
 ship_scene = ""
 traffic = {
 "raider": 1,
-"trader": 2
+"logistics": 2
 }
 pilot_shares = {
 }
 archetype_shares = {
 }
 roster = [ {
-"archetype": "raider_light",
+"add_parts": [ "preset_harpoon" ],
+"archetype": "hornet",
 "behavior": {
 "caution": 0.75,
 "quiet": 0.7
@@ -40,7 +41,7 @@ roster = [ {
 "job": "hunt",
 "share": 0.25
 }, {
-"archetype": "trader_medium",
+"archetype": "courier",
 "behavior": {
 "caution": 0.85,
 "quiet": 0.8
@@ -48,22 +49,22 @@ roster = [ {
 "job": "trade",
 "share": 0.3
 }, {
-"archetype": "scavenger_superheavy",
+"archetype": "crag",
 "behavior": {
 "quiet": 0.85
 },
 "job": "scavenge",
 "share": 0.15
 }, {
-"archetype": "fighter_heavy",
+"archetype": "tiger",
 "job": "patrol",
 "share": 0.15
 }, {
-"archetype": "fighter_light",
+"archetype": "hornet",
 "job": "patrol",
 "share": 0.15
 }, {
-"archetype": "fighter_medium",
+"archetype": "boar",
 "job": "patrol",
 "share": 0.15
 } ]

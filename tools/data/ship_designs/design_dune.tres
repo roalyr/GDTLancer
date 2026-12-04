@@ -1,0 +1,117 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scenes/prefabs/ships/placeholders/prospector_subcapital.tscn" type="PackedScene" id=1]
+[ext_resource path="res://schema/ship_design.gd" type="Script" id=2]
+
+[resource]
+script = ExtResource( 2 )
+template_id = "design_dune"
+display_name = "Dune"
+hull_line = "industrial"
+hull_class = "carrier"
+default_role = "mine"
+summary = "A sub-capital industrial prospector carrying heavy lances, lasers, and harpoons."
+strengths = "massive hold, heavy lances and harpoons, long-range endurance"
+weakness = "sluggish acceleration and vulnerable without escorts"
+quirk = "strips entire asteroid clusters and wreck fields in one sortie"
+looks = ""
+ship_scene = ExtResource( 1 )
+genes = {
+}
+shares = {
+}
+add_parts = [  ]
+remove_parts = [  ]
+base_genome = {
+"behavior": {
+"burn": 0.3,
+"caution": 0.5,
+"disengage": 0.8,
+"engage": 2.0,
+"haul": 0.25,
+"mercy": 0.5,
+"prospect": 1.0,
+"pursuit": 1.0,
+"quiet": 0.3,
+"range": 1.0,
+"retreat_hull": 0.4,
+"return_fire": 0.5,
+"teamwork": 1.0,
+"trade": 0.0
+},
+"modules": [ {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
+}, {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
+"type": 3
+}, {
+"genes": {
+"mass": 800.0
+},
+"kind": "thruster",
+"type": 3
+}, {
+}, {
+}, {
+} ],
+"ship": {
+"shares": {
+"capacitor": 0.05,
+"engine": 0.15,
+"hold": 0.08,
+"reactor": 0.12,
+"structure": 0.6
+},
+"size": 12.0,
+"type": 4
+},
+"tools": [ {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+}, {
+}, {
+}, {
+}, {
+}, {
+} ]
+}
+base_origin = "prospector_subcapital_11"
+base_lives = 0
+base_fitness = -0.777817

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_subcapital.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_archetype_orca"
+ship_model_name = "Orca (Cruiser)"
+model_name = "Orca"
+hull_line = "combat"
+hull_class = "cruiser"
+weight_class = "subcapital"
+default_role = "patrol"
+base_value = 112000
+ship_scene = ExtResource( 2 )
+hull_integrity = 1062
+cargo_capacity = 224
+interaction_radius = 36.1521
+apparent_radius = 28.9217
+signature = 3615.21
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 10
+module_slots = 7
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_heavy", "preset_laser_heavy", "preset_cannon_heavy", "preset_missile_heavy", "preset_missile_heavy" ]
+equipped_modules = [ "preset_plating_heavy", "preset_power_cell_heavy", "preset_sensor_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 79,
+"commodity_salvaged_parts": 138,
+"commodity_scrap": 176
+}
+power_capacity = 1400.0
+power_regen = 126.701
+mass = 84000.0
+linear_thrust = 3.73493e+06
+angular_thrust = 9.99191e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 2.41014
+variant_type = 0
+law_genes = {
+"shares": {
+"capacitor": 0.05,
+"engine": 0.15,
+"hold": 0.08,
+"reactor": 0.12,
+"structure": 0.6
+},
+"size": 14.0,
+"type": 4
+}

@@ -20,13 +20,13 @@ escorts = true
 patrol_wages = false
 open_havens = true
 subcapitals = true
-subcapital_families = [ "trader" ]
+subcapital_families = [ "logistics" ]
 hull_material = "res://assets/art/materials_generic/mat_hull_faction_violet.tres"
 station_material = "res://assets/art/materials_generic/mat_hull_faction_violet.tres"
 ship_scene = ""
 traffic = {
-"fighter": 1,
-"trader": 2
+"combat": 1,
+"logistics": 2
 }
 pilot_shares = {
 "ace": 0.15,
@@ -37,39 +37,39 @@ pilot_shares = {
 archetype_shares = {
 }
 roster = [ {
-"archetype": "trader_light",
+"archetype": "pulse",
 "share": 0.5
 }, {
-"archetype": "trader_medium",
+"archetype": "courier",
 "share": 0.5
 }, {
-"archetype": "trader_heavy",
+"archetype": "transit",
 "share": 0.5
 }, {
-"archetype": "trader_superheavy",
+"archetype": "frontier",
 "share": 0.5
 }, {
-"archetype": "prospector_light",
+"archetype": "basalt",
 "share": 0.25
 }, {
-"archetype": "prospector_medium",
+"archetype": "quartz",
 "share": 0.25
 }, {
-"archetype": "prospector_heavy",
+"archetype": "cobalt",
 "share": 0.25
 }, {
-"archetype": "prospector_superheavy",
+"archetype": "crag",
 "share": 0.25
 }, {
-"archetype": "fighter_light",
+"archetype": "hornet",
 "share": 0.25
 }, {
-"archetype": "fighter_medium",
+"archetype": "boar",
 "share": 0.25
 }, {
-"archetype": "fighter_heavy",
+"archetype": "tiger",
 "share": 0.25
 }, {
-"archetype": "fighter_superheavy",
+"archetype": "condor",
 "share": 0.25
 } ]

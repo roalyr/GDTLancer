@@ -12,7 +12,10 @@ export var behavior: Dictionary = {}  # Behaviour genes (Constants EVO_BEHAVIOR_
 # for hand-made agents.
 export var role: String = ""  # "lance-raider", "prospector", ...
 export var family: String = ""  # "lance", "fighter", "raider", "prospector", "scavenger"
-export var weight_class: String = ""  # "light", "medium", "heavy"
+export var hull_line: String = ""  # "combat", "industrial", or "logistics"
+export var hull_class: String = ""  # "interceptor", "skiff", "bulk_freighter", etc.
+export var weight_class: String = ""  # "light", "medium", "heavy", "superheavy", "subcapital"
+export var default_role: String = ""  # "patrol", "escort", "mine", "trade"
 export var archetype: String = ""  # Role and weight class
 export var temperament: String = ""  # "aggressive", "measured", "cautious"
 export var traits: Array = []  # Stand-out genes in words ("relentless", "loner", ...)

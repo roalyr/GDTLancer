@@ -81,7 +81,7 @@ const INITIAL_SECTOR_ID: String = "sector_elace"  # Starting sector for a new ga
 const RESPAWN_DELAY = 7.0  # s
 const RESPAWN_FADE_DURATION = 2.0  # s, each way
 const DEFAULT_GAME_START_ID = "start_default"
-const FALLBACK_SHIP_TEMPLATE_ID = "preset_ship_archetype_prospector_light"  # If the game start names no ship
+const FALLBACK_SHIP_TEMPLATE_ID = "preset_ship_archetype_basalt"  # If the game start names no ship
 
 
 # ==================================================================================================
@@ -1061,38 +1061,6 @@ const HULL_FORMS = {
 		{"shape": "box", "size": Vector3(0.12, 0.12, 0.2), "at": Vector3(0.2, 0, 0.15), "look": "paint", "mirror": true, "from": "medium"},
 		{"shape": "box", "size": Vector3(0.2, 0.1, 0.3), "at": Vector3(0, -0.14, 0.1), "from": "heavy"},
 		{"shape": "cylinder", "size": Vector3(0.16, 0.16, 0.3), "at": Vector3(0, 0.16, 0.12), "look": "paint", "from": "superheavy"},
-	]},
-	"raider": {"engines": {
-		"rear": [Vector3(0, 0, 0.46)], "front": [Vector3(0.04, 0, -0.26)], "top": [Vector3(0.06, 0.03, 0.2)],
-		"bottom": [Vector3(0, -0.03, 0.2)], "sides": [Vector3(0.11, 0, 0.0)]},
-	"weapons": [Vector3(0.09, -0.025, -0.5), Vector3(0.11, 0, -0.15), Vector3(0.08, -0.03, 0.0), Vector3(0.28, 0, 0.3)],
-	"modules": [Vector3(0.06, 0.03, -0.05), Vector3(0.06, -0.03, 0.1)],
-	"parts": [
-		{"shape": "box", "size": Vector3(0.22, 0.06, 0.6), "at": Vector3(0, 0, 0.05), "look": "paint"},
-		{"shape": "box", "size": Vector3(0.03, 0.04, 0.4), "at": Vector3(0.09, 0, -0.35), "turn": Vector3(0, -6, 0), "mirror": true},
-		{"shape": "box", "size": Vector3(0.012, 0.14, 0.35), "at": Vector3(0, 0.08, 0.15), "turn": Vector3(-15, 0, 0)},
-		{"shape": "box", "size": Vector3(0.3, 0.012, 0.15), "at": Vector3(0.15, 0.02, 0.25), "turn": Vector3(0, -40, -15), "look": "paint", "mirror": true},
-		{"shape": "sphere", "size": Vector3(0.05, 0.03, 0.06), "at": Vector3(0, 0.04, -0.2), "look": "glow"},
-		{"shape": "cylinder", "size": Vector3(0.08, 0.08, 0.15), "at": Vector3(0, 0, 0.38)},
-		{"shape": "box", "size": Vector3(0.06, 0.06, 0.2), "at": Vector3(0, -0.05, -0.1), "from": "medium"},
-		{"shape": "box", "size": Vector3(0.08, 0.08, 0.35), "at": Vector3(0.14, -0.02, 0.05), "look": "paint", "mirror": true, "from": "heavy"},
-		{"shape": "box", "size": Vector3(0.3, 0.05, 0.3), "at": Vector3(0, -0.06, 0.12), "look": "paint", "from": "superheavy"},
-	]},
-	"scavenger": {"engines": {
-		"rear": [Vector3(0.06, 0, 0.43)], "front": [Vector3(0.06, -0.05, -0.37)], "top": [Vector3(0, 0.07, 0.2)],
-		"bottom": [Vector3(0, -0.07, 0.15)], "sides": [Vector3(0.09, 0, 0.25)]},
-	"weapons": [Vector3(0.1, -0.06, -0.3), Vector3(0.09, 0.05, -0.1), Vector3(0.09, -0.05, 0.05), Vector3(0.05, 0.07, 0.0)],
-	"modules": [Vector3(0.05, 0.07, 0.3), Vector3(0.05, -0.07, 0.3)],
-	"parts": [
-		{"shape": "box", "size": Vector3(0.18, 0.14, 0.55), "at": Vector3(0, 0, 0.08)},
-		{"shape": "box", "size": Vector3(0.2, 0.16, 0.18), "at": Vector3(0, 0.02, -0.28), "look": "paint"},
-		{"shape": "sphere", "size": Vector3(0.14, 0.05, 0.05), "at": Vector3(0, 0.05, -0.37), "look": "glow"},
-		{"shape": "box", "size": Vector3(0.03, 0.03, 0.4), "at": Vector3(0, 0.16, -0.12), "turn": Vector3(25, 0, 0)},
-		{"shape": "cone", "size": Vector3(0.06, 0.06, 0.06), "at": Vector3(0, 0.25, -0.32), "turn": Vector3(-90, 0, 0)},
-		{"shape": "cylinder", "size": Vector3(0.07, 0.07, 0.12), "at": Vector3(0.06, 0, 0.36), "mirror": true},
-		{"shape": "box", "size": Vector3(0.12, 0.12, 0.15), "at": Vector3(0.16, 0, 0.02), "look": "paint", "mirror": true, "from": "medium"},
-		{"shape": "box", "size": Vector3(0.12, 0.12, 0.15), "at": Vector3(0.16, 0, 0.2), "look": "paint", "mirror": true, "from": "heavy"},
-		{"shape": "box", "size": Vector3(0.22, 0.1, 0.4), "at": Vector3(0, -0.13, 0.08), "from": "superheavy"},
 	]},
 	"trader": {"engines": {
 		"rear": [Vector3(0.08, 0, 0.44)], "front": [Vector3(0.105, -0.03, -0.235)], "top": [Vector3(0, 0.04, 0.25)],

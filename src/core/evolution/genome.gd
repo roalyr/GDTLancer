@@ -295,7 +295,7 @@ static func build(genome: Dictionary, genome_id: String, faction: String) -> Dic
 	if not TemplateDatabase.evolved.has(ship_id):
 		var name: String = "%s %s" % [Constants.PART_MARK, genome_id]  # The genome shows on the HUD
 		var ship = ShipLaws.build_ship_template(genome.ship, ship_id, name, faction)
-		if model == "":
+		if model == "" or not ResourceLoader.exists(Constants.PLACEHOLDER_HULLS_DIR.plus_file(model + ".tscn")):
 			model = placeholder_model(family(niche(genome)), load("res://src/core/evolution/preset_classifier.gd").ship_weight(ship))
 		ship.ship_scene = load(Constants.PLACEHOLDER_HULLS_DIR.plus_file(model + ".tscn"))
 		TemplateDatabase.register_evolved(ship)
@@ -380,11 +380,18 @@ static func preset_build(model: String, faction: String) -> Dictionary:
 # and weight class (PresetClassifier.ship_weight); a family without its own (a drifter: unarmed, no
 # lance) looks like a scavenger.
 static func placeholder_model(family_name: String, weight: String) -> String:
-	if not Constants.HULL_FORMS.has(family_name):
-		family_name = "scavenger"
-	if weight == Constants.SUBCAPITAL_WEIGHT_CLASS and not (family_name in Constants.SUBCAPITAL_FAMILIES):
+	var mapped: String = family_name
+	if mapped == "raider" or mapped == "combat":
+		mapped = "fighter"
+	elif mapped == "scavenger" or mapped == "industrial":
+		mapped = "prospector"
+	elif mapped == "logistics":
+		mapped = "trader"
+	if not Constants.HULL_FORMS.has(mapped):
+		mapped = "prospector"
+	if weight == Constants.SUBCAPITAL_WEIGHT_CLASS and not (mapped in Constants.SUBCAPITAL_FAMILIES):
 		weight = "superheavy"
-	return "%s_%s" % [family_name, weight]
+	return "%s_%s" % [mapped, weight]
 
 
 # A weight class's size class in a niche's name ("s-1.0|..."): one per class, so the niche name keeps

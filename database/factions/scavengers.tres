@@ -32,27 +32,27 @@ pilot_shares = {
 archetype_shares = {
 }
 roster = [ {
-"archetype": "scavenger_light",
+"archetype": "basalt",
 "job": "scavenge",
 "share": 0.75
 }, {
-"archetype": "scavenger_medium",
+"archetype": "quartz",
 "job": "scavenge",
 "share": 0.75
 }, {
-"archetype": "scavenger_heavy",
+"archetype": "cobalt",
 "job": "scavenge",
 "share": 0.75
 }, {
-"archetype": "scavenger_superheavy",
+"archetype": "crag",
 "job": "scavenge",
 "share": 0.75
 }, {
-"archetype": "trader_light",
+"archetype": "pulse",
 "job": "trade",
 "share": 0.25
 }, {
-"archetype": "trader_medium",
+"archetype": "courier",
 "job": "trade",
 "share": 0.25
 } ]

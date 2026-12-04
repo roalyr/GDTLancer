@@ -28,7 +28,7 @@ static func pilot_shares(spec: Dictionary) -> Array:
 	return out
 
 
-# Per-entry roster: [{"archetype", "share", "job", "behavior"}] for positive shares of existing archetypes.
+# Per-entry roster: [{"archetype", "share", "job", "behavior", "add_parts", "remove_parts"}] for positive shares of existing archetypes.
 # When `spec.roster` is non-empty, it supersedes `spec.archetype_shares`.
 static func entries(spec: Dictionary) -> Array:
 	var out: Array = []
@@ -41,11 +41,15 @@ static func entries(spec: Dictionary) -> Array:
 			var share: float = float(item.get("share", 0.0))
 			if share > 0.0 and archetype_exists(name):
 				var behavior_val = item.get("behavior", {})
+				var add_val = item.get("add_parts", [])
+				var remove_val = item.get("remove_parts", [])
 				out.append({
 					"archetype": name,
 					"share": share,
 					"job": str(item.get("job", "")),
 					"behavior": behavior_val.duplicate(true) if behavior_val is Dictionary else {},
+					"add_parts": add_val.duplicate() if add_val is Array else [],
+					"remove_parts": remove_val.duplicate() if remove_val is Array else [],
 				})
 		return out
 	var given: Dictionary = spec.get("archetype_shares", {})
@@ -54,7 +58,7 @@ static func entries(spec: Dictionary) -> Array:
 	for name in names:
 		var share: float = float(given[name])
 		if share > 0.0 and archetype_exists(str(name)):
-			out.append({"archetype": str(name), "share": share, "job": "", "behavior": {}})
+			out.append({"archetype": str(name), "share": share, "job": "", "behavior": {}, "add_parts": [], "remove_parts": []})
 	return out
 
 
@@ -72,17 +76,79 @@ static func archetype_exists(name: String) -> bool:
 
 
 # An archetype's family and weight class: "trader_medium" -> ["trader", "medium"].
+# Legacy helper kept for fallback when compiled metadata is absent.
 static func split(name: String) -> Array:
 	var parts: PoolStringArray = name.rsplit("_", true, 1)
 	return [parts[0], parts[1] if parts.size() > 1 else ""]
 
 
-# The archetypes of `family` that exist, light to superheavy.
-static func family_archetypes(family: String) -> Array:
+static func _hull_line_for(role_or_family: String) -> String:
+	match role_or_family:
+		"combat", "fighter", "raider", "patrol", "escort", "hunt":
+			return "combat"
+		"industrial", "prospector", "scavenger", "mine", "scavenge":
+			return "industrial"
+		"logistics", "trader", "trade":
+			return "logistics"
+	return ""
+
+
+static func _meta(name: String) -> Dictionary:
+	var path: String = Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name)
+	var agent = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+	var hull_line := str(agent.get("hull_line")) if agent != null and agent.get("hull_line") != null else ""
+	var weight_class := str(agent.get("weight_class")) if agent != null and agent.get("weight_class") != null else ""
+	var default_role := str(agent.get("default_role")) if agent != null and agent.get("default_role") != null else ""
+	var fam := str(agent.get("family")) if agent != null and agent.get("family") != null else ""
+	var parts := split(name)
+	if fam == "":
+		fam = parts[0]
+	if hull_line == "":
+		hull_line = _hull_line_for(fam)
+	if weight_class == "":
+		weight_class = parts[1]
+	return {
+		"hull_line": hull_line,
+		"weight_class": weight_class,
+		"default_role": default_role,
+		"family": fam,
+	}
+
+
+static func _all_archetypes() -> Array:
 	var out: Array = []
-	for weight in Constants.PRESET_WEIGHT_CLASSES:
-		var name: String = "%s_%s" % [family, weight[0]]
-		if archetype_exists(name):
+	var dir := Directory.new()
+	if dir.open(Constants.ARCHETYPE_AGENTS_DIR) != OK:
+		return out
+	dir.list_dir_begin(true, true)
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.begins_with("agent_archetype_") and file_name.ends_with(".tres"):
+			out.append(file_name.trim_prefix("agent_archetype_").trim_suffix(".tres"))
+		file_name = dir.get_next()
+	out.sort()
+	return out
+
+
+# The archetypes of `family` (or hull line / role) that exist, light to superheavy.
+static func family_archetypes(family: String) -> Array:
+	var target_line: String = _hull_line_for(family)
+	var by_weight: Dictionary = {}
+	for name in _all_archetypes():
+		var meta: Dictionary = _meta(name)
+		if meta.weight_class == Constants.SUBCAPITAL_WEIGHT_CLASS:
+			continue
+		var matches: bool = (target_line != "" and meta.hull_line == target_line) or (target_line == "" and (meta.family == family or split(name)[0] == family))
+		if matches:
+			var wi: int = weight_index(meta.weight_class)
+			if not by_weight.has(wi):
+				by_weight[wi] = []
+			by_weight[wi].append(name)
+	var out: Array = []
+	var weights: Array = by_weight.keys()
+	weights.sort()
+	for wi in weights:
+		for name in by_weight[wi]:
 			out.append(name)
 	return out
 
@@ -134,7 +200,7 @@ static func odds_for(shares: Dictionary, level: int) -> Dictionary:
 	var out := {}
 	var least: int = Constants.PILOT_LEVELS.size()
 	for name in shares:
-		var wclass: String = split(name)[1]
+		var wclass: String = _meta(str(name)).weight_class
 		if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS:
 			continue
 		var weight: int = weight_index(wclass)
@@ -144,7 +210,7 @@ static func odds_for(shares: Dictionary, level: int) -> Dictionary:
 			least = int(min(least, weight))
 	if out.empty():
 		for name in shares:
-			var wclass: String = split(name)[1]
+			var wclass: String = _meta(str(name)).weight_class
 			if wclass != Constants.SUBCAPITAL_WEIGHT_CLASS and weight_index(wclass) == least:
 				out[name] = float(shares[name])
 	return out
@@ -158,20 +224,28 @@ static func subcapital_archetypes(spec: Dictionary) -> Array:
 	elif bool(spec.get("outlaw", false)):
 		return []
 	var shares: Dictionary = archetype_shares(spec)
-	var families := {}
+	var lines := {}
 	for name in shares:
 		if float(shares[name]) > 0.0:
-			families[split(str(name))[0]] = true
-	var allowed_families: Array = spec.get("subcapital_families", [])
+			var line: String = _meta(str(name)).hull_line
+			if line != "":
+				lines[line] = true
+	var allowed_raw: Array = spec.get("subcapital_families", [])
+	var allowed_lines := {}
+	for fam in allowed_raw:
+		var line: String = _hull_line_for(str(fam))
+		if line != "":
+			allowed_lines[line] = true
 	var out: Array = []
-	for family in Constants.SUBCAPITAL_FAMILIES:
-		if not allowed_families.empty() and not (family in allowed_families):
+	for name in _all_archetypes():
+		var meta: Dictionary = _meta(name)
+		if meta.weight_class != Constants.SUBCAPITAL_WEIGHT_CLASS:
 			continue
-		if not families.has(family):
+		if not lines.has(meta.hull_line):
 			continue
-		var candidate: String = "%s_%s" % [family, Constants.SUBCAPITAL_WEIGHT_CLASS]
-		if archetype_exists(candidate):
-			out.append(candidate)
+		if not allowed_lines.empty() and not allowed_lines.has(meta.hull_line):
+			continue
+		out.append(name)
 	return out
 
 
@@ -180,13 +254,16 @@ static func subcapital_archetypes(spec: Dictionary) -> Array:
 static func _narrowed_entries(pool: Array, family: String) -> Array:
 	if family == "":
 		return pool
+	var target_line: String = _hull_line_for(family)
 	var out: Array = []
 	for entry in pool:
-		if split(entry.archetype)[0] == family:
+		var meta: Dictionary = _meta(entry.archetype)
+		var matches: bool = (target_line != "" and meta.hull_line == target_line) or (target_line == "" and split(entry.archetype)[0] == family)
+		if matches:
 			out.append(entry)
 	if out.empty():
 		for name in family_archetypes(family):
-			out.append({"archetype": name, "share": 1.0, "job": "", "behavior": {}})
+			out.append({"archetype": name, "share": 1.0, "job": "", "behavior": {}, "add_parts": [], "remove_parts": []})
 	return out
 
 
@@ -197,7 +274,7 @@ static func _entry_odds_for(pool: Array, level: int) -> Array:
 	var least: int = Constants.PILOT_LEVELS.size()
 	var any := false
 	for entry in pool:
-		var wclass: String = split(entry.archetype)[1]
+		var wclass: String = _meta(entry.archetype).weight_class
 		if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS:
 			weights.append(0.0)
 			continue
@@ -211,13 +288,13 @@ static func _entry_odds_for(pool: Array, level: int) -> Array:
 				least = int(min(least, weight))
 	if not any and least < Constants.PILOT_LEVELS.size():
 		for i in range(pool.size()):
-			var wclass: String = split(pool[i].archetype)[1]
+			var wclass: String = _meta(pool[i].archetype).weight_class
 			if wclass != Constants.SUBCAPITAL_WEIGHT_CLASS and weight_index(wclass) == least:
 				weights[i] = float(pool[i].share)
 	return weights
 
 
-# One spawn: {"name": archetype, "level": pilot level, "job": String, "behavior": Dictionary}, or {} if the faction flies nothing.
+# One spawn: {"name": archetype, "level": pilot level, "job": String, "behavior": Dictionary, "add_parts": Array, "remove_parts": Array}, or {} if the faction flies nothing.
 # `prefer_role`: a family the roll is narrowed to, prefer_share of the time (if it has archetypes).
 static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float = 0.0) -> Dictionary:
 	var pool: Array = entries(spec)
@@ -229,7 +306,7 @@ static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float
 		var raw_odds: Array = []
 		var any_raw := false
 		for entry in pool:
-			var wclass: String = split(entry.archetype)[1]
+			var wclass: String = _meta(entry.archetype).weight_class
 			var w: float = 0.0 if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS else float(entry.share)
 			raw_odds.append(w)
 			any_raw = any_raw or w > 0.0
@@ -241,6 +318,8 @@ static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float
 			"level": -1,
 			"job": str(chosen.get("job", "")),
 			"behavior": chosen.get("behavior", {}).duplicate(true),
+			"add_parts": chosen.get("add_parts", []).duplicate(),
+			"remove_parts": chosen.get("remove_parts", []).duplicate(),
 		}
 	var level: int = _pick_index(pilot_shares(spec))
 	var entry_odds: Array = _entry_odds_for(pool, level)
@@ -252,9 +331,11 @@ static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float
 	var chosen: Dictionary = pool[_pick_index(entry_odds)]
 	return {
 		"name": chosen.archetype,
-		"level": int(max(level, weight_index(split(chosen.archetype)[1]))),
+		"level": int(max(level, weight_index(_meta(chosen.archetype).weight_class))),
 		"job": str(chosen.get("job", "")),
 		"behavior": chosen.get("behavior", {}).duplicate(true),
+		"add_parts": chosen.get("add_parts", []).duplicate(),
+		"remove_parts": chosen.get("remove_parts", []).duplicate(),
 	}
 
 
@@ -297,9 +378,14 @@ static func flies(spec: Dictionary, name: String) -> bool:
 # The faction's archetypes of `family` ("" any) it flies, most flown first.
 static func flown(spec: Dictionary, family: String = "") -> Array:
 	var shares: Dictionary = mix(spec)
+	var target_line: String = _hull_line_for(family) if family != "" else ""
 	var names: Array = []
 	for name in shares:
-		if family == "" or name.begins_with(family + "_"):
+		if family == "":
+			names.append(name)
+		elif target_line != "" and _meta(str(name)).hull_line == target_line:
+			names.append(name)
+		elif str(name).begins_with(family + "_"):
 			names.append(name)
 	names.sort()
 	return names

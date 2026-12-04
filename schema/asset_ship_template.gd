@@ -3,7 +3,12 @@
 extends AssetTemplate
 class_name ShipTemplate
 
-export var ship_model_name: String = "Default Ship Model"  # Its name in the store and on the HUD
+export var ship_model_name: String = "Default Ship Model"  # Its name in the store and on the HUD ("Hornet (Interceptor)")
+export var model_name: String = ""  # Short model name ("Hornet")
+export var hull_line: String = ""  # "combat", "industrial", or "logistics"
+export var hull_class: String = ""  # "interceptor", "skiff", "bulk_freighter", etc.
+export var weight_class: String = ""  # "light", "medium", "heavy", "superheavy", "subcapital"
+export var default_role: String = ""  # "patrol", "escort", "mine", "trade"
 export var base_value: int = 1000  # WP; buy price at the home station (the hull flown is traded in for half)
 export(PackedScene) var ship_scene: PackedScene  # Its model: a ship scene (scenes/prefabs/ships/; the Models tab makes them)
 export var hull_integrity: int = 100  # Hull points: the damage it takes before it is wrecked
