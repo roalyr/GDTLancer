@@ -2016,26 +2016,34 @@ func roams() -> bool:
 
 
 # What it is out for (BeaconNetwork.choose): roster job_override if set, else mining if it can;
-# scavenging if unarmed or a scavenger hull; hunting if a raider hull or outlaw; patrolling otherwise.
+# scavenging if unarmed or default_role is scavenge; hunting if outlaw or default_role is hunt;
+# default_role if trade/escort, else patrol.
 func get_job() -> String:
 	if _job_override != "":
 		if _job_override != "mine" or can_mine():
 			return _job_override
+	var default_role := _ship_default_role()
 	if can_mine():
 		return "mine"
-	if (agent_script.get_damage_per_second() <= 0.0 and not can_charge()) or _is_scavenger_hull():
+	if (agent_script.get_damage_per_second() <= 0.0 and not can_charge()) or default_role == "scavenge":
 		return "scavenge"
-	if _is_raider_hull() or TemplateDatabase.factions.get(agent_script.faction, {}).get("outlaw", false):
+	if default_role == "hunt" or TemplateDatabase.factions.get(agent_script.faction, {}).get("outlaw", false):
 		return "hunt"
+	if default_role in ["trade", "escort"]:
+		return default_role
 	return "patrol"
 
 
-func _is_scavenger_hull() -> bool:
-	return _ship_template_id().find("scavenger_") >= 0
-
-
-func _is_raider_hull() -> bool:
-	return _ship_template_id().find("raider_") >= 0
+func _ship_default_role() -> String:
+	var st = agent_script.get("ship_template")
+	if is_instance_valid(st) and st.get("default_role") != null:
+		return str(st.default_role)
+	var tid: String = _ship_template_id()
+	if tid != "":
+		var tmpl = TemplateDatabase.get_template(tid)
+		if tmpl != null and tmpl.get("default_role") != null:
+			return str(tmpl.default_role)
+	return ""
 
 
 func _ship_template_id() -> String:

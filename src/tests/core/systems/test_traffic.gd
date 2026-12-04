@@ -193,11 +193,11 @@ func test_who_travels_comes_from_the_factions():
 	for entry in Traffic.roster():
 		by_kind["%s %s" % [entry.faction, entry.role]] = entry.count
 	var expected := {
-		"freeport prospector": 2, "freeport trader": 3,
+		"freeport industrial": 2, "freeport logistics": 3,
 		"raiders raider": 3, "scavengers scavenger": 2,
-		"syndicate raider": 1, "syndicate trader": 2,
-		"verdant prospector": 2, "verdant trader": 1,
-		"violet fighter": 1, "violet trader": 2,
+		"syndicate raider": 1, "syndicate logistics": 2,
+		"verdant industrial": 2, "verdant logistics": 1,
+		"violet combat": 1, "violet logistics": 2,
 	}
 	assert_eq(by_kind.size(), expected.size(), "FactionTemplate.traffic: the rush's prospectors, the fighters guarding them, the raiders after them")
 	for kind in expected:

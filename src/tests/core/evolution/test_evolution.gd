@@ -324,7 +324,7 @@ func test_a_frozen_world_flies_its_factions_archetypes_on_their_hulls():
 	var name: String = record.genome_id.split("-")[1]
 	assert_true(FactionRoster.flies(TemplateDatabase.factions.verdant, name), "One it flies")
 	var ship = TemplateDatabase.get_template(record.ship_template_id)
-	assert_eq(ship.ship_scene.resource_path, Constants.PLACEHOLDER_HULLS_DIR.plus_file(name + ".tscn"), "On its placeholder hull")
+	assert_eq(ship.ship_scene.resource_path, Constants.PLACEHOLDER_HULLS_DIR.plus_file(Genome.placeholder_model(ship.hull_line, ship.weight_class) + ".tscn"), "On its placeholder hull")
 	var agent = load(Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name))
 	assert_eq_deep(record.behavior, agent.genome.behavior)
 	Evolution._end_life(record.uid, true, "")
@@ -362,12 +362,12 @@ func test_every_flown_archetype_has_its_genome():
 func test_play_flies_the_preset_file_and_evolution_only_placeholders():
 	Evolution.frozen = true  # Play
 	Evolution.new_run()
-	var genome_id: String = Evolution.archetype_genome("verdant", "fighter_light")
+	var genome_id: String = Evolution.archetype_genome("verdant", "hornet")
 	var built: Dictionary = Genome.build(Evolution.genomes[genome_id].genome, genome_id, "verdant")
-	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_fighter_light.tres"))
-	assert_eq(built.ship_template_id, "preset_ship_archetype_fighter_light", "Play: the preset ship itself")
+	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_hornet.tres"))
+	assert_eq(built.ship_template_id, "preset_ship_archetype_hornet", "Play: the preset ship itself")
 	assert_eq_deep(built.fit, {"tools": preset.equipped_tools, "modules": preset.equipped_modules})
-	var xeno_id: String = Evolution.archetype_genome("xenohive", "fighter_light")
+	var xeno_id: String = Evolution.archetype_genome("xenohive", "hornet")
 	var xeno = TemplateDatabase.get_template(Genome.build(Evolution.genomes[xeno_id].genome, xeno_id, "xenohive").ship_template_id)
 	assert_eq(xeno.ship_scene.resource_path, TemplateDatabase.factions.xenohive.ship_scene, "The xenohive's preset on its grown hull")
 	assert_eq(xeno.hull_integrity, preset.hull_integrity, "and the preset's numbers")
@@ -403,7 +403,7 @@ func test_an_archetype_ship_spawns_in_its_factions_paint():
 	Evolution.new_run()
 	var saved_assets = GlobalRefs.asset_system
 	GlobalRefs.asset_system = autofree(Assets.new())
-	var genome_id: String = Evolution.archetype_genome("violet", "raider_medium")
+	var genome_id: String = Evolution.archetype_genome("violet", "boar")
 	var built: Dictionary = Genome.build(Evolution.genomes[genome_id].genome, genome_id, "violet")
 	var root: Node = load(Constants.NPC_AGENT_SCENE_PATH).instance()
 	add_child_autofree(root)

@@ -83,8 +83,8 @@ func test_the_free_port_is_an_allied_faction_open_to_others():
 	assert_true(freeport.open_havens and freeport.escorts)
 	var roles := {}
 	for name in FactionRoster.mix(freeport):
-		roles[name.split("_")[0]] = true
-	assert_true(roles.has("trader") and roles.has("prospector") and roles.has("fighter"), "Traders, prospectors and escorts")
+		roles[FactionRoster._meta(name).hull_line] = true
+	assert_true(roles.has("logistics") and roles.has("industrial") and roles.has("combat"), "Traders, prospectors and escorts")
 
 
 func test_what_is_offered_by_side_and_role():

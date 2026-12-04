@@ -188,14 +188,14 @@ func _with_ships_and_cargo() -> void:
 	_saved["presets"] = TemplateDatabase.presets
 	_saved["assets_commodities"] = TemplateDatabase.assets_commodities
 	var heavy = ShipTemplate.new()
-	heavy.template_id = "preset_ship_archetype_fighter_heavy"
+	heavy.template_id = "preset_ship_archetype_tiger"
 	heavy.base_value = 4000
-	ship.template_id = "preset_ship_archetype_fighter_light"
+	ship.template_id = "preset_ship_archetype_hornet"
 	ship.base_value = 1200
 	var stock = ShipTemplate.new()
 	stock.template_id = "s_stock"
 	TemplateDatabase.assets_ships = {"s_stock": stock}  # A stock hull: not sold (every ship flies a design)
-	TemplateDatabase.presets = {"preset_ship_archetype_fighter_light": ship, "preset_ship_archetype_fighter_heavy": heavy}
+	TemplateDatabase.presets = {"preset_ship_archetype_hornet": ship, "preset_ship_archetype_tiger": heavy}
 	var fuel = CommodityTemplate.new()
 	fuel.template_id = "c_fuel"
 	fuel.base_value = 25
@@ -212,7 +212,7 @@ func test_store_sells_every_ship_part_and_only_the_cargo_the_station_makes():
 	assert_has(Fitting.catalog(), "preset_laser_light", "and tool")
 	for part_id in Fitting.catalog():
 		assert_true(PartCatalog.has(part_id), part_id)
-	assert_eq(Fitting.ship_catalog(), ["preset_ship_archetype_fighter_heavy", "preset_ship_archetype_fighter_light"], "the archetypes' hulls, no stock one")
+	assert_eq(Fitting.ship_catalog(), ["preset_ship_archetype_hornet", "preset_ship_archetype_tiger"], "the archetypes' hulls, no stock one")
 	assert_eq(Fitting.cargo_stock(), [], "Cargo only where the station makes it: this one (no haven) makes none.")
 
 
@@ -238,7 +238,7 @@ func test_store_sells_the_archetypes_hulls_not_the_drafts():
 	add_child_autofree(spawner)
 	var saved_spawner = GlobalRefs.agent_spawner
 	GlobalRefs.agent_spawner = spawner
-	GameState.player_ship_template_id = "preset_ship_archetype_fighter_light"
+	GameState.player_ship_template_id = "preset_ship_archetype_hornet"
 	GameState.player_bank = 5000
 	assert_eq(Fitting.buy_ship("preset_ship_archetype_x1"), "")
 	assert_eq_deep(GameState.player_fit, {"tools": [""], "modules": [""]})  # A preset's hull comes bare: its price is the hull's
@@ -251,27 +251,27 @@ func test_buying_a_ship_trades_the_old_one_in_and_stores_its_fit():
 	add_child_autofree(spawner)
 	var saved_spawner = GlobalRefs.agent_spawner
 	GlobalRefs.agent_spawner = spawner
-	GameState.player_ship_template_id = "preset_ship_archetype_fighter_light"
+	GameState.player_ship_template_id = "preset_ship_archetype_hornet"
 	GameState.player_fit = {"tools": ["preset_laser_light", ""], "modules": ["preset_plating_heavy", ""]}
 	GameState.player_bank = 5000
 	GameState.player_hull_scars = [[1.0]]
-	assert_eq(Fitting.ship_cost("preset_ship_archetype_fighter_heavy"), 4000 - 600, "Half the old hull's price comes off")
-	assert_eq(Fitting.buy_ship("preset_ship_archetype_fighter_heavy"), "")
+	assert_eq(Fitting.ship_cost("preset_ship_archetype_tiger"), 4000 - 600, "Half the old hull's price comes off")
+	assert_eq(Fitting.buy_ship("preset_ship_archetype_tiger"), "")
 	assert_eq(GameState.player_bank, 5000 - 3400)
-	assert_eq(GameState.player_ship_template_id, "preset_ship_archetype_fighter_heavy")
+	assert_eq(GameState.player_ship_template_id, "preset_ship_archetype_tiger")
 	assert_eq_deep(GameState.player_storage, {"preset_laser_light": 1, "preset_plating_heavy": 1})
-	assert_eq_deep(GameState.player_fit, ShipFit.empty_fit(TemplateDatabase.get_template("preset_ship_archetype_fighter_heavy")))  # the new (preset) hull comes bare
+	assert_eq_deep(GameState.player_fit, ShipFit.empty_fit(TemplateDatabase.get_template("preset_ship_archetype_tiger")))  # the new (preset) hull comes bare
 	assert_true(GameState.player_hull_scars.empty(), "unmarked,")
 	assert_eq(spawner.replaced, 1, "and the player's body is rebuilt.")
-	assert_ne(Fitting.buy_ship("preset_ship_archetype_fighter_heavy"), "", "Already flying it")
+	assert_ne(Fitting.buy_ship("preset_ship_archetype_tiger"), "", "Already flying it")
 	GameState.player_bank = 0
-	assert_eq(Fitting.buy_ship("preset_ship_archetype_fighter_light"), "", "Trading down pays")
+	assert_eq(Fitting.buy_ship("preset_ship_archetype_hornet"), "", "Trading down pays")
 	assert_eq(GameState.player_bank, 2000 - 1200, "the difference.")
 	GameState.player_bank = 1000
-	assert_ne(Fitting.buy_ship("preset_ship_archetype_fighter_heavy"), "", "Short of WP")
+	assert_ne(Fitting.buy_ship("preset_ship_archetype_tiger"), "", "Short of WP")
 	GameState.player_docked_at = ""
 	GameState.player_bank = 100000
-	assert_ne(Fitting.buy_ship("preset_ship_archetype_fighter_heavy"), "", "or not docked at home: nothing changes.")
+	assert_ne(Fitting.buy_ship("preset_ship_archetype_tiger"), "", "or not docked at home: nothing changes.")
 	assert_eq(spawner.replaced, 2)
 	GlobalRefs.agent_spawner = saved_spawner
 

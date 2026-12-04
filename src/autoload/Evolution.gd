@@ -257,6 +257,12 @@ func _spawn_life_record(faction: String, zone_id: String, pick: Dictionary) -> D
 			record.skill = Constants.SUBCAPITAL_SKILL if record.level == -1 else PilotLevel.skill_for(record.level)
 	if str(pick.get("job_override", "")) != "":
 		record["job_override"] = str(pick.job_override)
+	var add_parts = pick.get("add_parts", [])
+	if add_parts is Array and not add_parts.empty():
+		record["add_parts"] = add_parts.duplicate()
+	var remove_parts = pick.get("remove_parts", [])
+	if remove_parts is Array and not remove_parts.empty():
+		record["remove_parts"] = remove_parts.duplicate()
 	var b_ovr = pick.get("behavior_override", {})
 	if b_ovr is Dictionary and not b_ovr.empty():
 		record["behavior_override"] = b_ovr.duplicate(true)
@@ -277,6 +283,7 @@ func _start(record: Dictionary) -> void:
 	var built: Dictionary = Genome.build(entry.genome, record.genome_id, record.faction)
 	record.ship_template_id = built.ship_template_id
 	record.fit = built.fit
+	_apply_fit_overrides(record)
 	var behavior: Dictionary = entry.genome.get("behavior", Genome.default_behavior()).duplicate(true)
 	var overrides: Dictionary = record.get("behavior_override", {})
 	for gene in overrides:
@@ -757,7 +764,35 @@ func _pick_archetype(faction: String, zone_id: String) -> Dictionary:
 		"level": picked.level,
 		"job_override": str(picked.get("job", "")),
 		"behavior_override": picked.get("behavior", {}),
+		"add_parts": picked.get("add_parts", []).duplicate(),
+		"remove_parts": picked.get("remove_parts", []).duplicate(),
 	}
+
+
+static func _apply_fit_overrides(record: Dictionary) -> void:
+	var fit: Dictionary = record.get("fit", {})
+	if fit.empty():
+		return
+	var tools: Array = fit.get("tools", [])
+	var modules: Array = fit.get("modules", [])
+	for part_id in record.get("remove_parts", []):
+		var pid: String = str(part_id)
+		var ti: int = tools.find(pid)
+		if ti >= 0:
+			tools.remove(ti)
+		else:
+			var mi: int = modules.find(pid)
+			if mi >= 0:
+				modules.remove(mi)
+	for part_id in record.get("add_parts", []):
+		var pid: String = str(part_id)
+		var tmpl = TemplateDatabase.get_template(pid)
+		if pid == Constants.HARPOON_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
+			tools.append(pid)
+		elif tmpl != null:
+			modules.append(pid)
+	fit["tools"] = tools
+	fit["modules"] = modules
 
 
 # The genome id an archetype flies as for `faction` ("verdant-fighter_light"), registered from its

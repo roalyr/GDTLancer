@@ -374,7 +374,7 @@ func test_the_archetypes_view_has_every_design_with_its_numbers():
 			assert_almost_eq(design.burst_speed, design.top_speed, 0.001, design.name + ": no afterburner")
 	var light: Dictionary = {}
 	for design in view.archetypes:
-		if design.name == "fighter_light":
+		if design.name == "hornet":
 			light = design
 	assert_has(light.flown_by, "verdant", "Verdant flies it")
 	var gun_dps := 0.0
@@ -467,10 +467,10 @@ func test_a_sector_economy_lists_its_market_routes_ships_and_problems():
 	var ships := {}
 	for ship in view.ships:
 		ships[ship.id] = ship
-	assert_true(ships.has("trader_medium"), "Every archetype")
-	assert_gt(ships.trader_medium.hold, 0)
-	assert_gt(ships.trader_medium.thrust, 0.0)
-	assert_gt(ships.trader_medium.value, load("res://database/compiled/archetypes/ships/preset_ship_archetype_trader_medium.tres").base_value, "Hull and parts")
+	assert_true(ships.has("courier"), "Every archetype")
+	assert_gt(ships.courier.hold, 0)
+	assert_gt(ships.courier.thrust, 0.0)
+	assert_gt(ships.courier.value, load("res://database/compiled/archetypes/ships/preset_ship_archetype_courier.tres").base_value, "Hull and parts")
 	assert_eq(view.drag, Constants.LINEAR_DRAG)
 	var arena: Dictionary = _ok(commands.handle("economy", {"sector": Constants.EVO_SECTOR_ID}))
 	assert_true(arena.practice)

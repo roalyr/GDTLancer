@@ -129,7 +129,7 @@ func test_a_rock_is_closed_at_top_speed_braking_late():
 func test_a_rock_charge_flies_at_speed_and_stops_short():
 	Engine.iterations_per_second = 60
 	Engine.time_scale = 4.0
-	var ship_id := "preset_ship_archetype_prospector_light"
+	var ship_id := "preset_ship_archetype_basalt"
 	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship_id + ".tres"))
 	TemplateDatabase.register_evolved(preset)
 	for part_id in preset.equipped_tools + preset.equipped_modules:

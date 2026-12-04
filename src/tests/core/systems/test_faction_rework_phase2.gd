@@ -26,7 +26,7 @@ func test_all_eleven_commodities_exist_with_expected_values():
 		var tpl = commodities.get(id)
 		assert_not_null(tpl, "Commodity %s should load" % id)
 		if tpl != null:
-			assert_eq(int(tpl.base_value), int(expected[id]), "Value for %s" % id)
+			assert_eq(int(tpl.value), int(expected[id]), "Value for %s" % id)
 
 
 func test_three_tier_wreck_salvage_scales_by_weight_class():

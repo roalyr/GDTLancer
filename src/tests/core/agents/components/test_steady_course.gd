@@ -20,7 +20,7 @@ func after_each():
 	Engine.time_scale = _saved[2]
 	Engine.iterations_per_second = _saved[3]
 func _body():
-	var ship_id = "preset_ship_archetype_prospector_light"
+	var ship_id = "preset_ship_archetype_basalt"
 	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship_id + ".tres"))
 	TemplateDatabase.register_evolved(preset)
 	for part_id in preset.equipped_tools + preset.equipped_modules:

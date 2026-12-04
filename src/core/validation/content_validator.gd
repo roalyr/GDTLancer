@@ -187,6 +187,12 @@ static func factions(dir_path: String = Constants.FACTIONS_DIR) -> Array:
 				for gene in behavior:
 					if not Constants.EVO_BEHAVIOR_RANGES.has(gene):
 						out.append(_problem(path, "Roster behavior gene '%s' is not in EVO_BEHAVIOR_RANGES" % gene))
+			for field in ["add_parts", "remove_parts"]:
+				var parts_list = entry.get(field, [])
+				if parts_list is Array:
+					for part_id in parts_list:
+						if not PartCatalog.has(str(part_id)):
+							out.append(_problem(path, "Roster %s: '%s' is not a catalogue part" % [field, part_id]))
 		for family in faction.traffic:
 			if int(faction.traffic[family]) < 0:
 				out.append(_problem(path, "Traffic '%s': a count below 0" % family))

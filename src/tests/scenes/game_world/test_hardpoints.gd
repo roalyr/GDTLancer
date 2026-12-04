@@ -163,7 +163,7 @@ func test_outside_parts_take_hardpoints_and_internal_ones_none():
 
 
 func test_parts_past_the_hardpoints_do_not_show():
-	var hull: Spatial = _hull("scavenger_light")
+	var hull: Spatial = _hull("prospector_light")
 	var tools: Array = []
 	for i in range(ShipModel.hardpoints(hull).tools.size() + 2):
 		tools.append("preset_laser_light")

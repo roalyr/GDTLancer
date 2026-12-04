@@ -63,7 +63,7 @@ func test_mirrored_parts_sit_either_side():
 # a shape, not one a piece.
 func test_pieces_share_their_shapes_meshes():
 	var meshes := {}
-	for hull in [_hull("fighter", "light"), _hull("raider", "heavy")]:
+	for hull in [_hull("fighter", "light"), _hull("prospector", "heavy")]:
 		for piece in hull.get_node("Model/PrimitiveForm").get_children():
 			if piece is MeshInstance:
 				meshes[piece.mesh] = true

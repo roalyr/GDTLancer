@@ -12,38 +12,51 @@ func test_roster_entries_support_same_hull_different_jobs_and_behaviors():
 	var spec := {
 		"pilot_shares": {"regular": 1.0},
 		"roster": [
-			{"archetype": "fighter_light", "share": 1.0, "job": "patrol", "behavior": {"engage": 0.6}},
-			{"archetype": "fighter_light", "share": 1.0, "job": "hunt", "behavior": {"engage": 0.9, "mercy": 0.1}},
+			{"archetype": "hornet", "share": 1.0, "job": "patrol", "behavior": {"engage": 0.6}},
+			{"archetype": "hornet", "share": 1.0, "job": "hunt", "behavior": {"engage": 0.9, "mercy": 0.1}, "add_parts": ["preset_harpoon"]},
 		],
 	}
 	var mix: Dictionary = FactionRoster.mix(spec)
-	assert_true(mix.has("fighter_light"))
+	assert_true(mix.has("hornet"))
 	var seen_jobs := {}
 	for _i in range(40):
 		var picked: Dictionary = FactionRoster.pick(spec)
-		assert_eq(picked.name, "fighter_light")
+		assert_eq(picked.name, "hornet")
 		seen_jobs[picked.job] = true
 		if picked.job == "hunt":
 			assert_eq(float(picked.behavior.get("mercy", 1.0)), 0.1)
+			assert_eq(picked.add_parts, ["preset_harpoon"])
 		else:
 			assert_eq(float(picked.behavior.get("engage", 0.0)), 0.6)
+			assert_eq(picked.add_parts, [])
 	assert_true(seen_jobs.has("patrol") and seen_jobs.has("hunt"), "Both roster entries should be pickable")
+
+
+func test_evolution_apply_fit_overrides_adds_and_removes_parts():
+	var record := {
+		"fit": {"tools": ["preset_laser_light"], "modules": ["preset_power_cell_light"]},
+		"add_parts": ["preset_harpoon"],
+		"remove_parts": ["preset_power_cell_light"],
+	}
+	Evolution._apply_fit_overrides(record)
+	assert_eq(record.fit.tools, ["preset_laser_light", "preset_harpoon"])
+	assert_eq(record.fit.modules, [])
 
 
 func test_unrated_pilots_and_subcapital_families():
 	var spec := {
 		"unrated_pilots": true,
 		"subcapitals": true,
-		"subcapital_families": ["prospector"],
+		"subcapital_families": ["industrial"],
 		"roster": [
-			{"archetype": "fighter_light", "share": 0.5},
-			{"archetype": "prospector_heavy", "share": 0.5},
-			{"archetype": "trader_medium", "share": 0.5},
+			{"archetype": "hornet", "share": 0.5},
+			{"archetype": "cobalt", "share": 0.5},
+			{"archetype": "courier", "share": 0.5},
 		],
 	}
 	var picked: Dictionary = FactionRoster.pick(spec)
 	assert_eq(int(picked.level), -1, "Unrated pilots spawn at level -1")
-	assert_eq(FactionRoster.subcapital_archetypes(spec), ["prospector_subcapital"])
+	assert_eq(FactionRoster.subcapital_archetypes(spec), ["dune"])
 	spec["subcapitals"] = false
 	assert_eq(FactionRoster.subcapital_archetypes(spec), [])
 
@@ -85,9 +98,9 @@ func test_offers_partial_rearm_and_shipyard():
 
 func test_shipyard_problems_checks_all_human_factions():
 	var factions := {
-		"verdant": {"no_standing": false, "archetype_shares": {"fighter_light": 1.0}},
-		"raiders": {"no_standing": false, "outlaw": true, "archetype_shares": {"raider_light": 1.0}},
-		"xenohive": {"no_standing": true, "archetype_shares": {"fighter_light": 1.0}},
+		"verdant": {"no_standing": false, "archetype_shares": {"hornet": 1.0}},
+		"raiders": {"no_standing": false, "outlaw": true, "archetype_shares": {"hornet": 1.0}},
+		"xenohive": {"no_standing": true, "archetype_shares": {"hornet": 1.0}},
 	}
 	var layouts := {
 		"s1": {"havens": [{"faction": "verdant", "services": {"shipyard": true}}]},

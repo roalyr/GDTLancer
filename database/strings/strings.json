@@ -384,8 +384,8 @@
     "uk": "Видобуток і налаштування"
   },
   "help.topic.overview.body": {
-    "en": "GDTLancer is an open-sector space sandbox.\n\nYou start in a Light Prospector hull with standard equipment, starting starship fuel in your cargo hold, empty station storage, and 1000 WP in the bank.\n\nIf your ship is destroyed, the live sector state (NPCs, asteroid timers, and wrecks) is preserved. You are resupplied at a station with a Light Prospector and standard equipment (with no free fuel), while your station storage and bank balance remain intact.",
-    "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на легкому корпусі розвідника зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з легким розвідником і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
+    "en": "GDTLancer is an open-sector space sandbox.\n\nYou start in a Basalt (Skiff) industrial hull with standard equipment, starting starship fuel in your cargo hold, empty station storage, and 1000 WP in the bank.\n\nIf your ship is destroyed, the live sector state (NPCs, asteroid timers, and wrecks) is preserved. You are resupplied at a station with a Basalt (Skiff) and standard equipment (with no free fuel), while your station storage and bank balance remain intact.",
+    "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на промисловому корпусі Базальт (Скіф) зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з кораблем Базальт (Скіф) і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
   },
   "help.topic.overview.title": {
     "en": "Overview",

@@ -42,11 +42,11 @@ func test_subcapital_laws_and_unranked_pilot():
 func test_faction_roster_excludes_subcapitals_from_ranked_mix():
 	var spec := {
 		"pilot_shares": {"ace": 1.0},
-		"archetype_shares": {"fighter_light": 1.0, "fighter_superheavy": 1.0, "fighter_subcapital": 10.0},
+		"archetype_shares": {"hornet": 1.0, "condor": 1.0, "orca": 10.0},
 	}
 	var mix: Dictionary = FactionRoster.mix(spec)
-	assert_false(mix.has("fighter_subcapital"), "Sub-capitals should never roll in ranked haven slots")
-	assert_eq(FactionRoster.subcapital_archetypes({"outlaw": true, "archetype_shares": {"fighter_light": 1.0}}), [])
+	assert_false(mix.has("orca"), "Sub-capitals should never roll in ranked haven slots")
+	assert_eq(FactionRoster.subcapital_archetypes({"outlaw": true, "archetype_shares": {"hornet": 1.0}}), [])
 
 
 func test_genome_mutate_caps_raider_and_scavenger_below_subcapital():

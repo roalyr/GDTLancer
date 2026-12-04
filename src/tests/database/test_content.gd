@@ -25,8 +25,21 @@ func test_sector_layouts_and_havens_are_complete():
 
 
 func test_archetypes_are_complete():
-	assert_eq(Validator.archetype_names().size(), 20, "Twenty archetypes: fighter, prospector, raider, scavenger and trader by weight (no lance family since era 67)")
+	assert_eq(Validator.archetype_names().size(), 15, "Fifteen canonical ship models across combat, industrial, and logistics lines")
 	assert_eq(_texts(Validator.archetypes()), [])
+	for name in Validator.archetype_names():
+		var agent = load(Validator._archetype_agent_path(name))
+		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres"))
+		assert_ne(ship.model_name, "", "%s has model_name" % name)
+		assert_true(ship.hull_line in ["combat", "industrial", "logistics"], "%s has valid hull_line" % name)
+		assert_ne(ship.hull_class, "", "%s has hull_class" % name)
+		assert_ne(ship.weight_class, "", "%s has weight_class" % name)
+		assert_ne(ship.default_role, "", "%s has default_role" % name)
+		assert_string_contains(ship.ship_model_name, "(", "%s uses Model (Class) display format" % name)
+		var key: String = Strings.name_key(ship.ship_model_name)
+		var entry: Dictionary = Strings.entry(key)
+		assert_ne(str(entry.get("en", "")), "", "%s has en string" % name)
+		assert_ne(str(entry.get("uk", "")), "", "%s has uk string" % name)
 
 
 # A shell bay feeds cannons and a missile bay missile racks: an archetype carries neither without its
@@ -52,7 +65,7 @@ func test_stats_off_their_genes_are_caught():
 	assert_eq(Validator.ShipLaws.stale_fields(part), ["damage"], "A stat edited by hand")
 	Validator.ShipLaws.reapply(part)
 	assert_eq(Validator.ShipLaws.stale_fields(part), [], "apply_laws puts it back")
-	var agent = load(Validator._archetype_agent_path("fighter_light")).duplicate()
+	var agent = load(Validator._archetype_agent_path("hornet")).duplicate()
 	var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres")).duplicate()
 	assert_eq(Validator.archetype_stale(ship, agent, "ship"), [], "An archetype follows its genome")
 	ship.hull_integrity += 10.0
@@ -66,7 +79,7 @@ func test_stats_off_their_genes_are_caught():
 # Every ship and station model the game flies or places keeps the model rules (ModelCheck).
 func test_every_model_in_use_keeps_the_rules():
 	var used: Dictionary = Validator.models_in_use()
-	assert_gt(used.ships.size(), 20, "Archetypes' hulls and the xenohive's")
+	assert_gt(used.ships.size(), 14, "Archetypes' hulls and the xenohive's")
 	assert_true(used.stations.has(Constants.STATION_DEFAULT_MODEL))
 	assert_eq(_texts(Validator.models()), [])
 

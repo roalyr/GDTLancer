@@ -165,74 +165,78 @@ func test_the_window_has_a_pilot_tab_of_public_facts():
 
 
 func test_pilots_come_first_and_their_level_picks_the_hull():
-	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"fighter_light": 1.0, "fighter_medium": 1.0, "fighter_heavy": 1.0, "fighter_superheavy": 1.0}}
+	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"hornet": 1.0, "boar": 1.0, "tiger": 1.0, "condor": 1.0}}
 	for _i in range(20):
 		var picked: Dictionary = FactionRoster.pick(spec)
-		assert_eq(picked.name, "fighter_light", "A rookie flies light")
+		assert_eq(picked.name, "hornet", "A rookie flies light")
 		assert_eq(picked.level, 0)
 	spec.pilot_shares = {"ace": 1.0}
 	var heavy := 0
 	for _i in range(200):
 		var picked: Dictionary = FactionRoster.pick(spec)
 		assert_eq(picked.level, 3, "An ace stays an ace")
-		heavy += int(picked.name == "fighter_superheavy")
+		heavy += int(picked.name == "condor")
 	assert_true(heavy > 100 and heavy < 180, "Mostly its own class (%d of 200)" % heavy)
 	assert_eq_deep(FactionRoster.pick({"pilot_shares": {"ace": 1.0}, "archetype_shares": {}}), {})
 
 
 func test_the_mix_follows_the_shares():
 	var shares := {}
-	for weight in ["light", "medium", "heavy", "superheavy"]:
-		shares["fighter_" + weight] = 3.0
-		shares["trader_" + weight] = 1.0
+	for model in ["hornet", "boar", "tiger", "condor"]:
+		shares[model] = 3.0
+	for model in ["pulse", "courier", "transit", "frontier"]:
+		shares[model] = 1.0
 	var mix: Dictionary = FactionRoster.mix({"pilot_shares": {"rookie": 1.0, "regular": 1.0}, "archetype_shares": shares})
 	var total := 0.0
 	for name in mix:
 		total += mix[name]
 	assert_almost_eq(total, 1.0, 1e-4, "Shares of every spawn")
-	assert_almost_eq(mix.fighter_light, 0.75 * (0.5 + 0.5 * (1.0 - Constants.PILOT_OWN_CLASS_SHARE)), 1e-4)
-	assert_almost_eq(mix.fighter_medium, 0.75 * 0.5 * Constants.PILOT_OWN_CLASS_SHARE, 1e-4)
-	assert_false(mix.has("fighter_heavy"), "No veterans: no heavies")
-	assert_true(FactionRoster.flies({"archetype_shares": {"trader_superheavy": 1.0}}, "trader_superheavy"), "Default pilot shares include aces")
+	assert_almost_eq(mix.hornet, 0.75 * (0.5 + 0.5 * (1.0 - Constants.PILOT_OWN_CLASS_SHARE)), 1e-4)
+	assert_almost_eq(mix.boar, 0.75 * 0.5 * Constants.PILOT_OWN_CLASS_SHARE, 1e-4)
+	assert_false(mix.has("tiger"), "No veterans: no heavies")
+	assert_true(FactionRoster.flies({"archetype_shares": {"frontier": 1.0}}, "frontier"), "Default pilot shares include aces")
 	for faction in TemplateDatabase.factions:
 		assert_false(FactionRoster.mix(TemplateDatabase.factions[faction]).empty(), "%s flies something" % faction)
 
 
 func test_archetypes_are_picked_one_by_one():
-	var spec := {"pilot_shares": {"ace": 1.0}, "archetype_shares": {"fighter_light": 1.0, "fighter_superheavy": 0.0, "trader_medium": 3.0}}
+	var spec := {"pilot_shares": {"ace": 1.0}, "archetype_shares": {"hornet": 1.0, "condor": 0.0, "courier": 3.0}}
 	var mix: Dictionary = FactionRoster.mix(spec)
-	assert_false(mix.has("fighter_superheavy"), "A share of 0: never flown")
-	assert_false(mix.has("fighter_medium"), "Not listed: never flown")
-	assert_almost_eq(mix.trader_medium, 0.75, 1e-4, "By share where the level's odds are alike (both lighter than an ace's own class)")
+	assert_false(mix.has("condor"), "A share of 0: never flown")
+	assert_false(mix.has("boar"), "Not listed: never flown")
+	assert_almost_eq(mix.courier, 0.75, 1e-4, "By share where the level's odds are alike (both lighter than an ace's own class)")
 	for _i in range(20):
-		assert_true(FactionRoster.pick(spec).name in ["fighter_light", "trader_medium"])
+		assert_true(FactionRoster.pick(spec).name in ["hornet", "courier"])
 
 
 func test_a_pilot_too_green_for_every_archetype_is_raised_to_the_lightest():
-	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"raider_heavy": 1.0, "raider_superheavy": 1.0}}
+	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"tiger": 1.0, "condor": 1.0}}
 	for _i in range(20):
 		var picked: Dictionary = FactionRoster.pick(spec)
-		assert_eq(picked.name, "raider_heavy", "The lightest it lists")
+		assert_eq(picked.name, "tiger", "The lightest it lists")
 		assert_eq(picked.level, 2, "Its pilot raised to fly it")
 
 
 func test_a_preferred_family_narrows_the_roll():
-	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"fighter_light": 1.0, "trader_light": 1.0}}
+	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"hornet": 1.0, "pulse": 1.0}}
 	for _i in range(20):
-		assert_eq(FactionRoster.pick(spec, "trader", 1.0).name, "trader_light")
-		assert_eq(FactionRoster.pick(spec, "prospector", 1.0).name, "prospector_light", "A family it lists none of: all that family's alike")
+		assert_eq(FactionRoster.pick(spec, "trader", 1.0).name, "pulse")
+		assert_eq(FactionRoster.pick(spec, "prospector", 1.0).name, "basalt", "A family it lists none of: all that family's alike")
 
 
 func test_family_shares_spread_alike_over_weights_give_the_old_mix():
 	var shares := {}
-	for weight in ["light", "medium", "heavy", "superheavy"]:
-		shares["fighter_" + weight] = 0.35
-		shares["trader_" + weight] = 0.15
+	var combat_models := ["hornet", "boar", "tiger", "condor"]
+	var logistics_models := ["pulse", "courier", "transit", "frontier"]
+	for model in combat_models:
+		shares[model] = 0.35
+	for model in logistics_models:
+		shares[model] = 0.15
 	var levels: Array = FactionRoster.pilot_shares({})
 	var mix: Dictionary = FactionRoster.mix({"archetype_shares": shares})
-	for family in [["fighter", 0.7], ["trader", 0.3]]:
+	for family in [[combat_models, 0.7], [logistics_models, 0.3]]:
 		for weight in range(4):
 			var expected := 0.0
 			for level in range(levels.size()):
 				expected += family[1] * levels[level] * float(FactionRoster.weight_odds(level)[weight])
-			assert_almost_eq(float(mix.get("%s_%s" % [family[0], Constants.PRESET_WEIGHT_CLASSES[weight][0]], 0.0)), expected, 1e-4)
+			assert_almost_eq(float(mix.get(family[0][weight], 0.0)), expected, 1e-4)
