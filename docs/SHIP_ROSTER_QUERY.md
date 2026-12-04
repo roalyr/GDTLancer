@@ -1,284 +1,235 @@
-# Global Ship Roster Review — Design Query
+# Global Ship Roster Review — Iteration 2 (15-Ship Baseline)
 
-> **Purpose:** This document is a focused design query for reviewing GDTLancer's **global ship roster** (`tools/data/ship_designs/design_*.tres` and `database/compiled/archetypes/`): ship roles, families, weight classes, naming (`en` / `uk`), loadouts, strengths/weaknesses, and missing niches.
+> **Purpose:** Distill GDTLancer's ship roster into a clean, extensible **Model + Class + Default Equipment + Role** architecture (**Option B — Clean Model-ID Migration**), starting with **one ship per tier** across **3 Hull Lines × 5 Weight Classes (15 baseline ships)**.
 >
-> **Scope:** Global ship archetypes only—**no faction overrides or faction-specific variants** for now. Once the base roster is clean, consistent, and well-named, we can layer faction-specific behavior or variants on top.
->
-> **How to fill this out:**
-> - Mark chosen options with `[x]`.
-> - Fill in `> ` lines on the per-ship review cards and open prompts.
+> **Locked Decisions:**
+> - **Architecture (Option B):** Replace compound role-weight IDs (`fighter_light`, `trader_medium`) with clean model IDs (`design_<model>.tres`, `preset_ship_archetype_<model>.tres`) carrying explicit `model_name`, `hull_line`, `hull_class`, `weight_class`, and `default_role`.
+> - **Baseline Scope:** **15 ships** (Combat, Industrial, Logistics × `light`, `medium`, `heavy`, `superheavy`, `subcapital`). **Recon / EW** is postponed; **Evolution engine rework** is postponed.
+> - **One ship per tier** for this baseline pass; faction-specific fit/role overrides stay separate.
 
 ---
 
-## Section 1: Global Naming Convention & Weight-Class Identity
+## Baseline 3×5 Hull Matrix
 
-### Q1.1 — Naming Style for Ships
-Currently, ships use functional role names (`Skirmisher`, `Core miner`, `Vulture`, `Smuggler`, `Bulk hauler`).
-- [ ] **Option A (Pure Functional Class):** Keep descriptive role names everywhere (`Skirmisher`, `Missile Boat`, `Mining Barge`), making sure capitalization and tone are consistent (`Mining barge` → `Mining Barge`).
-- [ ] **Option B (Hull Model + Class):** Give each hull a proper model/class name plus its role (e.g., `Kestrel Skirmisher`, `Mule Hauler`), or use model names on the hull with role in the subtitle.
-- [ ] **Option C (Weight-Prefixed Functional):** Standardize names by weight tier (e.g., `Light Skirmisher` / `Heavy Missile Boat` or `Pocket Miner` / `Barge`).
+| Hull Line | `light` | `medium` | `heavy` | `superheavy` | `subcapital` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Combat** | Interceptor | Corvette | Frigate | Gunship | Cruiser |
+| **Industrial** | Skiff | Cutter | Tug | Barge | Carrier |
+| **Logistics** | Shuttle | Transport | Freighter | Hauler | Bulk Freighter |
+
+---
+
+## Section 1: Naming Convention & Asset Cleanup
+
+#### Q1.1 — How should ships display in the UI (HUD, Store, Map, Info)?
+- [ ] **Option A (`Model + Class`):** e.g., `Kestrel Interceptor`, `Badger Tug`, `Mule Hauler`
+- [ ] **Option B (`Model (Class)`):** e.g., `Kestrel (Interceptor)`, `Badger (Tug)`
+- [ ] **Option C (`Model` only in short labels, `Model — Class` in details):** e.g., `Kestrel` on HUD bracket, `Kestrel — Interceptor` in Fitting/Info
 
 > Notes / Naming Rules:
 > 
 
-### Q1.2 — Weight-Class Consistency (`light` → `subcapital`)
-Each weight class (`light`, `medium`, `heavy`, `superheavy`, `subcapital`) maps to a pilot rank floor and HUD diamond scale (`1.0x` to `2.0x`).
-- Should each weight tier feel consistently distinct across **all** families (e.g., `light` = fast/fragile solo hull, `medium` = versatile workhorse, `heavy` = specialized/armoured, `superheavy` = slow/command-capable, `subcapital` = unranked fleet anchor)?
-  - `[ ] Yes — align outliers   [ ] Keep current variety`
+#### Q1.2 — What should happen to the 8 extra existing designs/scenes (`raider_*`, `scavenger_*`)?
+Since Combat and Industrial each unify two existing lines (`fighter_*` + `raider_*`, `prospector_*` + `scavenger_*`) into 1 hull per tier:
+- [ ] **Option A (Keep 3D scenes, retire extra `.tres`):** Pick the best 3D `.tscn` scene for each of the 15 slots, keep unused `.tscn` files in `scenes/prefabs/ships/placeholders/` for future 2nd-line hulls, and remove the 8 redundant `design_*.tres` + compiled archetype files.
+- [ ] **Option B (Archive unused `.tres`):** Same as A, but move unused `design_*.tres` into an archive/reference folder instead of deleting.
 
 > Notes:
 > 
 
 ---
 
-## Section 2: Family & Role Coverage Matrix (23 Existing + Missing Slots)
+## Section 2: The 15 Baseline Ships (Fillable Spec Cards)
 
-| Family \ Weight | `light` | `medium` | `heavy` | `superheavy` | `subcapital` |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **fighter** | `fighter_light` (*Skirmisher*) | `fighter_medium` (*Escort*) | `fighter_heavy` (*Missile boat*) | `fighter_superheavy` (*Gunship*) | `fighter_subcapital` (*Cruiser*) |
-| **prospector** | `prospector_light` (*Rock-hopper*) | `prospector_medium` (*Armed miner*) | `prospector_heavy` (*Core miner*) | `prospector_superheavy` (*Mining barge*) | `prospector_subcapital` (*Mining Carrier*) |
-| **raider** | `raider_light` (*Thief*) | `raider_medium` (*Bruiser*) | `raider_heavy` (*Corsair*) | `raider_superheavy` (*Pirate flagship*) | *(none)* |
-| **scavenger** | `scavenger_light` (*Picker*) | `scavenger_medium` (*Vulture*) | `scavenger_heavy` (*Salvage tug*) | `scavenger_superheavy` (*Ghost barge*) | *(none)* |
-| **trader** | `trader_light` (*Courier*) | `trader_medium` (*Smuggler*) | `trader_heavy` (*Armed merchant*) | `trader_superheavy` (*Bulk hauler*) | `trader_subcapital` (*Bulk Freighter*) |
-
-### Q2.1 — Missing Sub-Capitals (`raider_subcapital`, `scavenger_subcapital`)
-- [ ] **Keep 3 sub-capitals only** (`Cruiser`, `Mining Carrier`, `Bulk Freighter` — matches current `Constants.SUBCAPITAL_FAMILIES`).
-- [ ] **Add `scavenger_subcapital`** (e.g., *Salvage Mothership / Dredger*) for Scavengers.
-- [ ] **Add `raider_subcapital`** (e.g., *Dreadnought / Galleon*) for Raiders.
-
-> Answer / Notes:
-> 
-
-### Q2.2 — New Ship Families or Split Roles?
-Are any global ship roles missing or misplaced in the 5 families above?
-*(Examples: an unarmed medium scavenger distinct from `Vulture`; a dedicated EW/Scout/Recon family; a non-smuggler `trader_medium`; or an Interceptor vs. Brawler split.)*
-
-> Answer / Notes:
-> 
+For each slot, pick the base design/3D scene (or mix), assign a **Model ID** (lowercase slug, e.g. `kestrel`), **Model Name** (`en` / `uk`), **Default Role**, and any **Fit / Description** tweaks.
 
 ---
 
-## Section 3: Per-Ship Review Cards (All 23 Existing Designs)
+### 2.1 Combat (5 Ships)
 
-### 3.1 Fighters (5)
+#### 1. **Interceptor** (`combat` / `light`)
+- **Candidate Bases:**
+  - `fighter_light` (*Skirmisher*, `fighter_light.tscn`): Laser + 2× Light Cannon + Power Cell. Fast, fragile, chases runners, never spares.
+  - `raider_light` (*Thief*, `raider_light.tscn`): Harpoon + 2× Light Cannon + Power Cell. Fast, cheap, harpoons cargo and runs, merciful.
+- **Base & 3D Scene to use:** `[ ] fighter_light   [ ] raider_light   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 1. `fighter_light` — **Skirmisher** (`fighter_light.tscn`)
-- **Summary:** A fast, fragile fighter: it picks its fight, then chases it down and shows no mercy.
-- **Strengths / Weakness / Quirk:** `fastest of the lights, hits hard` / `fragile` / `chases runners, never spares`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 2. **Corvette** (`combat` / `medium`)
+- **Candidate Bases:**
+  - `fighter_medium` (*Escort*, `fighter_medium.tscn`): Medium Missile + Light/Med Cannon + Power Cell. Guards wards, opens with missile from range.
+  - `raider_medium` (*Bruiser*, `raider_medium.tscn`): Harpoon + 2× Medium Cannon + Power Cell. Hits hard, relentless, fights to the last.
+- **Base & 3D Scene to use:** `[ ] fighter_medium   [ ] raider_medium   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 2. `fighter_medium` — **Escort** (`fighter_medium.tscn`)
-- **Summary:** Guards traders: it takes a ward and stays with it, opening with a missile from range.
-- **Strengths / Weakness / Quirk:** `reach, guards others` / `fragile` / `lets runners go; it's guarding, not hunting`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 3. **Frigate** (`combat` / `heavy`)
+- **Candidate Bases:**
+  - `fighter_heavy` (*Missile boat*, `fighter_heavy.tscn`): Med Cannon + 2× Light Missile + Heavy Missile + Power Cell. Standoff missile volley boat.
+  - `raider_heavy` (*Corsair*, `raider_heavy.tscn`): Harpoon + 2× Med Laser + Heavy Laser + Heavy Lance. Long-beam pursuer with big loot hold.
+- **Base & 3D Scene to use:** `[ ] fighter_heavy   [ ] raider_heavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 3. `fighter_heavy` — **Missile boat** (`fighter_heavy.tscn`)
-- **Summary:** Hangs back and sneaks, then fires missile volleys from far off.
-- **Strengths / Weakness / Quirk:** `longest reach, quiet` / `light guns up close` / `keeps its distance`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 4. **Gunship** (`combat` / `superheavy`)
+- **Candidate Bases:**
+  - `fighter_superheavy` (*Gunship*, `fighter_superheavy.tscn`): Heavy/Med Missiles + Heavy Cannons + Heavy/Med Lasers + Light Sensor. Slow fortress, leads groups.
+  - `raider_superheavy` (*Pirate flagship*, `raider_superheavy.tscn`): Heavy Missile + Heavy/Med Cannon + Harpoon + Heavy Laser + Sensors + Power Cell. Fast for its size, leads packs.
+- **Base & 3D Scene to use:** `[ ] fighter_superheavy   [ ] raider_superheavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] patrol   [ ] escort   [ ] hunt`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 4. `fighter_superheavy` — **Gunship** (`fighter_superheavy.tscn`)
-- **Summary:** A slow fortress firing every kind of weapon at once; others rally to it.
-- **Strengths / Weakness / Quirk:** `firepower, toughness` / `slowest of all` / `stands its ground, leads a group`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 5. `fighter_subcapital` — **Cruiser** (`fighter_subcapital.tscn`)
-- **Summary:** A heavy combat sub-capital with large weapon batteries that rallies faction fighters into a wing.
-- **Strengths / Weakness / Quirk:** *(currently blank in `.tres` — needs filling)*
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Fill descriptions`
-- **New Name (`en` / `uk`):** `> `
-- **Strengths / Weakness / Quirk / Notes:** `> `
-
----
-
-### 3.2 Prospectors (5)
-
-#### 6. `prospector_light` — **Rock-hopper** (`prospector_light.tscn`)
-- **Summary:** A cheap little miner that slips away from anything armed.
-- **Strengths / Weakness / Quirk:** `cheap, careful` / `two light lasers are all it has` / `sneaks; runs rather than shoots back`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 7. `prospector_medium` — **Armed miner** (`prospector_medium.tscn`)
-- **Summary:** Mines with missiles at hand to keep pirates honest, and shoots back while it runs.
-- **Strengths / Weakness / Quirk:** `tough, reach` / `slow` / `shoots back, sticks with friends`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 8. `prospector_heavy` — **Core miner** (`prospector_heavy.tscn`)
-- **Summary:** A deep-core miner with two lances and a heavy sensor that finds rock first.
-- **Strengths / Weakness / Quirk:** `two lances, sees far` / `avoids fights` / `won't chase anyone`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 9. `prospector_superheavy` — **Mining barge** (`prospector_superheavy.tscn`)
-- **Summary:** A slow armoured barge with decoys and a heavy missile, mining in company.
-- **Strengths / Weakness / Quirk:** `toughest miner, decoys` / `slow` / `stays with friends`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 10. `prospector_subcapital` — **Mining Carrier** (`prospector_subcapital.tscn`)
-- **Summary:** A sub-capital industrial prospector carrying heavy lances, lasers, and harpoons.
-- **Strengths / Weakness / Quirk:** *(currently blank in `.tres` — needs filling)*
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Fill descriptions`
-- **New Name (`en` / `uk`):** `> `
-- **Strengths / Weakness / Quirk / Notes:** `> `
+#### 5. **Cruiser** (`combat` / `subcapital`)
+- **Existing Base:** `fighter_subcapital` (*Cruiser*, `fighter_subcapital.tscn`): 2× Heavy Laser + Heavy Cannon + 2× Heavy Missile + Heavy Plating/Power Cell/Sensor. Rallies faction fighters.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] patrol`
+- **Equipment / Fit Tweaks:** `> `
+- **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
 ---
 
-### 3.3 Raiders (4)
+### 2.2 Industrial (5 Ships)
 
-#### 11. `raider_light` — **Thief** (`raider_light.tscn`)
-- **Summary:** A fast thief: it harpoons cargo and runs, and lets its victims go.
-- **Strengths / Weakness / Quirk:** `fast, cheap` / `fragile, runs early` / `merciful; it doesn't shoot back while running`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 6. **Skiff** (`industrial` / `light`)
+- **Candidate Bases:**
+  - `prospector_light` (*Rock-hopper*, `prospector_light.tscn`): 2× Light Laser + Harpoon + Light Lance. Cheap, careful miner that flees armed ships.
+  - `scavenger_light` (*Picker*, `scavenger_light.tscn`): Harpoon + Light Thruster. Tiny, sneaky, creeps in for scraps and flees.
+- **Base & 3D Scene to use:** `[ ] prospector_light   [ ] scavenger_light   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 12. `raider_medium` — **Bruiser** (`raider_medium.tscn`)
-- **Summary:** Two medium cannons and no mercy: once it's on you, it doesn't let go.
-- **Strengths / Weakness / Quirk:** `hits hard, relentless` / `fragile` / `chases to the end, fights to the last`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 7. **Cutter** (`industrial` / `medium`)
+- **Candidate Bases:**
+  - `prospector_medium` (*Armed miner*, `prospector_medium.tscn`): Med/Light Missile + Harpoon + Light Laser + Med Lance. Tough, mines with defensive missiles.
+  - `scavenger_medium` (*Vulture*, `scavenger_medium.tscn`): Harpoon + Med Lance + Light Afterburner. Fastest medium, circles fights, finishes cripples.
+- **Base & 3D Scene to use:** `[ ] prospector_medium   [ ] scavenger_medium   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 13. `raider_heavy` — **Corsair** (`raider_heavy.tscn`)
-- **Summary:** Long laser beams and a heavy lance; it chases far, spares those who yield, and has a big hold for loot.
-- **Strengths / Weakness / Quirk:** `reach, big hold` / `weak guns for its size` / `relentless but merciful`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 8. **Tug** (`industrial` / `heavy`)
+- **Candidate Bases:**
+  - `prospector_heavy` (*Core miner*, `prospector_heavy.tscn`): Med/Heavy Laser + Harpoon + Light/Heavy Lance + Heavy Sensor. Deep-core miner, sees rock first.
+  - `scavenger_heavy` (*Salvage tug*, `scavenger_heavy.tscn`): Harpoon + Heavy Plating + Power Cells + Light Thruster + Med Decoy. Armoured, slow, never runs.
+- **Base & 3D Scene to use:** `[ ] prospector_heavy   [ ] scavenger_heavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 14. `raider_superheavy` — **Pirate flagship** (`raider_superheavy.tscn`)
-- **Summary:** Fast for its size, carries every weapon, and pirate packs follow it.
-- **Strengths / Weakness / Quirk:** `speed for its size, reach` / `costly` / `leads packs, spares those who yield`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 9. **Barge** (`industrial` / `superheavy`)
+- **Candidate Bases:**
+  - `prospector_superheavy` (*Mining barge*, `prospector_superheavy.tscn`): Med Laser + Harpoon + Heavy Missile + Med Lance + Med Thruster + Heavy Plating/Sensor/Decoy.
+  - `scavenger_superheavy` (*Ghost barge*, `scavenger_superheavy.tscn`): Harpoon + Dampers + Decoys + Heavy Thruster + Power Cell. Jams sensors, slips in quietly.
+- **Base & 3D Scene to use:** `[ ] prospector_superheavy   [ ] scavenger_superheavy   [ ] Mix (specify below)`
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
----
-
-### 3.4 Scavengers (4)
-
-#### 15. `scavenger_light` — **Picker** (`scavenger_light.tscn`)
-- **Summary:** A tiny, sneaky picker that creeps in for scraps and flees at first sight.
-- **Strengths / Weakness / Quirk:** `cheap, sneaky` / `fragile` / `quiet, quick to flee`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 16. `scavenger_medium` — **Vulture** (`scavenger_medium.tscn`)
-- **Summary:** The fastest hull of its weight: it circles fights, burns in, finishes cripples with its lance and harpoons the wreck.
-- **Strengths / Weakness / Quirk:** `fastest medium, a lance` / `tiny hold` / `stalks fights, no mercy`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 17. `scavenger_heavy` — **Salvage tug** (`scavenger_heavy.tscn`)
-- **Summary:** An armoured tug with decoys: slow, steady, and it never runs.
-- **Strengths / Weakness / Quirk:** `tough, decoys` / `slow` / `never runs home`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
-
-#### 18. `scavenger_superheavy` — **Ghost barge** (`scavenger_superheavy.tscn`)
-- **Summary:** Jams sensors with dampers, scatters decoys, and slips in quietly.
-- **Strengths / Weakness / Quirk:** `hard to lock, decoys` / `no armour to speak of` / `sneaks`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 10. **Carrier** (`industrial` / `subcapital`)
+- **Existing Base:** `prospector_subcapital` (*Mining Carrier*, `prospector_subcapital.tscn`): 2× Heavy Laser + Harpoon + 2× Heavy Lance + Heavy Plating/Thruster.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] mine   [ ] scavenge`
+- **Equipment / Fit Tweaks:** `> `
+- **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
 ---
 
-### 3.5 Traders (5)
+### 2.3 Logistics (5 Ships)
 
-#### 19. `trader_light` — **Courier** (`trader_light.tscn`)
-- **Summary:** Small and fast; it outruns trouble rather than facing it.
-- **Strengths / Weakness / Quirk:** `fast` / `small hold, fragile` / `flees anything`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 11. **Shuttle** (`logistics` / `light`)
+- **Existing Base:** `trader_light` (*Courier*, `trader_light.tscn`): Unarmed, fast, outruns trouble.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] trade`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 20. `trader_medium` — **Smuggler** (`trader_medium.tscn`)
-- **Summary:** Jams pursuers with a damper and runs quiet.
-- **Strengths / Weakness / Quirk:** `hard to lock, big hold` / `fragile` / `sneaks, spares`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 12. **Transport** (`logistics` / `medium`)
+- **Existing Base:** `trader_medium` (*Smuggler*, `trader_medium.tscn`): Unarmed + Med Damper. Jams pursuers and runs quiet.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] trade`
+- **Equipment / Fit Tweaks:** `> ` *(e.g. keep Damper as default utility or swap for Thruster/Plating)*
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 21. `trader_heavy` — **Armed merchant** (`trader_heavy.tscn`)
-- **Summary:** Two lasers and two missile racks, and it shoots back; it travels in caravans.
-- **Strengths / Weakness / Quirk:** `armed, big hold` / `slow` / `returns fire while running`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 13. **Freighter** (`logistics` / `heavy`)
+- **Existing Base:** `trader_heavy` (*Armed merchant*, `trader_heavy.tscn`): 2× Med Laser + 2× Light Missile. Travels in caravans, shoots back.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] trade`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 22. `trader_superheavy` — **Bulk hauler** (`trader_superheavy.tscn`)
-- **Summary:** The biggest hold of all, bristling with missiles but fragile; it waits for escorts.
-- **Strengths / Weakness / Quirk:** `biggest hold, missiles` / `fragile, slow` / `waits longest for a caravan`
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Rework role`
-- **New Name (`en` / `uk`):** `> `
-- **Role / Fit / Notes:** `> `
+#### 14. **Hauler** (`logistics` / `superheavy`)
+- **Existing Base:** `trader_superheavy` (*Bulk hauler*, `trader_superheavy.tscn`): 2× Light Missile + 2× Med Missile + Light Laser. Huge hold, waits longest for caravan.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] trade`
+- **Equipment / Fit Tweaks:** `> `
+- **Summary / Strengths / Weakness / Quirk:** `> `
 
-#### 23. `trader_subcapital` — **Bulk Freighter** (`trader_subcapital.tscn`)
-- **Summary:** A sub-capital trade vessel with a massive cargo hold and heavy defensive batteries.
-- **Strengths / Weakness / Quirk:** *(currently blank in `.tres` — needs filling)*
-- **Action:** `[ ] Keep as-is   [ ] Rename   [ ] Retune fit/stats   [ ] Fill descriptions`
-- **New Name (`en` / `uk`):** `> `
-- **Strengths / Weakness / Quirk / Notes:** `> `
-
----
-
-### 3.6 Optional New Ship Designs
-
-Use this space for any new archetypes to add to the global roster (e.g., `scavenger_subcapital`, `raider_subcapital`, or a new medium/heavy niche):
-
-| Proposed Archetype ID | Family | Weight Class | Proposed Name (`en` / `uk`) | Core Role & Loadout Idea |
-| :--- | :--- | :--- | :--- | :--- |
-| | | | | |
-| | | | | |
+#### 15. **Bulk Freighter** (`logistics` / `subcapital`)
+- **Existing Base:** `trader_subcapital` (*Bulk Freighter*, `trader_subcapital.tscn`): 2× Heavy Laser + Heavy Missile + Heavy Plating/Thruster. Massive hold, heavy defensive batteries.
+- **Model ID (slug):** `> `
+- **Model Name (`en` / `uk`):** `> `
+- **Default Role:** `[ ] trade`
+- **Equipment / Fit Tweaks:** `> `
+- **Strengths / Weakness / Quirk** *(currently blank in `.tres`)*: `> `
 
 ---
 
-## Section 4: Equipment & Loadout Philosophy Across Tiers
+## Section 3: How Roles & Factions Use the 15-Ship Baseline
 
-#### Q4.1 — Unarmed vs. Defensively Armed Workers (`prospector`, `scavenger`, `trader`)
-- [ ] **Keep mixed progression:** Light workers are unarmed/minimal (`Courier`, `Picker`, `Rock-hopper`), while heavy/superheavy ones carry defensive missiles, lasers, or decoys.
-- [ ] **Stricter separation:** Keep Scavengers & Traders mostly unarmed/utility-focused so they rely more heavily on escorts.
+With **Option B**, `FactionRoster`, `ShipControllerAI`, and `ContentValidator` stop parsing archetype ID prefixes (`"trader_medium".rsplit("_")`) and instead read explicit fields on the compiled ship/agent templates (`hull_line`, `hull_class`, `weight_class`, `model_name`, `default_role`). That makes adding any future ship (Recon/EW, 2nd hull variants) a zero-code data addition.
+
+#### Q3.1 — Industrial Mining vs. Salvage on One Hull per Tier
+When `prospector_*` and `scavenger_*` share one Industrial hull line (`Skiff`, `Cutter`, `Tug`, `Barge`, `Carrier`):
+- [ ] **Option A (Dual-Capable Industrial Kit — Recommended):** Every Industrial hull carries **laser + lance + harpoon** by default so it can *both* mine asteroids and strip wrecks; the pilot's `job` (`"mine"` vs. `"scavenge"`) decides what it does!
+- [ ] **Option B (Split by Tier):** Some tiers are mining-focused (`laser + lance + harpoon`) and others are pure salvage/utility (`harpoon + decoys/dampers`).
 
 > Notes:
 > 
 
-#### Q4.2 — Utility & EW Gear Distribution (`harpoon`, `lance`, `damper`, `decoy`, `sensor`, `afterburner`)
-Are any parts overused or underused across the 23 designs?
-*(e.g., Dampers only appear on `Ghost barge` and `Smuggler`; Sensors only on `Gunship`, `Cruiser`, `Core miner`, `Mining barge`, `Pirate flagship`.)*
-
-> Notes:
-> 
-
-#### Q4.3 — `ShipDesign` Tweaks vs. Evolved Bases
-When retuning ships in this pass, should we:
-- [ ] **Use `ShipDesign` hand tweaks** (`genes`, `shares`, `add_parts`, `remove_parts` + `refit_archetypes.gd`) on top of the existing evolved bases?
-- [ ] **Keep evolved bases untouched** except for naming, descriptions, and missing sub-capital metadata?
+#### Q3.2 — Combat Patrol vs. Raider on One Hull per Tier
+When `fighter_*` and `raider_*` share one Combat hull line (`Interceptor`, `Corvette`, `Frigate`, `Gunship`, `Cruiser`):
+- [ ] **Option A (Harpoon on Light/Heavy Combat):** Select Combat tiers (e.g., Interceptor & Frigate) include a harpoon so raiders flying them can loot cargo, while `job` (`"patrol"` vs. `"hunt"`) is set by the faction roster.
+- [ ] **Option B (Pure Combat Hulls):** Combat hulls carry weapons only (no harpoons); raiders strip wrecks using Industrial hulls or future Raider variants.
 
 > Notes:
 > 
 
 ---
 
-## Section 5: Open Notes & Priorities
+## Section 4: Migration Touchpoints (For Implementation Pass)
 
-> Top priorities or general thoughts for the ship roster pass:
+Once this doc is filled out, the Option B migration will update:
+1. **Schemas & Compiler:** `schema/ship_design.gd`, `schema/asset_ship_template.gd`, `schema/agent_template.gd`, `tools/refit_archetypes.gd` (`model_name`, `hull_line`, `hull_class`, `weight_class`, `default_role`).
+2. **Ship Designs & Compiled Archetypes:** Migrate `tools/data/ship_designs/design_*.tres` and `database/compiled/archetypes/` to the 15 canonical model IDs.
+3. **Roster, AI & UI:** Update `FactionRoster`, `Traffic`, `Fitting`, `ShipControllerAI` (read `hull_line`/`default_role` instead of `"scavenger_"`/`"raider_"` string matching), and UI ship labels.
+4. **Factions, Starts & Localization:** Update `database/factions/*.tres`, `database/game_starts/*.tres`, `database/strings/strings.json` (`en` + `uk`), and `content_validator.gd` + tests.
+
+> Additional Notes / Priorities:
 > 
