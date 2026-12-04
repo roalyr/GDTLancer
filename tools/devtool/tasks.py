@@ -525,7 +525,7 @@ TASKS = [
          [Ask("check", "Only say what is out of date (writes nothing)", "flag", "no", fresh=True)]),
     # Balance
     Task("duel", "Balance", "Duel two archetypes", "Two archetypes as the game flies them, one on one: wins, time, hull left, rounds.",
-         _duel, [Ask("a", "First (Verdant)", "choice", "fighter_light", archetypes), Ask("b", "Second (Violet)", "choice", "raider_light", archetypes),
+         _duel, [Ask("a", "First (Verdant)", "choice", "hornet", archetypes), Ask("b", "Second (Violet)", "choice", "boar", archetypes),
                  Ask("duels", "Duels", "int", default="6"), Ask("speed", "Speed", "float", default="6"),
                  Ask("free", "Free: set the first on the second once, then both fly by their genes (how each spends its time)", "flag", "no")]),
     Task("price_characters", "Balance", "Price ship designs", "What each archetype's ShipDesign tweaks cost in fitness, death and earnings,"
@@ -535,7 +535,7 @@ TASKS = [
     Task("economy", "Balance", "Sector economy", "A sector's market, trade routes timed for a ship (WP an hour), every hull's trading,"
          " problems (stock that pays nowhere, buy-and-sell-back loops) and what 0.x has yet to estimate. Also World: Economy.",
          lambda v: ["python3", "tools/devtool/economy.py", "sector=" + v["sector"], "ship=" + v["ship"]],
-         [Ask("sector", "Sector", "choice", "sector_elace", sectors), Ask("ship", "Ship to time routes for", "choice", "trader_medium", archetypes)]),
+         [Ask("sector", "Sector", "choice", "sector_elace", sectors), Ask("ship", "Ship to time routes for", "choice", "courier", archetypes)]),
     # Look
     Task("placeholder_sounds", "Look", "Remake placeholder sounds", "Synthesizes the placeholder sounds and music again"
          " (tools/make_placeholder_sounds.py: same seed, same sounds) over assets/audio/placeholders/ and the placeholder music,"

@@ -16,7 +16,7 @@ COUNT = re.compile(r"\b(%s|\d+)\s+(?:ship\s+)?(?:designs|hulls)\b" % "|".join(so
 
 class TextsTest(unittest.TestCase):
     def test_design_counts_match_the_archetypes(self):
-        count = len(glob.glob(os.path.join(tasks.ROOT, data.ARCHETYPES, "preset_ship_archetype_*.tres")))
+        count = len(glob.glob(os.path.join(tasks.ROOT, "database/compiled/archetypes/ships", "preset_ship_archetype_*.tres")))
         self.assertGreater(count, 0)
         texts = {"data.KINDS": " ".join(kind.about for kind in data.KINDS)}
         for name in ("docs/CONTENT.md", "tools/devtool/app.py"):

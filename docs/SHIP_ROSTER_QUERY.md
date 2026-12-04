@@ -1,5 +1,7 @@
 # Global Ship Roster Review — Iteration 2 (15-Ship Baseline)
 
+> **Status:** Implemented (Phases A & B). All 15 canonical ship models, `Model (Class)` display format, `hull_line`/`hull_class`/`weight_class`/`default_role` taxonomy, archived variants in `tools/data/ship_designs/archive/`, and per-roster-entry `add_parts`/`remove_parts` equipment overrides are live.
+
 > **Purpose:** Distill GDTLancer's ship roster into a clean, extensible **Model + Class + Default Equipment + Role** architecture (**Option B — Clean Model-ID Migration**), starting with **one ship per tier** across **3 Hull Lines × 5 Weight Classes (15 baseline ships)**.
 >
 > **Locked Decisions:**

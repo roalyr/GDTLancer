@@ -5,7 +5,7 @@ earns trading and how long it takes to pay for itself, what is wrong with the ma
 the 0.x economy has yet to estimate (SCOPE). The economy screen (World: Economy; Parts: e) and the
 economy task show it.
 
-    python3 tools/devtool/economy.py [sector=sector_elace] [ship=trader_medium]
+    python3 tools/devtool/economy.py [sector=sector_elace] [ship=courier]
 
 Times are estimates from the ship's numbers, not flown: top speed = thrust / (mass * drag) with the
 hold's cargo counted in the mass, plus the lag of speeding up and slowing down and the stops.
@@ -17,7 +17,7 @@ import sys
 
 APPROACH_TIME = 30.0  # s at each stop slowing for the dock and lining up, besides the dock itself (a guess, not flown)
 DEFAULT_SECTOR = "sector_elace"
-DEFAULT_SHIP = "trader_medium"
+DEFAULT_SHIP = "courier"
 
 # What the 0.x economy covers (one sector to trade in, no jumps): (what, how this view stands on it,
 # status). "shown" and "estimated" are here; "to estimate" is in the game but not worked out here

@@ -19,7 +19,7 @@ ECONOMY = {
     "routes": [ROUTE, dict(ROUTE, to="dump", to_name="Dump", sale=30, worst=-30, best=-5, km=5.0, factions=[])],
     "problems": [],
     "ships": [{"id": "hauler", "mass": 1000.0, "thrust": 50000.0, "hold": 20, "value": 3000},
-              {"id": "trader_medium", "mass": 2000.0, "thrust": 50000.0, "hold": 10, "value": 1000},
+              {"id": "courier", "mass": 2000.0, "thrust": 50000.0, "hold": 10, "value": 1000},
               {"id": "shuttle", "mass": 1000.0, "thrust": 50000.0, "hold": 0, "value": 500}],
 }
 
@@ -31,8 +31,8 @@ class EconomyTest(unittest.TestCase):
         self.assertEqual(economy.top_speed(hauler, 0.5, 1000.0), 50.0, "A tonne of cargo doubles a tonne's mass")
 
     def test_the_default_ship_is_the_medium_trader(self):
-        self.assertEqual(economy.ship(ECONOMY, "")["id"], "trader_medium")
-        self.assertEqual(economy.ship(ECONOMY, "nobody")["id"], "trader_medium")
+        self.assertEqual(economy.ship(ECONOMY, "")["id"], "courier")
+        self.assertEqual(economy.ship(ECONOMY, "nobody")["id"], "courier")
         self.assertIsNone(economy.ship({"ships": []}, ""))
 
     def test_a_trip_is_a_full_hold_out_and_back_empty(self):

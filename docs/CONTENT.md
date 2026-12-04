@@ -81,12 +81,14 @@ Where each kind lives: [Where things live](#where-things-live). Words you don't 
 - whether it calls for help (`distress`), hires escorts (`escorts`) and pays patrol wages (`patrol_wages`);
 - whether its havens welcome other factions as a neutral one does (`open_havens`, as the Free Port does). An open faction's own ships may also dock at any haven not at war with it;
 - its paints (`hull_material`, `station_material`);
-- what its havens fly: `pilot_shares` (how many rookies, regulars, veterans and aces) and `archetype_shares` (which designs, and how often). See [Who flies what](#who-flies-what), below;
-- its **traffic**: how many of its ships of each family (`""` means any) travel the sectors apart from its havens' ships. A family it lists no archetype of flies any of its designs.
+- what its havens fly: `pilot_shares` (how many rookies, regulars, veterans and aces) and `roster` (per-entry `archetype`, `share`, optional `job`, `behavior`, `add_parts`, `remove_parts`; supersedes legacy `archetype_shares`). See [Who flies what](#who-flies-what), below;
+- its **traffic**: how many of its ships of each hull line or role (`""` means any) travel the sectors apart from its havens' ships. A line it lists no archetype of flies any of its designs.
 
 **Special factions:**
-- **Pirates** set `outlaw`. They dock only at their own havens, nobody else docks at theirs, and their armed ships hunt instead of patrolling.
-- **Aliens** set `no_standing` (they keep to themselves the same way), `territory` and `salvage_as`. They may fly a hull of their own (`ship_scene`) instead of their archetypes' hulls.
+- **Outlaws & Pirates** set `outlaw` (dock only at own havens unless `grey_market` is true, and armed ships hunt).
+- **Rivals & Grey Market:** `rivals` close docks mutually without full war; `grey_market` opens docks to other non-hostile grey-market/outlaw factions.
+- **Loose Affiliation & Hive Growth:** `loose_affiliation` makes faction ships react individually rather than swarming; `hive_growth` marks territorial alien hives (`no_standing`, `territory`, `salvage_as`, `alien_hud_color`, optional own `ship_scene`).
+- **Sub-capitals & Unrated Pilots:** `subcapitals` and `subcapital_families` (`combat`, `industrial`, `logistics`) govern 1-per-faction sub-capital spawns; `unrated_pilots` spawns unranked (`level = -1`) crews.
 
 Making peace on the Factions tab takes each side out of the other's `enemies`.
 
@@ -94,7 +96,7 @@ Making peace on the Factions tab takes each side out of the other's `enemies`.
 
 Both tables are shares: any numbers, each read as a share of its total.
 - `pilot_shares`: pilot levels, `rookie`, `regular`, `veteran`, `ace`. Empty means the default shares. A level caps the hull: a rookie flies light hulls, a regular up to medium, a veteran up to heavy, an ace anything. A pilot flies the heaviest it may 70% of the time, a lighter one otherwise;
-- `archetype_shares`: archetypes, such as `trader_medium`. An archetype that isn't listed, or has a share of 0, is never flown. Empty means its havens fly nothing.
+- `roster` (or legacy `archetype_shares`): ship models such as `hornet`, `basalt`, or `courier`. Each roster entry sets `archetype`, `share`, and optional `job` (`mine`, `scavenge`, `hunt`, `patrol`, `trade`), `behavior` gene overrides, and `add_parts`/`remove_parts` fit overrides. Empty means its havens fly nothing.
 
 Each spawn rolls a pilot, then one of the listed archetypes that its level may fly, mostly of its own class. If none fits, the pilot is raised to fly the lightest listed one. A haven's `prefer_role` narrows the roll to one family. The Factions tab shows each archetype's listed share next to the share of spawns that comes out. A level also sets how quickly the pilot decides and how often it misjudges a fight; the player sees it on the HUD.
 
@@ -157,15 +159,16 @@ Routes go round planets and moons by themselves.
 - The refinery pays best for ore, across the star. Each side's haven sells its own good cheap and buys the other side's dear. The free port sells both.
 - Evolution runs in **the arena** (`sector_arena`): Elace as it was, symmetric, so neither side starts ahead. Nothing connects to it, so play never goes there.
 
-## Ships: archetypes
+## Ships: canonical roster
 
-**Where:** `database/presets/archetypes/`. There is one ship design per family and weight class:
-- families: fighter, prospector, raider, scavenger, trader. A lance is a part any ship may fit, not a family;
-- weight classes: light, medium, heavy, superheavy.
+**Where:** `database/compiled/archetypes/` (compiled from `tools/data/ship_designs/`). There are **15 canonical ship models** across three hull lines and five weight classes (`light`, `medium`, `heavy`, `superheavy`, `subcapital`):
+- **Combat** (`patrol` / `escort`): `hornet` (Interceptor), `boar` (Corvette), `tiger` (Frigate), `condor` (Gunship), `orca` (Cruiser);
+- **Industrial** (`mine` / `scavenge`): `basalt` (Skiff), `quartz` (Cutter), `cobalt` (Tug), `crag` (Barge), `dune` (Carrier);
+- **Logistics** (`trade`): `pulse` (Shuttle), `courier` (Transport), `transit` (Freighter), `frontier` (Hauler), `epoch` (Bulk Freighter).
 
-That makes twenty. A faction flies a design when its `archetype_shares` list it and its `pilot_shares` have pilots of a level that flies that weight.
+Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data/ship_designs/archive/`. A faction flies a model when its `roster` lists it and its `pilot_shares` have pilots of a level that flies that weight (sub-capitals spawn separately via `subcapitals` / `subcapital_families`).
 
-**Each archetype is made from its character:** a file that says who the design is (a name, what it is like) and how it is built (an evolved design, with tweaks by hand). You edit the character; the archetype's own files are built from it.
+**Each archetype is made from its ShipDesign:** a file in `tools/data/ship_designs/design_<model>.tres` that says who the design is (`display_name`, `hull_line`, `hull_class`, `default_role`, what it is like) and how it is built (an evolved design, with tweaks by hand). You edit the `ShipDesign`; the compiled files are built from it.
 
 **Change an archetype:**
 1. Archetypes tab (`3`): `e` opens its character in Data. Edit it and save.
@@ -174,11 +177,11 @@ That makes twenty. A faction flies a design when its `archetype_shares` list it 
 
 ### In depth: characters and pilot genes
 
-- **Character:** `database/characters/character_<name>.tres`, a `CharacterSheet`. It holds:
-  - who it is: `display_name` ("Smuggler"), `summary`, `strengths`, `weakness`, `quirk` and `looks`. The name is also its hull's in the game (the store, the HUD), so it needs a `name.` string in both languages (Strings tab: "Smuggler" is `name.smuggler`);
-  - its base: an evolved genome (`base_genome`), with where it came from, its lives and fitness. `pick_archetypes` sets these from evolution's drafts and leaves the rest of the character alone;
+- **ShipDesign:** `tools/data/ship_designs/design_<model>.tres`, a `ShipDesign`. It holds:
+  - who it is: `display_name` (`"Hornet"`), `hull_line` (`"combat"`), `hull_class` (`"interceptor"`), `default_role` (`"patrol"`), `summary`, `strengths`, `weakness`, `quirk` and `looks`. Its in-game display name is `Model (Class)` (e.g. `"Hornet (Interceptor)"`), which needs a `name.` string in both languages (Strings tab: `name.hornet_interceptor`);
+  - its base: an evolved genome (`base_genome`), with where it came from, its lives and fitness. `pick_archetypes` sets these from evolution's drafts and leaves the rest of the design alone;
   - its tweaks, each over the base: `genes` (pilot genes, below), `shares` (hull shares, `structure` `engine` `reactor` `capacitor` `hold`, taken relative to their sum), and `add_parts` and `remove_parts` (catalogue part ids, such as `preset_damper_medium`).
-- **Built files:** in `database/presets/archetypes/`. `preset_ship_archetype_<name>.tres` is the hull, its stats, its fit and its model (`ship_scene`, the only field to set there). `agent_archetype_<name>.tres` is the pilot, with the genome the game flies.
+- **Built files:** in `database/compiled/archetypes/`. `ships/preset_ship_archetype_<model>.tres` is the hull, its stats, its metadata (`model_name`, `hull_line`, `hull_class`, `weight_class`, `default_role`), its fit and its model (`ship_scene`). `agents/agent_archetype_<model>.tres` is the pilot, with the genome the game flies.
 
 **Pilot genes** (ranges in `Constants.EVO_BEHAVIOR_RANGES`):
 
@@ -200,9 +203,9 @@ That makes twenty. A faction flies a design when its `archetype_shares` list it 
 What the era 68 lives say: fighters and raiders do best picky (high `engage`) and holding on once in a fight (low `disengage`), so an eager or quick-to-quit combat pilot has a price. Speed costs scavengers lives. A prospector's or trader's design hardly changes its fitness, so those are free to give character.
 
 **Rules:**
-- A hull's weight class sets the size of all its hardpoints and module bays: small on a light hull, medium on a medium one, large on heavy and superheavy hulls. A part fits a slot of its own size or larger.
-- An archetype's files must be what its character makes, with the laws' stats. The Overview says when they are not, and `f` builds them.
-- The home station's store sells all twenty hulls, with the part catalogue.
+- A hull's weight class sets the size of all its hardpoints and module bays: small on a light hull, medium on a medium one, large on heavy, superheavy, and sub-capital hulls. A part fits a slot of its own size or larger.
+- An archetype's files must be what its `ShipDesign` makes, with the laws' stats. The Overview says when they are not, and `f` builds them.
+- Faction Shipyards (`shipyard = true`) sell that faction's flown hulls alongside the part catalogue.
 
 `database/presets/CATALOG.md` describes every design: the archetypes first, then every evolved draft whose genome could become a character's base. Bases are picked from evolution's drafts (`database/drafts/`): see [MAINTAINING.md](MAINTAINING.md).
 
@@ -421,7 +424,7 @@ Plain letters are each tab's own actions, and the footer lists them.
    - `i` imports, `o` opens it in Blender and `s` makes a review sheet.
    - `ctrl+n` starts a new model from a starter.
    - `c` sets a placeholder's shape, and `f` puts a rock in the asteroid fields or takes it out.
-3. **Archetypes:** the twenty ship designs side by side as the game flies them, each with its character (what it is like, its tweaks and their price).
+3. **Archetypes:** the fifteen canonical ship designs side by side as the game flies them, each with its `ShipDesign` (what it is like, its tweaks and their price).
    - `e` opens a design's character in Data, `h` its ship (to set its model), and `s` makes a review sheet.
    - `p` prices the characters' tweaks.
    - Press `d` on one design, then `d` on another, and they duel.
@@ -471,8 +474,8 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 |---|---|
 | `schema/` | the scripts each kind of data file is made from (their notes are the form's field notes) |
 | `database/agents/` | the player's and NPCs' base templates |
-| `database/compiled/archetypes/agents/` | compiled: the twenty archetypes' pilots (built from `tools/data/ship_designs/`) |
-| `database/compiled/archetypes/ships/` | compiled: the twenty ship designs the game flies (built from `tools/data/ship_designs/`) |
+| `database/compiled/archetypes/agents/` | compiled: the fifteen canonical archetypes' pilots (built from `tools/data/ship_designs/`) |
+| `database/compiled/archetypes/ships/` | compiled: the fifteen canonical ship designs the game flies (built from `tools/data/ship_designs/`) |
 | `database/compiled/parts/` | compiled: the part catalogue (built from `tools/data/part_designs/`) |
 | `database/commodities/` | trade and salvage commodities |
 | `database/factions/` | factions |
@@ -500,8 +503,8 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 - **Haven:** a station NPCs live from, set by a `HavenMarker` in a layout. Its `haven_id` is what game starts and saves name. "Station" is the model it is built with.
 - **Home port:** the haven a game start docks at. The player's storage, store and refits are there.
 - **Beacon:** a point on a sector's map: a patrol point, a rock field, a landmark or the entry.
-- **Family / weight class:** what a ship does (fighter, prospector, raider, scavenger, trader) and how big it is (light to superheavy).
-- **Archetype:** one of the twenty ship designs the game flies, one per family and weight class.
+- **Hull line / weight class:** what a ship does (`combat`, `industrial`, `logistics`) and how big it is (`light`, `medium`, `heavy`, `superheavy`, `subcapital`).
+- **Archetype / Ship Model:** one of the fifteen canonical ship designs the game flies (`hornet`, `basalt`, `courier`, etc.), displayed as `Model (Class)`.
 - **Character:** who an archetype is (a name, what it is like) and how it is made: an evolved base genome with hand tweaks.
 - **Preset:** a design saved as files (ship and pilot). The archetypes and the part catalogue are presets.
 - **Draft:** a design evolution exported, kept in `tools/data/drafts/` to pick characters' bases from. It is never flown or sold.

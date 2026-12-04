@@ -463,6 +463,8 @@ func cmd_archetypes(_args: Dictionary):
 			parts.append({"id": part_id, "name": part_name, "kind": kind})
 		out.append({
 			"name": name, "pilot": pilot_path, "ship": ship_path,
+			"model_name": ship.model_name, "hull_line": ship.hull_line, "hull_class": ship.hull_class,
+			"weight_class": ship.weight_class, "default_role": ship.default_role,
 			"role": pilot.role, "temperament": pilot.temperament, "traits": Array(pilot.traits),
 			"lives": pilot.lives, "fitness": pilot.fitness, "skill": pilot.skill, "behavior": pilot.behavior,
 			"scene": ship.ship_scene.resource_path if ship.ship_scene != null else "",
@@ -510,10 +512,13 @@ func cmd_factions(_args: Dictionary):
 				at_war.append(other)
 		var paint = _fresh(faction.hull_material) if faction.hull_material != "" else null
 		var entry: Dictionary = values_of(faction)
+		var spec: Dictionary = faction.to_spec()
+		if entry.get("archetype_shares", {}).empty():
+			entry["archetype_shares"] = FactionRoster.archetype_shares(spec)
 		entry["id"] = id
 		entry["path"] = paths[id]
 		entry["at_war"] = at_war
-		entry["mix"] = FactionRoster.mix(faction.to_spec())  # Archetype -> share of its havens' spawns
+		entry["mix"] = FactionRoster.mix(spec)  # Archetype -> share of its havens' spawns
 		entry["paint"] = encode(paint.get_shader_param("albedo")) if paint is ShaderMaterial else null
 		entry["havens"] = havens.get(id, [])
 		out.append(entry)
