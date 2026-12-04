@@ -71,13 +71,18 @@ func test_who_is_welcome_where():
 	var ids := []
 	for station in layout.refuges_for("verdant"):
 		ids.append(station.name)
-	assert_true("verdant_haven" in ids and "verdant_post" in ids, "Its own")
-	assert_true("station_elace_home" in ids and "elace_refinery" in ids, "and the neutral ones")
-	assert_false("violet_haven" in ids, "not the enemy's")
+	assert_true("verdant_post" in ids, "Its own")
+	assert_true("station_elace_home" in ids and "elace_refinery" in ids, "and the freeport ones")
+	assert_true("violet_post" in ids, "and Violet's open haven")
+	assert_false("elace_syndicate_den" in ids, "not the Syndicate's den")
 	var raider_ids := []
 	for station in layout.refuges_for("raiders"):
 		raider_ids.append(station.name)
-	assert_eq(raider_ids, ["raider_den"], "Raiders have only their den")
+	assert_eq(raider_ids, [], "Raiders have no den in Elace")
+	var synd_ids := []
+	for station in layout.refuges_for("syndicate"):
+		synd_ids.append(station.name)
+	assert_true("elace_syndicate_den" in synd_ids and "station_elace_home" in synd_ids, "Syndicate docks at its den and grey-market/open freeport")
 
 
 func test_only_fields_lone_landmarks_and_paid_pickets_show_to_the_player():

@@ -77,7 +77,7 @@ func test_fire_heats_the_nearest_beacon_and_heat_fades():
 	assert_almost_eq(near.heat, 0.5, 0.001, "No attacker: no heat")
 	network._update(Constants.BEACON_HEAT_HALF_LIFE)
 	assert_almost_eq(near.heat, 0.25, 0.001, "Halved in a half-life")
-	assert_eq(near.get_beacon_cues(), ["VERDANT PATROL", "CALM", "QUIET"], "What the player reads")
+	assert_eq(near.get_beacon_cues(), ["VERDANT PROSPECTORS PATROL", "CALM", "QUIET"], "What the player reads")
 
 
 func test_jobs_choose_their_beacons():
@@ -117,8 +117,8 @@ func test_a_mayday_draws_its_patrols_and_their_enemies_then_goes():
 	assert_eq(mayday.kind, "distress")
 	assert_true(mayday.player_visible, "Heard on the common frequency")
 	assert_eq(network.choose(_ship("patrol")).beacon, mayday, "Its patrols go to help")
-	assert_gt(network.interest(mayday, _ship("patrol", "violet")), 0.0, "Its enemies weigh it as a raid")
-	assert_eq(network.interest(mayday, _ship("patrol", "raiders")), Constants.CHOICE_RAID * (1.0 + mayday.heat), "raiders too (patrolling ones)")
+	assert_eq(network.interest(mayday, _ship("patrol", "violet")), 0.0, "Peaceful factions do not raid friendly maydays")
+	assert_eq(network.interest(mayday, _ship("patrol", "raiders")), Constants.CHOICE_RAID * (1.0 + mayday.heat), "raiders weigh it as a raid")
 	assert_eq(network.interest(mayday, _ship("mine")), 0.0, "Miners keep to their rocks")
 	var serial: int = network.distress_serial
 	assert_eq(network.call_distress("verdant", Vector3(9000, 0, 0), "Verdant VE-2"), mayday, "One near it is renewed")

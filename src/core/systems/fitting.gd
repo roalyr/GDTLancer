@@ -18,10 +18,11 @@ const Market = preload("res://src/core/systems/market.gd")
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
+const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 
 
 static func is_available() -> bool:
-	return HomePort.is_home(GameState.player_docked_at)
+	return HomePort.is_home(GameState.player_docked_at) or Havens.offers(GameState.player_docked_at, "shipyard")
 
 
 # Docked anywhere: the hold can be sold.
@@ -49,13 +50,20 @@ static func catalog() -> Array:
 	return ids
 
 
-# Ships the home station sells: the archetypes' hulls, three of every family (bare: its price is the
-# hull's; the parts are in catalog()). Drafts are evolution's, not for sale.
+# Ships the station sells: at a faction shipyard, the hulls flown by that faction; at HomePort,
+# all archetypes' hulls. Drafts are evolution's, not for sale.
 static func ship_catalog() -> Array:
 	var ids: Array = []
+	var allowed := {}
+	if not HomePort.is_home(GameState.player_docked_at) and Havens.offers(GameState.player_docked_at, "shipyard"):
+		var faction: String = Havens.faction_of(GameState.player_docked_at)
+		var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
+		for name in FactionRoster.flown(spec) + FactionRoster.subcapital_archetypes(spec):
+			allowed["preset_ship_archetype_" + str(name)] = true
 	for preset_id in TemplateDatabase.presets:
 		if TemplateDatabase.presets[preset_id] is ShipTemplate and str(preset_id).begins_with("preset_ship_archetype_"):
-			ids.append(preset_id)
+			if allowed.empty() or allowed.has(preset_id):
+				ids.append(preset_id)
 	ids.sort()
 	return ids
 

@@ -25,22 +25,28 @@ radius = 25000.0
 [node name="CobStation" type="Position3D" parent="Havens"]
 script = ExtResource( 4 )
 haven_id = "cob_station"
-display_name = "Cob Station"
+display_name = "Verdant Hub Cob"
 faction = "verdant"
-platforms = 2
+platforms = 3
 ships = {
 "verdant": 5.0
 }
 repair = true
 rearm = true
+shipyard = true
 buys = {
-"*": 0.9,
-"commodity_biotech": 0.5,
-"commodity_tech": 1.4
+"*": 0.8,
+"commodity_alloys": 0.5,
+"commodity_machinery": 0.5,
+"commodity_ore": 1.1,
+"commodity_scrap": 1.2,
+"commodity_supplies": 1.3,
+"commodity_tech": 1.3
 }
 sells = {
-"commodity_biotech": 0.7,
-"commodity_fuel": 1.2
+"commodity_alloys": 0.8,
+"commodity_fuel": 1.1,
+"commodity_machinery": 0.8
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 20000, 0, -36000 )
 model = ExtResource( 5 )
@@ -49,18 +55,28 @@ model = ExtResource( 5 )
 script = ExtResource( 4 )
 haven_id = "cob_salvage_yard"
 display_name = "Cob Salvage Yard"
-faction = "freeport"
+faction = "scavengers"
+platforms = 1
 ships = {
-"freeport": 3.0
+"scavengers": 4.0
 }
-prefer_role = "prospector"
+prefer_role = "scavenger"
 prefer_share = 0.7
 repair = true
+rearm = false
+rearm_utility = true
+rearm_weapons = false
+shipyard = true
 buys = {
-"commodity_biotech": 1.3,
-"commodity_ore": 1.1,
-"commodity_relic": 1.5,
-"commodity_scrap": 1.3
+"commodity_alloys": 1.2,
+"commodity_intact_components": 1.3,
+"commodity_relic": 1.4,
+"commodity_salvaged_parts": 1.4,
+"commodity_scrap": 0.5
+}
+sells = {
+"commodity_fuel": 1.1,
+"commodity_scrap": 0.8
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 38000, 0, 2000 )
 model = ExtResource( 6 )
@@ -68,15 +84,21 @@ model = ExtResource( 6 )
 [node name="CobDen" type="Position3D" parent="Havens"]
 script = ExtResource( 4 )
 haven_id = "cob_den"
-display_name = "Cob Den"
-faction = "raiders"
+display_name = "Cob Syndicate Den"
+faction = "syndicate"
+platforms = 1
 ships = {
-"raiders": 4.0
+"syndicate": 4.0
 }
 repair = true
 rearm = true
 buys = {
-"*": 0.7
+"*": 0.7,
+"commodity_alloys": 1.2,
+"commodity_machinery": 1.2
+}
+sells = {
+"commodity_fuel": 1.2
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 15000, 18000, 15000 )
 model = ExtResource( 7 )

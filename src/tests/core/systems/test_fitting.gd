@@ -276,38 +276,38 @@ func test_buying_a_ship_trades_the_old_one_in_and_stores_its_fit():
 	GlobalRefs.agent_spawner = saved_spawner
 
 
-func _biotech() -> void:
-	var biotech = CommodityTemplate.new()
-	biotech.template_id = "commodity_biotech"
-	biotech.base_value = 60
-	TemplateDatabase.assets_commodities["commodity_biotech"] = biotech
+func _alloys() -> void:
+	var alloys = CommodityTemplate.new()
+	alloys.template_id = "commodity_alloys"
+	alloys.base_value = 75
+	TemplateDatabase.assets_commodities["commodity_alloys"] = alloys
 
 
-# Elace's Verdant Haven makes biotech (sells it at 0.7 of its value) and buys it back at 0.5.
+# Cob's Verdant Hub makes Alloy Billets (sells at 0.8 of value) and buys it back at 0.5.
 func test_cargo_is_bought_where_it_is_made_as_npc_traders_buy_it():
 	_with_ships_and_cargo()
-	_biotech()
+	_alloys()
 	var body = _player_ship()
 	body.cargo_capacity = 2
-	GameState.player_docked_at = "verdant_haven"
-	GameState.station_markups = {"verdant_haven": 0.0}
+	GameState.player_docked_at = "cob_station"
+	GameState.station_markups = {"cob_station": 0.0}
 	GameState.player_standing = {"verdant": 0.0}
-	GameState.player_bank = 100
-	assert_eq(Fitting.cargo_stock(), ["commodity_biotech"], "What the haven makes")
-	assert_eq(Fitting.cargo_price("commodity_biotech"), 42, "at its price: 0.7 of 60")
+	GameState.player_bank = 200
+	assert_eq(Fitting.cargo_stock(), ["commodity_alloys"], "What the haven makes")
+	assert_eq(Fitting.cargo_price("commodity_alloys"), 60, "at its price: 0.8 of 75")
 	assert_ne(Fitting.buy_cargo(body, "c_fuel"), "", "Nothing it does not make")
-	assert_eq(Fitting.buy_cargo(body, "commodity_biotech"), "")
-	assert_eq(Fitting.buy_cargo(body, "commodity_biotech"), "")
-	assert_eq(GameState.player_bank, 16)
-	assert_eq_deep(GameState.player_cargo, {"commodity_biotech": 2})
-	assert_ne(Fitting.buy_cargo(body, "commodity_biotech"), "", "Hold full")
-	assert_eq(GameState.player_bank, 16, "costs nothing.")
-	assert_eq(Fitting.sell_cargo(body, "commodity_biotech"), "")
-	assert_eq(GameState.player_bank, 16 + 24, "Sold back at its cargo price: 0.5 of 60, PRICE_CARGO_SELL_SHARE of it")
+	assert_eq(Fitting.buy_cargo(body, "commodity_alloys"), "")
+	assert_eq(Fitting.buy_cargo(body, "commodity_alloys"), "")
+	assert_eq(GameState.player_bank, 80)
+	assert_eq_deep(GameState.player_cargo, {"commodity_alloys": 2})
+	assert_ne(Fitting.buy_cargo(body, "commodity_alloys"), "", "Hold full")
+	assert_eq(GameState.player_bank, 80, "costs nothing.")
+	assert_eq(Fitting.sell_cargo(body, "commodity_alloys"), "")
+	assert_eq(GameState.player_bank, 80 + 30, "Sold back at its cargo price: 0.5 of 75, PRICE_CARGO_SELL_SHARE of it")
 	GameState.player_docked_at = "home"
-	assert_ne(Fitting.buy_cargo(body, "commodity_biotech"), "", "A station that makes nothing sells nothing, the home port too")
+	assert_ne(Fitting.buy_cargo(body, "commodity_alloys"), "", "A station that makes nothing sells nothing, the home port too")
 	GameState.player_docked_at = ""
-	assert_ne(Fitting.buy_cargo(body, "commodity_biotech"), "", "and nothing is bought in flight.")
+	assert_ne(Fitting.buy_cargo(body, "commodity_alloys"), "", "and nothing is bought in flight.")
 
 
 func test_standing_with_the_home_factions_counts_in_the_store():
@@ -440,8 +440,8 @@ func test_the_home_port_sells_its_goods_and_fuel_not_ore():
 		TemplateDatabase.assets_commodities[id] = item
 	GameState.home_location_id = "station_elace_home"
 	GameState.player_docked_at = "station_elace_home"
-	assert_eq(Fitting.cargo_stock(), ["commodity_biotech", "commodity_fuel", "commodity_tech"],
-		"Elace's free port: what it makes, and fuel for jumps (as travellers buy it); no ore, which comes from the rocks")
+	assert_eq(Fitting.cargo_stock(), ["commodity_fuel"],
+		"Elace's free port: sells fuel for jumps (as travellers buy it); no ore, which comes from the rocks")
 
 
 func test_stacked_sensors_and_dampers_have_diminishing_returns():

@@ -6,7 +6,7 @@
 [ext_resource path="res://src/scenes/game_world/sector_layout/markers/haven_marker.gd" type="Script" id=4]
 [ext_resource path="res://scenes/prefabs/station/placeholders/haven.tscn" type="PackedScene" id=5]
 [ext_resource path="res://scenes/prefabs/station/placeholders/refinery.tscn" type="PackedScene" id=6]
-[ext_resource path="res://scenes/prefabs/station/placeholders/post.tscn" type="PackedScene" id=7]
+[ext_resource path="res://scenes/prefabs/station/placeholders/den.tscn" type="PackedScene" id=7]
 
 [node name="Layout" type="Spatial"]
 script = ExtResource( 1 )
@@ -25,22 +25,28 @@ radius = 15000.0
 [node name="LywinStation" type="Position3D" parent="Havens"]
 script = ExtResource( 4 )
 haven_id = "lywin_station"
-display_name = "Lywin Station"
+display_name = "Agri-Forge Hub Lywin"
 faction = "violet"
-platforms = 2
+platforms = 3
 ships = {
 "violet": 5.0
 }
 repair = true
 rearm = true
+shipyard = true
 buys = {
-"*": 0.9,
+"*": 0.8,
+"commodity_alloys": 1.3,
 "commodity_biotech": 1.4,
+"commodity_intact_components": 1.4,
+"commodity_machinery": 1.3,
+"commodity_supplies": 0.5,
 "commodity_tech": 0.5
 }
 sells = {
-"commodity_fuel": 1.2,
-"commodity_tech": 0.7
+"commodity_fuel": 1.1,
+"commodity_supplies": 0.8,
+"commodity_tech": 0.8
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -40000, 4000, -22000 )
 model = ExtResource( 5 )
@@ -50,34 +56,44 @@ script = ExtResource( 4 )
 haven_id = "lywin_exchange"
 display_name = "Lywin Exchange"
 faction = "freeport"
+platforms = 2
 ships = {
-"freeport": 3.0
+"freeport": 4.0
 }
-prefer_role = "prospector"
+prefer_role = "trader"
 prefer_share = 0.6
 repair = true
+rearm = true
 buys = {
-"commodity_ore": 1.3,
-"commodity_relic": 1.2,
-"commodity_scrap": 1.0,
-"commodity_tech": 1.3
+"*": 0.9,
+"commodity_relic": 1.3,
+"commodity_supplies": 1.2,
+"commodity_tech": 1.2
+}
+sells = {
+"commodity_fuel": 1.1
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 20000, -2000, 18000 )
 model = ExtResource( 6 )
 
-[node name="VerdantOutpostLywin" type="Position3D" parent="Havens"]
+[node name="LywinSyndicateDen" type="Position3D" parent="Havens"]
 script = ExtResource( 4 )
-haven_id = "verdant_post_lywin"
-display_name = "Verdant Outpost Lywin"
-faction = "verdant"
+haven_id = "lywin_syndicate_den"
+display_name = "Lywin Syndicate Den"
+faction = "syndicate"
+platforms = 1
 ships = {
-"verdant": 3.0
+"syndicate": 4.0
 }
-prefer_role = "prospector"
-prefer_share = 0.5
 repair = true
+rearm = true
 buys = {
-"commodity_ore": 0.6
+"*": 0.7,
+"commodity_biotech": 1.4,
+"commodity_tech": 1.2
+}
+sells = {
+"commodity_fuel": 1.2
 }
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -28000, 6000, -38000 )
 model = ExtResource( 7 )

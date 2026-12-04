@@ -35,7 +35,13 @@ static func neighbours(location_id: String) -> Array:
 static func trades(faction: String) -> bool:
 	for sector_id in TemplateDatabase.sector_layouts:
 		for haven in TemplateDatabase.sector_layouts[sector_id].get("havens", []):
-			if not haven.get("services", {}).get("sells", {}).empty() and welcome(faction, haven.id):
+			var sells: Dictionary = haven.get("services", {}).get("sells", {})
+			var non_fuel := false
+			for cid in sells:
+				if cid != Constants.FUEL_COMMODITY:
+					non_fuel = true
+					break
+			if non_fuel and welcome(faction, haven.id):
 				return true
 	return false
 

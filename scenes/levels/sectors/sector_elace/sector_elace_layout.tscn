@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=2]
+[gd_scene load_steps=9 format=2]
 
 [ext_resource path="res://src/scenes/game_world/sector_layout/markers/haven_marker.gd" type="Script" id=1]
 [ext_resource path="res://src/scenes/game_world/sector_layout/markers/sector_layout_markers.gd" type="Script" id=2]
@@ -8,7 +8,6 @@
 [ext_resource path="res://scenes/prefabs/station/placeholders/haven.tscn" type="PackedScene" id=6]
 [ext_resource path="res://scenes/prefabs/station/placeholders/post.tscn" type="PackedScene" id=7]
 [ext_resource path="res://scenes/prefabs/station/placeholders/refinery.tscn" type="PackedScene" id=8]
-[ext_resource path="res://scenes/prefabs/station/xenohive_hive.tscn" type="PackedScene" id=9]
 
 [node name="Layout" type="Spatial"]
 script = ExtResource( 2 )
@@ -42,38 +41,16 @@ prefer_role = ""
 prefer_share = 0.0
 repair = true
 rearm = true
+shipyard = true
 buys = {
-"*": 1.0,
-"commodity_ore": 0.7
+"*": 0.8,
+"commodity_alloys": 1.3,
+"commodity_machinery": 1.3,
+"commodity_supplies": 1.3,
+"commodity_tech": 1.3
 }
 sells = {
-"commodity_biotech": 1.0,
-"commodity_fuel": 1.0,
-"commodity_tech": 1.0
-}
-
-[node name="VerdantHaven" type="Position3D" parent="Havens"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 6000, 0, 25000 )
-script = ExtResource( 1 )
-haven_id = "verdant_haven"
-display_name = "Verdant Haven"
-faction = "verdant"
-model = ExtResource( 6 )
-platforms = 3
-ships = {
-"verdant": 5
-}
-prefer_role = ""
-prefer_share = 0.0
-repair = true
-rearm = true
-buys = {
-"*": 0.9,
-"commodity_biotech": 0.5,
-"commodity_tech": 1.4
-}
-sells = {
-"commodity_biotech": 0.7
+"commodity_fuel": 1.0
 }
 
 [node name="VerdantPost" type="Position3D" parent="Havens"]
@@ -83,6 +60,7 @@ haven_id = "verdant_post"
 display_name = "Verdant Outpost"
 faction = "verdant"
 model = ExtResource( 7 )
+platforms = 1
 ships = {
 "verdant": 4
 }
@@ -90,32 +68,15 @@ prefer_role = "prospector"
 prefer_share = 0.5
 repair = true
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
-"commodity_ore": 0.6
-}
-
-[node name="VioletHaven" type="Position3D" parent="Havens"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 6000, 0, -25000 )
-script = ExtResource( 1 )
-haven_id = "violet_haven"
-display_name = "Violet Haven"
-faction = "violet"
-model = ExtResource( 6 )
-platforms = 3
-ships = {
-"violet": 5
-}
-prefer_role = ""
-prefer_share = 0.0
-repair = true
-rearm = true
-buys = {
-"*": 0.9,
-"commodity_biotech": 1.4,
-"commodity_tech": 0.5
+"commodity_ore": 0.8,
+"commodity_supplies": 1.3,
+"commodity_tech": 1.3
 }
 sells = {
-"commodity_tech": 0.7
+"commodity_machinery": 0.9
 }
 
 [node name="VioletPost" type="Position3D" parent="Havens"]
@@ -125,15 +86,24 @@ haven_id = "violet_post"
 display_name = "Violet Outpost"
 faction = "violet"
 model = ExtResource( 7 )
+platforms = 1
 ships = {
 "violet": 4
 }
-prefer_role = "prospector"
+prefer_role = "trader"
 prefer_share = 0.5
 repair = true
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
-"commodity_ore": 0.6
+"commodity_alloys": 1.3,
+"commodity_machinery": 1.3,
+"commodity_salvaged_parts": 1.2
+}
+sells = {
+"commodity_supplies": 0.9,
+"commodity_tech": 0.9
 }
 
 [node name="ElaceRefinery" type="Position3D" parent="Havens"]
@@ -141,53 +111,52 @@ transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -26000, 0, -6000 )
 script = ExtResource( 1 )
 haven_id = "elace_refinery"
 display_name = "Elace Refinery"
-faction = ""
+faction = "freeport"
 model = ExtResource( 8 )
+platforms = 1
 ships = {
 }
 prefer_role = ""
 prefer_share = 0.0
-repair = false
+repair = true
 rearm = false
+rearm_utility = true
+rearm_weapons = false
 buys = {
 "commodity_ore": 1.4,
-"commodity_relic": 1.2
+"commodity_relic": 1.3,
+"commodity_scrap": 1.3
+}
+sells = {
+"commodity_alloys": 0.9,
+"commodity_fuel": 0.8
 }
 
-[node name="RaiderDen" type="Position3D" parent="Havens"]
+[node name="ElaceSyndicateDen" type="Position3D" parent="Havens"]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 10000, 20000, 0 )
 script = ExtResource( 1 )
-haven_id = "raider_den"
-display_name = "Raider Den"
-faction = "raiders"
+haven_id = "elace_syndicate_den"
+display_name = "Elace Syndicate Den"
+faction = "syndicate"
 model = ExtResource( 5 )
+platforms = 1
 ships = {
-"raiders": 5
+"syndicate": 4
 }
 prefer_role = ""
 prefer_share = 0.0
 repair = true
 rearm = true
+shipyard = true
 buys = {
-"*": 0.7
+"*": 0.75,
+"commodity_biotech": 1.3,
+"commodity_intact_components": 1.3,
+"commodity_tech": 0.5
 }
-
-[node name="Xenohive" type="Position3D" parent="Havens"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 3000, -24000, 0 )
-script = ExtResource( 1 )
-haven_id = "xenohive"
-display_name = "Xenohive"
-faction = "xenohive"
-model = ExtResource( 9 )
-ships = {
-"xenohive": 5
-}
-prefer_role = ""
-prefer_share = 0.0
-repair = false
-rearm = false
-buys = {
-"*": 1.0
+sells = {
+"commodity_fuel": 1.1,
+"commodity_tech": 0.9
 }
 
 [node name="Beacons" type="Spatial" parent="."]

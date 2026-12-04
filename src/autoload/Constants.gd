@@ -705,7 +705,7 @@ const TRAFFIC_START_BANK = 2000.0  # WP a new traveller has
 const TRAFFIC_ARRIVAL_SCATTER = 3000.0  # m round its jump shell point a traveller comes in at: never on top of another
 const TRAFFIC_ARRIVAL_GAP = 20.0  # s of world time between two travellers coming into the player's sector: a stream, not a pile
 const TRAFFIC_WORK_SEARCH = 40000.0  # m from the entry point a prospector looks for something to mine
-const TRAFFIC_SECTORS = ["sector_elace"]  # Where travellers show up as ships; elsewhere their timetable runs off-screen only (NPCs do not jump with the player)
+const TRAFFIC_SECTORS = ["sector_elace", "sector_cob", "sector_lywin", "sector_vidr"]  # Where travellers show up as ships; elsewhere their timetable runs off-screen only (NPCs do not jump with the player)
 const TRAFFIC_HOTSPOT_HAVEN_CLEAR = 10000.0  # m past a field's edge: a territorial haven (a xenohive) this near makes it no traveller's hotspot
 
 # Prices (Market): physics value * (1 + the station's markup) * (1 -+ standing share).
