@@ -67,14 +67,14 @@ func _on_settings_changed(key: String, _value) -> void:
 func _show_setting() -> void:
 	var shown: bool = Settings.exhausts_shown_for(_agent)
 	visible = shown
-	set_process(shown)
+	set_physics_process(shown)
 	if shown:
 		for group in _groups:
 			group.thrust = -2.0  # Redrawn at the next frame, whatever changed while hidden
 
 
 # Timed as the profiler's "exhaust" section (FrameProfiler; free when none runs).
-func _process(_delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	var tree: SceneTree = get_tree()

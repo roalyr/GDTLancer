@@ -93,7 +93,11 @@ func _start_vapor() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	var flash: float = clamp(1.0 - _age / Constants.HIT_FX_FLASH_DURATION, 0.0, 1.0)
-	if _light != null and _light.visible:
+	if flash <= 0.0:
+		if _light != null:
+			_light.queue_free()
+			_light = null
+	elif _light != null and _light.visible:
 		_light.light_energy = _base_energy * _intensity * flash
 	_glow.visible = flash > 0.0
 	_glow_material.set_shader_param("intensity", min(_intensity, 1.0) * flash)

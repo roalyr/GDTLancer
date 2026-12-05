@@ -458,13 +458,16 @@ func test_trading_and_targeting_are_heard():
 
 
 func test_effects_pause_with_the_game():
-	var fx = _effects(["ui_press"])
-	var player = fx.play("ui_press")
+	var fx = _effects(["ui_press", "cannon_fire"])
+	var ui_player = fx.play("ui_press")
+	var world_player = fx.play("cannon_fire", Vector3.ZERO)
 	get_tree().paused = true
-	var paused: bool = player.stream_paused
+	var ui_paused: bool = ui_player.stream_paused
+	var world_paused: bool = world_player.stream_paused
 	get_tree().paused = false
-	assert_true(paused, "The pause menu holds the sounds")
-	assert_false(player.stream_paused, "And lets them go")
+	assert_false(ui_paused, "UI sounds play through the pause menu")
+	assert_true(world_paused, "World sounds pause with the game")
+	assert_false(world_player.stream_paused, "And resume when unpaused")
 
 
 # The jump's travel: an "ambient" slot that loops from the jump's start to its end, heard through the

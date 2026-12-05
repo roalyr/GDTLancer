@@ -127,6 +127,12 @@ func close() -> void:
 	visible = false
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
+
+
 func _button(text: String, target: Object, method: String, binds: Array = [], width: int = 0) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -197,7 +203,8 @@ func jump_to(sector_id: String) -> void:
 	if GameState.player_docked_at != "":
 		EventBus.emit_signal("player_undocked")
 		yield(get_tree(), "idle_frame")
-	GlobalRefs.world_manager._travel_to_sector_immediate(sector_id)
+	if is_instance_valid(GlobalRefs.world_manager):
+		GlobalRefs.world_manager._travel_to_sector_immediate(sector_id)
 
 
 # --- GO TO ---
@@ -281,6 +288,8 @@ func put_ship_at(position: Vector3, velocity: Vector3 = Vector3.ZERO) -> void:
 	if GameState.player_docked_at != "":
 		EventBus.emit_signal("player_undocked")
 		yield(get_tree(), "idle_frame")
+	if not is_instance_valid(ship):
+		return
 	ship.global_transform.origin = position
 	Interp.placed(ship)
 	ship.linear_velocity = velocity

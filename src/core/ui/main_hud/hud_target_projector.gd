@@ -439,7 +439,7 @@ func get_projected_target_context_hint(target_ref) -> String:
 	var player = GlobalRefs.player_agent_body
 	if not (is_instance_valid(player) and player.has_method("get_damage_per_second")):
 		return ""
-	return CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref))
+	return Strings.word(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref)))
 
 
 # The player's read of a live ship, in words, for the debug overlay: what it is doing, whether it is
@@ -467,7 +467,7 @@ func get_ship_cues(target_ref, detailed: bool = true) -> Array:
 	if ai != null and ai.has_method("get_activity_label") and ai.get_activity_label() != "":
 		cues.append(Strings.word(ai.get_activity_label()))
 	if detailed and PilotLevel.of(target_ref) >= 0:
-		cues.append(PilotLevel.name_of(PilotLevel.of(target_ref)))
+		cues.append(Strings.word(PilotLevel.name_of(PilotLevel.of(target_ref))))
 	var uid = target_ref.get("evo_uid")
 	if detailed and uid != null and str(uid) != "":  # Its place in its group (Evolution ranks)
 		var rank: int = Evolution.rank_of(str(uid))
@@ -477,7 +477,7 @@ func get_ship_cues(target_ref, detailed: bool = true) -> Array:
 		elif rank > 0:
 			cues.append(Strings.t("hud.cue.rank", [rank, Evolution.group_of(target_ref.faction, str(record.zone)).size()]))
 	if detailed or hostile:
-		cues.append(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref)))
+		cues.append(Strings.word(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref))))
 		cues.append(Strings.t("hud.cue.sees_you") if target_ref.detects(player) else Strings.t("hud.cue.unaware"))
 	return cues
 

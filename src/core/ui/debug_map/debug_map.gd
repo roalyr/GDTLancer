@@ -50,11 +50,13 @@ func _ready() -> void:
 	header.get_node("ButtonPanDown").connect("pressed", self, "pan", [Vector2(0, -1)])
 	header.get_node("ButtonReset").connect("pressed", self, "reset_camera")
 	_viewport_container.connect("gui_input", self, "_on_map_gui_input")
+	_viewport.render_target_update_mode = Viewport.UPDATE_DISABLED
 	set_process(false)
 
 
 func open() -> void:
 	visible = true
+	_viewport.render_target_update_mode = Viewport.UPDATE_ALWAYS
 	populate()
 	reset_camera()
 	set_process(true)
@@ -63,7 +65,14 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	set_process(false)
+	_viewport.render_target_update_mode = Viewport.UPDATE_DISABLED
 	_clear()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:

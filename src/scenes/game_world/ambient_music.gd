@@ -135,11 +135,14 @@ func _process(delta: float) -> void:
 		var player: AudioStreamPlayer = _players[key]
 		if player.stream == null:
 			continue
-		_gain[key] = clamp(_gain[key] + (step if key == current else -step), 0.0, 1.0)
-		player.volume_db = lerp(Constants.MUSIC_SILENT_DB, Constants.MUSIC_AMBIENT_VOLUME_DB, sqrt(_gain[key]))
-		if _gain[key] > 0.0 and not player.playing:
+		var prev_gain: float = _gain[key]
+		var new_gain: float = clamp(prev_gain + (step if key == current else -step), 0.0, 1.0)
+		_gain[key] = new_gain
+		if new_gain != prev_gain:
+			player.volume_db = lerp(Constants.MUSIC_SILENT_DB, Constants.MUSIC_AMBIENT_VOLUME_DB, sqrt(new_gain))
+		if new_gain > 0.0 and not player.playing:
 			player.play()
-		elif _gain[key] <= 0.0 and player.playing:
+		elif new_gain <= 0.0 and player.playing:
 			player.stop()
 
 

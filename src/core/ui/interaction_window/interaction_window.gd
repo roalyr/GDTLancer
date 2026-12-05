@@ -64,6 +64,12 @@ func close() -> void:
 	get_tree().paused = _was_paused
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
+
+
 func refresh() -> void:
 	for child in _options.get_children():
 		if child != _option_pattern and child != _note_pattern:

@@ -110,7 +110,7 @@ stretch = true
 [node name="Viewport" type="Viewport" parent="Panel/Layout/MapArea/ViewportContainer"]
 size = Vector2( 1800, 900 )
 handle_input_locally = false
-render_target_update_mode = 3
+render_target_update_mode = 0
 
 [node name="MapCamera" type="Camera" parent="Panel/Layout/MapArea/ViewportContainer/Viewport"]
 fov = 60.0

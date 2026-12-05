@@ -174,11 +174,6 @@ func _ready():
 		EventBus.connect("attack_action_feedback", self, "_on_attack_action_feedback")
 		EventBus.connect("announcement", self, "announce")
 
-		# Combat flow (Phase 1: debug feedback)
-		if not EventBus.is_connected("combat_initiated", self, "_on_combat_initiated"):
-			EventBus.connect("combat_initiated", self, "_on_combat_initiated")
-		if not EventBus.is_connected("combat_ended", self, "_on_combat_ended"):
-			EventBus.connect("combat_ended", self, "_on_combat_ended")
 		if not EventBus.is_connected("agent_damaged", self, "_on_agent_damaged"):
 			EventBus.connect("agent_damaged", self, "_on_agent_damaged")
 		if not EventBus.is_connected("agent_disabled", self, "_on_agent_disabled"):
@@ -264,7 +259,10 @@ func _ready():
 	debug_map = DebugMapScene.instance()
 	add_child(debug_map)
 	$ScreenControls/DebugOverlay/RightColumn/ButtonDebugMap.connect("pressed", debug_map, "open")
+	if is_instance_valid(projected_target_overlay):
+		projected_target_overlay.pause_mode = PAUSE_MODE_STOP
 	awareness_zone = AwarenessZoneScene.instance()
+	awareness_zone.pause_mode = PAUSE_MODE_STOP
 	awareness_zone.name_source = funcref(self, "_resolve_target_display_name")
 	$ScreenControls.add_child(awareness_zone)
 	UiScale.connect("changed", self, "_on_ui_scale_changed")
@@ -273,13 +271,16 @@ func _ready():
 	call_deferred("_scale_slider_icons")
 	var threat_watch = ThreatWatch.new()
 	threat_watch.name = "ThreatWatch"
+	threat_watch.pause_mode = PAUSE_MODE_STOP
 	add_child(threat_watch)
 	threat_ring = ThreatRing.new()
 	threat_ring.name = "ThreatRing"
+	threat_ring.pause_mode = PAUSE_MODE_STOP
 	add_child(threat_ring)
 	move_child(threat_ring, $ScreenControls.get_index() + 1)  # Over the HUD buttons (it takes no input), under the windows
 	damage_indicator = DamageIndicator.new()
 	damage_indicator.name = "DamageIndicator"
+	damage_indicator.pause_mode = PAUSE_MODE_STOP
 	add_child(damage_indicator)
 	move_child(damage_indicator, threat_ring.get_index())
 	apply_hud_preset()  # Once the threat ring is in: the look tints it with the rest of the HUD
@@ -515,13 +516,21 @@ func _on_debris_spawned(body) -> void:
 		_target_projector.add_world_target(body)
 
 
+func _close_modals() -> void:
+	for window in [interaction_window, ship_window, pilot_window, map_window, debug_map, debug_tools]:
+		if is_instance_valid(window) and window.visible and window.has_method("close"):
+			window.close()
+
+
 func _on_new_game_requested() -> void:
-	# World is about to be reset; clear any stale targeting UI.
+	# World is about to be reset; clear any stale targeting UI and open modals.
+	_close_modals()
 	_on_Player_Target_Deselected()
 
 
 func _on_game_state_loaded() -> void:
-	# After load, clear stale targeting UI.
+	# After load, clear stale targeting UI and open modals.
+	_close_modals()
 	_on_Player_Target_Deselected()
 
 
@@ -531,7 +540,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			EventBus.emit_signal("main_menu_requested")
 			get_tree().set_input_as_handled()
 		return
-	if get_tree().paused or not event is InputEventKey or event.is_echo():
+	if get_tree().paused or GameState.player_docked_at != "" or not event is InputEventKey or event.is_echo():
 		return
 	var button: BaseButton = key_button(event)
 	if button != null:
@@ -1092,6 +1101,10 @@ func _on_dock_unavailable():
 
 
 func _on_player_docked(_location_id):
+	if is_instance_valid(interaction_window) and interaction_window.visible:
+		interaction_window.close()
+	if is_instance_valid(debug_map) and debug_map.visible:
+		debug_map.close()
 	if hud_hidden:
 		set_hud_hidden(false)  # The station window is the HUD's: the dot would sit over it
 	if is_instance_valid(projected_target_overlay):
@@ -1509,7 +1522,10 @@ func toggle_hud() -> void:
 func set_hud_hidden(hidden: bool) -> void:
 	hud_hidden = hidden
 	for node in _hud_parts():
-		node.visible = not hidden
+		if node == projected_target_overlay and GameState.player_docked_at != "":
+			node.visible = false
+		else:
+			node.visible = not hidden
 	if hidden:
 		var eye: Control = $ScreenControls/CenterRightZone/ButtonHideHud
 		if not is_instance_valid(_hud_dot):
@@ -1535,6 +1551,7 @@ func _hud_parts() -> Array:
 
 
 func _on_zone_unloading(_zone_node) -> void:
+	_close_modals()
 	_clear_route_target_overlay()
 	_clear_world_target_overlay()
 
@@ -1612,40 +1629,27 @@ func _notification(what):
 				EventBus.disconnect(
 					"player_target_deselected", self, "_on_Player_Target_Deselected"
 				)
-			if EventBus.is_connected("combat_initiated", self, "_on_combat_initiated"):
-				EventBus.disconnect("combat_initiated", self, "_on_combat_initiated")
-			if EventBus.is_connected("combat_ended", self, "_on_combat_ended"):
-				EventBus.disconnect("combat_ended", self, "_on_combat_ended")
 			if EventBus.is_connected("agent_damaged", self, "_on_agent_damaged"):
 				EventBus.disconnect("agent_damaged", self, "_on_agent_damaged")
 			if EventBus.is_connected("agent_disabled", self, "_on_agent_disabled"):
 				EventBus.disconnect("agent_disabled", self, "_on_agent_disabled")
-				if EventBus.is_connected("agent_spawned", self, "_on_agent_spawned"):
-					EventBus.disconnect("agent_spawned", self, "_on_agent_spawned")
+			if EventBus.is_connected("agent_spawned", self, "_on_agent_spawned"):
+				EventBus.disconnect("agent_spawned", self, "_on_agent_spawned")
 			if EventBus.is_connected("jump_available", self, "_on_jump_available"):
 				EventBus.disconnect("jump_available", self, "_on_jump_available")
 			if EventBus.is_connected("jump_unavailable", self, "_on_jump_unavailable"):
 				EventBus.disconnect("jump_unavailable", self, "_on_jump_unavailable")
-				if EventBus.is_connected("zone_unloading", self, "_on_zone_unloading"):
-					EventBus.disconnect("zone_unloading", self, "_on_zone_unloading")
+			if EventBus.is_connected("zone_unloading", self, "_on_zone_unloading"):
+				EventBus.disconnect("zone_unloading", self, "_on_zone_unloading")
 			if EventBus.is_connected("zone_loaded", self, "_on_zone_loaded"):
 				EventBus.disconnect("zone_loaded", self, "_on_zone_loaded")
 			if EventBus.is_connected("sector_changed", self, "_on_sector_changed"):
 				EventBus.disconnect("sector_changed", self, "_on_sector_changed")
 
 
-func _on_combat_initiated(_player_agent, enemy_agents: Array) -> void:
-	print("[HUD] Combat initiated with ", enemy_agents.size(), " hostiles")
-
-
-func _on_combat_ended(result_dict: Dictionary) -> void:
-	var outcome = result_dict.get("outcome", "unknown")
-	print("[HUD] Combat ended: ", outcome)
-
-
 func _on_agent_damaged(agent_body, damage_amount: float, source_agent) -> void:
 	var player = GlobalRefs.player_agent_body
-	if agent_body == player:
+	if agent_body == player and Constants.VERBOSE_RUNTIME_LOGS:
 		print("[HUD] Player took ", damage_amount, " damage")
 	# Fire between the player and a ship may turn it hostile (a grudge): its bracket at once, not at
 	# the next round of the slow re-check (pips, colour, its distance among the nearest hostiles).

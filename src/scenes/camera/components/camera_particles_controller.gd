@@ -65,6 +65,10 @@ func _process(delta: float):
 		_apply_idle_state(false)
 		return
 
+	if not is_visible_in_tree():
+		_apply_idle_state(true)
+		return
+
 	if not _effect_active:
 		_apply_idle_state(true)
 		return

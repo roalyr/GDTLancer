@@ -261,3 +261,9 @@ func _show_menu() -> void:
 	get_tree().paused = true
 	_update_load_button_state()
 	_refresh_close_button_state()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel") and _has_active_game_session():
+		_on_close_pressed()
+		get_tree().set_input_as_handled()

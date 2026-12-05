@@ -28,7 +28,7 @@ const COLOR_ROUTE = Color(0.5, 0.8, 0.5, 0.6)
 const COLOR_ROUTE_ADJACENT = Color(0.55, 0.95, 1.0, 0.95)
 const SEGMENTS = 64
 const NICE = [1.0, 2.0, 5.0]
-const LABEL_ORDER = [["sector", "star", "planet"], ["station", "moon"], ["beacon", "distress", "hazard", "belt"], ["ship", "wreck", "pickup", "jump", "other"]]
+const LABEL_ORDER = [["sector", "star", "planet"], ["station", "platform", "moon"], ["beacon", "distress", "hazard", "belt"], ["ship", "wreck", "pickup", "jump", "other"]]
 const LABEL_TRIES = 3  # Places a name tries (each a line lower) before it is left out
 
 var items: Array = []  # MapItems
@@ -181,7 +181,7 @@ func _draw() -> void:
 
 
 func _is_mark(item: Dictionary) -> bool:
-	return item.kind in ["ship", "station", "beacon", "distress", "wreck", "pickup", "jump", "other"]
+	return item.kind in ["ship", "platform", "station", "beacon", "distress", "wreck", "pickup", "jump", "other"]
 
 
 # Bodies, stations, beacons, sectors, hazards and belts carry names; ships only when picked (else

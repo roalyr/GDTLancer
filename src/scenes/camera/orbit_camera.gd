@@ -113,6 +113,9 @@ func _ready():
 	_rotation_controller.initialize(self, config)
 	_zoom_controller.initialize(self, config)
 	_position_controller.initialize(self, _rotation_controller, _zoom_controller, config)
+	var dynamic: bool = bool(Settings.get_option("dynamic_camera"))
+	_position_controller.dynamic = dynamic
+	_rotation_controller.set_loose(dynamic)
 	apply_zoom_controller_fov(fov)
 	_local_scene_particles_root = get_node_or_null("LocalSceneParticles")
 	_cache_local_scene_particle_emitters()
@@ -147,10 +150,6 @@ func apply_rotation_input(event: InputEventMouseMotion) -> void:
 # camera's leash steps with the physics either way.
 func _physics_process(delta):
 	if is_instance_valid(_position_controller):
-		var dynamic: bool = bool(Settings.get_option("dynamic_camera"))
-		if dynamic != _position_controller.dynamic:
-			_rotation_controller.set_loose(dynamic)
-		_position_controller.dynamic = dynamic
 		_position_controller.physics_step(delta)
 	if not Interp.enabled():
 		_follow(delta)

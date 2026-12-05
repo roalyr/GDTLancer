@@ -66,6 +66,8 @@ func _ready() -> void:
 	$Panel/Overflow/Layout/Body/Content.add_child(_trades_panel)
 	EventBus.connect("player_docked", self, "_on_player_docked")
 	EventBus.connect("player_undocked", self, "_on_player_undocked")
+	EventBus.connect("new_game_requested", self, "close")
+	EventBus.connect("game_state_loaded", self, "close")
 
 
 func open() -> void:

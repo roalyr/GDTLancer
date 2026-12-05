@@ -17,6 +17,7 @@ var _rows_box: VBoxContainer = null
 var _empty_label: Label = null
 var _all_rows: Array = []
 var _standing_sig: String = ""
+var _header_cells: Array = []
 var _row_pool: Array = []  # [{"row": HBoxContainer, "cells": [Label x6]}]
 
 
@@ -52,12 +53,14 @@ func _init() -> void:
 
 	var header := _make_row_container()
 	add_child(header)
-	_add_cell(header, Strings.t("trade.col.commodity"), 2.0, Label.ALIGN_LEFT, true)
-	_add_cell(header, Strings.t("trade.col.buy"), 0.8, Label.ALIGN_RIGHT, true)
-	_add_cell(header, Strings.t("trade.col.sell"), 0.8, Label.ALIGN_RIGHT, true)
-	_add_cell(header, Strings.t("trade.col.sector"), 1.6, Label.ALIGN_LEFT, true)
-	_add_cell(header, Strings.t("trade.col.station"), 1.8, Label.ALIGN_LEFT, true)
-	_add_cell(header, Strings.t("trade.col.standing"), 1.3, Label.ALIGN_RIGHT, true)
+	_header_cells = [
+		_add_cell(header, Strings.t("trade.col.commodity"), 2.0, Label.ALIGN_LEFT, true),
+		_add_cell(header, Strings.t("trade.col.buy"), 0.8, Label.ALIGN_RIGHT, true),
+		_add_cell(header, Strings.t("trade.col.sell"), 0.8, Label.ALIGN_RIGHT, true),
+		_add_cell(header, Strings.t("trade.col.sector"), 1.6, Label.ALIGN_LEFT, true),
+		_add_cell(header, Strings.t("trade.col.station"), 1.8, Label.ALIGN_LEFT, true),
+		_add_cell(header, Strings.t("trade.col.standing"), 1.3, Label.ALIGN_RIGHT, true),
+	]
 
 	var sep := HSeparator.new()
 	add_child(sep)
@@ -80,13 +83,17 @@ func _init() -> void:
 
 
 func refresh() -> void:
+	var header_keys := ["trade.col.commodity", "trade.col.buy", "trade.col.sell", "trade.col.sector", "trade.col.station", "trade.col.standing"]
+	for i in range(min(_header_cells.size(), header_keys.size())):
+		_header_cells[i].text = Strings.t(header_keys[i])
+	_empty_label.text = Strings.t("trade.empty")
 	var sec_label: String = Strings.t("trade.filter.sector_all") if sector_filter == "" else _location_name(sector_filter)
 	_sector_btn.text = Strings.t("trade.filter.sector", [sec_label])
 	var com_label: String = Strings.t("trade.filter.commodity_all") if commodity_filter == "" else _commodity_name(commodity_filter)
 	_commodity_btn.text = Strings.t("trade.filter.commodity", [com_label])
 	_access_btn.text = Strings.t("trade.access.welcome") if welcome_only else Strings.t("trade.access.all")
 
-	var sig: String = var2str(GameState.player_standing)
+	var sig: String = str(Settings.get_option("language")) + "|" + var2str(GameState.player_standing) + "|" + var2str(GameState.get("station_markups"))
 	if _all_rows.empty() or sig != _standing_sig:
 		_all_rows = build_rows()
 		_standing_sig = sig
@@ -157,8 +164,8 @@ static func build_rows(p_sector_filter: String = "", p_commodity_filter: String 
 			for commodity_id in commodity_ids:
 				if p_commodity_filter != "" and commodity_id != p_commodity_filter:
 					continue
-				var buy_price: int = Market.commodity_buy_price(commodity_id, station_id)
-				var sell_price: int = Market.commodity_sale_price(commodity_id, station_id)
+				var buy_price: int = Market.commodity_buy_price(commodity_id, station_id, faction_id)
+				var sell_price: int = Market.commodity_sale_price(commodity_id, station_id, faction_id)
 				if buy_price <= 0 and sell_price <= 0:
 					continue
 				rows.append({
@@ -188,7 +195,7 @@ static func _location_name(location_id: String) -> String:
 static func _commodity_name(commodity_id: String) -> String:
 	var item = TemplateDatabase.assets_commodities.get(commodity_id, null)
 	if item != null and item.commodity_name != "":
-		return item.commodity_name
+		return Strings.name_of(item.commodity_name)
 	return commodity_id
 
 

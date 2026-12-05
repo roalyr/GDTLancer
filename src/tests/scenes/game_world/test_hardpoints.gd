@@ -81,12 +81,12 @@ func test_nozzles_burn_the_way_the_thrust_pushes():
 	ship.add_child(hull)
 	var engines: Node = hull.get_node("Engines")
 	ship.thrust = Vector3.FORWARD
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	for group in engines.get_groups():
 		var burning: bool = group.push.dot(Vector3.FORWARD) > 0.99
 		assert_almost_eq(group.thrust, 1.0 if burning else 0.0, 0.001, "Flying ahead burns only the rear nozzles (push %s)" % group.push)
 	ship.thrust = Vector3.RIGHT * 0.5
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	for group in engines.get_groups():
 		if group.push.dot(Vector3.RIGHT) > 0.99:
 			assert_almost_eq(group.thrust, 0.5, 0.001, "Sliding right burns the left nozzles")
@@ -96,7 +96,7 @@ func test_nozzles_burn_the_way_the_thrust_pushes():
 			assert_almost_eq(group.thrust, 0.0, 0.001)
 	assert_eq(engines.get_groups().size(), 6, "One group a way")
 	ship.is_wreck = true
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	for group in engines.get_groups():
 		assert_lt(group.thrust, 0.0, "A wreck's are dead")
 
@@ -111,7 +111,7 @@ func test_a_lit_afterburner_lengthens_the_plume():
 	var engines: Node = hull.get_node("Engines")
 	ship.thrust = Vector3.FORWARD
 	ship.linear_velocity = Vector3.FORWARD * 97.0
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	var rear: Dictionary = {}
 	for group in engines.get_groups():
 		if group.push.dot(Vector3.FORWARD) > 0.99:
@@ -119,7 +119,7 @@ func test_a_lit_afterburner_lengthens_the_plume():
 	var cruising: float = rear.exhausts[0].get_node("PlumeShapes").scale.z
 	ship.afterburner_lit = true
 	ship.top_speed = 148.0
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	var lit: float = rear.exhausts[0].get_node("PlumeShapes").scale.z
 	assert_almost_eq(lit / cruising, 1.0 + Constants.ENGINE_PLUME_AFTERBURNER_STRETCH, 0.01, "Lit at the same speed: longer by the stretch")
 
@@ -132,13 +132,13 @@ func test_a_missile_without_an_afterburner_still_burns():
 	var hull: Spatial = load("res://scenes/prefabs/ships/placeholders/fighter_medium.tscn").instance()
 	missile.add_child(hull)
 	var engines: Node = hull.get_node("Engines")
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	var idle: Array = []
 	for group in engines.get_groups():
 		idle.append(group.thrust)
 	missile.thrust = Vector3.FORWARD
 	missile.linear_velocity = Vector3.FORWARD * 50.0
-	engines._process(0.0)
+	engines._physics_process(0.0)
 	var burning := false
 	for group in engines.get_groups():
 		if group.push.dot(Vector3.FORWARD) > 0.99:
@@ -179,25 +179,25 @@ func test_exhausts_switch_off_and_on():
 	var hull: Spatial = load("res://scenes/prefabs/ships/placeholders/fighter_medium.tscn").instance()
 	ship.add_child(hull)
 	var engines: Node = hull.get_node("Engines")
-	assert_true(engines.visible and engines.is_processing(), "All: on by default")
+	assert_true(engines.visible and engines.is_physics_processing(), "All: on by default")
 	Settings.set_option("engine_exhausts", "player")
 	assert_false(engines.visible, "Player only: NPC hidden")
-	assert_false(engines.is_processing(), "and not worked out")
+	assert_false(engines.is_physics_processing(), "and not worked out")
 	ship.player_ship = true
 	engines._show_setting()
-	assert_true(engines.visible and engines.is_processing(), "Player only: player ship shown")
+	assert_true(engines.visible and engines.is_physics_processing(), "Player only: player ship shown")
 	Settings.set_option("engine_exhausts", "off")
 	assert_false(engines.visible, "Off: hidden")
-	assert_false(engines.is_processing(), "and not worked out")
+	assert_false(engines.is_physics_processing(), "and not worked out")
 	Settings.set_option("engine_exhausts", "all")
-	assert_true(engines.visible and engines.is_processing(), "On again")
+	assert_true(engines.visible and engines.is_physics_processing(), "On again")
 	var missile := FakeMissile.new()
 	add_child_autofree(missile)
 	var m_hull: Spatial = load("res://scenes/prefabs/ships/placeholders/fighter_medium.tscn").instance()
 	missile.add_child(m_hull)
 	var m_engines: Node = m_hull.get_node("Engines")
 	Settings.set_option("engine_exhausts", "off")
-	assert_true(m_engines.visible and m_engines.is_processing(), "Missiles keep plumes even when off")
+	assert_true(m_engines.visible and m_engines.is_physics_processing(), "Missiles keep plumes even when off")
 	Settings.reset_to_defaults()
 
 

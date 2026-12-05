@@ -547,7 +547,7 @@ func request_dock(station: Spatial) -> void:
 		EventBus.emit_signal("dock_action_feedback", false, Strings.t("msg.dock.too_far", [gap, Constants.DOCKING_ACTION_RADIUS]))
 		return
 	if Standing.is_hostile(station.get("faction")):
-		EventBus.emit_signal("dock_action_feedback", false, "%s refuses docking: hostile standing" % TemplateDatabase.factions[station.faction].get("name", station.faction))
+		EventBus.emit_signal("dock_action_feedback", false, Strings.t("msg.dock.hostile", [TemplateDatabase.factions[station.faction].get("name", station.faction)]))
 		return
 	EventBus.emit_signal("player_docked", station.location_id)
 	call_deferred("_autosave_on_dock")

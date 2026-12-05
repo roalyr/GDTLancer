@@ -16,9 +16,10 @@ const ThreatRing = preload("res://src/core/ui/main_hud/threat_ring.gd")
 var level: String = "calm"
 var _seen: Dictionary = {}  # Ship instance id -> true while on the sensors
 var _aware: Dictionary = {}  # Ship instance id -> true while it sees the player
-var _noticed: Dictionary = {}  # "seen:id" / "aware:id" -> OS ticks (s) it was last announced; older than the cooldown are dropped
+var _noticed: Dictionary = {}  # "seen:id" / "aware:id" -> pause-aware clock (s) it was last announced; older than the cooldown are dropped
 var _left: float = 0.0
-var _combat_until: float = -INF  # OS ticks (s)
+var _clock: float = 0.0
+var _combat_until: float = -INF  # pause-aware clock (s)
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	_left -= delta
 	if _left > 0.0:
 		return
@@ -39,7 +41,7 @@ func _process(delta: float) -> void:
 func check(player, bodies: Array) -> void:
 	var seen := {}
 	var aware := {}
-	var now: float = OS.get_ticks_msec() / 1000.0
+	var now: float = _clock
 	if is_instance_valid(player) and not player.get("is_docked") and not player.get("is_wreck"):
 		for ship in ThreatRing.threats(player, bodies):
 			var id: int = ship.get_instance_id()
@@ -77,4 +79,4 @@ func _notice(key: String, now: float) -> bool:
 
 func _on_agent_damaged(body, _amount, source) -> void:
 	if body == GlobalRefs.player_agent_body and is_instance_valid(source) and source != body:
-		_combat_until = OS.get_ticks_msec() / 1000.0 + Constants.THREAT_COMBAT_HOLD
+		_combat_until = _clock + Constants.THREAT_COMBAT_HOLD

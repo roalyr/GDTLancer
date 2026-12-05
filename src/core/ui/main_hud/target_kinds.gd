@@ -12,9 +12,13 @@ const Standing = preload("res://src/core/systems/standing.gd")
 # "ship", "station", "beacon", "distress" (a mayday's beacon), "body", "rock", "wreck", "pickup",
 # "jump" or "other".
 static func kind_of(target) -> String:
-	if not (is_instance_valid(target) and target is Node):
+	if not is_instance_valid(target):
 		return "other"
-	if target.get("target_kind") == "jump_route" or target.is_in_group("jump_point"):
+	if target.get("target_kind") == "jump_route":
+		return "jump"
+	if not (target is Node):
+		return "other"
+	if target.is_in_group("jump_point"):
 		return "jump"
 	if target.get("is_wreck"):
 		return "wreck"
@@ -38,7 +42,9 @@ static func kind_of(target) -> String:
 # "hostile", "allied" or "neutral" to the player: a ship that would attack it is hostile, a station
 # that would refuse it (or a territorial alien's) too; friendly standing makes either allied.
 static func side_of(target, player) -> String:
-	var faction = target.get("faction") if is_instance_valid(target) else null
+	if not is_instance_valid(target):
+		return "neutral"
+	var faction = target.get("faction")
 	if target.has_method("is_enemy_of"):
 		if is_instance_valid(player) and target.is_enemy_of(player):
 			return "hostile"

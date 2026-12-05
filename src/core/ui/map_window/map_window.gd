@@ -26,8 +26,6 @@ const FILTERS = {  # Per tab, the side bar's switches: [filter key (MapItems'), 
 	GLOBAL: [["routes", "ROUTES"], ["labels", "NAMES"]],
 }
 const TARGETABLE = ["ship", "platform", "station", "beacon", "distress", "wreck", "pickup", "rock", "star", "planet", "moon"]
-const KIND_NAMES = {"ship": "SHIP", "platform": "PLATFORM", "station": "STATION", "beacon": "BEACON", "distress": "MAYDAY", "wreck": "WRECK",
-	"pickup": "PICKUP", "rock": "ROCK", "star": "STAR", "planet": "PLANET", "moon": "MOON", "belt": "BELT", "hazard": "HAZARD"}
 const FILTER_HEIGHT = 48.0
 
 var tab: String = SECTOR
@@ -45,6 +43,7 @@ onready var _centre: Button = $Panel/Overflow/Layout/Body/Side/ButtonCentre
 
 var _travel: Button = null
 var _radio_panel: VBoxContainer = null
+var _radio_title: Label = null
 var _radio_box: VBoxContainer = null
 var _radio_empty: Label = null
 var _radio_log_label: Label = null
@@ -94,6 +93,12 @@ func toggle() -> void:
 		close()
 	else:
 		open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
 
 
 func _on_player_docked(_location_id) -> void:
@@ -213,7 +218,7 @@ func _on_picked(item: Dictionary) -> void:
 	_info.text = describe(item) if not item.empty() else (Strings.t("map.tap_thing") if tab == SECTOR else Strings.t("map.tap_sector"))
 	_target.visible = tab == SECTOR and not item.empty() and item.kind in TARGETABLE and is_instance_valid(item.get("ref"))
 	if is_instance_valid(_travel):
-		_travel.visible = tab == GLOBAL and not item.empty() and _is_adjacent_sector(str(item.get("ref", "")))
+		_travel.visible = tab == GLOBAL and GameState.player_docked_at == "" and not item.empty() and _is_adjacent_sector(str(item.get("ref", "")))
 
 
 func _is_adjacent_sector(sector_id: String) -> bool:
@@ -223,16 +228,20 @@ func _is_adjacent_sector(sector_id: String) -> bool:
 
 
 func travel_picked() -> void:
-	if tab != GLOBAL or _view.selected.empty():
+	if tab != GLOBAL or GameState.player_docked_at != "" or _view.selected.empty():
 		return
 	var sector_id: String = str(_view.selected.get("ref", ""))
 	if not _is_adjacent_sector(sector_id):
 		return
 	var targets: Array = RouteTargetProvider.new().build_targets_for_sector(GameState.current_sector_id)
+	var found: bool = false
 	for rt in targets:
 		if rt.target_sector_id == sector_id:
 			EventBus.emit_signal("player_target_selection_requested", rt)
+			found = true
 			break
+	if not found:
+		return
 	close()
 	EventBus.emit_signal("player_dock_pressed")
 
@@ -247,9 +256,9 @@ func _build_extra_tabs() -> void:
 	_radio_panel.add_constant_override("separation", 10)
 	body.add_child(_radio_panel)
 
-	var radio_title := Label.new()
-	radio_title.text = Strings.t("map.radio.title")
-	_radio_panel.add_child(radio_title)
+	_radio_title = Label.new()
+	_radio_title.text = Strings.t("map.radio.title")
+	_radio_panel.add_child(_radio_title)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -281,6 +290,9 @@ func _build_extra_tabs() -> void:
 func _refresh_radio() -> void:
 	if not is_instance_valid(_radio_log_label):
 		return
+	if is_instance_valid(_radio_title):
+		_radio_title.text = Strings.t("map.radio.title")
+	_radio_empty.text = Strings.t("map.radio.empty")
 	var lines: Array = _get_radio_history()
 	_radio_empty.visible = lines.empty()
 	_radio_log_label.visible = not lines.empty()

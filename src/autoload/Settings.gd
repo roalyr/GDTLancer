@@ -135,7 +135,9 @@ func load_file() -> void:
 	var config := ConfigFile.new()
 	if config.load(PATH) == OK:
 		for key in DEFAULTS:
-			var value = migrate_value(key, config.get_value(SECTION, key, DEFAULTS[key]))
+			if not config.has_section_key(SECTION, key):
+				continue
+			var value = migrate_value(key, config.get_value(SECTION, key))
 			if typeof(value) == typeof(DEFAULTS[key]) or (typeof(DEFAULTS[key]) == TYPE_REAL and typeof(value) == TYPE_INT):
 				_values[key] = value
 				_saved[key] = true

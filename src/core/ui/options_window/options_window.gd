@@ -106,6 +106,12 @@ func close() -> void:
 	get_tree().paused = _was_paused
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
+
+
 # The option's next value: on and off in turn, or the next of its steps. The right half tells of it.
 func step(key: String) -> void:
 	var value = Settings.get_option(key)

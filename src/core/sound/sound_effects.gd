@@ -85,6 +85,8 @@ func _exit_tree() -> void:
 # with no source passes a longer one). Returns the player, or null when nothing plays (an empty
 # slot, too far, too soon, too many voices).
 func play(slot: String, at = null, source: Object = null, gap: float = Constants.SOUND_REPEAT_GAP) -> Node:
+	if Settings != null and float(Settings.get_option("effects")) <= 0.0:
+		return null
 	if SoundBank.SLOTS.get(slot) == "ambient":
 		return play_ambient(slot)  # A loop while it lasts, not a one-shot
 	var stream: AudioStream = bank.stream(slot)
@@ -97,6 +99,7 @@ func play(slot: String, at = null, source: Object = null, gap: float = Constants
 	var player: Node
 	if SoundBank.SLOTS[slot] == "ui":
 		player = AudioStreamPlayer.new()
+		player.pause_mode = Node.PAUSE_MODE_PROCESS
 		player.bus = AudioBuses.EFFECTS
 	else:
 		var position: Vector3 = at.global_transform.origin if at is Spatial else (at if at is Vector3 else hearing_point())
@@ -121,6 +124,8 @@ func play(slot: String, at = null, source: Object = null, gap: float = Constants
 # Starts the "ambient" slot `slot` looping, fading in over SOUND_AMBIENT_FADE; it plays on while the
 # game is paused, until stop_ambient. Returns its player, or null (an empty slot, or already on).
 func play_ambient(slot: String) -> AudioStreamPlayer:
+	if Settings != null and float(Settings.get_option("effects")) <= 0.0:
+		return null
 	var stream: AudioStream = bank.stream(slot) if bank != null else null
 	if stream == null or is_instance_valid(_ambient.get(slot)):
 		return null
@@ -152,6 +157,8 @@ func _fade(player: AudioStreamPlayer, to_db: float, free_after: bool) -> void:
 	tween.interpolate_property(player, "volume_db", player.volume_db, to_db, Constants.SOUND_AMBIENT_FADE)
 	if free_after:
 		tween.connect("tween_all_completed", player, "queue_free")
+	else:
+		tween.connect("tween_all_completed", tween, "queue_free")
 	tween.start()
 
 
@@ -612,6 +619,8 @@ func _on_announcement(_message, level) -> void:
 
 
 func _on_radio_message(_speaker, _text) -> void:
+	if GameState.player_docked_at != "":
+		return
 	play("radio")
 
 

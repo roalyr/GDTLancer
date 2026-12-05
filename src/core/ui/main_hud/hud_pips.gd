@@ -22,11 +22,17 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if Settings and not Settings.is_connected("changed", self, "_on_settings_changed"):
 		Settings.connect("changed", self, "_on_settings_changed")
+	if UiScale and not UiScale.is_connected("changed", self, "_on_ui_scale_changed"):
+		UiScale.connect("changed", self, "_on_ui_scale_changed")
 
 
 func _on_settings_changed(key: String, _value) -> void:
 	if key == "ship_indicators" or key == "hud_preset":
 		update()
+
+
+func _on_ui_scale_changed(_scale: float) -> void:
+	update()
 
 
 func set_counts(new_counts: Array, new_colors: Array) -> void:

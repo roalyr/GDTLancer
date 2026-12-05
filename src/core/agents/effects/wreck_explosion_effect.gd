@@ -9,6 +9,10 @@
 
 extends Spatial
 
+const Interp = preload("res://src/core/utils/interp.gd")
+const ViewBand = preload("res://src/core/utils/view_band.gd")
+const PuffMaterial = preload("res://assets/art/effects/explosion_puff_material.tres")
+
 var velocity: Vector3 = Vector3.ZERO  # The ship's velocity when it blew up
 var radius: float = Constants.EXPLOSION_REFERENCE_RADIUS  # The ship's apparent radius
 
@@ -17,8 +21,6 @@ var _base_energy := 0.0
 var _flash_material: ShaderMaterial = null
 var _puffs: Array = []  # [puff root, its material, drift direction, size factor, heat factor]
 
-const PuffMaterial = preload("res://assets/art/effects/explosion_puff_material.tres")
-
 onready var _light: OmniLight = $Light  # Freed if as many explosions light already as Settings.light_caps()[1] allows
 onready var _flash: MeshInstance = $Flash
 onready var _puff_root: Spatial = $Puffs
@@ -26,9 +28,12 @@ onready var _fragments: CPUParticles = $Fragments
 
 
 func _ready() -> void:
+	Interp.keep_out(self)
 	var size_scale: float = radius / Constants.EXPLOSION_REFERENCE_RADIUS
 	scale = Vector3.ONE * size_scale
-	if get_tree().get_nodes_in_group("explosion_light").size() < Settings.light_caps()[1]:
+	var camera = get_viewport().get_camera() if is_inside_tree() else null
+	var in_band: bool = camera != null and ViewBand.band_of(camera, global_transform.origin, _light.omni_range * size_scale) <= Constants.HIT_FX_LIGHT_MAX_BAND
+	if in_band and get_tree().get_nodes_in_group("explosion_light").size() < Settings.light_caps()[1]:
 		_light.add_to_group("explosion_light")
 		_light.omni_range *= size_scale
 		_base_energy = _light.light_energy

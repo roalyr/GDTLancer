@@ -51,6 +51,12 @@ func toggle() -> void:
 		open()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_tree().set_input_as_handled()
+
+
 func refresh() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
