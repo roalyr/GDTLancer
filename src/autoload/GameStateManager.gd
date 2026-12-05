@@ -340,6 +340,7 @@ func _serialize_game_state() -> Dictionary:
 		"station_markups": GameState.station_markups.duplicate(),
 		"station_markup_until": GameState.station_markup_until.duplicate(),
 		"rock_deposits": GameState.rock_deposits.duplicate(true),
+		"sector_snapshots": GameState.sector_snapshots.duplicate(true),
 		"player_hull_scars": GameState.player_hull_scars.duplicate(true),
 		"current_sector_id": GameState.current_sector_id,
 		"player_docked_at": GameState.player_docked_at,
@@ -406,6 +407,8 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 			var entry = saved_rocks[key]
 			if entry is Array and entry.size() == 2:
 				GameState.rock_deposits[str(key)] = [int(entry[0]), float(entry[1])]
+	var saved_snapshots = save_data.get("sector_snapshots", {})
+	GameState.sector_snapshots = saved_snapshots.duplicate(true) if saved_snapshots is Dictionary else {}
 	var saved_scars = save_data.get("player_hull_scars", [])
 	GameState.player_hull_scars = saved_scars if saved_scars is Array else []
 	var saved_cargo = save_data.get("player_cargo", {})

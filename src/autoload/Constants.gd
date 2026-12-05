@@ -707,6 +707,8 @@ const TRAFFIC_ARRIVAL_GAP = 20.0  # s of world time between two travellers comin
 const TRAFFIC_WORK_SEARCH = 40000.0  # m from the entry point a prospector looks for something to mine
 const TRAFFIC_HUB_WEIGHT = 1.5  # LocationTemplate.traffic_weight >= this: a hub where travellers sell cargo, refuel and repair
 const TRAFFIC_HOTSPOT_HAVEN_CLEAR = 10000.0  # m past a field's edge: a territorial haven (a xenohive) this near makes it no traveller's hotspot
+const SECTOR_SNAPSHOT_WRECK_TTL = 1800.0  # s of world time before a saved wreck decays away while the player is out of the sector
+const SECTOR_SNAPSHOT_SCATTER_AFTER = 180.0  # s away before undocked haven ships are repositioned near patrol instead of frozen in place
 
 # Prices (Market): physics value * (1 + the station's markup) * (1 -+ standing share).
 const PRICE_MARKUP_MAX = 0.5  # A station's markup is rolled in 0..this

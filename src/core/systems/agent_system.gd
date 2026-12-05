@@ -8,6 +8,7 @@ const Offscreen = preload("res://src/core/systems/offscreen.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 const PlatformController = preload("res://src/modules/piloting/platform_controller.gd")
 const OreChunk = preload("res://src/scenes/game_world/celestial/ore_chunk.gd")
+const SectorSnapshot = preload("res://src/core/systems/sector_snapshot.gd")
 
 var populate_sectors: bool = true  # Tests switch this off to spawn only the player.
 var run_traffic: bool = true  # The evolution sim switches this off: no travellers among the evolving NPCs
@@ -22,6 +23,7 @@ var _haven_slots: Array = []  # [{"haven", "faction", "body", "ready_at", "extra
 var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon platforms round havens (HavenMarker.platforms), reset per sector
 var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
 var _max_wrecks: int = Constants.WRECK_MAX
+var _active_sector_id: String = ""
 
 
 func _ready():
@@ -31,8 +33,9 @@ func _ready():
 		if Settings.has_signal("changed"):
 			Settings.connect("changed", self, "_on_setting_changed")
 
-	# Listen for the zone_loaded signal to know when it's safe to spawn.
+	# Listen for the zone_loaded / zone_unloading signals for sector spawning and snapshots.
 	EventBus.connect("zone_loaded", self, "_on_Zone_Loaded")
+	EventBus.connect("zone_unloading", self, "_on_zone_unloading")
 
 	_respawn_timer = Timer.new()
 	_respawn_timer.wait_time = 1.0
@@ -54,6 +57,7 @@ func _on_population_tick() -> void:
 
 func _on_Zone_Loaded(_zone_instance, _zone_path, agent_container_node):
 	if is_instance_valid(agent_container_node):
+		_active_sector_id = GameState.current_sector_id
 		if not is_instance_valid(_player_agent_body):
 			spawn_player()
 		_npc_bodies.clear()
@@ -252,10 +256,12 @@ func _top_up_population(_fill: bool = false) -> void:
 	if not Evolution.active:
 		return
 	if _haven_slots.empty():
-		for haven in layout.havens:
-			for faction in haven.factions:
-				for index in range(int(haven.factions[faction]) + (Constants.XENOHIVE_DRONES_MAX if bool(TemplateDatabase.factions.get(faction, {}).get("hive_growth", false)) else 0)):
-					_haven_slots.append({"haven": haven, "faction": faction, "body": null, "ready_at": 0.0, "extra": int(max(0, index - int(haven.factions[faction]) + 1))})
+		_init_haven_slots(layout)
+		_init_platform_slots(layout)
+		_init_subcapital_slots(layout)
+		if run_traffic and GameState.sector_snapshots.has(GameState.current_sector_id):
+			SectorSnapshot.restore(GameState.sector_snapshots[GameState.current_sector_id], self, layout, _haven_slots, _subcapital_slots, _platform_slots)
+			GameState.sector_snapshots.erase(GameState.current_sector_id)
 	var now: float = Evolution.game_time
 	for slot in _haven_slots:
 		var body = slot.body
@@ -273,17 +279,50 @@ func _top_up_population(_fill: bool = false) -> void:
 	clear_old_wrecks()
 
 
+func _on_zone_unloading(zone) -> void:
+	if not run_traffic or _active_sector_id == "" or GameState.current_zone_instance != zone or _haven_slots.empty():
+		return
+	var layout = _find_layout()
+	if layout != null:
+		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree())
+	_haven_slots.clear()
+	_platform_slots.clear()
+	_subcapital_slots.clear()
+	_active_sector_id = ""
+
+
+func _init_haven_slots(layout: Node) -> void:
+	for haven in layout.havens:
+		for faction in haven.factions:
+			for index in range(int(haven.factions[faction]) + (Constants.XENOHIVE_DRONES_MAX if bool(TemplateDatabase.factions.get(faction, {}).get("hive_growth", false)) else 0)):
+				_haven_slots.append({"haven": haven, "faction": faction, "body": null, "ready_at": 0.0, "extra": int(max(0, index - int(haven.factions[faction]) + 1))})
+
+
+func _init_subcapital_slots(layout: Node) -> void:
+	var seen := {}
+	for haven in layout.havens:
+		for faction in haven.factions:
+			if seen.has(faction):
+				continue
+			seen[faction] = true
+			var archetypes: Array = FactionRoster.subcapital_archetypes(TemplateDatabase.factions.get(faction, {}))
+			if not archetypes.empty():
+				_subcapital_slots.append({"faction": faction, "haven": haven, "archetypes": archetypes, "body": null, "ready_at": 0.0})
+
+
+func _init_platform_slots(layout: Node) -> void:
+	for haven in layout.havens:
+		var count: int = int(haven.get("platforms", 0))
+		for index in range(count):
+			var angle: float = TAU * (float(index) + 0.5) / float(count)
+			var basis: Basis = haven.station.global_transform.basis.orthonormalized()
+			var at: Vector3 = haven.station.global_transform.origin + basis.xform(Vector3(cos(angle), 0.0, sin(angle)) * Constants.PLATFORM_RING_RADIUS)
+			_platform_slots.append({"haven": haven, "at": at, "body": null, "ready_at": 0.0})
+
+
 func _top_up_subcapitals(layout: Node, now: float) -> void:
 	if _subcapital_slots.empty():
-		var seen := {}
-		for haven in layout.havens:
-			for faction in haven.factions:
-				if seen.has(faction):
-					continue
-				seen[faction] = true
-				var archetypes: Array = FactionRoster.subcapital_archetypes(TemplateDatabase.factions.get(faction, {}))
-				if not archetypes.empty():
-					_subcapital_slots.append({"faction": faction, "haven": haven, "archetypes": archetypes, "body": null, "ready_at": 0.0})
+		_init_subcapital_slots(layout)
 	for slot in _subcapital_slots:
 		var body = slot.body
 		if is_instance_valid(body) and body.is_inside_tree() and not body.is_wreck:
@@ -300,13 +339,7 @@ func _top_up_subcapitals(layout: Node, now: float) -> void:
 # (PLATFORM_RING_RADIUS); one lost is rebuilt after PLATFORM_RESPAWN_DELAY.
 func _top_up_platforms(layout: Node, now: float) -> void:
 	if _platform_slots.empty():
-		for haven in layout.havens:
-			var count: int = int(haven.get("platforms", 0))
-			for index in range(count):
-				var angle: float = TAU * (float(index) + 0.5) / float(count)
-				var basis: Basis = haven.station.global_transform.basis.orthonormalized()
-				var at: Vector3 = haven.station.global_transform.origin + basis.xform(Vector3(cos(angle), 0.0, sin(angle)) * Constants.PLATFORM_RING_RADIUS)
-				_platform_slots.append({"haven": haven, "at": at, "body": null, "ready_at": 0.0})
+		_init_platform_slots(layout)
 	for slot in _platform_slots:
 		var body = slot.body
 		if is_instance_valid(body) and body.is_inside_tree() and not body.is_wreck:

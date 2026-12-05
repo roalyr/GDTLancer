@@ -55,6 +55,9 @@ var station_markup_until: Dictionary = {}  # Location id -> world time its marku
 ## Rocks worked short of full (Asteroid): "sector:path in the zone" -> [ore left, world time its regrowth counts from].
 var rock_deposits: Dictionary = {}
 
+## Per-sector state snapshots captured on zone_unloading and restored on return (Option A).
+var sector_snapshots: Dictionary = {}
+
 ## Lances left in the player's lance quiver; negative means full.
 var player_lance_nails: int = -1
 var player_tool_ammo: Array = []  # [[tool id, rounds left] per tool slot] (ToolController)
@@ -111,6 +114,7 @@ func reset_state() -> void:
 	station_markups = {}
 	station_markup_until = {}
 	rock_deposits = {}
+	sector_snapshots = {}
 	player_hull_scars = []
 	current_zone_instance = null
 	current_sector_id = ""
