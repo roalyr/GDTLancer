@@ -501,3 +501,32 @@ func test_record_combat_follows_explicit_job():
 	assert_ne(trade_gid, "", "Freeport seeds a trade genome")
 	var trade_rec: Dictionary = Evolution._spawn_life_record("freeport", "station_arena_home", {"genome_id": trade_gid, "how": "refly", "job_override": "trade"})
 	assert_false(trade_rec.combat, "trade job is not combat")
+
+
+func test_raider_harpoon_overrides_fit_within_hull_tool_slots():
+	Evolution.frozen = false
+	Evolution.new_run()
+	var seen_models := {}
+	for niche in Evolution.pools.raiders.cells:
+		var gid: String = Evolution.pools.raiders.cells[niche]
+		var g: Dictionary = Evolution.genomes[gid].genome
+		var model: String = str(g.get("model", ""))
+		seen_models[model] = true
+		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_%s.tres" % model))
+		var max_tools: int = int(ship.tool_slots_small + ship.tool_slots_medium + ship.tool_slots_large)
+		assert_true(g.tools.size() <= max_tools, "%s tools fit within %d slots" % [model, max_tools])
+		var has_harpoon := false
+		for t in g.tools:
+			if not t.empty() and t.kind == "harpoon":
+				has_harpoon = true
+		assert_true(has_harpoon, "%s raider seed has harpoon within its slots" % model)
+	assert_true(seen_models.has("hornet") and seen_models.has("boar") and seen_models.has("tiger") and seen_models.has("condor"))
+	var rec := {
+		"ship_template_id": "preset_ship_archetype_hornet",
+		"fit": {"tools": ["preset_laser_light", "preset_cannon_light", "preset_cannon_light"], "modules": ["preset_power_cell_light"]},
+		"add_parts": ["preset_harpoon"],
+		"remove_parts": ["preset_cannon_light"],
+	}
+	Evolution._apply_fit_overrides(rec)
+	assert_eq(rec.fit.tools.size(), 3, "Hornet fit stays within 3 tool slots")
+	assert_true(Constants.HARPOON_TEMPLATE_ID in rec.fit.tools, "Harpoon placed in Hornet fit")

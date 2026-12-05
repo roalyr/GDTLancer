@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
-lives = 25
-fitness = 0.535124
-origin = "fighter_medium_23060i2 (era 68), tuned by hand"
+lives = 8
+fitness = -0.21851
+origin = "xeno_stalker_patrol_medium_49 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.46051,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.8,
 "trade": 0.0
 },
+"hull_line": "xeno",
+"job": "patrol",
+"model": "xeno_stalker",
 "modules": [ {
 "genes": {
 "mass": 124.313
@@ -61,6 +64,7 @@ genome = {
 "kind": "power_cell",
 "type": 1
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.062308,
@@ -96,5 +100,6 @@ genome = {
 },
 "kind": "cannon",
 "type": 2
-} ]
+} ],
+"weight_class": "medium"
 }

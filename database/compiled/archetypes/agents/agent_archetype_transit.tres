@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter heavy"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "shoots back", "team player", "loud" ]
-lives = 17
-fitness = 0.155667
-origin = "trader_heavy_22629i3 (era 68), tuned by hand"
+lives = 7
+fitness = -0.0952763
+origin = "transit_trade_heavy_14 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.64486,
 "trade": 1.0
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "transit",
 "modules": [ {
 "genes": {
 "mass": 400.0
@@ -61,6 +64,7 @@ genome = {
 "kind": "magazine",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.073944,
@@ -104,5 +108,6 @@ genome = {
 "type": 2
 }, {
 }, {
-} ]
+} ],
+"weight_class": "heavy"
 }

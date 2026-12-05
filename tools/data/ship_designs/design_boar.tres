@@ -32,16 +32,19 @@ base_genome = {
 "disengage": 0.1,
 "engage": 3.60555,
 "haul": 0.265506,
-"mercy": 0.277346,
+"mercy": 0.6,
 "prospect": 0.153176,
-"pursuit": 1.06301,
+"pursuit": 0.5,
 "quiet": 0.368411,
 "range": 1.08148,
 "retreat_hull": 0.653016,
 "return_fire": 0.195125,
-"teamwork": 1.05401,
+"teamwork": 1.8,
 "trade": 0.0
 },
+"hull_line": "combat",
+"job": "escort",
+"model": "boar",
 "modules": [ {
 "genes": {
 "mass": 124.313
@@ -49,6 +52,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.062308,
@@ -84,8 +88,9 @@ base_genome = {
 },
 "kind": "cannon",
 "type": 2
-} ]
+} ],
+"weight_class": "medium"
 }
-base_origin = "fighter_medium_23060i2 (era 68)"
-base_lives = 25
-base_fitness = 0.535124
+base_origin = "boar_escort_medium_21 (era 70)"
+base_lives = 10
+base_fitness = -0.00174618

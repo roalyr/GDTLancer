@@ -29,11 +29,11 @@ base_genome = {
 "burn": 0.093339,
 "caution": 0.939733,
 "disengage": 0.397026,
-"engage": 0.556251,
+"engage": 2.5,
 "haul": 0.266801,
 "mercy": 0.42903,
 "prospect": 0.745027,
-"pursuit": 1.78287,
+"pursuit": 0.3,
 "quiet": 0.312371,
 "range": 1.47907,
 "retreat_hull": 0.640098,
@@ -41,6 +41,9 @@ base_genome = {
 "teamwork": 1.37003,
 "trade": 0.582229
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "cobalt",
 "modules": [ {
 "genes": {
 "count": 3.092,
@@ -62,6 +65,7 @@ base_genome = {
 "kind": "lance",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.059333,
@@ -94,8 +98,9 @@ base_genome = {
 },
 "kind": "laser",
 "type": 3
-} ]
+} ],
+"weight_class": "heavy"
 }
-base_origin = "prospector_heavy_21947i2 (era 68)"
-base_lives = 26
-base_fitness = 0.10201
+base_origin = "cobalt_mine_heavy_18 (era 70)"
+base_lives = 7
+base_fitness = -0.220205

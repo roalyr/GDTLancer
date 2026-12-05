@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "drifter light"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "ruthless", "wary" ]
-lives = 21
-fitness = 0.34295
-origin = "trader_light_22658i4 (era 68), tuned by hand"
+lives = 10
+fitness = -0.17561
+origin = "pulse_trade_light_65i2 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.727176,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.47921,
 "trade": 0.942049
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "pulse",
 "modules": [ {
 "genes": {
 "mass": 150.0
@@ -61,6 +64,7 @@ genome = {
 "kind": "rack",
 "type": 1
 } ],
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.057145,
@@ -74,5 +78,6 @@ genome = {
 "type": 1
 },
 "tools": [ {
-} ]
+} ],
+"weight_class": "light"
 }

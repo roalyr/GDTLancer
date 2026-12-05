@@ -36,10 +36,13 @@ base_genome = {
 "quiet": 0.017228,
 "range": 1.03643,
 "retreat_hull": 0.485647,
-"return_fire": 0.0,
+"return_fire": 0.9,
 "teamwork": 1.64486,
 "trade": 1.0
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "transit",
 "modules": [ {
 "genes": {
 "mass": 400.0
@@ -47,6 +50,7 @@ base_genome = {
 "kind": "magazine",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.073944,
@@ -90,8 +94,9 @@ base_genome = {
 "type": 2
 }, {
 }, {
-} ]
+} ],
+"weight_class": "heavy"
 }
-base_origin = "trader_heavy_22629i3 (era 68)"
-base_lives = 17
-base_fitness = 0.155667
+base_origin = "transit_trade_heavy_14 (era 70)"
+base_lives = 7
+base_fitness = -0.0952763

@@ -14,7 +14,7 @@ weight_class = "heavy"
 default_role = "patrol"
 base_value = 15499
 ship_scene = ExtResource( 2 )
-hull_integrity = 214
+hull_integrity = 215
 cargo_capacity = 20
 interaction_radius = 18.6994
 apparent_radius = 14.9595
@@ -32,21 +32,21 @@ salvage_yield = {
 "commodity_salvaged_parts": 17,
 "commodity_scrap": 35
 }
-power_capacity = 105.396
-power_regen = 14.9962
+power_capacity = 105.563
+power_regen = 14.7534
 mass = 11624.2
-linear_thrust = 1.00971e+06
-angular_thrust = 1.3972e+06
+linear_thrust = 1.01115e+06
+angular_thrust = 1.39919e+06
 alignment_threshold_angle_deg = 45.0
 model_scale = 1.24663
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.027201,
-"engine": 0.253398,
-"hold": 0.052143,
-"reactor": 0.08097,
-"structure": 0.586288
+"capacitor": 0.0272441,
+"engine": 0.253799,
+"hold": 0.0522256,
+"reactor": 0.0795145,
+"structure": 0.587216
 },
 "size": 1.93736,
 "tool_share": 0.959848,

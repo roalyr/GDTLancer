@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector heavy"
 temperament = "cautious"
 traits = [ "standoff", "skittish", "lets runners go", "shoots back", "wary" ]
-lives = 26
-fitness = 0.10201
-origin = "prospector_heavy_21947i2 (era 68), tuned by hand"
+lives = 7
+fitness = -0.220205
+origin = "cobalt_mine_heavy_18 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.093339,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.37003,
 "trade": 0.582229
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "cobalt",
 "modules": [ {
 "genes": {
 "count": 3.092,
@@ -75,6 +78,7 @@ genome = {
 "kind": "lance",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.059333,
@@ -107,5 +111,6 @@ genome = {
 },
 "kind": "laser",
 "type": 3
-} ]
+} ],
+"weight_class": "heavy"
 }

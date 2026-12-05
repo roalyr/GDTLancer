@@ -32,16 +32,19 @@ base_genome = {
 "disengage": 0.1,
 "engage": 3.94288,
 "haul": 0.145953,
-"mercy": 0.354472,
+"mercy": 0.05,
 "prospect": 0.054148,
-"pursuit": 0.501835,
+"pursuit": 1.8,
 "quiet": 0.047539,
 "range": 1.12022,
-"retreat_hull": 0.69746,
+"retreat_hull": 0.4,
 "return_fire": 0.30372,
 "teamwork": 0.723458,
 "trade": 0.0
 },
+"hull_line": "combat",
+"job": "patrol",
+"model": "hornet",
 "modules": [ {
 "genes": {
 "mass": 124.313
@@ -49,6 +52,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.068249,
@@ -84,8 +88,9 @@ base_genome = {
 },
 "kind": "cannon",
 "type": 1
-} ]
+} ],
+"weight_class": "light"
 }
-base_origin = "fighter_light_22672i1 (era 68)"
-base_lives = 31
-base_fitness = 0.728379
+base_origin = "hornet_patrol_light_29 (era 70)"
+base_lives = 9
+base_fitness = -0.108184

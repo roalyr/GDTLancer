@@ -29,20 +29,23 @@ remove_parts = [  ]
 base_genome = {
 "behavior": {
 "burn": 0.0,
-"caution": 0.457477,
+"caution": 0.8,
 "disengage": 0.1,
-"engage": 0.733659,
+"engage": 2.0,
 "haul": 0.266828,
 "mercy": 0.43847,
 "prospect": 0.0,
 "pursuit": 1.76301,
-"quiet": 0.573136,
-"range": 1.09818,
+"quiet": 0.85,
+"range": 1.5,
 "retreat_hull": 0.002872,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
-"trade": 0.061759
+"trade": 0.0
 },
+"hull_line": "xeno",
+"job": "patrol",
+"model": "xeno_ravager",
 "modules": [ {
 "genes": {
 "mass": 124.313
@@ -50,13 +53,14 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.027201,
-"engine": 0.253398,
-"hold": 0.052143,
-"reactor": 0.08097,
-"structure": 0.586288
+"capacitor": 0.0272441,
+"engine": 0.253799,
+"hold": 0.0522256,
+"reactor": 0.0795145,
+"structure": 0.587216
 },
 "size": 1.93736,
 "tool_share": 0.959848,
@@ -92,8 +96,9 @@ base_genome = {
 },
 "kind": "missile",
 "type": 3
-} ]
+} ],
+"weight_class": "heavy"
 }
-base_origin = "fighter_heavy_23774i2 (era 68)"
-base_lives = 8
-base_fitness = 0.438803
+base_origin = "xeno_ravager_patrol_heavy_65i1 (era 70)"
+base_lives = 10
+base_fitness = -0.128597

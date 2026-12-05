@@ -12,42 +12,42 @@ hull_line = "logistics"
 hull_class = "transport"
 weight_class = "medium"
 default_role = "trade"
-base_value = 7832
+base_value = 8382
 ship_scene = ExtResource( 2 )
-hull_integrity = 60
-cargo_capacity = 96
-interaction_radius = 14.8942
-apparent_radius = 11.9153
-signature = 1489.42
+hull_integrity = 63
+cargo_capacity = 104
+interaction_radius = 15.2349
+apparent_radius = 12.1879
+signature = 1523.49
 sensor_strength = 1.0
 tool_slots_small = 0
-tool_slots_medium = 3
+tool_slots_medium = 2
 tool_slots_large = 0
-module_slots = 1
+module_slots = 2
 module_slot_size = "medium"
 equipped_tools = [  ]
 equipped_modules = [ "preset_damper_medium" ]
 salvage_yield = {
-"commodity_salvaged_parts": 5,
-"commodity_scrap": 21
+"commodity_salvaged_parts": 6,
+"commodity_scrap": 22
 }
-power_capacity = 103.334
-power_regen = 5.26676
-mass = 5873.9
-linear_thrust = 373848.0
-angular_thrust = 412043.0
+power_capacity = 109.282
+power_regen = 5.53884
+mass = 6286.26
+linear_thrust = 393160.0
+angular_thrust = 443240.0
 alignment_threshold_angle_deg = 45.0
-model_scale = 0.992945
+model_scale = 1.01566
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.052776,
-"engine": 0.166261,
-"hold": 0.492569,
-"reactor": 0.050099,
-"structure": 0.238295
+"capacitor": 0.0521526,
+"engine": 0.164297,
+"hold": 0.498563,
+"reactor": 0.0495072,
+"structure": 0.23548
 },
-"size": 0.978983,
-"tool_share": 0.633734,
+"size": 1.04771,
+"tool_share": 0.614377,
 "type": 2
 }

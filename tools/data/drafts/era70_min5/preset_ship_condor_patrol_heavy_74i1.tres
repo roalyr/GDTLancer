@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_condor_patrol_heavy_74i1"
+ship_model_name = "Condor Patrol Heavy 74 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 22854
+ship_scene = ExtResource( 2 )
+hull_integrity = 315
+cargo_capacity = 59
+interaction_radius = 21.2837
+apparent_radius = 17.0269
+signature = 2128.37
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 6
+module_slots = 1
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missile_medium", "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy" ]
+equipped_modules = [ "preset_sensor_light" ]
+salvage_yield = {
+"commodity_intact_components": 8,
+"commodity_salvaged_parts": 23,
+"commodity_scrap": 46
+}
+power_capacity = 146.523
+power_regen = 30.1753
+mass = 17140.3
+linear_thrust = 671988.0
+angular_thrust = 1.05838e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.41891
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0256454,
+"engine": 0.109311,
+"hold": 0.103212,
+"reactor": 0.119421,
+"structure": 0.642411
+},
+"size": 2.85671,
+"tool_share": 0.938086,
+"type": 3
+}

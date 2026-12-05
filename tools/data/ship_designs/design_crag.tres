@@ -39,9 +39,12 @@ base_genome = {
 "range": 1.37075,
 "retreat_hull": 0.77914,
 "return_fire": 0.612422,
-"teamwork": 1.14878,
+"teamwork": 1.8,
 "trade": 0.827191
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "crag",
 "modules": [ {
 "genes": {
 "count": 2.781,
@@ -75,13 +78,14 @@ base_genome = {
 "kind": "decoy",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.050501,
-"engine": 0.273443,
+"engine": 0.18,
 "hold": 0.14081,
 "reactor": 0.125593,
-"structure": 0.409653
+"structure": 0.5
 },
 "size": 3.63946,
 "tool_share": 0.351123,
@@ -106,8 +110,9 @@ base_genome = {
 },
 "kind": "missile",
 "type": 3
-} ]
+} ],
+"weight_class": "superheavy"
 }
-base_origin = "prospector_superheavy_23356i1 (era 68)"
-base_lives = 10
-base_fitness = -0.000252772
+base_origin = "crag_mine_superheavy_3 (era 70)"
+base_lives = 7
+base_fitness = -0.236073

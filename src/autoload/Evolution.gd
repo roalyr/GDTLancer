@@ -136,7 +136,7 @@ func plant_seeds() -> int:
 						var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
 						if not genome.has(group):
 							genome[group] = []
-						genome[group].append(part)
+						_place_genome_part(genome[group], part)
 				var niche: String = Genome.niche(genome)
 				if not pools[faction].cells.has(niche):
 					pools[faction].cells[niche] = _add_genome(genome, faction, "")
@@ -822,30 +822,60 @@ func _pick_archetype(faction: String, zone_id: String) -> Dictionary:
 	}
 
 
+static func _place_genome_part(slots: Array, part: Dictionary) -> void:
+	for i in range(slots.size()):
+		if slots[i].empty():
+			slots[i] = part
+			return
+	if slots.size() > 0:
+		slots[slots.size() - 1] = part
+	else:
+		slots.append(part)
+
+
 static func _apply_fit_overrides(record: Dictionary) -> void:
 	var fit: Dictionary = record.get("fit", {})
 	if fit.empty():
 		return
+	var ship = TemplateDatabase.get_template(str(record.get("ship_template_id", "")))
+	var max_tools: int = int(ship.tool_slots_small + ship.tool_slots_medium + ship.tool_slots_large) if ship is ShipTemplate else 0
+	var max_modules: int = int(ship.module_slots) if ship is ShipTemplate else 0
 	var tools: Array = fit.get("tools", [])
 	var modules: Array = fit.get("modules", [])
 	for part_id in record.get("remove_parts", []):
 		var pid: String = str(part_id)
 		var ti: int = tools.find(pid)
 		if ti >= 0:
-			tools.remove(ti)
+			if max_tools > 0:
+				tools[ti] = ""
+			else:
+				tools.remove(ti)
 		else:
 			var mi: int = modules.find(pid)
 			if mi >= 0:
-				modules.remove(mi)
+				if max_modules > 0:
+					modules[mi] = ""
+				else:
+					modules.remove(mi)
 	for part_id in record.get("add_parts", []):
 		var pid: String = str(part_id)
 		var tmpl = TemplateDatabase.get_template(pid)
 		if pid == Constants.HARPOON_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
-			tools.append(pid)
+			_place_fit_part(tools, pid, max_tools)
 		elif tmpl != null:
-			modules.append(pid)
+			_place_fit_part(modules, pid, max_modules)
 	fit["tools"] = tools
 	fit["modules"] = modules
+
+
+static func _place_fit_part(slots: Array, part_id: String, max_slots: int) -> void:
+	var empty_idx: int = slots.find("")
+	if empty_idx >= 0:
+		slots[empty_idx] = part_id
+	elif max_slots <= 0 or slots.size() < max_slots:
+		slots.append(part_id)
+	elif slots.size() > 0:
+		slots[slots.size() - 1] = part_id
 
 
 # The genome id an archetype flies as for `faction` ("verdant-fighter_light"), registered from its

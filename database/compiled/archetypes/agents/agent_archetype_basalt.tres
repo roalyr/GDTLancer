@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector light"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "loner", "wary", "sneaky" ]
-lives = 15
-fitness = 0.0904551
-origin = "prospector_light_22788i4 (era 68), tuned by hand"
+lives = 9
+fitness = -0.0067712
+origin = "basalt_mine_light_26 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.594353,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 0.383934,
 "trade": 0.252883
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "basalt",
 "modules": [ {
 "genes": {
 "count": 3.092,
@@ -62,6 +65,7 @@ genome = {
 "kind": "lance",
 "type": 1
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.090186,
@@ -93,5 +97,6 @@ genome = {
 },
 "kind": "laser",
 "type": 1
-} ]
+} ],
+"weight_class": "light"
 }

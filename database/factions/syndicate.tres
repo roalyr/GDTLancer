@@ -39,6 +39,7 @@ roster = [ {
 "quiet": 0.7
 },
 "job": "hunt",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.25
 }, {
 "archetype": "courier",

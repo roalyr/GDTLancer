@@ -36,10 +36,13 @@ base_genome = {
 "quiet": 0.324387,
 "range": 0.811416,
 "retreat_hull": 0.220037,
-"return_fire": 0.251677,
+"return_fire": 0.9,
 "teamwork": 1.46035,
 "trade": 0.0
 },
+"hull_line": "xeno",
+"job": "mine",
+"model": "xeno_harvester",
 "modules": [ {
 "genes": {
 "count": 2.781,
@@ -48,6 +51,7 @@ base_genome = {
 "kind": "lance",
 "type": 2
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.131436,
@@ -87,8 +91,9 @@ base_genome = {
 },
 "kind": "laser",
 "type": 1
-} ]
+} ],
+"weight_class": "medium"
 }
-base_origin = "prospector_medium_22598i1 (era 68)"
-base_lives = 17
-base_fitness = 0.0620918
+base_origin = "xeno_harvester_mine_medium_51 (era 70)"
+base_lives = 13
+base_fitness = 0.0131796

@@ -23,7 +23,7 @@ behavior = {
 "retreat_hull": 0.002872,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
-"trade": 0.061759
+"trade": 0.0
 }
 role = "missile-cannon-fighter"
 family = "fighter"
@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 8
-fitness = 0.438803
-origin = "fighter_heavy_23774i2 (era 68), tuned by hand"
+lives = 10
+fitness = -0.128597
+origin = "xeno_ravager_patrol_heavy_65i1 (era 70), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,
@@ -52,8 +52,11 @@ genome = {
 "retreat_hull": 0.002872,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
-"trade": 0.061759
+"trade": 0.0
 },
+"hull_line": "xeno",
+"job": "patrol",
+"model": "xeno_ravager",
 "modules": [ {
 "genes": {
 "mass": 124.313
@@ -61,13 +64,14 @@ genome = {
 "kind": "power_cell",
 "type": 1
 } ],
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.027201,
-"engine": 0.253398,
-"hold": 0.052143,
-"reactor": 0.08097,
-"structure": 0.586288
+"capacitor": 0.0272441,
+"engine": 0.253799,
+"hold": 0.0522256,
+"reactor": 0.0795145,
+"structure": 0.587216
 },
 "size": 1.93736,
 "tool_share": 0.959848,
@@ -103,5 +107,6 @@ genome = {
 },
 "kind": "missile",
 "type": 3
-} ]
+} ],
+"weight_class": "heavy"
 }

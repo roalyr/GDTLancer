@@ -33,11 +33,13 @@ roster = [ {
 "add_parts": [ "preset_harpoon" ],
 "archetype": "hornet",
 "job": "hunt",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon" ],
 "archetype": "boar",
 "job": "hunt",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon" ],

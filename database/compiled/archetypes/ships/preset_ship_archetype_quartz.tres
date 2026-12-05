@@ -14,8 +14,8 @@ weight_class = "medium"
 default_role = "mine"
 base_value = 13306
 ship_scene = ExtResource( 2 )
-hull_integrity = 118
-cargo_capacity = 63
+hull_integrity = 117
+cargo_capacity = 65
 interaction_radius = 17.7722
 apparent_radius = 14.2177
 signature = 1777.22
@@ -32,21 +32,21 @@ salvage_yield = {
 "commodity_salvaged_parts": 10,
 "commodity_scrap": 40
 }
-power_capacity = 437.211
-power_regen = 21.8495
+power_capacity = 435.086
+power_regen = 21.7538
 mass = 9979.26
-linear_thrust = 751947.0
-angular_thrust = 988916.0
+linear_thrust = 748657.0
+angular_thrust = 984589.0
 alignment_threshold_angle_deg = 45.0
 model_scale = 1.18481
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.131436,
-"engine": 0.212732,
-"hold": 0.189994,
-"reactor": 0.143288,
-"structure": 0.32255
+"capacitor": 0.130797,
+"engine": 0.211698,
+"hold": 0.193932,
+"reactor": 0.142591,
+"structure": 0.320982
 },
 "size": 1.66321,
 "tool_share": 0.88828,

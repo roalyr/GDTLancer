@@ -34,13 +34,16 @@ base_genome = {
 "mercy": 0.394461,
 "prospect": 0.621394,
 "pursuit": 2.14786,
-"quiet": 0.245977,
+"quiet": 0.7,
 "range": 0.735533,
 "retreat_hull": 0.740398,
-"return_fire": 1.0,
+"return_fire": 0.3,
 "teamwork": 0.383934,
 "trade": 0.252883
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "basalt",
 "modules": [ {
 "genes": {
 "count": 3.092,
@@ -49,6 +52,7 @@ base_genome = {
 "kind": "lance",
 "type": 1
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.090186,
@@ -80,8 +84,9 @@ base_genome = {
 },
 "kind": "laser",
 "type": 1
-} ]
+} ],
+"weight_class": "light"
 }
-base_origin = "prospector_light_22788i4 (era 68)"
-base_lives = 15
-base_fitness = 0.0904551
+base_origin = "basalt_mine_light_26 (era 70)"
+base_lives = 9
+base_fitness = -0.0067712

@@ -29,7 +29,7 @@ base_genome = {
 "behavior": {
 "burn": 0.008562,
 "caution": 0.869514,
-"disengage": 1.73484,
+"disengage": 0.6,
 "engage": 2.91242,
 "haul": 0.155414,
 "mercy": 0.540812,
@@ -37,18 +37,22 @@ base_genome = {
 "pursuit": 0.770058,
 "quiet": 0.313993,
 "range": 1.39901,
-"retreat_hull": 0.17916,
+"retreat_hull": 0.0,
 "return_fire": 0.056945,
-"teamwork": 0.080892,
+"teamwork": 1.2,
 "trade": 0.0
 },
+"hull_line": "combat",
+"job": "patrol",
+"model": "condor",
 "modules": [ {
 "genes": {
-"mass": 120.0
+"mass": 250.0
 },
 "kind": "sensor",
-"type": 1
+"type": 2
 } ],
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.025713,
@@ -114,8 +118,9 @@ base_genome = {
 "kind": "cannon",
 "type": 3
 }, {
-} ]
+} ],
+"weight_class": "superheavy"
 }
-base_origin = "fighter_superheavy_23262i2 (era 68)"
-base_lives = 18
-base_fitness = 0.742084
+base_origin = "condor_patrol_superheavy_72i1 (era 70)"
+base_lives = 11
+base_fitness = -0.106421

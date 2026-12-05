@@ -41,6 +41,9 @@ base_genome = {
 "teamwork": 1.47921,
 "trade": 0.942049
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "pulse",
 "modules": [ {
 "genes": {
 "mass": 150.0
@@ -48,11 +51,12 @@ base_genome = {
 "kind": "rack",
 "type": 1
 } ],
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.057145,
-"engine": 0.128561,
-"hold": 0.460146,
+"engine": 0.32,
+"hold": 0.27,
 "reactor": 0.023626,
 "structure": 0.330522
 },
@@ -61,8 +65,9 @@ base_genome = {
 "type": 1
 },
 "tools": [ {
-} ]
+} ],
+"weight_class": "light"
 }
-base_origin = "trader_light_22658i4 (era 68)"
-base_lives = 21
-base_fitness = 0.34295
+base_origin = "pulse_trade_light_65i2 (era 70)"
+base_lives = 10
+base_fitness = -0.17561
