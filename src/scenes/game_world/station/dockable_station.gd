@@ -6,8 +6,10 @@
 extends StaticBody
 
 const CollisionHull = preload("res://src/core/agents/components/collision_hull.gd")
+const MeshLod = preload("res://src/core/agents/components/mesh_lod.gd")
 const ModelLooks = preload("res://src/scenes/game_world/models/model_looks.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
+const ViewDetail = preload("res://src/core/agents/components/view_detail.gd")
 
 export var location_id: String = ""  # Its haven's id (SectorLayout sets it, and the name, from the haven marker)
 export var station_name: String = ""
@@ -43,15 +45,20 @@ func fit_to_model() -> void:
 	if shape != null and holder != null:
 		holder.shape = shape
 		holder.transform = Transform.IDENTITY
-	var extent: Array = ModelLooks.extent(model)
-	obstacle_radius = extent[0] + model.transform.origin.length()
-	undock_offset.y = max(undock_offset.y, model.transform.origin.y + extent[1] + Constants.STATION_UNDOCK_CLEARANCE)
+	var box: AABB = model.transform.xform(ModelLooks.bounds(model))
+	var radius := 0.0
+	for index in range(8):
+		radius = max(radius, box.get_endpoint(index).length())
+	obstacle_radius = radius
+	undock_offset.y = max(undock_offset.y, box.end.y + Constants.STATION_UNDOCK_CLEARANCE)
+	if get_node_or_null("ViewDetail") == null:
+		MeshLod.attach(model, ViewDetail.attach(self, obstacle_radius))
 
 
-# Gives the model's painted surfaces `material` (null: leaves them).
+# Gives the model's painted surfaces `material` (null: off-white fallback).
 func paint(material: Material) -> void:
 	var model: Node = get_node_or_null("Model")
-	if model != null and material != null:
+	if model != null:
 		ModelLooks.dress(model, material)
 
 

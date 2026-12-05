@@ -127,12 +127,12 @@ func test_pilot_window_shows_bank_standing_bounties_and_patrol_time():
 	window.open()
 	var text: String = _texts(window)
 	assert_string_contains(text, "BANK 1234 WP")
-	assert_string_contains(text, "VIOLET  HOSTILE", "Each faction's standing, by its word")
-	assert_string_contains(text, "VERDANT  FRIENDLY")
-	assert_string_contains(text, "At war with Verdant", "and whom it is at war with")
+	assert_string_contains(text, "AGRI-FORGE VIOLET GROUP  HOSTILE", "Each faction's standing, by its word")
+	assert_string_contains(text, "VERDANT PROSPECTORS  FRIENDLY")
+	assert_string_contains(text, "At war with Verdant Prospectors", "and whom it is at war with")
 	assert_string_contains(text, "Keeps no standing", "A faction without standing says so")
-	assert_string_contains(text, "VIOLET  500 WP", "Bounties on the player")
-	assert_string_contains(text, "VERDANT PATROL  30 MIN", "Patrol time owed")
+	assert_string_contains(text, "AGRI-FORGE VIOLET GROUP  500 WP", "Bounties on the player")
+	assert_string_contains(text, "VERDANT PROSPECTORS PATROL  30 MIN", "Patrol time owed")
 	window.close()
 
 

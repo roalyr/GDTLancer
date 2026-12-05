@@ -74,7 +74,7 @@ func _match_materials(original: Node, copy: Node) -> void:
 			continue
 		node.add_to_group("lod_mesh")
 		var source = original.get_node_or_null(copy.get_path_to(node))
-		if not source is MeshInstance:
+		if not source is MeshInstance or source.mesh == null or node.mesh == null:
 			continue
 		if source.material_override != null:
 			node.material_override = source.material_override

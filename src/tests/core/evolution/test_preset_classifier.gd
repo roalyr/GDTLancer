@@ -28,5 +28,7 @@ func test_a_preset_is_classified_by_its_fit_and_hull():
 	assert_eq(result.family, "raider")
 	assert_eq(result.weight_class, "heavy")
 	assert_eq(result.archetype, "cannon-raider heavy")
-	ship.law_genes = {"size": 8.0}
+	ship.law_genes = {"size": 5.0}
 	assert_eq(PresetClassifier.classify(ship, {}, "cannon-raider").weight_class, "superheavy")
+	ship.law_genes = {"size": 8.0}
+	assert_eq(PresetClassifier.classify(ship, {}, "cannon-raider").weight_class, "subcapital")

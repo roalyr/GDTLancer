@@ -557,6 +557,7 @@ static func models_in_use() -> Dictionary:
 		if scene != "":
 			_use(ships, scene, files[id])
 	_use(ships, Constants.SHIP_DEFAULT_SCENE, "Constants.SHIP_DEFAULT_SCENE")
+	_use(ships, Constants.PLATFORM_HULL_SCENE, "Constants.PLATFORM_HULL_SCENE")
 	var stations := {}
 	_use(stations, Constants.STATION_DEFAULT_MODEL, "Constants.STATION_DEFAULT_MODEL")
 	var layouts: Dictionary = layout_files()
@@ -817,6 +818,10 @@ static func materials() -> Array:
 			out.append(_problem(path, "Not a ShaderMaterial"))
 		elif material.shader == null or not material.shader.resource_path in MATERIAL_SHADERS:
 			out.append(_problem(path, "Its shader should be one of %s" % [MATERIAL_SHADERS]))
+		else:
+			var rim_exp = material.get_shader_param("rim_exponent")
+			if rim_exp != null and float(rim_exp) < 0.0:
+				out.append(_problem(path, "Negative rim_exponent (%.3f) causes pow() artifacts in GLES2" % float(rim_exp)))
 	return out
 
 

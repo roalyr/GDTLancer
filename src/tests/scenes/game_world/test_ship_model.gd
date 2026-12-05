@@ -142,3 +142,29 @@ func test_the_dev_tool_summary_counts_nozzles_and_hardpoints():
 	var summary: Dictionary = ModelCheck.ship_summary(TEST_HULL_SCENE)
 	assert_eq_deep(summary.nozzles, {"rear": 2, "front": 1, "top": 1, "bottom": 1, "left": 1, "right": 1})
 	assert_eq([summary.weapons, summary.modules], [2, 1])
+
+
+func test_lod_children_do_not_duplicate_hardpoints():
+	var hull: Spatial = _hull()
+	var lod := Spatial.new()
+	lod.filename = "res://src/tests/fixtures/models/test_hull/lod/test_hull_LOD1.glb"
+	var dup_weapon := Position3D.new()
+	dup_weapon.name = "Weapon"
+	lod.add_child(dup_weapon)
+	hull.add_child(lod)
+	var points: Dictionary = ShipModel.hardpoints(hull)
+	assert_eq(points.tools.size(), 2, "LOD children are skipped by ShipModel._collect()")
+
+
+func test_dress_null_applies_offwhite_fallback_to_paint_surfaces():
+	var hull: Spatial = _hull()
+	ModelLooks.dress(hull, null)
+	var fallback: Material = ModelLooks.library_material("hull_panel_offwhite")
+	assert_not_null(fallback)
+	var found := 0
+	for node in ModelLooks._mesh_instances(hull):
+		for surface in range(node.mesh.get_surface_count()):
+			if ModelLooks.tag_of(node.mesh.surface_get_material(surface)) == ModelLooks.PAINT_TAG:
+				assert_eq(node.get_surface_material(surface), fallback)
+				found += 1
+	assert_gt(found, 0, "Paint surfaces receive offwhite fallback when paint is null")

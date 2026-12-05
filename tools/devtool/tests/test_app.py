@@ -917,7 +917,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertIsInstance(screen, devapp.EconomyScreen)
             self.assertIn(("economy", "sector_elace"), fake.log, "The highlighted route's sector")
             self.assertEqual(screen.kind, "routes", "No problems: the routes first")
-            self.assertEqual(screen.ship["id"], "trader_medium")
+            self.assertEqual(screen.ship["id"], "courier")
             table = screen.query_one("#economy-table", DataTable)
             self.assertEqual(table.row_count, 2)
             self.assertIn("Mill", str(table.get_row_at(0)[3]), "Most WP an hour first")

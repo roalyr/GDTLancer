@@ -136,6 +136,8 @@ const _CLOCK_SET := {"scar": -1, "slag": -1}
 
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
 	var now: float = clock()
 	var frame: int = Engine.get_idle_frames()
 	if now <= _hot_until + 0.5 and _CLOCK_SET.scar != frame:  # A little past cold, so the last frame shows it cold
@@ -149,13 +151,23 @@ func _process(delta: float) -> void:
 		_flush(true, _slag_root.visible)
 
 
+var _enabled := true
+var _band := 0
+
+
+func set_enabled(on: bool) -> void:
+	_enabled = on
+	show_band(_band)
+
+
 # Shows scars and slag for the ship's view band. Coming into view rebuilds what changed while out
 # of it at once.
 func show_band(band: int) -> void:
+	_band = band
 	var was_shown: bool = visible
 	var slag_was_shown: bool = _slag_root.visible
-	visible = band <= Constants.HULL_SCAR_MAX_BAND
-	_slag_root.visible = band <= Constants.HULL_SLAG_MAX_BAND
+	visible = _enabled and band <= Constants.HULL_SCAR_MAX_BAND
+	_slag_root.visible = _enabled and band <= Constants.HULL_SLAG_MAX_BAND
 	if (visible and not was_shown) or (_slag_root.visible and not slag_was_shown):
 		_rebuild_timer = 0.0
 

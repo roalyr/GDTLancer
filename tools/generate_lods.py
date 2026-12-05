@@ -101,6 +101,15 @@ def delete_loose(obj):
     obj.data.update()
 
 
+def strip_marker_empties():
+    for obj in list(bpy.data.objects):
+        if obj.type == "EMPTY" and (
+            obj.name.startswith(("Engine", "Weapon", "Module"))
+            or not any(c.type == "MESH" for c in obj.children_recursive)
+        ):
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+
 def generate(model_path, levels, ratio, start=1):
     model_path = os.path.abspath(model_path)
     if "nebulas" in model_path.replace("\\", "/").split("/"):
@@ -121,6 +130,7 @@ def generate(model_path, levels, ratio, start=1):
         if level == max(start, 1):
             report.append("%s: LOD%d %d tris" % (base, level - 1, triangle_count()))
         decimate_all(ratio)
+        strip_marker_empties()
         out_path = os.path.join(out_dir, "%s_LOD%d.glb" % (base, level))
         # Materials go along, so each material slot stays its own surface on every level.
         bpy.ops.export_scene.gltf(filepath=out_path, export_format="GLB", export_apply=True, export_materials="EXPORT")

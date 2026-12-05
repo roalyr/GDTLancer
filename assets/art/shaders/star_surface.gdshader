@@ -99,9 +99,9 @@ void fragment()
 {
 	// --- Full-precision intermediate values ---
 	vec2 p = texture(major_detail_noise, -UV * 2.0 * major_detail_scale).xy - TIME * major_detail_flow;
-	float detail = abs(sin(pow(texture(major_detail_noise, p).r, major_detail_level) * pi + major_phase));
-	float rim = clamp(pow(abs(dot(NORMAL, VIEW)), rim_exponent) * rim_strength, 1e-6, 1.0);
-	float distance_factor = clamp(pow(length(VERTEX) / detail_decay_distance, detail_decay_power), 0.0, 1.0);
+	float detail = abs(sin(pow(max(texture(major_detail_noise, p).r, 1e-4), major_detail_level) * pi + major_phase));
+	float rim = clamp(pow(max(abs(dot(NORMAL, VIEW)), 1e-4), rim_exponent) * rim_strength, 1e-6, 1.0);
+	float distance_factor = clamp(pow(max(length(VERTEX) / detail_decay_distance, 1e-4), detail_decay_power), 0.0, 1.0);
 
 	// --- Compose final color at full float precision ---
 	vec3 col = detail * major_detail_intensity * (1.0 - distance_factor) * WHITE;

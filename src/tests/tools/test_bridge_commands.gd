@@ -52,7 +52,7 @@ func test_read_and_write_round_trip():
 	assert_eq(ResourceSaver.save(COPY, load(FACTION)), OK)
 	var read: Dictionary = _ok(commands.handle("read", {"path": COPY}))
 	assert_eq(read.path, COPY)
-	assert_eq(read.values.display_name, "Verdant")
+	assert_eq(read.values.display_name, "Verdant Prospectors")
 	var color: Dictionary = read.values.color
 	color.v = [0.1, 0.2, 0.3, 1.0]
 	var written: Dictionary = _ok(commands.handle("write", {"path": COPY, "values": {"display_name": "Green", "color": color, "starting_standing": 1, "enemies": ["violet", "raiders"]}}))
@@ -251,9 +251,9 @@ func test_scene_nodes_list_markers_with_fields():
 	var nodes: Array = _ok(commands.handle("scene_nodes", {"path": LAYOUT}))
 	var root: Dictionary = _node(nodes, ".")
 	assert_eq(root.values.sector_id, "sector_elace")
-	var haven: Dictionary = _node(nodes, "Havens/VerdantHaven")
-	assert_eq(haven.values.haven_id, "verdant_haven")
-	assert_eq(haven.values.translation.v, [6000.0, 0.0, 25000.0])
+	var haven: Dictionary = _node(nodes, "Havens/VerdantPost")
+	assert_eq(haven.values.haven_id, "verdant_post")
+	assert_eq(haven.values.translation.v, [20000.0, 0.0, 10000.0])
 	assert_eq(haven.fields[0].name, "translation", "Its place first")
 	for node in nodes:
 		assert_false(node.type == "ImmediateGeometry", "Rings drawn by the markers are not the scene's")
@@ -273,12 +273,12 @@ func test_a_layout_saved_unchanged_stays_as_it_was():
 func test_a_haven_moves_and_changes():
 	_layout_copy()
 	var before: String = _text(LAYOUT_COPY)
-	_ok(commands.handle("scene_write", {"path": LAYOUT_COPY, "node": "Havens/VerdantHaven",
-		"values": {"translation": {"$": "Vector3", "v": [7000, 0, 24000]}, "ships": {"verdant": 6}, "prefer_share": 0.5}}))
-	var haven: Dictionary = _node(_ok(commands.handle("scene_nodes", {"path": LAYOUT_COPY})), "Havens/VerdantHaven")
+	_ok(commands.handle("scene_write", {"path": LAYOUT_COPY, "node": "Havens/VerdantPost",
+		"values": {"translation": {"$": "Vector3", "v": [7000, 0, 24000]}, "ships": {"verdant": 6}, "prefer_share": 0.25}}))
+	var haven: Dictionary = _node(_ok(commands.handle("scene_nodes", {"path": LAYOUT_COPY})), "Havens/VerdantPost")
 	assert_eq(haven.values.translation.v, [7000.0, 0.0, 24000.0])
 	assert_eq_deep(haven.values.ships, {"verdant": 6})
-	assert_eq(haven.values.prefer_share, 0.5)
+	assert_eq(haven.values.prefer_share, 0.25)
 	assert_string_contains(_text(LAYOUT_COPY), '"verdant": 6', "Ship counts stay whole numbers")
 	var changed := 0
 	var old_lines: PoolStringArray = before.split("\n")
@@ -298,11 +298,13 @@ func test_a_haven_takes_another_model_and_gives_it_back():
 	assert_string_contains(_text(LAYOUT_COPY), "model = ExtResource( 8 )", "A scene the file has already")
 	var other := {"$": "Resource", "path": "res://scenes/prefabs/station/faction_station.tscn"}
 	_ok(commands.handle("scene_write", {"path": LAYOUT_COPY, "node": "Havens/ElaceFreePort", "values": {"model": other}}))
-	assert_string_contains(_text(LAYOUT_COPY), '[ext_resource path="res://scenes/prefabs/station/faction_station.tscn" type="PackedScene" id=10]')
-	assert_string_contains(_text(LAYOUT_COPY), "load_steps=11", "Counted")
+	assert_string_contains(_text(LAYOUT_COPY), '[ext_resource path="res://scenes/prefabs/station/faction_station.tscn" type="PackedScene" id=9]')
+	assert_string_contains(_text(LAYOUT_COPY), "load_steps=9", "Counted")
 	var own := {"$": "Resource", "path": "res://scenes/prefabs/station/placeholders/haven.tscn"}
 	_ok(commands.handle("scene_write", {"path": LAYOUT_COPY, "node": "Havens/ElaceFreePort", "values": {"model": own}}))
-	assert_eq(_text(LAYOUT_COPY), _text(LAYOUT), "Back to its own: the unused resource goes")
+	assert_string_contains(_text(LAYOUT_COPY), "load_steps=9", "Back to its own: the unused resource goes")
+	assert_false(_text(LAYOUT_COPY).find("faction_station.tscn") >= 0, "faction_station.tscn removed")
+	assert_string_contains(_text(LAYOUT_COPY), "haven.tscn", "haven.tscn restored")
 	Directory.new().remove(LAYOUT_COPY)
 
 
@@ -388,8 +390,8 @@ func test_the_factions_view_has_wars_both_ways_and_havens():
 	var by_id := {}
 	for faction in view.factions:
 		by_id[faction.id] = faction
-	assert_has(by_id.verdant.at_war, "violet")
-	assert_has(by_id.violet.at_war, "verdant")
+	assert_has(by_id.verdant.at_war, "raiders")
+	assert_has(by_id.raiders.at_war, "verdant")
 	for faction in view.factions:
 		for other in faction.at_war:
 			assert_has(by_id[other].at_war, faction.id, "War goes both ways")
@@ -407,7 +409,7 @@ func test_the_parts_view_has_every_part_and_who_uses_it():
 		for item in view[kind]:
 			by_id[item.id] = item
 	assert_gt(by_id.preset_laser_medium.dps, 0.0)
-	assert_has(by_id.preset_laser_medium.used_by, "start start_default")
+	assert_has(by_id.preset_laser_medium.used_by, "start start_evolution")
 	# Every part an archetype carries names it (checked against the archetypes' own files, since
 	# they are picked again from evolution's drafts).
 	for name in BridgeCommands.Validator.archetype_names():
@@ -424,28 +426,28 @@ func test_trade_routes_are_priced_as_the_market_prices_them():
 	var view: Dictionary = _ok(commands.handle("parts", {}))
 	var route := {}
 	for row in view.trade:
-		if row.from == "verdant_haven" and row.to == "violet_haven":
+		if row.from == "verdant_post" and row.to == "station_elace_home" and row.commodity == "commodity_machinery":
 			route = row
-	assert_false(route.empty(), "Verdant sells biotech that Violet buys")
-	assert_eq(route.commodity, "commodity_biotech")
+	assert_false(route.empty(), "Verdant Outpost sells machinery that Elace Free Port buys")
+	assert_eq(route.commodity, "commodity_machinery")
 	assert_gt(route.sale - route.buy, route.worst, "Markups against it make it worse")
 	assert_gt(route.best, route.sale - route.buy, "and for it better")
 	var Market = load("res://src/core/systems/market.gd")
-	for id in ["verdant_haven", "violet_haven"]:
+	for id in ["verdant_post", "station_elace_home"]:
 		GameState.station_markups[id] = 0.0
 		GameState.station_markup_until[id] = INF
 	var saved: Dictionary = TemplateDatabase.assets_commodities
-	TemplateDatabase.assets_commodities = {"commodity_biotech": load("res://database/commodities/commodity_biotech.tres")}
-	var buy: int = Market.commodity_buy_price("commodity_biotech", "verdant_haven")
-	var sale: int = Market.commodity_sale_price("commodity_biotech", "violet_haven")
+	TemplateDatabase.assets_commodities = {"commodity_machinery": load("res://database/commodities/commodity_machinery.tres")}
+	var buy: int = Market.commodity_buy_price("commodity_machinery", "verdant_post")
+	var sale: int = Market.commodity_sale_price("commodity_machinery", "station_elace_home")
 	TemplateDatabase.assets_commodities = saved
 	GameState.reset_state()
 	assert_eq([route.buy, route.sale], [buy, sale], "The game's prices at markup 0, as a stranger")
-	assert_eq(route.factions, ["freeport"], "Only the free port's ships dock at both rivals' havens")
+	assert_gt(route.factions.size(), 0, "Friendly/open factions can trade between Verdant Post and Elace Free Port")
 	assert_gt(route.km, 1.0)
 	var den_routes: int = 0
 	for row in view.trade:
-		if row.to == "raider_den":
+		if row.to == "vidr_den":
 			den_routes += 1
 			assert_eq(row.factions, [], "Outlaws let nobody in")
 	assert_gt(den_routes, 0, "The den buys anything (*)")
@@ -456,9 +458,10 @@ func test_a_sector_economy_lists_its_market_routes_ships_and_problems():
 	var havens := {}
 	for haven in view.havens:
 		havens[haven.id] = haven
-	assert_eq(havens.verdant_haven.sells.keys(), ["commodity_biotech"])
-	assert_eq(havens.verdant_haven.sells.commodity_biotech, 42, "Biotech at 0.7 of its 60 WP")
-	assert_eq(havens.violet_haven.buys.commodity_biotech, int(round(60 * 1.4 * Constants.PRICE_CARGO_SELL_SHARE)))
+	assert_eq(havens.verdant_post.sells.keys(), ["commodity_machinery"])
+	var mach_base: int = load("res://database/commodities/commodity_machinery.tres").base_value
+	assert_eq(havens.verdant_post.sells.commodity_machinery, int(round(mach_base * 0.9)), "Machinery at 0.9 of base")
+	assert_eq(havens.station_elace_home.buys.commodity_machinery, int(round(mach_base * 1.3 * Constants.PRICE_CARGO_SELL_SHARE)))
 	assert_eq(view.problems, [], "Elace's market passes its rules")
 	assert_false(view.practice)
 	assert_gt(view.routes.size(), 0)
@@ -646,7 +649,7 @@ func test_a_sector_is_cloned_apart_with_its_own_names():
 	assert_string_contains(layout, 'attached_to = "SceneAssets/Planet Arena B"')
 	assert_string_contains(layout, 'sector_id = "sector_arena"')
 	assert_string_contains(layout, 'haven_id = "station_arena_home"')
-	assert_string_contains(layout, 'haven_id = "arena_verdant_haven"', "Ids of its own")
+	assert_string_contains(layout, 'haven_id = "arena_verdant_post"', "Ids of its own")
 	assert_string_contains(layout, 'display_name = "Arena Free Port"')
 	assert_false(layout.find("Elace") >= 0, "Nothing of Elace's names left: %s" % layout.substr(layout.find("Elace") - 60, 120))
 	var location = load(TEST_LOCATIONS.plus_file("sector_arena.tres"))

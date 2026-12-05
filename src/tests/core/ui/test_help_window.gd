@@ -1,6 +1,11 @@
 extends "res://addons/gut/test.gd"
 
 
+func after_each() -> void:
+	get_tree().paused = false
+	get_tree().set_auto_accept_quit(true)
+
+
 func test_main_menu_help_button_opens_help_window():
 	var menu = preload("res://scenes/ui/menus/main_menu.tscn").instance()
 	add_child_autofree(menu)

@@ -31,8 +31,9 @@ static func dress(root: Node, paint: Material) -> void:
 			if tag == "":
 				continue
 			if tag == PAINT_TAG:
-				if paint != null:
-					node.set_surface_material(surface, paint)
+				var chosen: Material = paint if paint != null else library_material("hull_panel_offwhite")
+				if chosen != null:
+					node.set_surface_material(surface, chosen)
 				continue
 			var material: Material = library_material(tag)
 			if material != null:
@@ -92,7 +93,7 @@ static func bounds(root: Spatial) -> AABB:
 	while not stack.empty():
 		var item: Array = stack.pop_back()
 		var node: Node = item[0]
-		if node != root and (node.name == "Engines" or node.name == "Mounts"):
+		if node != root and (node.name == "Engines" or node.name == "Mounts" or node.filename.find("/lod/") >= 0):
 			continue
 		if node is MeshInstance and node.mesh != null:
 			var placed: AABB = item[1].xform(node.get_aabb())

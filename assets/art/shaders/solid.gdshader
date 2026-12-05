@@ -120,7 +120,7 @@ void vertex() {
 	// Triplanar mapping in model space, before NLP, so the detail stays put on the surface.
 	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(NORMAL.x) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.y) + vec3(1.0, 0.0, 0.0) * abs(NORMAL.z));
 	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(NORMAL.x) + vec3(0.0, 0.0, -1.0) * abs(NORMAL.y) + vec3(0.0, 1.0, 0.0) * abs(NORMAL.z));
-	uv_power_normal = pow(abs(NORMAL), vec3(uv_triplanar_sharpness));
+	uv_power_normal = pow(max(abs(NORMAL), vec3(1e-4)), vec3(uv_triplanar_sharpness));
 	uv_power_normal /= dot(uv_power_normal, vec3(1.0));
 	uv_triplanar_pos = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
 
@@ -132,7 +132,7 @@ void fragment() {
 // @common solid_surface
 	vec3 color = albedo.rgb * COLOR.rgb;
 	if (detail_paint_strength != 0.0) {
-		float detail = pow(triplanar_texture(detail_texture, uv_power_normal, uv_triplanar_pos * detail_paint_scale).g, detail_paint_contrast);
+		float detail = pow(max(triplanar_texture(detail_texture, uv_power_normal, uv_triplanar_pos * detail_paint_scale).g, 1e-4), detail_paint_contrast);
 		color = max(color + vec3(detail * detail_paint_strength), vec3(0.0));
 	}
 	ALBEDO = color;
@@ -149,7 +149,7 @@ void light() {
 	// Lambert, dithered and posterized into toon bands; the rim brightens lit edges.
 	float lit = dither_posterize(max(0.0, dot(NORMAL, LIGHT)), FRAGCOORD.xy);
 	float fresnel = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
-	float rim = pow(fresnel, rim_exponent) * rim_strength * rim_intensity;
+	float rim = pow(max(fresnel, 1e-4), rim_exponent) * rim_strength * rim_intensity;
 	DIFFUSE_LIGHT += ALBEDO * (lit + rim * lit) * ATTENUATION * LIGHT_COLOR;
 }
 // @end

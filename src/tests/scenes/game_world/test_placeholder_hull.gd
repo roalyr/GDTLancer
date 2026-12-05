@@ -18,15 +18,24 @@ func _hull(family: String, weight: String) -> Spatial:
 func test_every_archetype_flies_its_placeholder_hull():
 	for family in Constants.HULL_FORMS:
 		for weight in Constants.HULL_FORM_GIRTH:
-			var path: String = ARCHETYPES + "preset_ship_archetype_%s_%s.tres" % [family, weight]
-			if ResourceLoader.exists(path):  # Every family and weight has a hull; archetypes come as they are picked
-				assert_eq(load(path).ship_scene.resource_path, "res://scenes/prefabs/ships/placeholders/%s_%s.tscn" % [family, weight])
 			var hull: Spatial = _hull(family, weight)
 			assert_gt(hull.get_node("Model/PrimitiveForm").get_child_count(), 4, "%s %s: a model as it instances" % [family, weight])
 			assert_gt(hull.get_node("Engines").get_child_count(), 0, "Engines")
 			assert_not_null(hull.get_node_or_null("CollisionShape"), "A collision shape for the ship to take")
 			var length: float = ModelLooks.bounds(hull).size.z
 			assert_almost_eq(length, Constants.SHIP_MODEL_LENGTH, Constants.SHIP_MODEL_LENGTH * Constants.SHIP_MODEL_LENGTH_TOLERANCE, "%s %s: a ship model's length" % [family, weight])
+	var dir := Directory.new()
+	assert_eq(dir.open(ARCHETYPES), OK)
+	dir.list_dir_begin(true, true)
+	var file: String = dir.get_next()
+	var checked := 0
+	while file != "":
+		if file.ends_with(".tres"):
+			var ship = load(ARCHETYPES + file)
+			assert_not_null(ship.ship_scene, "%s has a ship_scene" % file)
+			checked += 1
+		file = dir.get_next()
+	assert_gt(checked, 0, "Checked compiled ship archetypes")
 
 
 func test_heavier_hulls_are_wider_and_carry_more():

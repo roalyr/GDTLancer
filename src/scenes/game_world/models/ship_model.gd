@@ -184,7 +184,7 @@ static func _markers(root: Node, prefix: String, named: bool = false) -> Array:
 
 
 static func _collect(node: Node, to_root: Transform, prefix: String, named: bool, out: Array) -> void:
-	if node.name == "Engines" or node.name == MOUNTS:
+	if node.name == "Engines" or node.name == MOUNTS or node.filename.find("/lod/") >= 0:
 		return
 	if _is_marker(node, prefix):
 		out.append([str(node.name), to_root] if named else to_root)

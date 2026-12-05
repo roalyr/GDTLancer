@@ -89,7 +89,7 @@ void vertex() {
 void fragment() {
 	// A hard-edged, ragged flake of its own outline: a bright core, no soft halo.
 	vec2 p = UV - vec2(0.5);
-	float a = atan(p.y, p.x);
+	float a = (dot(p, p) > 1e-8) ? atan(p.y, p.x) : 0.0;
 	float ragged = 0.38 + 0.06 * sin(a * 2.0 + seed) + 0.04 * sin(a * 3.0 + seed * 1.9);
 	float d = length(p);
 	float inside = step(d, ragged);  // Additive: black outside adds nothing (no discard, cheaper on mobile)

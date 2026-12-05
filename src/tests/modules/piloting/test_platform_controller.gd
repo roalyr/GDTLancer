@@ -86,7 +86,7 @@ func test_it_fires_on_its_factions_enemies_not_on_friends():
 	var platform = _platform("verdant")
 	yield(get_tree(), "idle_frame")  # Its tools load deferred (ToolController)
 	var friend = _ship(Vector3(0, 0, -800), "verdant")
-	var enemy = _ship(Vector3(0, 0, -1200), "violet")
+	var enemy = _ship(Vector3(0, 0, -1200), "raiders")
 	var guns = platform.get_node(Constants.PLATFORM_CONTROLLER_NODE_NAME)
 	assert_true(guns.is_foe(enemy))
 	assert_false(guns.is_foe(friend))

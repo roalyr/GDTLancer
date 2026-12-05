@@ -107,7 +107,7 @@ void vertex() {
 	BINORMAL+= vec3(0.0,0.0,-1.0) * abs(normal.y);
 	BINORMAL+= vec3(0.0,1.0,0.0) * abs(normal.z);
 	BINORMAL = normalize(BINORMAL);
-	uv1_power_normal=pow(abs(NORMAL),vec3(uv1_blend_sharpness));
+	uv1_power_normal=pow(max(abs(NORMAL), vec3(1e-4)),vec3(uv1_blend_sharpness));
 	normal_detail_uv1_triplanar_pos = VERTEX * pow(2.0, normal_detail_uv1_scale) + normal_detail_uv1_offset;
 	uv1_power_normal/=dot(uv1_power_normal,vec3(1.0));
 	normal_detail_uv1_triplanar_pos *= vec3(1.0,-1.0, 1.0);
@@ -152,11 +152,11 @@ void fragment()
 	ALBEDO = albedo.rgb;
 
 	// Emulate normal map
-	float normal_mask = clamp(1.0 - pow((1.0-rim_normal_detail) * normal_detail_power, normal_detail_factor), 1e-6, normal_detail_clamp);
+	float normal_mask = clamp(1.0 - pow(max((1.0-rim_normal_detail) * normal_detail_power, 1e-4), normal_detail_factor), 1e-6, normal_detail_clamp);
 	ALBEDO *= normal_strength * normal_mask;
 
 	// Apply rim
-	float rim_mask = pow((1.0 - rim)*rim, rim_factor);
+	float rim_mask = pow(max((1.0 - rim)*rim, 1e-4), rim_factor);
 	ALBEDO += rim_strength * rim_mask * normal_mask * albedo_rim.rgb;
 
 	// Fade near and far.

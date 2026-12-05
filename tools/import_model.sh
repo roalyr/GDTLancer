@@ -44,16 +44,22 @@ esac
 if [ -z "$STATION" ]; then
 	LENGTH="$(sed -n 's/^const SHIP_MODEL_LENGTH = \([0-9.]*\).*/\1/p' src/autoload/Constants.gd)"
 	"$BLENDER" -b -P tools/fit_length.py -- --length "$LENGTH" "$MODEL" | grep -E "^FIT" || { echo "Fit failed: $MODEL"; exit 1; }
-	"$BLENDER" -b -P tools/generate_lods.py -- --levels "$LEVELS" --ratio "$RATIO" "$MODEL"
 fi
+"$BLENDER" -b -P tools/generate_lods.py -- --levels "$LEVELS" --ratio "$RATIO" "$MODEL"
 # Not `godot --editor --quit`: on a fresh clone the windowless editor was seen to ignore --quit
 # and run on for good. The throwaway export always scans, imports and ends.
 python3 tools/devtool/import_project.py >/dev/null || { echo "Godot's import failed: run tools/dev.py import"; exit 1; }
 if [ -z "$STATION" ]; then
 	"$GODOT" --no-window -s tools/bake_hit_shapes.gd "res://$MODEL"
 fi
-"$GODOT" --no-window -s tools/new_model_scene.gd -- "res://$MODEL" $STATION | grep -E "^(OK|KEEP|FAIL)"
+run_godot_checked() {
+	PATTERN="$1"
+	shift
+	OUT="$("$@")" || { echo "$OUT"; exit 1; }
+	echo "$OUT" | grep -E "$PATTERN" || true
+}
+run_godot_checked "^(OK|KEEP|FAIL)" "$GODOT" --no-window -s tools/new_model_scene.gd -- "res://$MODEL" $STATION
 NAME="$(basename "$MODEL" .glb)"
 SCENE="res://scenes/prefabs/ships/$NAME.tscn"
 [ -n "$STATION" ] && SCENE="res://scenes/prefabs/station/$NAME.tscn"
-"$GODOT" --no-window -s tools/check_model.gd -- "$SCENE" $STATION | grep -E "^(OK|PROBLEM)"
+run_godot_checked "^(OK|PROBLEM)" "$GODOT" --no-window -s tools/check_model.gd -- "$SCENE" $STATION

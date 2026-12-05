@@ -35,12 +35,22 @@ static func ship_problems(scene_path: String) -> Array:
 			problems.append("no engines: put an empty (or Position3D) named Engine at each nozzle")
 	else:
 		problems += nozzle_problems(engines, is_stationary(scene_path, root))
+	if not is_stationary(scene_path, root):
+		if not root.has_method("paint"):
+			problems.append("root script lacks paint(material)")
+		elif root.get_script() == null:
+			problems.append("root has no ShipModel script")
 	problems += _material_problems(root)
 	for model_path in _model_files(root):
 		if load("res://src/core/agents/components/mesh_lod.gd").lod_paths_for(model_path).empty():
 			problems.append("%s has no levels of detail (tools/import_model.sh)" % model_path)
-		if not ResourceLoader.exists(load("res://src/core/agents/components/collision_hull.gd").baked_surface_path(model_path)):
+		var hit_path: String = load("res://src/core/agents/components/collision_hull.gd").baked_surface_path(model_path)
+		if not ResourceLoader.exists(hit_path):
 			problems.append("%s has no baked hit surface (tools/import_model.sh)" % model_path)
+		else:
+			var hit_shape = load(hit_path)
+			if not hit_shape is ConcavePolygonShape or hit_shape.get_faces().empty():
+				problems.append("%s baked hit surface is empty or invalid" % model_path)
 	root.free()
 	return problems
 
@@ -87,6 +97,13 @@ static func hardpoint_problems(scene_path: String, ship: Resource) -> Array:
 		if wanted[group[0]] > points[group[0]].size():
 			problems.append("%d %s outside the hull, but its model has %d %s hardpoints (empties named %s)" % [
 				wanted[group[0]], group[0], points[group[0]].size(), group[1].to_lower(), group[1]])
+	if scene_path.find("/placeholders/") < 0:
+		var tool_cap: int = int(ship.get("tool_slots_small")) + int(ship.get("tool_slots_medium")) + int(ship.get("tool_slots_large"))
+		var mod_cap: int = int(ship.get("module_slots"))
+		if tool_cap > points.tools.size():
+			problems.append("hull has %d tool slots, but its model only has %d Weapon hardpoints" % [tool_cap, points.tools.size()])
+		if mod_cap > points.modules.size():
+			problems.append("hull has %d module slots, but its model only has %d Module hardpoints" % [mod_cap, points.modules.size()])
 	return problems
 
 
@@ -139,6 +156,13 @@ static func _material_problems(root: Node) -> Array:
 	var problems: Array = []
 	for tag in ModelLooks.unknown_tags(root):
 		problems.append("material \"%s\" is neither paint nor in %s (name it after a mat_<name>.tres there)" % [tag, ModelLooks.LIBRARY_DIR])
+	for node in ModelLooks._mesh_instances(root):
+		if node.name.begins_with(ModelLooks.PAINT_PREFIX) or node.material_override != null:
+			continue
+		for surface in range(node.mesh.get_surface_count()):
+			var mat: Material = node.mesh.surface_get_material(surface)
+			if mat == null or mat.resource_name.strip_edges() == "":
+				problems.append("mesh %s surface %d has an unnamed or missing material (name it paint or a mat_<name>)" % [node.name, surface])
 	return problems
 
 

@@ -73,13 +73,13 @@ void vertex() {
 
 	float sprite_scale;
 	if (center_distance < peak_distance) {
-		float t = pow(clamp(center_distance / peak_distance, 0.0, 1.0), distance_power);
+		float t = pow(clamp(center_distance / peak_distance, 1e-4, 1.0), distance_power);
 		sprite_scale = mix(scale_near, scale_peak, t);
 	} else if (center_distance < fade_distance) {
 		float t = pow(
 			clamp(
 				(center_distance - peak_distance) / max(fade_distance - peak_distance, 0.0001),
-				0.0,
+				1e-4,
 				1.0
 			),
 			distance_power
@@ -118,7 +118,7 @@ void fragment() {
 
 	// sprite_val is already in [0,1] (COLOR.r^exponent * intensity).
 	// Bake fade in before posterizing so bands stay crisp through the fade zone.
-	float sprite_val = clamp(pow(COLOR.r, exponent) * intensity * fade, 0.0, 1.0);
+	float sprite_val = clamp(pow(max(COLOR.r, 1e-4), exponent) * intensity * fade, 0.0, 1.0);
 
 	// Bi-directional Bayer dithering and posterization on the fully composed value
 	float quantized_val = dither_posterize(sprite_val, FRAGCOORD.xy);

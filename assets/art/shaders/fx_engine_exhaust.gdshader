@@ -63,5 +63,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = albedo.rgb * dither_posterize(clamp(pow(COLOR.r, power) * intensity, 0.0, 1.0), FRAGCOORD.xy);
+	ALBEDO = albedo.rgb * dither_posterize(clamp(pow(max(COLOR.r, 1e-4), power) * intensity, 0.0, 1.0), FRAGCOORD.xy);
 }

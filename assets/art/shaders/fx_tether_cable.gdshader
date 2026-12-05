@@ -54,6 +54,6 @@ vec3 dither_posterize3(vec3 value, vec2 fragcoord) {
 // @end
 
 void fragment() {
-	float strain = dither_posterize(pow(clamp(COLOR.r, 0.0, 1.0), strain_curve), FRAGCOORD.xy);
+	float strain = dither_posterize(pow(clamp(COLOR.r, 1e-4, 1.0), strain_curve), FRAGCOORD.xy);
 	ALBEDO = mix(slack_color.rgb, strained_color.rgb, strain);
 }

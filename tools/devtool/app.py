@@ -33,6 +33,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.coordinate import Coordinate
+from textual.css.query import NoMatches
 from textual.screen import ModalScreen
 from textual.suggester import SuggestFromList
 from textual.message import Message
@@ -1865,7 +1866,12 @@ class DevApp(App):
     # --- Overview ---
 
     def _set_summary(self, text):
-        self.query_one("#summary", Static).update(text)
+        if not self.is_mounted:
+            return
+        try:
+            self.query_one("#summary", Static).update(text)
+        except NoMatches:
+            pass
 
     def action_check_all(self):
         self.check_all_worker()

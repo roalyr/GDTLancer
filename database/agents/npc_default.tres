@@ -6,4 +6,4 @@
 script = ExtResource( 1 )
 template_id = "agent_npc_default"
 agent_type = "npc"
-ship_template_id = "preset_ship_archetype_prospector_light"
+ship_template_id = "preset_ship_archetype_basalt"

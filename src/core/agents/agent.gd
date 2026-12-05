@@ -609,6 +609,7 @@ func dock_at(station: Spatial) -> void:
 		lance.set_physics_process(false)
 	collision_layer = 0
 	collision_mask = 0
+	_set_hit_surface_enabled(false)
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	if is_instance_valid(station) and station.has_method("get_undock_slot"):
@@ -629,6 +630,7 @@ func undock() -> void:
 	if is_docked:
 		mode = MODE_RIGID
 		sleeping = false
+	_set_hit_surface_enabled(true)
 	is_docked = false
 	visible = true
 	set_physics_process(true)
@@ -886,11 +888,26 @@ func _ember_point(point: Vector3) -> Vector3:
 	return point.linear_interpolate(to_global(hull_bounds.position + hull_bounds.size * 0.5), Constants.EMBER_INSET_SHARE)
 
 
+func _set_hit_surface_enabled(enabled: bool) -> void:
+	if not has_meta(CollisionHull.HIT_SURFACE_NAME):
+		return
+	var hit_surface = get_meta(CollisionHull.HIT_SURFACE_NAME)
+	if is_instance_valid(hit_surface) and hit_surface is CollisionObject:
+		hit_surface.collision_layer = Constants.HIT_SURFACE_LAYER if enabled else 0
+
+
 # Hit effects (Settings "hit_effects") on or off for this ship as it is: its scars and slag shown or
-# hidden, and made from now on or not. Its hit surface stays as it was built.
+# hidden, and made from now on or not.
 func set_hit_effects(on: bool) -> void:
+	if on and not has_meta(CollisionHull.HIT_SURFACE_NAME) and is_instance_valid(_hull_scars) and is_instance_valid(_hull_scars.get_parent()):
+		CollisionHull.add_hit_surface(self, _hull_scars.get_parent())
+		if is_docked:
+			_set_hit_surface_enabled(false)
 	if is_instance_valid(_hull_scars):
-		_hull_scars.visible = on
+		if _hull_scars.has_method("set_enabled"):
+			_hull_scars.set_enabled(on)
+		else:
+			_hull_scars.visible = on
 
 
 func get_damage_trail_count() -> int:

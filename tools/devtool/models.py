@@ -27,8 +27,9 @@ class ModelRow:
         base = os.path.splitext(file_path(self.glb))[0] if self.glb else None
         self.blend = base + ".blend" if base and os.path.exists(base + ".blend") else None
         folder = os.path.dirname(file_path(self.glb)) if self.glb else None
-        self.lods = len(glob.glob(os.path.join(folder, "lod", self.name + "_LOD*.glb"))) if folder else 0
-        self.hit = bool(folder) and os.path.exists(os.path.join(folder, "hit", self.name + "_hit.res"))
+        glb_name = os.path.splitext(os.path.basename(self.glb))[0] if self.glb else self.name
+        self.lods = len(glob.glob(os.path.join(folder, "lod", glb_name + "_LOD*.glb"))) if folder else 0
+        self.hit = bool(folder) and os.path.exists(os.path.join(folder, "hit", glb_name + "_hit.res"))
 
     @property
     def source(self):

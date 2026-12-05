@@ -8,6 +8,7 @@
 extends ViewportContainer
 
 const Interp = preload("res://src/core/utils/interp.gd")
+const ModelLooks = preload("res://src/scenes/game_world/models/model_looks.gd")
 
 const TURN_RATE = 0.35  # rad/s it turns by itself
 const DRAG_RATE = 0.01  # rad per px dragged
@@ -28,7 +29,16 @@ func _ready() -> void:
 	Interp.keep_out(_pivot)  # Turned per frame (_process), so drawn as it is: no interpolation warnings
 	connect("gui_input", self, "_on_gui_input")
 	connect("resized", self, "_frame")
+	if Settings.has_signal("changed"):
+		Settings.connect("changed", self, "_sync_msaa")
+	_sync_msaa()
 	_update_rendering()
+
+
+func _sync_msaa() -> void:
+	var viewport: Viewport = get_node_or_null("Viewport")
+	if viewport != null:
+		viewport.msaa = Settings.get_option("msaa")
 
 
 func _notification(what: int) -> void:
@@ -52,9 +62,18 @@ func show_ship(template_id: String) -> void:
 	if ship == null or ship.ship_scene == null:
 		return
 	var model: Spatial = ship.ship_scene.instance()
+	if model.has_method("paint"):
+		model.paint(null)
+	else:
+		ModelLooks.dress(model, null)
+	var engines: Node = model.get_node_or_null("Engines")
+	if engines != null:
+		engines.visible = false
+		engines.set_process(false)
+		engines.set_physics_process(false)
 	_pivot.add_child(model)
 	_pivot.rotation = Vector3(0.0, 0.6, 0.0)
-	_reach = max(_radius(model), 1.0)
+	_reach = max(ModelLooks.extent(model)[0], 1.0)
 	_frame()
 
 
@@ -78,26 +97,9 @@ func _process(delta: float) -> void:
 
 func _on_gui_input(event: InputEvent) -> void:
 	var drag: float = 0.0
-	if event is InputEventScreenDrag:
-		drag = event.relative.x
-	elif event is InputEventMouseMotion and event.button_mask & BUTTON_MASK_LEFT:
+	if event is InputEventMouseMotion and event.button_mask & BUTTON_MASK_LEFT:
 		drag = event.relative.x
 	if drag != 0.0:
 		_pivot.rotate_y(drag * DRAG_RATE)
 		_idle = 0.0
 		accept_event()
-
-
-# How far its meshes reach from its origin (any model: placeholder or hand-made, however nested).
-func _radius(model: Spatial) -> float:
-	var reach := 0.0
-	var inverse: Transform = model.global_transform.affine_inverse()
-	var stack: Array = [model]
-	while not stack.empty():
-		var node: Node = stack.pop_back()
-		stack += node.get_children()
-		if node is MeshInstance and node.mesh != null:
-			var box: AABB = (inverse * node.global_transform).xform(node.get_aabb())
-			for index in range(8):
-				reach = max(reach, box.get_endpoint(index).length())
-	return reach

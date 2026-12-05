@@ -8,6 +8,7 @@ var MainMenuScene = load("res://scenes/ui/menus/main_menu.tscn")
 
 func after_each() -> void:
 	get_tree().paused = false
+	get_tree().set_auto_accept_quit(true)
 	GlobalRefs.main_hud = null
 	GlobalRefs.main_camera = null
 	GlobalRefs.player_agent_body = null

@@ -23,6 +23,8 @@ uniform float displacement_power : hint_range(-0.4, 0.4, 5e-4) = 0.05;
 uniform float displacement_scale_xz : hint_range(0.0, 2.0, 5e-4) = 0.95;
 uniform float displacement_scale_y : hint_range(0.0, 2.0, 5e-4) = 0.9;
 uniform float displacement_velocity : hint_range(0.0, 2.0, 5e-4) = 0.1;
+uniform float displacement_frequency : hint_range(0.1, 10.0, 0.05) = 2.5;
+uniform float displacement_amplitude : hint_range(0.0, 1.0, 0.01) = 0.5;
 
 varying float noise_val;
 
@@ -85,15 +87,13 @@ vec3 nlp_scale(vec3 vertex, mat4 modelview) {
 // @end
 
 void vertex() {
-	vec2 tex_position_x = VERTEX.yz - TIME * displacement_velocity * 0.1;
-	vec2 tex_position_y = VERTEX.xz + TIME * displacement_velocity * 0.1;
-	vec2 tex_position_z = VERTEX.xy - TIME * displacement_velocity * 0.1;
+	// Analytical trig noise in vertex() for GLES2 mobile compatibility (avoids vertex texture fetches).
+	vec3 p = VERTEX * displacement_frequency + vec3(-TIME, TIME, -TIME) * displacement_velocity * 0.6;
+	float displacement_x = 1.0 + displacement_amplitude * sin(p.y * 2.1 + cos(p.z * 1.7));
+	float displacement_y = 1.0 + displacement_amplitude * sin(p.z * 2.3 + cos(p.x * 1.9));
+	float displacement_z = 1.0 + displacement_amplitude * sin(p.x * 1.9 + cos(p.y * 2.2));
 
-	float displacement_x = 2.0 * texture(displacement_texture, tex_position_x).r;
-	float displacement_y = 2.0 * texture(displacement_texture, tex_position_y).r;
-	float displacement_z = 2.0 * texture(displacement_texture, tex_position_z).r;
-
-	noise_val = pow(displacement_z * displacement_x * displacement_y, displacement_power);
+	noise_val = pow(max(displacement_z * displacement_x * displacement_y, 1e-4), displacement_power);
 	VERTEX *= noise_val;
 	VERTEX.xz *= displacement_scale_xz;
 	VERTEX.y *= displacement_scale_y;
@@ -108,12 +108,12 @@ void fragment()
 	float corona = pow(dt, exp(exponent_corona)) * pow(1.1, strength_corona);
 
 	// Noise mask: corona_floor controls how much of the noise suppresses the rim
-	float noise_mask = clamp(corona_floor - pow(noise_val, corona_floor_power), 0.0, 1.0);
-	float corona_val = pow(corona, exponent_corona_rim) * noise_mask;
+	float noise_mask = clamp(corona_floor - pow(max(noise_val, 1e-4), corona_floor_power), 0.0, 1.0);
+	float corona_val = pow(max(corona, 1e-4), exponent_corona_rim) * noise_mask;
 
 	// Fade by vertex distance (smoothstep in → bright when close, fades out far away)
 	float dist = length(VERTEX);
-	float fade = pow(clamp(smoothstep(0.0, fade_distance_far, dist), 1e-6, 1.0), fade_power);
+	float fade = pow(clamp(smoothstep(0.0, fade_distance_far, dist), 1e-4, 1.0), fade_power);
 
 	// Clamp corona to [0,1] BEFORE fade and dithering so the dither offset
 	// has full headroom across the whole range (avoids clipping bright regions to 1.0

@@ -403,7 +403,8 @@ static func preset_build(model: String, faction: String) -> Dictionary:
 			return {}
 		TemplateDatabase.register_evolved(ship)  # Found by id from now on (the body looks it up)
 	var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
-	if str(spec.get("ship_scene", "")) != "":
+	var is_placeholder: bool = ship.ship_scene == null or ship.ship_scene.resource_path.begins_with(Constants.PLACEHOLDER_HULLS_DIR)
+	if str(spec.get("ship_scene", "")) != "" and is_placeholder:
 		var own_id: String = "%s@%s" % [ship_id, faction]
 		if not TemplateDatabase.evolved.has(own_id):
 			var own = ship.duplicate()
