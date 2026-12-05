@@ -180,7 +180,7 @@ func _update_navigation(delta: float):
 	var cmd_type = _current_command.get("type", CommandType.IDLE)
 	var target_node = _current_command.get("target_node", null)
 
-	if TARGET_COMMANDS.has(cmd_type) and not is_instance_valid(target_node):
+	if TARGET_COMMANDS.has(cmd_type) and (not is_instance_valid(target_node) or target_node.get("is_docked")):
 		set_command_stopping()
 		cmd_type = CommandType.STOPPING
 

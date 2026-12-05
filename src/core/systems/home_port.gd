@@ -22,18 +22,19 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 	if not is_instance_valid(ship):
 		return result
 	var loc: String = location_id if location_id != "" else (GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id)
+	var loc_faction: String = Havens.faction_of(loc)
 	if Havens.offers(loc, "repair"):
 		result.repaired = ship.repair_hull()
 	if Havens.offers(loc, "rearm_utility"):
 		for lance in (ship.get_lances() if ship.has_method("get_lances") else []):
-			var price: int = Market.price(float(lance.lance.nail_value), loc)
+			var price: int = Market.price(float(lance.lance.nail_value), loc, loc_faction)
 			var bought: int = lance.restock(-1 if price <= 0 else int(max(0, GameState.player_bank / price)))
 			result.lances += bought
 			result.lance_cost += bought * price
 			GameState.player_bank -= bought * price
 		if ship.has_method("restock_decoys"):
 			var want: int = ship.get_decoy_capacity() - ship.decoys
-			var decoy_price: int = int(max(1, Market.price(float(Constants.LAW_DECOY_VALUE), loc)))
+			var decoy_price: int = int(max(1, Market.price(float(Constants.LAW_DECOY_VALUE), loc, loc_faction)))
 			var afford: int = int(min(want, max(0, GameState.player_bank / decoy_price)))
 			if afford > 0:
 				ship.decoys += afford
@@ -47,7 +48,7 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 				if not tools.has_magazine(index):
 					continue
 				var tool_template = tools.get_tool(index)
-				var price: int = int(max(1, Market.price(float(tool_template.round_value), loc)))
+				var price: int = int(max(1, Market.price(float(tool_template.round_value), loc, loc_faction)))
 				var room: int = tools.get_capacity(index) - tools.get_ammo(index)
 				var take: int = int(min(room, max(0, GameState.player_bank / price)))
 				if take <= 0:

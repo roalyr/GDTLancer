@@ -20,9 +20,17 @@ const Radio = preload("res://src/core/systems/radio.gd")
 var hostile: RigidBody = null
 var ai: Node = null
 var _saved_commodities: Dictionary = {}
+var _saved_verdant_enemies: Array = []
+var _saved_violet_enemies: Array = []
 
 
 func before_each():
+	_saved_verdant_enemies = TemplateDatabase.factions.get("verdant", {}).get("enemies", []).duplicate()
+	_saved_violet_enemies = TemplateDatabase.factions.get("violet", {}).get("enemies", []).duplicate()
+	if TemplateDatabase.factions.has("verdant") and not ("violet" in TemplateDatabase.factions.verdant.enemies):
+		TemplateDatabase.factions.verdant.enemies.append("violet")
+	if TemplateDatabase.factions.has("violet") and not ("verdant" in TemplateDatabase.factions.violet.enemies):
+		TemplateDatabase.factions.violet.enemies.append("verdant")
 	_saved_commodities = TemplateDatabase.assets_commodities
 	var scrap = CommodityTemplate.new()
 	scrap.base_value = 10
@@ -34,6 +42,10 @@ func before_each():
 
 func after_each():
 	TemplateDatabase.assets_commodities = _saved_commodities
+	if TemplateDatabase.factions.has("verdant"):
+		TemplateDatabase.factions.verdant.enemies = _saved_verdant_enemies
+	if TemplateDatabase.factions.has("violet"):
+		TemplateDatabase.factions.violet.enemies = _saved_violet_enemies
 
 
 # A ship with one 6-damage-per-second laser, 1.5 km signature and 200 WP of salvage.
@@ -531,7 +543,7 @@ func test_strips_the_nearest_free_wreck_and_leaves_when_full():
 	ai._scan_timer = 0.0
 	ai._process_patrol()
 	assert_eq(ai.get_state(), AIScript.AIState.DEPART, "and heads home.")
-	assert_eq(ai.get_activity_label(), "HAULING")
+	assert_eq(ai.get_activity_label(), "DEPARTING")
 	hostile.global_transform.origin = Vector3(0, 0, 150)
 	ai._process_depart()
 	yield(get_tree(), "idle_frame")

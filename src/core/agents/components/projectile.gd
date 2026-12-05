@@ -86,8 +86,8 @@ func _first_ship_on(from: Vector3, to: Vector3, delta: float) -> Dictionary:
 		var body = ship[0]
 		if body == shooter or from.distance_to(ship[1]) > ship[2] + step + ship[3] * delta + Constants.PROJECTILE_FUSE_MARGIN:
 			continue
-		if not is_instance_valid(body) or body.get("is_wreck") != false:
-			continue  # Wrecked earlier this step
+		if not is_instance_valid(body) or body.get("is_wreck") != false or body.get("is_docked"):
+			continue  # Wrecked or docked earlier this step
 		var to_local: Transform = body.global_transform.affine_inverse()
 		var shift: Vector3 = body.linear_velocity * delta  # Its own motion this step: the path relative to it
 		var entry: Dictionary = LanceController._segment_into_box(to_local.xform(from), to_local.xform(to - shift), body.hull_bounds.grow(Constants.PROJECTILE_FUSE_MARGIN))
@@ -127,7 +127,8 @@ static func hittable_ships(tree: SceneTree) -> Array:
 func _first_rock_on(from: Vector3, to: Vector3) -> Dictionary:
 	if not is_inside_tree() or from.distance_squared_to(to) < 0.0001:
 		return {}
-	var hit: Dictionary = get_world().direct_space_state.intersect_ray(from, to, [], Constants.SHOT_BLOCK_MASK)
+	var exclude: Array = [shooter] if is_instance_valid(shooter) else []
+	var hit: Dictionary = get_world().direct_space_state.intersect_ray(from, to, exclude, Constants.SHOT_BLOCK_MASK)
 	if hit.empty() or not (hit.collider is Node and hit.collider.is_in_group("asteroid")):
 		return {}
 	return hit

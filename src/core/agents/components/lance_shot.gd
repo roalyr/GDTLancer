@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	_life -= delta
 	var target = _target.get_ref()
 	var launcher = _launcher.get_ref()
-	if not (is_instance_valid(target) and target.is_inside_tree() and is_instance_valid(launcher)) or _life <= 0.0:
+	if not (is_instance_valid(target) and target.is_inside_tree() and is_instance_valid(launcher)) or target.get("is_docked") or _life <= 0.0:
 		_lost(launcher, target)
 		return
 	var tip: Vector3 = global_transform.origin

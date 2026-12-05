@@ -169,7 +169,7 @@ static func partners(player) -> Array:
 		return found
 	var controller = controller_of(player)
 	var ward = controller.get("escort_ward") if controller != null else null
-	if is_instance_valid(ward):
+	if is_instance_valid(ward) and not ward.get("is_wreck"):
 		found.append(ward)
 	for ship in player.get_tree().get_nodes_in_group("agent_body"):
 		if ship == player or ship in found or not is_instance_valid(ship) or ship.get("is_wreck"):

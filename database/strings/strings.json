@@ -143,6 +143,10 @@
     "en": "Cannot change ships here",
     "uk": "Тут не можна змінити корабель"
   },
+  "fit.err.cargo_too_full": {
+    "en": "Too much cargo to fit in that hull",
+    "uk": "Забагато вантажу для трюму цього корпусу"
+  },
   "fit.err.dock_to_sell": {
     "en": "Dock to sell cargo",
     "uk": "Причальте, щоб продати вантаж"

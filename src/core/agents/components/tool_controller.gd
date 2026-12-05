@@ -88,6 +88,8 @@ func set_tools(tools: Array, ammo: Array = []) -> void:
 
 
 func load_tools_from_ship() -> void:
+	var prev_ammo: Dictionary = _ammo.duplicate()
+	var prev_tools: Array = _tools.duplicate()
 	deactivate_all("refit")
 	_tools.clear()
 	_cycle_timers.clear()
@@ -101,7 +103,25 @@ func load_tools_from_ship() -> void:
 			_tools.append(tool_template)
 		else:
 			printerr("ToolController: Ship '", ship.template_id, "' fits unknown tool '", tool_id, "'")
-	_fill_magazines(_saved_player_ammo())
+	var ammo_init: Array = _saved_player_ammo()
+	if not prev_tools.empty():
+		for index in range(_tools.size()):
+			var tid: String = str(_tools[index].template_id)
+			var preserved: int = -1
+			for old_i in range(prev_tools.size()):
+				if str(prev_tools[old_i].template_id) == tid and prev_ammo.has(old_i):
+					preserved = int(prev_ammo[old_i])
+					prev_ammo.erase(old_i)
+					break
+			if preserved >= 0:
+				while ammo_init.size() <= index:
+					ammo_init.append(-1)
+				ammo_init[index] = preserved
+			elif _has_rounds(_tools[index]):
+				while ammo_init.size() <= index:
+					ammo_init.append(-1)
+				ammo_init[index] = 0
+	_fill_magazines(ammo_init)
 
 
 # Full magazines, except where `ammo` (rounds per tool, -1 full) says otherwise.
@@ -529,7 +549,7 @@ func _point_defence() -> void:
 			break
 	if not free_laser:
 		return
-	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP)
+	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP).duplicate()
 	if missiles.empty():
 		return
 	var from_pos: Vector3 = _agent_body.global_transform.origin
@@ -731,8 +751,15 @@ func friend_in_the_way(target: Spatial) -> bool:
 	if length < 1.0:
 		return false
 	var direction: Vector3 = line / length
+	var is_player_side: bool = _agent_body.has_method("is_player") and _agent_body.is_player()
 	for body in StepCache.group(_agent_body.get_tree(), "agent_body"):
-		if not is_instance_valid(body) or body == _agent_body or body == target or body.get("faction") != faction or body.get("is_wreck") != false or body.get("is_docked"):
+		if not is_instance_valid(body) or body == _agent_body or body == target or body.get("is_wreck") != false or body.get("is_docked"):
+			continue
+		var same_side: bool = body.get("faction") == faction
+		if not same_side and is_player_side:
+			var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			same_side = body_ai != null and body_ai.has_method("player_role") and body_ai.player_role() != ""
+		if not same_side:
 			continue
 		var along: float = (body.global_transform.origin - from).dot(direction)
 		if along <= 0.0 or along >= length:
@@ -763,6 +790,10 @@ func _process_harpoon(index: int, target: Node) -> void:
 		_launch_harpoon(index, target, tool_template)
 		return
 	var tether = _tethers[index]
+	if not is_instance_valid(tether):
+		_tethers.erase(index)
+		deactivate(index, "snapped")
+		return
 	if tether.retracting:
 		deactivate(index, "snapped" if tether.snapped else "missed")  # Already winching in
 		return
@@ -790,7 +821,7 @@ func _process_harpoon(index: int, target: Node) -> void:
 			_stripped[index] = int(_stripped.get(index, 0)) + _agent_body.add_cargo(commodity_id, taken[commodity_id])
 		if not taken.empty():
 			emit_signal("salvage_stripped", index, taken)
-	if target.get_salvage_units() <= 0 and not (target.has_method("recoverable_lances_for") and target.recoverable_lances_for(_agent_body) > 0) \
+	if (not target.has_method("get_salvage_units") or target.get_salvage_units() <= 0) and not (target.has_method("recoverable_lances_for") and target.recoverable_lances_for(_agent_body) > 0) \
 			and not (wreck_tools != null and wreck_tools.recoverable_ammo_for(self) > 0):
 		deactivate(index, "stripped")
 

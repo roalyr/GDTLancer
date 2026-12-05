@@ -7,6 +7,8 @@
 
 extends Reference
 
+const StepCache = preload("res://src/core/utils/step_cache.gd")
+
 
 static func compute_advantage(own_hull: float, own_dps: float, target_hull: float, target_dps: float) -> float:
 	if own_dps <= 0.0:
@@ -37,11 +39,18 @@ static func team_advantage(own, target) -> float:
 static func side_of(body) -> Dictionary:
 	var side := {"hull": float(body.hull), "dps": float(body.get_damage_per_second()), "ships": 1}
 	var faction = body.get("faction")
-	if not (faction is String) or faction == "" or faction == "player" or not body.is_inside_tree():
+	var is_player_ship: bool = body.has_method("is_player") and body.is_player()
+	if (not (faction is String) or faction == "" or (faction == "player" and not is_player_ship)) or not body.is_inside_tree():
 		return side
 	var here: Vector3 = body.global_transform.origin
-	for other in body.get_tree().get_nodes_in_group("agent_body"):
-		if other == body or other.get("faction") != faction or other.get("is_wreck") != false or other.get("is_docked"):
+	for other in StepCache.group(body.get_tree(), "agent_body"):
+		if other == body or other.get("is_wreck") != false or other.get("is_docked"):
+			continue
+		var same_side: bool = other.get("faction") == faction
+		if not same_side and is_player_ship:
+			var other_ai = other.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			same_side = other_ai != null and other_ai.has_method("player_role") and other_ai.player_role() != ""
+		if not same_side:
 			continue
 		if other.global_transform.origin.distance_to(here) > Constants.AI_TEAM_RADIUS:
 			continue
@@ -61,7 +70,7 @@ static func fire_on(charger, target) -> Dictionary:
 	var faction = target.get("faction")
 	if faction is String and faction != "" and faction != "player" and target.is_inside_tree():
 		var here: Vector3 = target.global_transform.origin
-		for other in target.get_tree().get_nodes_in_group("agent_body"):
+		for other in StepCache.group(target.get_tree(), "agent_body"):
 			if other == target or other == charger or other.get("faction") != faction or other.get("is_wreck") != false or other.get("is_docked"):
 				continue
 			if other.global_transform.origin.distance_to(here) > min(Constants.AI_TEAM_RADIUS, _reach_of(other)):

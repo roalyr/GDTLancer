@@ -79,7 +79,7 @@ func blocked(from: Vector3, to: Vector3) -> bool:
 static func of(node: Node):
 	if not is_instance_valid(node) or not node.is_inside_tree():
 		return null
-	var found: Array = node.get_tree().get_nodes_in_group("beacon_network")
+	var found: Array = StepCache.group(node.get_tree(), "beacon_network")
 	return found[0] if not found.empty() else null
 
 

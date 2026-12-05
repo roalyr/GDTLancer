@@ -266,7 +266,7 @@ func _process(delta: float) -> void:
 	_cable.clear()
 	_hook.visible = false
 	var camera = get_viewport().get_camera() if is_inside_tree() else null
-	if _rope.points.size() < 2 or camera == null or not is_instance_valid(holder) or not (retracting or launching or is_valid()):
+	if _rope.points.size() < 2 or camera == null or not is_instance_valid(holder) or not holder.visible or not (retracting or launching or is_valid()):
 		return
 	var near: bool = _is_near_camera()
 	var points: Array = TetherRope.smooth_points(drawn_points(_rope.points), Constants.TETHER_RENDER_SUBDIVISIONS) if near else drawn_points(_rope.points)

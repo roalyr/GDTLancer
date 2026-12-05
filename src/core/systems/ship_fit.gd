@@ -193,11 +193,11 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 					stacked[stat].append(value)
 				else:
 					stats[stat] += value
-	var sensor_vals: Array = stacked.get("sensor_strength", [])
-	if sensor_vals.size() == 1:
-		stats["sensor_strength"] += float(sensor_vals[0])
-	elif sensor_vals.size() > 1:
-		stats["sensor_strength"] += stacked_sum(sensor_vals)
+	for stat in stacked:
+		if stat == "damper_mass":
+			continue
+		var vals: Array = stacked[stat]
+		stats[stat] += float(vals[0]) if vals.size() == 1 else stacked_sum(vals)
 	var damper_vals: Array = stacked.get("damper_mass", [])
 	var raw_damper_mass: float = 0.0
 	for value in damper_vals:

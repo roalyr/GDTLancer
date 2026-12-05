@@ -56,6 +56,8 @@ static func pay_escorts(ward, value: int) -> int:
 	if near.empty():
 		return 0
 	var each: int = int(round(value * Constants.ESCORT_SHARE / near.size()))
+	if each <= 0:
+		return 0
 	for escort in near:
 		_pay(escort, each, Strings.t("msg.escort_pay", [_name(ward), each]))
 	return each * near.size()
@@ -77,6 +79,8 @@ static func pay_player_escorts(player, value: int) -> int:
 	if near.empty():
 		return 0
 	var each: int = int(round(value * Constants.ESCORT_SHARE / near.size()))
+	if each <= 0:
+		return 0
 	for escort in near:
 		GameState.player_bank -= each
 		_pay(escort, each, "")

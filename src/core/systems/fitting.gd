@@ -83,14 +83,16 @@ static func cargo_price(commodity_id: String) -> int:
 	return Market.commodity_buy_price(commodity_id, GameState.player_docked_at, docked_faction())
 
 
-# What the home station charges for a part or a hull (the player's standing with its faction counts).
+# What the docked (or home) station charges for a part or a hull (the player's standing with its faction counts).
 static func price(part_id: String) -> int:
-	return Market.price(_value(part_id), GameState.home_location_id, Havens.faction_of(GameState.home_location_id))
+	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
+	return Market.price(_value(part_id), loc, Havens.faction_of(loc))
 
 
 # What it pays for a part or a traded-in hull.
 static func sale_price(part_id: String) -> int:
-	return Market.part_sale_price(_value(part_id), GameState.home_location_id, Havens.faction_of(GameState.home_location_id))
+	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
+	return Market.part_sale_price(_value(part_id), loc, Havens.faction_of(loc))
 
 
 # What the station docked at pays for a unit of cargo (0: it does not buy it).
@@ -145,6 +147,14 @@ static func buy_ship(ship_id: String) -> String:
 		return Strings.t("fit.err.not_for_sale")
 	if ship_id == GameState.player_ship_template_id:
 		return Strings.t("fit.err.already_flying")
+	var hull = TemplateDatabase.get_template(ship_id)
+	var new_fit: Dictionary = ShipFit.empty_fit(hull) if TemplateDatabase.presets.has(ship_id) else {}
+	var new_cap: int = int(ShipFit.compute_stats(hull, new_fit).get("cargo_capacity", 0))
+	var cargo_used: int = 0
+	for cid in GameState.player_cargo:
+		cargo_used += int(GameState.player_cargo[cid])
+	if cargo_used > new_cap:
+		return Strings.t("fit.err.cargo_too_full")
 	var cost: int = ship_cost(ship_id)
 	if GameState.player_bank < cost:
 		return Strings.t("fit.err.not_enough", [cost])
@@ -157,8 +167,7 @@ static func buy_ship(ship_id: String) -> String:
 			if str(part_id) != "":
 				_add_to_storage(str(part_id), 1)
 	GameState.player_ship_template_id = ship_id
-	var hull = TemplateDatabase.get_template(ship_id)
-	GameState.player_fit = ShipFit.empty_fit(hull) if TemplateDatabase.presets.has(ship_id) else {}  # Bare, or the hull's default fit
+	GameState.player_fit = new_fit  # Bare, or the hull's default fit
 	GameState.player_hull = -1.0  # Full
 	GameState.player_hull_scars = []  # A new hull is unmarked
 	spawner.replace_player()
@@ -264,7 +273,9 @@ static func unfit(ship_body: Node, kind: String, slot: int) -> String:
 
 static func _apply(ship_body: Node, fit: Dictionary) -> void:
 	ship_body.apply_fit(fit)
-	ship_body.repair_hull()
+	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
+	if Havens.offers(loc, "repair"):
+		ship_body.repair_hull()
 
 
 static func _add_to_storage(part_id: String, units: int) -> void:

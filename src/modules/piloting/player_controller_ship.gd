@@ -135,9 +135,13 @@ func _physics_process(delta: float):
 		return
 	if _current_input_state != null:
 		_current_input_state.physics_update(delta)
-	# A selected target (ship, celestial, station) that slips out of sensor range is lost.
-	if is_instance_valid(_selected_target) and agent_body.has_method("detects") and not agent_body.detects(_selected_target):
+	# A selected target (ship, celestial, station) that slips out of sensor range or is freed is lost.
+	if _selected_target != null and not _is_selected_target_valid():
 		_set_selected_target(null)
+	elif is_instance_valid(_selected_target) and agent_body.has_method("detects") and not agent_body.detects(_selected_target):
+		_set_selected_target(null)
+	if escort_ward != null and (not is_instance_valid(escort_ward) or escort_ward.get("is_wreck")):
+		set_escort_ward(null)
 	_poll_docking_proximity()
 	_process_queued_jump()
 	_guard_lance()
@@ -145,7 +149,7 @@ func _physics_process(delta: float):
 
 
 func _unhandled_input(event: InputEvent):
-	if _is_jump_transition_active():
+	if _is_jump_transition_active() or GameState.player_docked_at != "":
 		return
 	# Space toggles the laser when a ship is selected; otherwise it docks or jumps.
 	# Key-only so it does not interfere with LMB targeting/drag.
@@ -166,14 +170,14 @@ func _unhandled_input(event: InputEvent):
 		get_viewport().set_input_as_handled()
 		return
 
-	if Input.is_action_pressed("command_speed_up"):
+	if event.is_action_pressed("command_speed_up"):
 		var change = Constants.PLAYER_KEY_THROTTLE_STEP * event.get_action_strength("command_speed_up")
 		current_thrust_throttle = clamp(current_thrust_throttle + change, 0.0, 1.0)
 		_update_throttle_and_slider_visuals()
 		get_viewport().set_input_as_handled()
 		return
 
-	if Input.is_action_pressed("command_speed_down"):
+	if event.is_action_pressed("command_speed_down"):
 		var change = (
 			Constants.PLAYER_KEY_THROTTLE_STEP
 			* event.get_action_strength("command_speed_down")
@@ -1117,6 +1121,7 @@ func _poll_docking_proximity():
 func _on_player_docked(location_id):
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("Player docked at: ", location_id)
+	_change_state("default")
 	_clear_queued_jump()
 	GameState.player_docked_at = location_id
 	if is_instance_valid(_tool_controller):
@@ -1126,14 +1131,16 @@ func _on_player_docked(location_id):
 	if HomePort.is_home(location_id):
 		var result: Dictionary = HomePort.service(agent_body)
 		if result.repaired > 0.0 or result.lances > 0 or result.rounds > 0 or result.decoys > 0:
-			var message: String = Strings.t("msg.home.repaired", [result.repaired])
+			var parts: Array = []
+			if result.repaired > 0.0:
+				parts.append(Strings.t("msg.home.repaired", [result.repaired]))
 			if result.lances > 0:
-				message += ", " + Strings.t("msg.home.lances", [result.lances, result.lance_cost])
+				parts.append(Strings.t("msg.home.lances", [result.lances, result.lance_cost]))
 			if result.rounds > 0:
-				message += ", " + Strings.t("msg.home.rounds", [result.rounds, result.ammo_cost])
+				parts.append(Strings.t("msg.home.rounds", [result.rounds, result.ammo_cost]))
 			if result.decoys > 0:
-				message += ", " + Strings.t("msg.home.decoys", [result.decoys, result.decoy_cost])
-			EventBus.emit_signal("dock_action_feedback", true, message)
+				parts.append(Strings.t("msg.home.decoys", [result.decoys, result.decoy_cost]))
+			EventBus.emit_signal("dock_action_feedback", true, PoolStringArray(parts).join(", "))
 	_collect_patrol_wage(_find_station(location_id))
 	set_process_unhandled_input(false)
 	set_physics_process(false)

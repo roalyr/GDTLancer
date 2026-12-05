@@ -359,8 +359,10 @@ func apply_fit(new_fit: Dictionary) -> void:
 	fit = ShipFit.normalized(ship_template, new_fit)
 	if is_player():
 		GameState.player_fit = fit.duplicate(true)
+	var prev_cap: int = get_decoy_capacity()
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
-	decoys = get_decoy_capacity()  # Refitted at a base: a new launcher comes loaded
+	var new_cap: int = get_decoy_capacity()
+	decoys = int(min(decoys, new_cap)) if prev_cap > 0 else new_cap  # Refit preserves remaining charges (no free refill)
 	if is_player():
 		GameState.player_decoys = decoys
 	if afterburner_lit and not has_afterburner():
@@ -412,7 +414,12 @@ func _refresh_lance() -> void:
 	if same:
 		return
 	var spawned: bool = current.empty()
+	var prev_by_id := {}
 	for controller in current:
+		var mid: String = str(controller.module_id)
+		if not prev_by_id.has(mid):
+			prev_by_id[mid] = []
+		prev_by_id[mid].append(controller.nails)
 		remove_child(controller)
 		controller.queue_free()
 	if wanted.empty():
@@ -421,24 +428,25 @@ func _refresh_lance() -> void:
 			GameState.player_lance_nails = -1
 		return
 	var left: int = -1
-	if is_player():
-		if spawned:
-			left = GameState.player_lance_nails  # Spawned with them: as they were left
-		else:
-			GameState.player_lance_nails = -1  # New lances come full
+	if is_player() and spawned:
+		left = GameState.player_lance_nails  # Spawned with them: as they were left
 	for i in range(wanted.size()):
 		var controller = LanceController.new()
 		add_child(controller)
 		var nails: int = -1
-		if left >= 0:
+		if spawned and left >= 0:
 			nails = int(min(left, int(wanted[i][1].count)))
 			left -= nails
+		elif not spawned and prev_by_id.has(wanted[i][0]) and not prev_by_id[wanted[i][0]].empty():
+			nails = int(prev_by_id[wanted[i][0]].pop_front())
 		controller.setup(self, wanted[i][0], wanted[i][1], nails, i, wanted.size())
 		controller.connect("nails_changed", self, "_on_lance_nails_changed")
 		if is_player():  # A glance leaves no mark: say what the tip met
 			controller.connect("struck", self, "_on_player_lance_struck")
 			controller.connect("glanced", self, "_on_player_lance_glanced")
 			controller.connect("launched", self, "_on_player_lance_launched")
+	if is_player() and not spawned:
+		GameState.player_lance_nails = get_lance_nails()
 	_update_mass()
 
 
@@ -605,6 +613,9 @@ func dock_at(station: Spatial) -> void:
 		_undocked_collision = [collision_layer, collision_mask]
 	is_docked = true
 	visible = false
+	_engine_activity = 0.0
+	_engine_loudness = 0.0
+	_engine_thrust = Vector3.ZERO
 	set_afterburner(false)
 	power = power_max
 	set_physics_process(false)
@@ -699,7 +710,7 @@ func _hold_grudge(source) -> void:
 
 # --- Hull & Power API ---
 func apply_damage(amount: float, source: Node = null) -> void:
-	if is_wreck or amount <= 0.0:
+	if is_wreck or is_docked or amount <= 0.0:
 		return
 	if is_player() and GameState.cheat("no_damage"):
 		amount = 0.0  # Hit all the same (grudges, standing, the hit's sound), the hull kept
@@ -722,6 +733,9 @@ func become_wreck(silent: bool = false) -> void:
 	if is_wreck:
 		return
 	is_wreck = true
+	_engine_activity = 0.0
+	_engine_loudness = 0.0
+	_engine_thrust = Vector3.ZERO
 	set_afterburner(false)
 	set_physics_process(false)
 	var tools = get_node_or_null("ToolController")
@@ -1288,6 +1302,10 @@ func repair_hull() -> float:
 	var restored: float = hull_max - hull
 	hull = hull_max
 	_clear_smoulders()
+	for leak in _leaks:
+		if is_instance_valid(leak):
+			leak.queue_free()
+	_leaks.clear()
 	if is_instance_valid(_hull_scars):
 		_hull_scars.clear_scars()
 	for child in get_children():

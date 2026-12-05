@@ -12,7 +12,7 @@ static func say(speaker: Node, text: String, urgent: bool = false) -> bool:
 	var faction = speaker.get("faction")
 	if faction == null or TemplateDatabase.factions.get(faction, {}).get("silent", false):
 		return false
-	var now: float = Evolution.game_time
+	var now: float = GameState.world_time
 	if not urgent and speaker.has_meta("radio_next") and now < float(speaker.get_meta("radio_next")):
 		return false
 	speaker.set_meta("radio_next", now + Constants.RADIO_SPEAKER_COOLDOWN)

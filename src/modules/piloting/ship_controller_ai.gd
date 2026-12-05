@@ -605,7 +605,7 @@ func find_subcapital_leader() -> Node:
 	var best_dist: float = INF
 	var here: Vector3 = agent_script.global_transform.origin
 	for ship in StepCache.group(tree, "subcapital"):
-		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck"):
+		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck") or ship.get("is_docked"):
 			continue
 		if str(ship.get("faction")) != str(agent_script.get("faction")):
 			continue
@@ -626,7 +626,7 @@ var _subcap_leader_due: float = 0.0
 func get_leader() -> Node:
 	if _teamwork < Constants.AI_FOLLOW_MIN_TEAMWORK:
 		return null
-	var now: float = Evolution.game_time
+	var now: float = GameState.world_time
 	if is_instance_valid(_subcap_leader) and not _subcap_leader.get("is_wreck") and not is_instance_valid(_ward) and not _wing and not is_instance_valid(_player_mate):
 		if now < _subcap_leader_due:
 			return _subcap_leader
@@ -932,12 +932,12 @@ static func work_line(target) -> String:
 
 # A mayday (BeaconNetwork.call_distress), at most every DISTRESS_COOLDOWN s; true if it called one.
 func _call_distress() -> bool:
-	if not TemplateDatabase.factions.get(agent_script.faction, {}).get("distress", false) or Evolution.game_time < _next_distress:
+	if not TemplateDatabase.factions.get(agent_script.faction, {}).get("distress", false) or GameState.world_time < _next_distress:
 		return false
 	var network = BeaconNetwork.of(agent_script)
 	if network == null:
 		return false
-	_next_distress = Evolution.game_time + Constants.DISTRESS_COOLDOWN
+	_next_distress = GameState.world_time + Constants.DISTRESS_COOLDOWN
 	var at: Vector3 = agent_script.global_transform.origin
 	var near = network.nearest(at)
 	var place: String = (" " + Strings.t("radio.near", [near.get_display_name()])) if near != null and near.kind != "distress" else ""
@@ -1161,6 +1161,8 @@ func _process_salvage() -> void:
 	if index < 0:
 		if not agent_script.detects(wreck):
 			_change_state(AIState.PATROL)
+		elif is_instance_valid(agent_script.navigation_system) and agent_script.navigation_system.get_current_command_type() == NavigationSystem.CommandType.STOPPING:
+			agent_script.command_approach(wreck)
 		return  # No harpoon fitted (a loose lance it scoops up as it gets there), or not seen yet: keep closing in
 	var harpoon_range: float = _tool_controller.get_tool(index).optimal_range
 	if _tool_controller.rock_in_the_way(wreck):
@@ -1290,6 +1292,8 @@ func _resume() -> void:
 	if state == AIState.COMBAT and not _is_live_target(target):
 		state = AIState.PATROL
 	if state == AIState.SALVAGE and not (is_instance_valid(target) and target.is_inside_tree() and target.get("is_wreck")):
+		state = AIState.PATROL
+	if state == AIState.IDLE:
 		state = AIState.PATROL
 	_target_agent = target
 	var provoked: bool = _provoked
@@ -2044,10 +2048,10 @@ func read_of(target) -> float:
 		return 1.0
 	var key: int = target.get_instance_id()
 	var read = _reads.get(key)
-	if read == null or Evolution.game_time >= read[1]:
+	if read == null or GameState.world_time >= read[1]:
 		if _reads.size() > 64:
 			_reads.clear()  # Ships long gone
-		read = [PilotLevel.misread_factor(judgement), Evolution.game_time + Constants.PILOT_MISREAD_TIME]
+		read = [PilotLevel.misread_factor(judgement), GameState.world_time + Constants.PILOT_MISREAD_TIME]
 		_reads[key] = read
 	return read[0]
 
@@ -2110,16 +2114,26 @@ func _pick_patrol_destination() -> Vector3:
 # Within `arrival` m of `point`, or, when `point` lies inside an obstacle's keep-out (a beacon at a
 # station: the avoidance never lets it closer), at that keep-out's edge: a waypoint there counts as
 # reached, or the ship would circle the station for ever.
+var _reached_point: Vector3 = Vector3.ZERO
+var _reached_keep_out: float = 0.0
+var _reached_obstacle: Vector3 = Vector3.ZERO
+
+
 func _reached(point: Vector3, arrival: float) -> bool:
 	var position: Vector3 = agent_script.global_transform.origin
 	if position.distance_to(point) <= arrival:
 		return true
-	var own_radius: float = agent_script.get_apparent_radius() if agent_script.has_method("get_apparent_radius") else 10.0
-	for obstacle in NavigationSystem.get_obstacles(get_tree()):
-		var keep_out: float = (obstacle[1] + own_radius) * Constants.NAV_AVOID_CLEARANCE
-		if point.distance_to(obstacle[0]) < keep_out and position.distance_to(obstacle[0]) <= keep_out + arrival:
-			return true
-	return false
+	if _reached_point != point:
+		_reached_point = point
+		_reached_keep_out = 0.0
+		var own_radius: float = agent_script.get_apparent_radius() if agent_script.has_method("get_apparent_radius") else 10.0
+		for obstacle in NavigationSystem.get_obstacles(get_tree()):
+			var keep_out: float = (obstacle[1] + own_radius) * Constants.NAV_AVOID_CLEARANCE
+			if point.distance_to(obstacle[0]) < keep_out:
+				_reached_keep_out = keep_out
+				_reached_obstacle = obstacle[0]
+				break
+	return _reached_keep_out > 0.0 and position.distance_to(_reached_obstacle) <= _reached_keep_out + arrival
 
 
 # Goes about the sector by its beacons: haven NPCs in a sector with a network. Territorial
@@ -2166,7 +2180,8 @@ func _ship_default_role() -> String:
 
 
 func _ship_template_id() -> String:
-	var tid: String = str(agent_script.get("ship_template_id"))
+	var raw = agent_script.get("ship_template_id")
+	var tid: String = str(raw) if raw != null else ""
 	if tid == "" and is_instance_valid(agent_script.get("ship_template")):
 		tid = str(agent_script.ship_template.template_id)
 	return tid
@@ -2334,6 +2349,7 @@ func _react_to_attack(source) -> void:
 		_since_hit = 0.0
 		return
 	if is_mining_work():
+		_target_agent = source
 		_note("fled_work")
 		_change_state(AIState.FLEE)  # A prospector at work runs home, it does not fight
 		return
@@ -2422,21 +2438,15 @@ func _tick_decision(delta: float) -> void:
 			else:
 				_resume()
 		"assist":
-			if desire >= _engage_level() and not _should_retreat():
+			var friend = decision.get("friend")
+			var boost: float = _teamwork * cover_factor(friend) if _is_live_target(friend) else _teamwork
+			if desire * boost >= _engage_level() and not _should_retreat():
 				agent_script._hold_grudge(target)
 				_note("assisted")
-				var friend = decision.get("friend")
 				_start_combat(target, true)
 				if _is_live_target(friend) and cover_factor(friend) > 1.0:
 					_covering = friend
 					_note("covered")
-			else:
-				_resume()
-		"guard":
-			if not _should_retreat():
-				agent_script._hold_grudge(target)
-				_note("guarded_ward")
-				_start_combat(target, true)
 			else:
 				_resume()
 		"respond":

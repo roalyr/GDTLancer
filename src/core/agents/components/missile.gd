@@ -90,8 +90,8 @@ func _steer(delta: float) -> void:
 	if is_instance_valid(target) and target.is_in_group("decoy") and global_transform.origin.distance_to(target.global_transform.origin) <= Constants.DECOY_BURST_DISTANCE:
 		_detonate()  # Took the flare for its ship: bursts on it
 		return
-	if not is_instance_valid(target) or target.get("is_wreck") != false:
-		_detonate()  # Target gone or wrecked: ceases tracking and explodes
+	if not is_instance_valid(target) or target.get("is_wreck") != false or target.get("is_docked"):
+		_detonate()  # Target gone, wrecked, or docked: ceases tracking and explodes
 		return
 	_distance_travelled += velocity.length() * delta
 	if max_range > 0.0 and _distance_travelled >= max_range:
