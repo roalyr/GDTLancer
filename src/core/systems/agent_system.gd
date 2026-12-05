@@ -274,8 +274,6 @@ func _top_up_population(_fill: bool = false) -> void:
 
 
 func _top_up_subcapitals(layout: Node, now: float) -> void:
-	if not Evolution.frozen:
-		return
 	if _subcapital_slots.empty():
 		var seen := {}
 		for haven in layout.havens:

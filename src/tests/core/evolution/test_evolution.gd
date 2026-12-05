@@ -6,6 +6,7 @@ const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 
 const Genome = preload("res://src/core/evolution/genome.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
+const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 
 var _bodies: Array = []
 
@@ -60,11 +61,40 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	for niche in Evolution.pools.verdant.cells:
 		if niche.find(":mine|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 4, "Four industrial miner seeds: basalt, quartz, cobalt, crag")
+	assert_eq(prospectors, 5, "Five industrial miner seeds: basalt, quartz, cobalt, crag, dune")
 	assert_eq(Evolution.plant_seeds(), 0, "Planted once")
 	var life: Dictionary = Evolution.begin_life("xenohive", "frontier")
 	assert_true(TemplateDatabase.get_template(life.ship_template_id) is ShipTemplate)
 	assert_true(TemplateDatabase.get_template(life.ship_template_id).salvage_yield.has("commodity_biotech"), "Alien carcasses hold biotech")
+
+
+func test_subcapitals_seed_and_evolve_without_entering_regular_spawns():
+	Evolution.new_run()
+	assert_true(Evolution.pools.verdant.cells.keys().has("s+3.5|dune:mine|long") or _has_subcapital_niche("verdant", "dune"), "Verdant seeds dune")
+	assert_true(_has_subcapital_niche("violet", "epoch"), "Violet seeds epoch")
+	assert_true(_has_subcapital_niche("freeport", "orca"), "Freeport seeds orca")
+	assert_true(_has_subcapital_niche("freeport", "epoch"), "Freeport seeds epoch")
+	assert_true(_has_subcapital_niche("freeport", "dune"), "Freeport seeds dune")
+	for f in ["raiders", "scavengers", "syndicate", "xenohive"]:
+		assert_false(_has_subcapital_niche(f, ""), f + " should have no subcapital niches")
+	for _i in range(20):
+		var regular: Dictionary = Evolution.begin_life("verdant", "arena_verdant_haven")
+		var reg_size: float = float(Evolution.genomes[regular.genome_id].genome.ship.size)
+		assert_ne(ShipLaws.weight_class(reg_size), Constants.SUBCAPITAL_WEIGHT_CLASS, "Regular haven spawn never picks subcapital")
+	Evolution.frozen = false
+	var sub_life: Dictionary = Evolution.begin_subcapital_life("verdant", "arena_verdant_haven", "dune")
+	assert_true(sub_life.how in ["refly", "mutant"], "Subcapital evolves in non-frozen evolution")
+	assert_eq(int(sub_life.get("level", 0)), -1, "Subcapital crew is unranked")
+	assert_almost_eq(float(sub_life.get("skill", 0.0)), Constants.SUBCAPITAL_SKILL, 0.0001, "Subcapital uses SUBCAPITAL_SKILL")
+	var sub_size: float = float(Evolution.genomes[sub_life.genome_id].genome.ship.size)
+	assert_eq(ShipLaws.weight_class(sub_size), Constants.SUBCAPITAL_WEIGHT_CLASS, "Subcapital spawns subcapital hull")
+
+
+func _has_subcapital_niche(faction: String, model: String) -> bool:
+	for niche in Evolution.pools.get(faction, {}).get("cells", {}):
+		if niche.begins_with("s+3.5|") and (model == "" or niche.find("|" + model + ":") >= 0):
+			return true
+	return false
 
 
 func test_a_new_era_starts_every_record_over():

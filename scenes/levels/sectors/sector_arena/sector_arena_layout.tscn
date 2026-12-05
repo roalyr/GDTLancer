@@ -33,7 +33,7 @@ display_name = "Arena Free Port"
 faction = "freeport"
 model = ExtResource( 6 )
 seen_anywhere = true
-platforms = 3
+platforms = 1
 ships = {
 "freeport": 4
 }
@@ -67,7 +67,7 @@ script = ExtResource( 1 )
 haven_id = "arena_verdant_haven"
 display_name = "Verdant Haven"
 faction = "verdant"
-platforms = 3
+platforms = 1
 model = ExtResource( 6 )
 ships = {
 "verdant": 4
@@ -116,7 +116,7 @@ script = ExtResource( 1 )
 haven_id = "arena_violet_haven"
 display_name = "Violet Haven"
 faction = "violet"
-platforms = 3
+platforms = 1
 model = ExtResource( 6 )
 ships = {
 "violet": 4
@@ -212,7 +212,7 @@ sells = {
 }
 
 [node name="SyndicateOutpost" type="Position3D" parent="Havens"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -24000, -14000, 0 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -24000, 0, -16000 )
 script = ExtResource( 1 )
 haven_id = "arena_syndicate_outpost"
 display_name = "Arena Syndicate Outpost"
@@ -264,7 +264,7 @@ buys = {
 }
 
 [node name="Xenohive" type="Position3D" parent="Havens"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 3000, -24000, 0 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -32000, 0 )
 script = ExtResource( 1 )
 haven_id = "arena_xenohive"
 display_name = "Xenohive"
@@ -383,7 +383,7 @@ ring = 0.5
 player_visible = false
 
 [node name="DeepField" type="Position3D" parent="Beacons"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -6000, -20000, 0 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -6000, -28000, 0 )
 script = ExtResource( 3 )
 kind = "field"
 beacon_name = "Deep Field"
