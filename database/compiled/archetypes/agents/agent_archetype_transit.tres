@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter heavy"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "shoots back", "team player", "loud" ]
-lives = 7
-fitness = -0.0952763
-origin = "transit_trade_heavy_14 (era 70), tuned by hand"
+lives = 11
+fitness = -0.13159
+origin = "transit_trade_heavy_6 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,

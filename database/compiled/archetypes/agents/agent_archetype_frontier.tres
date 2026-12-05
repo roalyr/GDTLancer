@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter superheavy"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "team player", "loud" ]
-lives = 26
-fitness = 0.00345201
-origin = "trader_superheavy_23861i2 (era 68), tuned by hand"
+lives = 10
+fitness = -0.125406
+origin = "frontier_trade_superheavy_15 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 2.0,
 "trade": 0.994714
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "frontier",
 "modules": [ {
 "genes": {
 "mass": 400.0
@@ -61,6 +64,7 @@ genome = {
 "kind": "magazine",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.071666,
@@ -111,5 +115,6 @@ genome = {
 "kind": "missile",
 "type": 2
 }, {
-} ]
+} ],
+"weight_class": "superheavy"
 }

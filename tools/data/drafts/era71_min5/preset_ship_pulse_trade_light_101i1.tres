@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_pulse_trade_light_101i1"
+ship_model_name = "Pulse Trade Light 101 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 3579
+ship_scene = ExtResource( 2 )
+hull_integrity = 42
+cargo_capacity = 24
+interaction_radius = 11.4727
+apparent_radius = 9.17817
+signature = 1147.27
+sensor_strength = 1.0
+tool_slots_small = 1
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 1
+module_slot_size = "small"
+equipped_tools = [  ]
+equipped_modules = [  ]
+salvage_yield = {
+"commodity_salvaged_parts": 3,
+"commodity_scrap": 10
+}
+power_capacity = 59.7792
+power_regen = 1.13877
+mass = 2684.58
+linear_thrust = 323071.0
+angular_thrust = 274281.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.764847
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0668271,
+"engine": 0.309427,
+"hold": 0.269787,
+"reactor": 0.0196378,
+"structure": 0.334322
+},
+"size": 0.447429,
+"tool_share": 0.602973,
+"type": 1
+}

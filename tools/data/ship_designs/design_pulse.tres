@@ -51,16 +51,16 @@ base_genome = {
 "kind": "rack",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.057145,
-"engine": 0.32,
-"hold": 0.27,
-"reactor": 0.023626,
-"structure": 0.330522
+"capacitor": 0.0668271,
+"engine": 0.309427,
+"hold": 0.269787,
+"reactor": 0.0196378,
+"structure": 0.334322
 },
-"size": 0.432724,
+"size": 0.447429,
 "tool_share": 0.602973,
 "type": 1
 },
@@ -68,6 +68,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "pulse_trade_light_65i2 (era 70)"
+base_origin = "pulse_trade_light_101i1 (era 71)"
 base_lives = 10
-base_fitness = -0.17561
+base_fitness = 0.0287865

@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector superheavy"
 temperament = "cautious"
 traits = [ "quick to fight", "stubborn", "standoff", "skittish", "team player", "wary" ]
-lives = 7
-fitness = -0.236073
-origin = "crag_mine_superheavy_3 (era 70), tuned by hand"
+lives = 11
+fitness = -0.13641
+origin = "crag_mine_superheavy_19 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.078005,

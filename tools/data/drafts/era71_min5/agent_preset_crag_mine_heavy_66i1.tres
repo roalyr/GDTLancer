@@ -1,0 +1,121 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_crag_mine_heavy_66i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_crag_mine_heavy_66i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.078005,
+"caution": 0.942462,
+"disengage": 0.1,
+"engage": 0.536517,
+"haul": 0.565011,
+"mercy": 0.464855,
+"prospect": 0.832149,
+"pursuit": 1.39962,
+"quiet": 0.128696,
+"range": 1.37075,
+"retreat_hull": 0.77914,
+"return_fire": 0.612422,
+"teamwork": 1.8,
+"trade": 0.827191
+}
+role = "crag:mine"
+family = "mine"
+hull_line = ""
+hull_class = ""
+weight_class = "heavy"
+default_role = ""
+archetype = "crag:mine heavy"
+temperament = "cautious"
+traits = [ "quick to fight", "stubborn", "standoff", "skittish", "team player", "wary" ]
+lives = 8
+fitness = -0.0798737
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.078005,
+"caution": 0.942462,
+"disengage": 0.1,
+"engage": 0.536517,
+"haul": 0.565011,
+"mercy": 0.464855,
+"prospect": 0.832149,
+"pursuit": 1.39962,
+"quiet": 0.128696,
+"range": 1.37075,
+"retreat_hull": 0.77914,
+"return_fire": 0.612422,
+"teamwork": 1.8,
+"trade": 0.827191
+},
+"hull_line": "industrial",
+"job": "mine",
+"model": "crag",
+"modules": [ {
+"genes": {
+"count": 2.781,
+"nail_mass": 300.238
+},
+"kind": "lance",
+"type": 2
+}, {
+"genes": {
+"mass": 400.0
+},
+"kind": "thruster",
+"type": 2
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "sensor",
+"type": 3
+}, {
+} ],
+"mutated_layer": "hull",
+"ship": {
+"shares": {
+"capacitor": 0.0512049,
+"engine": 0.169847,
+"hold": 0.142773,
+"reactor": 0.127344,
+"structure": 0.508831
+},
+"size": 3.24302,
+"tool_share": 0.351123,
+"type": 4
+},
+"tools": [ {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+"genes": {
+"count": 3.0,
+"round_mass": 260.0
+},
+"kind": "missile",
+"type": 3
+} ],
+"weight_class": "superheavy"
+}

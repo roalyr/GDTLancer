@@ -29,14 +29,14 @@ role = "missile-cannon-fighter"
 family = "fighter"
 hull_line = "combat"
 hull_class = "gunship"
-weight_class = "superheavy"
+weight_class = "heavy"
 default_role = "patrol"
-archetype = "missile-cannon-fighter superheavy"
+archetype = "missile-cannon-fighter heavy"
 temperament = "cautious"
 traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
 lives = 11
-fitness = -0.106421
-origin = "condor_patrol_superheavy_72i1 (era 70), tuned by hand"
+fitness = -0.047896
+origin = "condor_patrol_heavy_122i2 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.008562,
@@ -64,16 +64,16 @@ genome = {
 "kind": "sensor",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.025713,
-"engine": 0.109297,
-"hold": 0.103199,
-"reactor": 0.122938,
-"structure": 0.638853
+"capacitor": 0.0259737,
+"engine": 0.107184,
+"hold": 0.105931,
+"reactor": 0.115604,
+"structure": 0.645308
 },
-"size": 3.54364,
+"size": 3.24565,
 "tool_share": 0.938086,
 "type": 3
 },
@@ -129,7 +129,6 @@ genome = {
 },
 "kind": "cannon",
 "type": 3
-}, {
 } ],
 "weight_class": "superheavy"
 }

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_xeno_stalker_patrol_medium_67i2"
+ship_model_name = "Xeno Stalker Patrol Medium 67 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 8262
+ship_scene = ExtResource( 2 )
+hull_integrity = 85
+cargo_capacity = 29
+interaction_radius = 15.1622
+apparent_radius = 12.1298
+signature = 1516.22
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 3
+tool_slots_large = 0
+module_slots = 1
+module_slot_size = "medium"
+equipped_tools = [ "preset_missile_medium", "preset_cannon_light", "preset_cannon_medium" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 7,
+"commodity_scrap": 27
+}
+power_capacity = 145.001
+power_regen = 5.54515
+mass = 6196.78
+linear_thrust = 851525.0
+angular_thrust = 955415.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.01081
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0701984,
+"engine": 0.393347,
+"hold": 0.141721,
+"reactor": 0.0502857,
+"structure": 0.344448
+},
+"size": 1.0328,
+"tool_share": 1.0,
+"type": 1
+}

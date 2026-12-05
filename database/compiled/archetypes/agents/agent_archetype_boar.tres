@@ -34,9 +34,9 @@ default_role = "escort"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
-lives = 10
-fitness = -0.00174618
-origin = "boar_escort_medium_21 (era 70), tuned by hand"
+lives = 22
+fitness = 0.0173222
+origin = "boar_escort_medium_9 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.46051,

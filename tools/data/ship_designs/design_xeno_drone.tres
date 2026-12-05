@@ -52,7 +52,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.068249,
@@ -91,6 +91,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "xeno_drone_patrol_light_48 (era 70)"
-base_lives = 11
-base_fitness = -0.061826
+base_origin = "xeno_drone_patrol_light_68i2 (era 71)"
+base_lives = 12
+base_fitness = -0.214512

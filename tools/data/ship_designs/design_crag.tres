@@ -113,6 +113,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "crag_mine_superheavy_3 (era 70)"
-base_lives = 7
-base_fitness = -0.236073
+base_origin = "crag_mine_superheavy_19 (era 71)"
+base_lives = 11
+base_fitness = -0.13641

@@ -97,6 +97,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "transit_trade_heavy_14 (era 70)"
-base_lives = 7
-base_fitness = -0.0952763
+base_origin = "transit_trade_heavy_6 (era 71)"
+base_lives = 11
+base_fitness = -0.13159

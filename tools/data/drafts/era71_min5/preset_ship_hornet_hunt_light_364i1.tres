@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_hornet_hunt_light_364i1"
+ship_model_name = "Hornet Hunt Light 364 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 5338
+ship_scene = ExtResource( 2 )
+hull_integrity = 55
+cargo_capacity = 26
+interaction_radius = 13.1078
+apparent_radius = 10.4862
+signature = 1310.78
+sensor_strength = 1.0
+tool_slots_small = 3
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 1
+module_slot_size = "small"
+equipped_tools = [ "preset_laser_light", "preset_harpoon", "preset_cannon_light" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 4,
+"commodity_scrap": 18
+}
+power_capacity = 83.4463
+power_regen = 5.77389
+mass = 4003.74
+linear_thrust = 522004.0
+angular_thrust = 506332.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.873852
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0625263,
+"engine": 0.35346,
+"hold": 0.192839,
+"reactor": 0.0814049,
+"structure": 0.30977
+},
+"size": 0.66729,
+"tool_share": 0.95321,
+"type": 1
+}

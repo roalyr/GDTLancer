@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector medium"
 temperament = "cautious"
 traits = [ "stubborn", "lets runners go", "shoots back", "wary" ]
-lives = 6
-fitness = 0.0172205
-origin = "quartz_mine_medium_61i2 (era 70), tuned by hand"
+lives = 11
+fitness = -0.2265
+origin = "quartz_mine_medium_76i2 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.283229,
@@ -65,7 +65,7 @@ genome = {
 "kind": "lance",
 "type": 2
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.130797,
@@ -100,11 +100,11 @@ genome = {
 "type": 0
 }, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
+"type": 2
 } ],
 "weight_class": "medium"
 }

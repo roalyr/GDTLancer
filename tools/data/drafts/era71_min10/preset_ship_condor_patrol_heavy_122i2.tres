@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_condor_patrol_heavy_122i2"
+ship_model_name = "Condor Patrol Heavy 122 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 25965
+ship_scene = ExtResource( 2 )
+hull_integrity = 350
+cargo_capacity = 69
+interaction_radius = 22.2088
+apparent_radius = 17.767
+signature = 2220.88
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 7
+module_slots = 1
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missile_medium", "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy", "preset_cannon_heavy" ]
+equipped_modules = [ "preset_sensor_medium" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 26,
+"commodity_scrap": 52
+}
+power_capacity = 168.603
+power_regen = 32.8734
+mass = 19473.9
+linear_thrust = 740582.0
+angular_thrust = 1.21711e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.48059
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0259737,
+"engine": 0.107184,
+"hold": 0.105931,
+"reactor": 0.115604,
+"structure": 0.645308
+},
+"size": 3.24565,
+"tool_share": 0.938086,
+"type": 3
+}

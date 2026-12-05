@@ -301,7 +301,7 @@ func _store_ships() -> void:
 			var flying: bool = ship_id == GameState.player_ship_template_id
 			var cost: int = Fitting.ship_cost(ship_id)
 			var label: String = Strings.t("fit.button.flying") if flying else (Strings.t("fit.button.buy", [cost]) if cost >= 0 else Strings.t("fit.button.buy_get", [-cost]))
-			var title: String = Fitting.part_name(ship_id) + ("  " + Strings.t("fit.proven") if TemplateDatabase.proven_presets.has(ship_id) else "")
+			var title: String = Fitting.part_name(ship_id)
 			var row: Control = _add_row(_store, i, title, describe_ship(ship_id), [[label, flying or GameState.player_bank < cost, "_on_buy_ship", [ship_id]]])
 			_add_ship_stats(row, ship_id)
 			row.connect("gui_input", self, "_on_ship_row_input", [ship_id])

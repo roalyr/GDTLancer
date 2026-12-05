@@ -12,13 +12,13 @@ hull_line = "xeno"
 hull_class = "striker"
 weight_class = "medium"
 default_role = "patrol"
-base_value = 7855
+base_value = 8262
 ship_scene = ExtResource( 2 )
-hull_integrity = 68
-cargo_capacity = 41
-interaction_radius = 14.9088
-apparent_radius = 11.9271
-signature = 1490.88
+hull_integrity = 85
+cargo_capacity = 29
+interaction_radius = 15.1622
+apparent_radius = 12.1298
+signature = 1516.22
 sensor_strength = 1.0
 tool_slots_small = 0
 tool_slots_medium = 3
@@ -29,25 +29,25 @@ equipped_tools = [ "preset_missile_medium", "preset_cannon_light", "preset_canno
 equipped_modules = [ "preset_power_cell_light" ]
 salvage_yield = {
 "commodity_salvaged_parts": 7,
-"commodity_scrap": 26
+"commodity_scrap": 27
 }
-power_capacity = 122.358
-power_regen = 8.23403
-mass = 5891.26
-linear_thrust = 780506.0
-angular_thrust = 861096.0
+power_capacity = 145.002
+power_regen = 5.54517
+mass = 6196.8
+linear_thrust = 851527.0
+angular_thrust = 955418.0
 alignment_threshold_angle_deg = 45.0
-model_scale = 0.993922
+model_scale = 1.01082
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.062308,
-"engine": 0.375587,
-"hold": 0.206479,
-"reactor": 0.082069,
-"structure": 0.273557
+"capacitor": 0.0701984,
+"engine": 0.393347,
+"hold": 0.141721,
+"reactor": 0.0502857,
+"structure": 0.344448
 },
-"size": 0.981877,
+"size": 1.0328,
 "tool_share": 1.0,
 "type": 1
 }

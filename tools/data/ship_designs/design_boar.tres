@@ -91,6 +91,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "boar_escort_medium_21 (era 70)"
-base_lives = 10
-base_fitness = -0.00174618
+base_origin = "boar_escort_medium_9 (era 71)"
+base_lives = 22
+base_fitness = 0.0173222

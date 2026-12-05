@@ -52,16 +52,16 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.062308,
-"engine": 0.375587,
-"hold": 0.206479,
-"reactor": 0.082069,
-"structure": 0.273557
+"capacitor": 0.0701984,
+"engine": 0.393347,
+"hold": 0.141721,
+"reactor": 0.0502857,
+"structure": 0.344448
 },
-"size": 0.981877,
+"size": 1.0328,
 "tool_share": 1.0,
 "type": 1
 },
@@ -91,6 +91,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_stalker_patrol_medium_49 (era 70)"
-base_lives = 8
-base_fitness = -0.21851
+base_origin = "xeno_stalker_patrol_medium_67i2 (era 71)"
+base_lives = 15
+base_fitness = -0.0430863

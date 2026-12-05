@@ -35,8 +35,8 @@ archetype = "drifter light"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "ruthless", "wary" ]
 lives = 10
-fitness = -0.17561
-origin = "pulse_trade_light_65i2 (era 70), tuned by hand"
+fitness = 0.0287865
+origin = "pulse_trade_light_101i1 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.727176,
@@ -64,16 +64,16 @@ genome = {
 "kind": "rack",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.057145,
+"capacitor": 0.0668271,
 "engine": 0.32,
 "hold": 0.27,
-"reactor": 0.023626,
-"structure": 0.330522
+"reactor": 0.0196378,
+"structure": 0.334322
 },
-"size": 0.432724,
+"size": 0.447429,
 "tool_share": 0.602973,
 "type": 1
 },

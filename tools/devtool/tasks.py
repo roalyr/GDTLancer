@@ -578,7 +578,7 @@ TASKS = [
                            Ask("clean", "Empty tools/data/drafts/export/ first", "flag", "no"),
                            Ask("save", "From this save (empty: evolution's, user://evolution/save_0.sav)", default="", optional=True, fresh=True),
                            Ask("out", "To this folder (empty: res://tools/data/drafts/export/)", default="", optional=True, fresh=True)]),
-    Task("pick_archetypes", "Maintainer", "Pick archetypes from drafts", "Each archetype the drafts folder has a design for is replaced by it; then classify_presets.",
+    Task("pick_archetypes", "Maintainer", "Pick archetypes from drafts", "Each archetype the drafts folder has a design for is replaced by it; then refit_archetypes and classify_presets.",
          _pick_archetypes, [Ask("folder", "Drafts folder", "choice", lambda: max(draft_folders(), key=lambda name: (int(name.split("_")[0][len("era"):]), name.endswith("min10")), default=""), draft_folders),
                             Ask("add", "Also make archetypes there are none of yet", "flag", "no")]),
     Task("evolution", "Maintainer", "Run evolution (headless)", "Goes on with the saved evolution, detached: the menu comes back, the Tools"

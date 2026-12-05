@@ -236,8 +236,8 @@
     "uk": "СЕРЕДНІ КОРПУСИ"
   },
   "fit.hulls.subcapital": {
-    "en": "Sub-capital",
-    "uk": "Субкапітальний"
+    "en": "SUB-CAPITAL HULLS",
+    "uk": "СУБКАПІТАЛЬНІ КОРПУСИ"
   },
   "fit.hulls.superheavy": {
     "en": "SUPERHEAVY HULLS",
@@ -292,8 +292,8 @@
     "uk": "КОРАБЛІ"
   },
   "fit.store.ships.note": {
-    "en": "Tap a ship to see its hull above (drag it to turn it). Hulls only: yours is traded in for half, its parts go to storage. Each line says how the hull was fitted when it evolved; PROVEN ones flew 10 lives or more.",
-    "uk": "Торкніться корабля, щоб побачити його корпус угорі (тягніть, щоб обертати). Лише корпуси: ваш здається за половину ціни, його деталі йдуть на склад. Кожен рядок каже, як корпус був споряджений, коли еволюціонував; ПЕРЕВІРЕНІ прожили 10 життів чи більше."
+    "en": "Tap a ship to see its hull above (drag it to turn it). Hulls only: yours is traded in for half, its parts go to storage. Each line says how the hull was fitted when it evolved.",
+    "uk": "Торкніться корабля, щоб побачити його корпус угорі (тягніть, щоб обертати). Лише корпуси: ваш здається за половину ціни, його деталі йдуть на склад. Кожен рядок каже, як корпус був споряджений, коли еволюціонував."
   },
   "fit.store.title": {
     "en": "STORE",

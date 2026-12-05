@@ -37,10 +37,13 @@ base_genome = {
 "quiet": 0.10064,
 "range": 0.991874,
 "retreat_hull": 0.547139,
-"return_fire": 0.0,
-"teamwork": 1.64486,
+"return_fire": 0.6,
+"teamwork": 2.0,
 "trade": 0.994714
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "frontier",
 "modules": [ {
 "genes": {
 "mass": 400.0
@@ -48,6 +51,7 @@ base_genome = {
 "kind": "magazine",
 "type": 3
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.071666,
@@ -98,8 +102,9 @@ base_genome = {
 "kind": "missile",
 "type": 2
 }, {
-} ]
+} ],
+"weight_class": "superheavy"
 }
-base_origin = "trader_superheavy_23861i2 (era 68)"
-base_lives = 26
-base_fitness = 0.00345201
+base_origin = "frontier_trade_superheavy_15 (era 71)"
+base_lives = 10
+base_fitness = -0.125406

@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector heavy"
 temperament = "cautious"
 traits = [ "standoff", "skittish", "lets runners go", "shoots back", "wary" ]
-lives = 7
-fitness = -0.220205
-origin = "cobalt_mine_heavy_18 (era 70), tuned by hand"
+lives = 10
+fitness = -0.170228
+origin = "cobalt_mine_heavy_2 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.093339,

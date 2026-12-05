@@ -52,7 +52,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.068249,
@@ -91,6 +91,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "hornet_patrol_light_29 (era 70)"
-base_lives = 9
-base_fitness = -0.108184
+base_origin = "hornet_patrol_light_53 (era 71)"
+base_lives = 12
+base_fitness = -0.0115547

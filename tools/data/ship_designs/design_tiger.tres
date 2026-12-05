@@ -99,6 +99,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "tiger_patrol_heavy_31 (era 70)"
-base_lives = 7
-base_fitness = -0.0766867
+base_origin = "tiger_patrol_heavy_22 (era 71)"
+base_lives = 15
+base_fitness = -0.00409991

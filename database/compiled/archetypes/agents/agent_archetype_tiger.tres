@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 7
-fitness = -0.0766867
-origin = "tiger_patrol_heavy_31 (era 70), tuned by hand"
+lives = 15
+fitness = -0.00409991
+origin = "tiger_patrol_heavy_22 (era 71), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,

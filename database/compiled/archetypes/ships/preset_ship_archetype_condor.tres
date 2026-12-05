@@ -10,45 +10,45 @@ ship_model_name = "Condor (Gunship)"
 model_name = "Condor"
 hull_line = "combat"
 hull_class = "gunship"
-weight_class = "superheavy"
+weight_class = "heavy"
 default_role = "patrol"
-base_value = 28349
+base_value = 25965
 ship_scene = ExtResource( 2 )
-hull_integrity = 372
-cargo_capacity = 73
-interaction_radius = 22.8687
-apparent_radius = 18.2949
-signature = 2286.87
+hull_integrity = 350
+cargo_capacity = 69
+interaction_radius = 22.2088
+apparent_radius = 17.767
+signature = 2220.88
 sensor_strength = 1.0
 tool_slots_small = 0
 tool_slots_medium = 0
-tool_slots_large = 8
+tool_slots_large = 7
 module_slots = 1
 module_slot_size = "large"
 equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missile_medium", "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy", "preset_cannon_heavy" ]
 equipped_modules = [ "preset_sensor_medium" ]
 salvage_yield = {
-"commodity_intact_components": 19,
-"commodity_salvaged_parts": 34,
-"commodity_scrap": 43
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 26,
+"commodity_scrap": 52
 }
-power_capacity = 182.235
-power_regen = 37.603
-mass = 21261.8
-linear_thrust = 815713.0
-angular_thrust = 1.38042e+06
+power_capacity = 168.603
+power_regen = 32.8736
+mass = 19473.9
+linear_thrust = 740583.0
+angular_thrust = 1.21711e+06
 alignment_threshold_angle_deg = 45.0
-model_scale = 1.52458
+model_scale = 1.48059
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.025713,
-"engine": 0.109297,
-"hold": 0.103199,
-"reactor": 0.122938,
-"structure": 0.638853
+"capacitor": 0.0259737,
+"engine": 0.107184,
+"hold": 0.105931,
+"reactor": 0.115604,
+"structure": 0.645308
 },
-"size": 3.54364,
+"size": 3.24565,
 "tool_share": 0.938086,
 "type": 3
 }
