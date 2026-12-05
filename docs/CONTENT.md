@@ -147,7 +147,7 @@ scenes/levels/sectors/sector_<word>/      the Location's id; its sector_scene_pa
   - rock fields (`rocks` within `radius`; `ring` for a planet's ring);
   - landmarks that routes go through. Planets and moons get theirs by themselves;
   - the sector's one **entry**: ships jumping in arrive `radius` out from it.
-- **Hazards** (`HazardMarker`): a star's radiation, from `core` out to `radius`, attached to its star.
+- **Hazards** (`HazardMarker`): a star's radiation, from `core` out to `radius`, attached to its star. NPCs always avoid hazard zones in routing (`BeaconNetwork`), near-field steering (`NavigationSystem`), and off-screen flight (`Offscreen`); player autopilot avoids them while `SAFETY` is `ON`.
 
 Routes go round planets and moons by themselves.
 

@@ -301,3 +301,35 @@ func test_an_off_screen_ship_steers_round_a_star_hazard_without_entering_it():
 			break
 	assert_gt(min_dist, star.radius - 0.1, "Never enters the star's radiation radius")
 	assert_lt(ship.global_transform.origin.distance_to(goal), 50.0, "Reaches the station cleanly around the star")
+
+
+func test_an_off_screen_ship_clears_three_overlapping_hazards_of_differing_radii():
+	var player = _ship("player", Vector3(120000, 0, 0), "player")
+	GlobalRefs.player_agent_body = player
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var specs := [
+		[Vector3(-10000, 0, 0), 20000.0],
+		[Vector3(8000, 0, 0), 12000.0],
+		[Vector3(0, 5000, -3000), 8000.0],
+	]
+	var hazards: Array = []
+	for spec in specs:
+		var h = Hazard.new()
+		h.set_physics_process(false)
+		h.core = 1000.0
+		h.radius = spec[1]
+		h.transform.origin = spec[0]
+		add_child_autofree(h)
+		hazards.append(h)
+	var start := Vector3(0, 0, 30000)
+	var goal := Vector3(0, 0, -30000)
+	var ship = _ship("syndicate", start)
+	offscreen.check()
+	var entry: Dictionary = offscreen._entries[ship.get_instance_id()]
+	for _step in range(1600):
+		offscreen._move(ship, entry, goal, 1.0, 0.0)
+		for h in hazards:
+			assert_gt(ship.global_transform.origin.distance_to(h.global_transform.origin), h.radius - 0.1, "Stays outside overlapping hazard")
+		if ship.global_transform.origin.distance_to(goal) < 50.0:
+			break
+	assert_lt(ship.global_transform.origin.distance_to(goal), 50.0, "Reaches goal around 3 overlapping hazards")

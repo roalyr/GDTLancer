@@ -492,3 +492,77 @@ func test_navigation_avoids_hazard_spheres_and_blocks_inward_thrust():
 	var contacts: Array = Nav.hazard_contacts(Vector3(0, 0, -3500), 10.0, [hazard])
 	assert_eq(contacts.size(), 1, "Inside hazard clearance: reports inward contact")
 	assert_almost_eq(contacts[0], Vector3(0, 0, -1), Vector3.ONE * 0.01, "Contact points toward hazard centre to block inward thrust")
+
+
+func test_steer_round_escapes_two_overlapping_hazards_of_differing_radii():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var pos := Vector3(0, 0, 20000)
+	var t_big := [Vector3(-9000, 0, 0), 15000.0, true]
+	var t_small := [Vector3(7000, 0, 0), 10000.0, true]
+	var steered: Vector3 = Nav.steer_round(pos, Vector3(0, 0, -200), [t_big, t_small])
+	assert_almost_eq(steered.length(), 200.0, 0.01, "Speed preserved")
+	var heading: Vector3 = steered.normalized()
+	assert_true(Nav._clears_all(pos, heading, [t_big, t_small]), "Clears both overlapping hazards of differing radii")
+
+
+func test_steer_round_escapes_three_overlapping_hazards_of_differing_radii():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var pos := Vector3(0, 0, 26000)
+	var t1 := [Vector3(-12000, 0, 0), 20000.0, true]
+	var t2 := [Vector3(10000, 0, 0), 12000.0, true]
+	var t3 := [Vector3(0, 6000, -4000), 7000.0, true]
+	var steered: Vector3 = Nav.steer_round(pos, Vector3(0, 0, -200), [t1, t2, t3])
+	assert_almost_eq(steered.length(), 200.0, 0.01, "Speed preserved")
+	var heading: Vector3 = steered.normalized()
+	assert_true(Nav._clears_all(pos, heading, [t1, t2, t3]), "Clears all three overlapping hazards of differing radii")
+
+
+func test_player_hazard_avoidance_follows_safety_toggle():
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var hazard = Hazard.new()
+	hazard.set_physics_process(false)
+	hazard.core = 1000.0
+	hazard.radius = 5000.0
+	hazard.transform.origin = Vector3(0, 0, -6000)
+	add_child_autofree(hazard)
+	var player_script := GDScript.new()
+	player_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return true\n"
+	player_script.reload()
+	var player := RigidBody.new()
+	player.set_script(player_script)
+	add_child_autofree(player)
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	var nav = Nav.new()
+	player.add_child(nav)
+	nav.agent_body = player
+	nav.movement_system = move_mock
+	var prev_safe: bool = GameState.weapons_safe
+	GameState.weapons_safe = true
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.016)
+	assert_eq(nav._hazard_threats_cache.size(), 1, "SAFETY ON: player autopilot avoids hazards")
+	GameState.weapons_safe = false
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.016)
+	assert_eq(nav._hazard_threats_cache.size(), 0, "SAFETY OFF: player autopilot may enter hazards")
+	GameState.weapons_safe = prev_safe
+
+
+func test_steer_round_handles_extreme_angles_poles_and_antiparallel_traps():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var climb_threat := [[Vector3(0, 10000, 0), 5000.0, true]]
+	var climb: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 200, 0), climb_threat)
+	assert_almost_eq(climb.length(), 200.0, 0.01, "Vertical climb (+Y pole) keeps speed")
+	assert_true(Nav._clears_all(Vector3.ZERO, climb.normalized(), climb_threat), "Vertical climb clears threat without gimbal lock")
+	var dive_threat := [[Vector3(0, -10000, 0), 5000.0, true]]
+	var dive: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, -200, 0), dive_threat)
+	assert_almost_eq(dive.length(), 200.0, 0.01, "Vertical dive (-Y pole) keeps speed")
+	assert_true(Nav._clears_all(Vector3.ZERO, dive.normalized(), dive_threat), "Vertical dive clears threat without gimbal lock")
+	var trap := [[Vector3(-8000, 0, 0), 10000.0, true], [Vector3(8000, 0, 0), 10000.0, true]]
+	var escaped: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(200, 0, 0), trap)
+	assert_almost_eq(escaped.length(), 200.0, 0.01, "Anti-parallel overlap keeps speed")
+	assert_true(Nav._clears_all(Vector3.ZERO, escaped.normalized(), trap), "Escapes perpendicular to anti-parallel overlap trap")

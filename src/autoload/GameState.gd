@@ -71,8 +71,8 @@ var current_sector_id: String = ""
 ## Location ID the player is docked at, or empty string if in space.
 var player_docked_at: String = ""
 
-## The weapons safety (the HUD's SAFETY button): while on, the player's tools and lance charges
-## refuse ships that are not hostile (allied and neutral ones). On in a new game.
+## The safety toggle (the HUD's SAFETY button): while on, weapons and lance charges refuse
+## non-hostile ships and autopilot avoids hazard zones. On in a new game.
 var weapons_safe: bool = true
 
 ## Player spatial position in the active zone.

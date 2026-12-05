@@ -1051,21 +1051,17 @@ func _on_afterburner_button_pressed() -> void:
 	EventBus.emit_signal("player_afterburner_pressed")
 
 
-# The SAFETY button, last in the tool rows (only with a weapon or a lance fitted): ON (highlighted)
-# while allied and neutral ships are safe from the player's weapons and lance charges
-# (GameState.weapons_safe, PlayerController.is_safe_from); OFF, they fire on any ship.
+# The SAFETY button, last in the tool rows: ON (highlighted) while allied and neutral ships are
+# safe from weapons/lances and autopilot avoids hazard zones (GameState.weapons_safe); OFF,
+# weapons fire on any ship and autopilot may enter hazards.
 const SAFETY_WEAPONS = ["laser", "missile", "cannon"]
 
 
 func _update_safety_button() -> void:
 	var player = GlobalRefs.player_agent_body
-	var armed: bool = is_instance_valid(player) and player.has_method("get_lance") and player.get_lance() != null
-	var tools = player.get_node_or_null("ToolController") if is_instance_valid(player) else null
-	if is_instance_valid(tools):
-		for index in range(tools.get_tool_count()):
-			armed = armed or tools.get_tool(index).tool_type in SAFETY_WEAPONS
-	button_safety.visible = armed
-	if not armed:
+	var visible_now: bool = is_instance_valid(player)
+	button_safety.visible = visible_now
+	if not visible_now:
 		return
 	var text: String = Strings.t("hud.safety.label", [Strings.t("hud.on") if GameState.weapons_safe else Strings.t("hud.off")])
 	var label: Label = button_safety.get_node("Label")

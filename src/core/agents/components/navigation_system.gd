@@ -220,23 +220,26 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 	if _avoid_timer <= 0.0:
 		_avoid_timer += Constants.NAV_AVOID_INTERVAL
 		var index: Dictionary = get_obstacle_index(get_tree())
-		var hazards: Array = get_tree().get_nodes_in_group("hazard")
+		var avoid_hazards: bool = not (agent_body.has_method("is_player") and agent_body.is_player() and not GameState.weapons_safe)
+		var hazards: Array = get_tree().get_nodes_in_group("hazard") if avoid_hazards else []
 		var own_radius: float = agent_body.get_apparent_radius() if agent_body.has_method("get_apparent_radius") else 10.0
 		var requested = movement_system.get_requested_force() if movement_system.has_method("get_requested_force") else null
 		var intent: Vector3 = requested if requested is Vector3 else Vector3.ZERO
 		var position: Vector3 = agent_body.global_transform.origin
 		_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
-		_avoid_contacts = contacts(position, own_radius, index.celestials) + hazard_contacts(position, own_radius, hazards)
+		_avoid_contacts = contacts(position, own_radius, index.celestials) + (hazard_contacts(position, own_radius, hazards) if avoid_hazards else [])
 		_avoid_threats = []
 		_hazard_threats_cache = []
 		var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
-		var speed: float = max(agent_body.linear_velocity.length(), Constants.NAV_AVOID_MIN_SPEED)
+		var wanted_speed: float = wanted.length() if wanted is Vector3 else 0.0
+		var speed: float = max(max(agent_body.linear_velocity.length(), wanted_speed), Constants.NAV_AVOID_MIN_SPEED)
 		var lookahead: float = speed * Constants.NAV_AVOID_LOOKAHEAD_TIME
 		for heading in [agent_body.linear_velocity, wanted if wanted is Vector3 else Vector3.ZERO]:
 			if heading.length() > Constants.NAV_AVOID_MIN_SPEED:
 				_threats_along(position, heading.normalized(), lookahead, own_radius, index.tree, target_node, _avoid_threats)
-				_hazard_threats(position, heading.normalized(), lookahead, own_radius, hazards, _hazard_threats_cache)
-		if _hazard_threats_cache.empty():
+				if avoid_hazards:
+					_hazard_threats(position, heading.normalized(), lookahead, own_radius, hazards, _hazard_threats_cache)
+		if avoid_hazards and _hazard_threats_cache.empty():
 			_hazard_threats(position, Vector3.FORWARD, 0.0, own_radius, hazards, _hazard_threats_cache)
 	var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
 	var threats: Array = _hazard_threats_cache if straight else (_avoid_threats + _hazard_threats_cache)
@@ -353,16 +356,44 @@ static func _avoidance(position: Vector3, velocity: Vector3, own_radius: float, 
 	return push
 
 
-# `velocity` turned, its speed kept, so its path clears each of `threats` ([centre, clearance],
-# nearest first): onto the tangent of a keep-out sphere it points into, out along its face if inside one.
+# `velocity` turned, its speed kept, so its path clears all `threats` ([centre, clearance] or
+# [centre, clearance, is_hazard]):
+#   Tier 1 (0-1 threat): fast single-pass tangent steer.
+#   Tier 2 (2 threats):  tangent steer, then closed-form crease escape if trapped between spheres.
+#   Tier 3 (3+ threats): surface-sorted tangent steer, then cone candidate search; if boxed in
+#                        by both solids and hazards, prioritizes clearing solid obstacles first.
 static func steer_round(position: Vector3, velocity: Vector3, threats: Array) -> Vector3:
 	var speed: float = velocity.length()
-	if speed < 0.01:
+	if speed < 0.01 or threats.empty():
 		return velocity
-	var heading: Vector3 = velocity / speed
+	var desired: Vector3 = velocity / speed
+	if threats.size() == 1:
+		return _single_pass_steer(position, desired, threats) * speed
 	var sorted: Array = threats.duplicate()
-	sorted.sort_custom(_NearestFirst.new(position), "less")
-	for threat in sorted:
+	sorted.sort_custom(_SurfaceFirst.new(position), "less")
+	var heading: Vector3 = _single_pass_steer(position, desired, sorted)
+	if _clears_all(position, heading, sorted):
+		return heading * speed
+	if sorted.size() == 2:
+		var escape: Vector3 = _two_sphere_escape(position, desired, sorted[0], sorted[1])
+		if escape != Vector3.ZERO:
+			return escape * speed
+	var best: Vector3 = _best_clear_candidate(position, desired, sorted)
+	if best != Vector3.ZERO:
+		return best * speed
+	var solids: Array = []
+	for t in sorted:
+		if t.size() < 3 or not bool(t[2]):
+			solids.append(t)
+	if not solids.empty() and solids.size() < sorted.size():
+		var solid_best: Vector3 = _best_clear_candidate(position, desired, solids)
+		if solid_best != Vector3.ZERO:
+			return solid_best * speed
+	return _outward_fallback(position, desired, sorted) * speed
+
+
+static func _single_pass_steer(position: Vector3, heading: Vector3, threats: Array) -> Vector3:
+	for threat in threats:
 		var to_centre: Vector3 = threat[0] - position
 		var distance: float = to_centre.length()
 		if distance < 0.01:
@@ -379,15 +410,94 @@ static func steer_round(position: Vector3, velocity: Vector3, threats: Array) ->
 		var edge: float = asin(clamp(threat[1] / distance, 0.0, 1.0))  # The tangent's angle off its centre
 		if acos(clamp(cosine, -1.0, 1.0)) < edge:
 			heading = (inward * cos(edge) + side * sin(edge)).normalized()
-	return heading * speed
+	return heading
 
 
-class _NearestFirst:
+static func _clears_threat(position: Vector3, heading: Vector3, threat: Array) -> bool:
+	var to_centre: Vector3 = threat[0] - position
+	var distance: float = to_centre.length()
+	if distance < 0.01:
+		return true
+	var inward: Vector3 = to_centre / distance
+	var cosine: float = heading.dot(inward)
+	if cosine <= 0.0:
+		return true
+	if distance <= threat[1]:
+		return cosine <= 0.001
+	return cosine <= cos(asin(clamp(threat[1] / distance, 0.0, 1.0))) + 0.001
+
+
+static func _clears_all(position: Vector3, heading: Vector3, threats: Array) -> bool:
+	for threat in threats:
+		if not _clears_threat(position, heading, threat):
+			return false
+	return true
+
+
+static func _two_sphere_escape(position: Vector3, desired: Vector3, a: Array, b: Array) -> Vector3:
+	var in_a: Vector3 = (a[0] - position).normalized() if position.distance_squared_to(a[0]) > 0.0001 else Vector3.FORWARD
+	var in_b: Vector3 = (b[0] - position).normalized() if position.distance_squared_to(b[0]) > 0.0001 else Vector3.BACK
+	var candidates: Array = []
+	var axis: Vector3 = in_a.cross(in_b)
+	if axis.length_squared() > 0.0001:
+		axis = axis.normalized()
+		candidates.append(axis)
+		candidates.append(-axis)
+	var away: Vector3 = -(in_a + in_b)
+	if away.length_squared() > 0.0001:
+		candidates.append(away.normalized())
+	var best := Vector3.ZERO
+	var best_dot := -2.0
+	for cand in candidates:
+		if _clears_all(position, cand, [a, b]) and cand.dot(desired) > best_dot:
+			best = cand
+			best_dot = cand.dot(desired)
+	return best
+
+
+static func _best_clear_candidate(position: Vector3, desired: Vector3, threats: Array) -> Vector3:
+	var u: Vector3 = _any_perpendicular(desired)
+	var v: Vector3 = desired.cross(u).normalized()
+	var best := Vector3.ZERO
+	var best_dot := -2.0
+	var outward := _outward_fallback(position, desired, threats)
+	if _clears_all(position, outward, threats):
+		best = outward
+		best_dot = outward.dot(desired)
+	for angle_deg in [30.0, 60.0, 90.0, 120.0]:
+		var rad: float = deg2rad(angle_deg)
+		var ca: float = cos(rad)
+		var sa: float = sin(rad)
+		if best != Vector3.ZERO and ca <= best_dot:
+			break
+		for k in range(6):
+			var phi: float = TAU * float(k) / 6.0
+			var cand: Vector3 = (desired * ca + (u * cos(phi) + v * sin(phi)) * sa).normalized()
+			var d: float = cand.dot(desired)
+			if d > best_dot and _clears_all(position, cand, threats):
+				best = cand
+				best_dot = d
+	if best == Vector3.ZERO and _clears_all(position, -desired, threats):
+		return -desired
+	return best
+
+
+static func _outward_fallback(position: Vector3, desired: Vector3, threats: Array) -> Vector3:
+	var push := Vector3.ZERO
+	for threat in threats:
+		var away: Vector3 = position - threat[0]
+		var dist: float = away.length()
+		var weight: float = max(float(threat[1]) - dist, 1.0) / max(dist, 1.0)
+		push += (away.normalized() if dist > 0.01 else -desired) * weight
+	return push.normalized() if push.length_squared() > 0.0001 else -desired
+
+
+class _SurfaceFirst:
 	var from: Vector3
 	func _init(at: Vector3) -> void:
 		from = at
 	func less(a, b) -> bool:
-		return from.distance_squared_to(a[0]) < from.distance_squared_to(b[0])
+		return (from.distance_to(a[0]) - float(a[1])) < (from.distance_to(b[0]) - float(b[1]))
 
 
 # Adds to `out` [centre, clearance] of the obstacles among `items` (and clusters) whose keep-out a
@@ -473,7 +583,7 @@ static func _hazard_threats(position: Vector3, heading: Vector3, reach: float, o
 				duplicate = true
 				break
 		if not duplicate:
-			out.append([centre, clearance])
+			out.append([centre, clearance, true])
 
 
 # Directions (unit) to hazard centres whose keep-out sphere `position` is inside.
@@ -506,10 +616,8 @@ static func contacts(position: Vector3, own_radius: float, obstacles: Array) -> 
 
 
 static func _any_perpendicular(direction: Vector3) -> Vector3:
-	var side: Vector3 = direction.cross(Vector3.UP)
-	if side.length_squared() < 0.0001:
-		side = direction.cross(Vector3.RIGHT)
-	return side.normalized()
+	var ref: Vector3 = Vector3.UP if abs(direction.y) < 0.9 else Vector3.RIGHT
+	return direction.cross(ref).normalized()
 
 
 # --- Helper Functions ---

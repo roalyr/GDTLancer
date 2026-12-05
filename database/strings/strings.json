@@ -356,8 +356,8 @@
     "uk": "Станція і спорядження"
   },
   "help.topic.flight.body": {
-    "en": "Steer your ship with the virtual stick (touch) or keyboard/mouse controls, and set throttle or engage the afterburner for bursts of speed.\n\nApproach a station or jump route within docking/jump range and press DOCK / TRAVEL to dock or initiate a sector jump. Jumps consume starship fuel based on ship mass.\n\nYou can also start a sector jump directly from the Global Map by selecting an adjacent connected sector and pressing TRAVEL.",
-    "uk": "Керуйте кораблем віртуальним джойстиком або клавіатурою й мишею, регулюйте тягу та вмикайте форсаж для прискорення.\n\nПідлетіть до станції або точки стрибка в межах радіуса взаємодії та натисніть СТИКОВКА / СТРИБОК. Стрибок витрачає пальне залежно від маси корабля.\n\nТакож можна розпочати переліт безпосередньо з Глобальної мапи, обравши сусідній з’єднаний сектор і натиснувши СТРИБОК."
+    "en": "Steer your ship with the virtual stick (touch) or keyboard/mouse controls, and set throttle or engage the afterburner for bursts of speed.\n\nApproach a station or jump route within docking/jump range and press DOCK / TRAVEL to dock or initiate a sector jump. Jumps consume starship fuel based on ship mass.\n\nYou can also start a sector jump directly from the Global Map by selecting an adjacent connected sector and pressing TRAVEL.\n\nThe SAFETY toggle (ON by default) keeps autopilot out of hazard zones (such as star radiation) and prevents weapons or lance charges from hitting non-hostile ships. Turn SAFETY OFF to fly into hazards or fire freely.",
+    "uk": "Керуйте кораблем віртуальним джойстиком або клавіатурою й мишею, регулюйте тягу та вмикайте форсаж для прискорення.\n\nПідлетіть до станції або точки стрибка в межах радіуса взаємодії та натисніть СТИКОВКА / СТРИБОК. Стрибок витрачає пальне залежно від маси корабля.\n\nТакож можна розпочати переліт безпосередньо з Глобальної мапи, обравши сусідній з’єднаний сектор і натиснувши СТРИБОК.\n\nПеремикач ЗАПОБІЖНИК (УВІМК. за замовчуванням) утримує автопілот поза небезпечними зонами (зокрема радіацією зір) і не дає зброї чи списам бити по неворожих кораблях. Вимкніть ЗАПОБІЖНИК, щоб залітати в небезпеки або стріляти без обмежень."
   },
   "help.topic.flight.title": {
     "en": "Flight & Controls",
@@ -1272,12 +1272,12 @@
     "uk": "Запобіжник: не ворог (ЗАПОБІЖНИК, щоб стріляти)"
   },
   "msg.safety.off": {
-    "en": "Safety off: your weapons fire on any ship",
-    "uk": "Запобіжник вимкнено: зброя стріляє по будь-якому кораблю"
+    "en": "Safety off: weapons fire on any ship; autopilot may enter hazard zones",
+    "uk": "Запобіжник вимкнено: зброя стріляє по будь-якому кораблю; автопілот може заходити в небезпечні зони"
   },
   "msg.safety.on": {
-    "en": "Safety on: allied and neutral ships are safe from your weapons",
-    "uk": "Запобіжник увімкнено: союзні й нейтральні кораблі в безпеці від вашої зброї"
+    "en": "Safety on: weapons hold fire on non-hostiles; autopilot avoids hazard zones",
+    "uk": "Запобіжник увімкнено: зброя не стріляє по неворогах; автопілот обминає небезпечні зони"
   },
   "msg.save_updated": {
     "en": "Save updated: %s",

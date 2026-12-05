@@ -302,14 +302,24 @@ static func _outside_obstacles(at: Vector3, own_radius: float, obstacles: Array)
 	return at
 
 
-# `at`, moved outside any hazard's keep-out sphere (radius + own_radius + HAZARD_AVOID_MARGIN).
+# `at`, moved outside every hazard's keep-out sphere (radius + own_radius + HAZARD_AVOID_MARGIN).
+# Uses iterative relaxation so overlapping hazards of differing radii all resolve cleanly.
 static func _outside_hazards(at: Vector3, own_radius: float, hazards: Array) -> Vector3:
-	for hazard in hazards:
-		var centre: Vector3 = hazard.global_transform.origin
-		var keep: float = float(hazard.radius) + own_radius + Constants.HAZARD_AVOID_MARGIN
-		var from_centre: Vector3 = at - centre
-		if from_centre.length() < keep:
-			at = centre + (from_centre.normalized() if from_centre.length_squared() > 0.01 else Vector3.UP) * keep
+	for _pass in range(8):
+		var push := Vector3.ZERO
+		var count := 0
+		for hazard in hazards:
+			var centre: Vector3 = hazard.global_transform.origin
+			var keep: float = float(hazard.radius) + own_radius + Constants.HAZARD_AVOID_MARGIN
+			var from_centre: Vector3 = at - centre
+			var dist: float = from_centre.length()
+			if dist < keep:
+				var outward: Vector3 = from_centre.normalized() if dist > 0.01 else Vector3.UP
+				push += outward * (keep - dist)
+				count += 1
+		if count == 0:
+			break
+		at += push if count == 1 else (push / float(count))
 	return at
 
 
