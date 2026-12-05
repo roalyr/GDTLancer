@@ -27,7 +27,10 @@ behavior = {
 }
 role = "prospector"
 family = "prospector"
+hull_line = ""
+hull_class = ""
 weight_class = "heavy"
+default_role = ""
 archetype = "prospector heavy"
 temperament = "measured"
 traits = [ "quick to fight", "stubborn", "standoff", "skittish" ]

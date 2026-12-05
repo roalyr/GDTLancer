@@ -27,7 +27,10 @@ behavior = {
 }
 role = "fighter"
 family = "fighter"
+hull_line = ""
+hull_class = ""
 weight_class = "heavy"
+default_role = ""
 archetype = "fighter heavy"
 temperament = "cautious"
 traits = [ "stubborn", "runs silent", "wary", "sells often", "loud" ]

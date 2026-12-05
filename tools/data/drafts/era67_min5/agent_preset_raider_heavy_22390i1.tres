@@ -27,7 +27,10 @@ behavior = {
 }
 role = "raider"
 family = "raider"
+hull_line = ""
+hull_class = ""
 weight_class = "heavy"
+default_role = ""
 archetype = "raider heavy"
 temperament = "measured"
 traits = [ "stubborn", "wary", "loud" ]

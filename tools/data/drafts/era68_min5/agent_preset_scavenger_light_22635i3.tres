@@ -27,7 +27,10 @@ behavior = {
 }
 role = "scavenger"
 family = "scavenger"
+hull_line = ""
+hull_class = ""
 weight_class = "light"
+default_role = ""
 archetype = "scavenger light"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "skittish", "ruthless", "wary", "sells often" ]

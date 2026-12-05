@@ -27,7 +27,10 @@ behavior = {
 }
 role = "trader"
 family = "trader"
+hull_line = ""
+hull_class = ""
 weight_class = "medium"
+default_role = ""
 archetype = "trader medium"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "merciful", "loud" ]

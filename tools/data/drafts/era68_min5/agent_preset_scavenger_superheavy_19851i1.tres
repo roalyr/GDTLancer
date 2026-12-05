@@ -27,7 +27,10 @@ behavior = {
 }
 role = "scavenger"
 family = "scavenger"
+hull_line = ""
+hull_class = ""
 weight_class = "superheavy"
+default_role = ""
 archetype = "scavenger superheavy"
 temperament = "measured"
 traits = [ "merciful" ]
