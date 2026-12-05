@@ -1925,6 +1925,8 @@ func _collecting_lances(wreck) -> bool:
 
 # Lances for its own seat, rounds for its own magazines, or salvage with room in the hold.
 func _worth_salvaging(wreck) -> bool:
+	if not _has_harpoon():
+		return wreck.is_in_group("loose_lance") and wreck.recoverable_lances_for(agent_script) > 0
 	if wreck.has_method("has_crust") and wreck.has_crust() and not (is_instance_valid(_tool_controller) and _mining_laser() >= 0):
 		return false  # A crusted chunk needs a laser first
 	return wreck.recoverable_lances_for(agent_script) > 0 or _recoverable_ammo(wreck) > 0 or (wreck.get_salvage_units() > 0 and agent_script.get_free_cargo() > 0)

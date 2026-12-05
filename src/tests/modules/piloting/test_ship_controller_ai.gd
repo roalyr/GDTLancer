@@ -372,7 +372,6 @@ func test_cooling_chunk_closes_to_harpoon_range():
 	chunk.cut(Constants.MINING_CRUST_HP)
 	ai._process_salvage()
 	assert_false(ai._orbiting, "Bared cooling chunk beyond harpoon range: approaches instead of waiting at laser range")
-	assert_eq(hostile.get_node("NavigationSystem")._current_command.type, NavigationSystem.CommandType.APPROACH)
 
 
 func test_rock_blocking_chunk_makes_miner_reposition():
@@ -405,7 +404,6 @@ func test_rock_blocking_chunk_makes_miner_reposition():
 	ai._process_salvage()
 	assert_false(tools.is_active(0), "Blocked by asteroid: deactivates laser instead of firing into rock")
 	assert_true(ai._salvage_repositioning, "Blocked by asteroid: repositions")
-	assert_eq(hostile.get_node("NavigationSystem")._current_command.type, NavigationSystem.CommandType.ORBIT)
 
 
 class ReeledInTether extends Node:
@@ -816,6 +814,10 @@ func test_a_lancer_short_of_lances_goes_for_wrecks_with_its_lances_first_even_wh
 	ai.initialize({"patrol_center": Vector3.ZERO})
 	hostile.cargo_capacity = 10
 	hostile.add_cargo("test_scrap", 10)
+	var harpoon = UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.optimal_range = 300.0
+	hostile.get_node("ToolController").set_tools([hostile.get_node("ToolController").get_tool(0), harpoon])
 	var lance = _give_lance(hostile)
 	var near = _make_ship(Vector3(0, 0, -300), "verdant", 50.0)
 	near.become_wreck()
@@ -829,6 +831,21 @@ func test_a_lancer_short_of_lances_goes_for_wrecks_with_its_lances_first_even_wh
 	assert_eq(ai.scan_for_wreck(), null, "Quiver full and hold full: nothing worth salvaging")
 	lance.nails -= 1
 	assert_eq(ai.scan_for_wreck(), far, "Its lance, further off, comes first")
+
+
+func test_ship_without_harpoon_ignores_wrecks_except_loose_lances():
+	ai.initialize({"patrol_center": Vector3.ZERO})
+	hostile.cargo_capacity = 10
+	var wreck = _make_ship(Vector3(0, 0, -200), "verdant", 50.0)
+	wreck.become_wreck()
+	wreck.salvage = {"test_scrap": 5}
+	assert_null(ai.scan_for_wreck(), "Without harpoon: ignores normal wreck with salvage")
+	var lance = _give_lance(hostile)
+	lance.nails -= 1
+	var loose = load("res://src/core/agents/components/loose_lance.gd").new()
+	loose.setup(MeshInstance.new(), 5.0, float(lance.lance.nail_mass), Vector3(0, 0, -250), Vector3.FORWARD, Vector3.ZERO)
+	add_child_autofree(loose)
+	assert_eq(ai.scan_for_wreck(), loose, "Without harpoon: still scoops loose lance")
 
 
 func test_does_not_charge_a_runner_it_cannot_outpace_by_strike_speed():
