@@ -3,6 +3,7 @@
 extends Reference
 
 var _world_manager: Node
+var _fade_serial: int = 0
 
 func initialize(world_manager_ref: Node) -> void:
 	_world_manager = world_manager_ref
@@ -65,6 +66,7 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	if resolved_target_sector_id == "":
 		_world_manager._reset_jump_transition_foundation()
 		return
+	var jump_serial: int = _world_manager._world_serial
 	var old_sector = _world_manager._resolve_known_sector_id(GameState.current_sector_id, "GameState.current_sector_id")
 	var jump_transition_rig = _world_manager._get_jump_transition_rig()
 	_world_manager._begin_jump_transition_foundation(old_sector, resolved_target_sector_id)
@@ -79,6 +81,8 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	var departure_visuals_state = _world_manager._prepare_jump_transition_departure_visuals(departure_direction)
 	if departure_visuals_state is GDScriptFunctionState:
 		yield(departure_visuals_state, "completed")
+	if _jump_aborted(jump_serial, true):
+		return
 
 	# Record camera state
 	if is_instance_valid(GlobalRefs.main_camera):
@@ -94,11 +98,15 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	var accel_state = _world_manager._yield_real_time(Constants.JUMP_ACCEL_DURATION)
 	if accel_state is GDScriptFunctionState:
 		yield(accel_state, "completed")
+	if _jump_aborted(jump_serial, true):
+		return
 
 	# Step 2: Fade-in to black begins
 	var fade_in_state = _world_manager._fade_transition_overlay(1.0, Constants.JUMP_FADE_DURATION)
 	if fade_in_state is GDScriptFunctionState:
 		yield(fade_in_state, "completed")
+	if _jump_aborted(jump_serial, true):
+		return
 
 	# Step 3: When scene is hidden, unload old scene, enable transition camera and start movement
 	_world_manager._pause_jump_transition_gameplay()
@@ -107,6 +115,8 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	_world_manager._cleanup_all_agents()
 	_world_manager._cleanup_current_zone()
 	yield(_world_manager.get_tree(), "idle_frame")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	# Enable transition camera/rig and configure
 	if is_instance_valid(GlobalRefs.main_camera):
@@ -123,6 +133,8 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	var fade_out_rig_state = _world_manager._fade_transition_overlay(0.0, Constants.JUMP_FADE_DURATION)
 	if fade_out_rig_state is GDScriptFunctionState:
 		yield(fade_out_rig_state, "completed")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	# Step 4: Movement continues for travel duration. Fade-in begins at threshold.
 	var source_type = _get_sector_type(old_sector)
@@ -150,21 +162,29 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 			_world_manager._fade_transition_overlay_async(1.0, Constants.JUMP_FADE_DURATION)
 
 		yield(_world_manager.get_tree(), "idle_frame")
+		if _jump_aborted(jump_serial, false):
+			return
 
 	# Ensure overlay is fully opaque
 	var final_fade_state = _world_manager._fade_transition_overlay(1.0, 0.1)
 	if final_fade_state is GDScriptFunctionState:
 		yield(final_fade_state, "completed")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	_call_jump_transition_rig_method(jump_transition_rig, "deactivate_transition_view")
 
 	# Load destination sector
 	_world_manager.load_sector(resolved_target_sector_id)
 	yield(_world_manager.get_tree(), "idle_frame")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	var player_ready_state = _world_manager._wait_for_player_and_zone_ready(Constants.JUMP_TRANSITION_LOAD_TIMEOUT_SEC)
 	if player_ready_state is GDScriptFunctionState:
 		yield(player_ready_state, "completed")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	# Restore camera zoom and FoV
 	_world_manager._restore_gameplay_camera_at_recorded_state()
@@ -176,6 +196,8 @@ func _run_jump_transition_sequence(target_sector_id: String) -> void:
 	var final_fade_out_state = _world_manager._fade_transition_overlay(0.0, Constants.JUMP_FADE_DURATION)
 	if final_fade_out_state is GDScriptFunctionState:
 		yield(final_fade_out_state, "completed")
+	if _jump_aborted(jump_serial, false):
+		return
 
 	# HUD returns in the very end
 	_world_manager._set_main_hud_hidden(false)
@@ -289,15 +311,32 @@ func _restore_gameplay_camera_at_recorded_state() -> void:
 	GlobalRefs.main_camera.current = true
 
 
+func _jump_aborted(jump_serial: int, check_player: bool) -> bool:
+	if not is_instance_valid(_world_manager) or _world_manager._world_serial != jump_serial or not _world_manager._jump_transition_active:
+		return true
+	if check_player and is_instance_valid(GlobalRefs.player_agent_body) and GlobalRefs.player_agent_body.get("is_wreck"):
+		_world_manager._restore_jump_transition_gameplay()
+		_world_manager._set_main_hud_hidden(false)
+		_world_manager._set_jump_transition_camera_locked(false)
+		_world_manager._reset_jump_transition_foundation()
+		_world_manager._fade_transition_overlay_async(0.0, 0.2)
+		return true
+	return false
+
+
 func _fade_transition_overlay(target_alpha: float, duration: float):
 	var rig = _world_manager._get_jump_transition_rig()
 	if not is_instance_valid(rig):
 		return
+	_fade_serial += 1
+	var my_serial: int = _fade_serial
 	var start_alpha = _call_jump_transition_rig_method(rig, "get_transition_overlay_alpha", [], 0.0)
 
 	var start_time_ms = OS.get_ticks_msec()
 	var duration_ms = max(int(duration * 1000.0), 1)
 	while true:
+		if my_serial != _fade_serial or not is_instance_valid(rig):
+			return
 		var elapsed_ms = OS.get_ticks_msec() - start_time_ms
 		var t = clamp(float(elapsed_ms) / float(duration_ms), 0.0, 1.0)
 		var current_alpha = lerp(start_alpha, target_alpha, t)

@@ -95,7 +95,13 @@ static func _hull_line_for(role_or_family: String) -> String:
 	return ""
 
 
+const _META_CACHE := {}
+const _ALL_ARCHETYPES_CACHE := []
+
+
 static func _meta(name: String) -> Dictionary:
+	if _META_CACHE.has(name):
+		return _META_CACHE[name]
 	var path: String = Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name)
 	var agent = ResourceLoader.load(path) if ResourceLoader.exists(path) else null
 	var hull_line := str(agent.get("hull_line")) if agent != null and agent.get("hull_line") != null else ""
@@ -109,27 +115,30 @@ static func _meta(name: String) -> Dictionary:
 		hull_line = _hull_line_for(fam)
 	if weight_class == "":
 		weight_class = parts[1]
-	return {
+	var entry := {
 		"hull_line": hull_line,
 		"weight_class": weight_class,
 		"default_role": default_role,
 		"family": fam,
 	}
+	_META_CACHE[name] = entry
+	return entry
 
 
 static func _all_archetypes() -> Array:
-	var out: Array = []
+	if not _ALL_ARCHETYPES_CACHE.empty():
+		return _ALL_ARCHETYPES_CACHE
 	var dir := Directory.new()
 	if dir.open(Constants.ARCHETYPE_AGENTS_DIR) != OK:
-		return out
+		return _ALL_ARCHETYPES_CACHE
 	dir.list_dir_begin(true, true)
 	var file_name: String = dir.get_next()
 	while file_name != "":
 		if not dir.current_is_dir() and file_name.begins_with("agent_archetype_") and file_name.ends_with(".tres"):
-			out.append(file_name.trim_prefix("agent_archetype_").trim_suffix(".tres"))
+			_ALL_ARCHETYPES_CACHE.append(file_name.trim_prefix("agent_archetype_").trim_suffix(".tres"))
 		file_name = dir.get_next()
-	out.sort()
-	return out
+	_ALL_ARCHETYPES_CACHE.sort()
+	return _ALL_ARCHETYPES_CACHE
 
 
 # The archetypes of `family` (or hull line / role) that exist, light to superheavy.
@@ -184,15 +193,6 @@ static func _pick_index(odds: Array) -> int:
 		if float(odds[index]) > 0.0:
 			return index
 	return 0
-
-
-static func _pick_key(table: Dictionary) -> String:
-	var keys: Array = table.keys()
-	keys.sort()
-	var odds: Array = []
-	for key in keys:
-		odds.append(table[key])
-	return str(keys[_pick_index(odds)]) if not keys.empty() else ""
 
 
 # Archetype -> chance for a pilot of `level`, from `shares` (archetype -> share): each it may fly by

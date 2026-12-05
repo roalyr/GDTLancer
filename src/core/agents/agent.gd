@@ -319,7 +319,12 @@ func _init_fit() -> void:
 	if is_player():
 		GameState.player_fit = fit.duplicate(true)
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
-	decoys = get_decoy_capacity()
+	if is_player() and GameState.player_decoys >= 0:
+		decoys = int(min(GameState.player_decoys, get_decoy_capacity()))
+	else:
+		decoys = get_decoy_capacity()
+	if is_player():
+		GameState.player_decoys = decoys
 	_refresh_lance()
 
 
@@ -356,6 +361,8 @@ func apply_fit(new_fit: Dictionary) -> void:
 		GameState.player_fit = fit.duplicate(true)
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
 	decoys = get_decoy_capacity()  # Refitted at a base: a new launcher comes loaded
+	if is_player():
+		GameState.player_decoys = decoys
 	if afterburner_lit and not has_afterburner():
 		afterburner_lit = false
 	_apply_fit_stats()
@@ -711,7 +718,7 @@ func apply_damage(amount: float, source: Node = null) -> void:
 		become_wreck()
 
 
-func become_wreck() -> void:
+func become_wreck(silent: bool = false) -> void:
 	if is_wreck:
 		return
 	is_wreck = true
@@ -725,9 +732,9 @@ func become_wreck() -> void:
 		lance.set_physics_process(false)
 	wreck_time_ms = OS.get_ticks_msec()
 	var killer = _last_hit_by.get_ref() if _last_hit_by != null else null
-	if is_instance_valid(killer) and killer.has_method("is_player") and killer.is_player():
+	if not silent and is_instance_valid(killer) and killer.has_method("is_player") and killer.is_player():
 		Standing.on_player_killed(faction)
-	bounty_paid = Bounty.on_kill(killer, self) if is_instance_valid(killer) else 0.0
+	bounty_paid = Bounty.on_kill(killer, self) if not silent and is_instance_valid(killer) else 0.0
 	for spot in _smoulders:
 		if is_instance_valid(spot):
 			spot.duration_factor = Constants.SMOULDER_WRECK_FACTOR  # Wrecks smoulder on
@@ -739,10 +746,12 @@ func become_wreck() -> void:
 		salvage[commodity_id] = int(salvage.get(commodity_id, 0)) + int(cargo[commodity_id])
 	cargo.clear()
 	_update_mass()
-	_spawn_explosion()
+	if not silent:
+		_spawn_explosion()
 	_apply_wreck_lod()
 	add_to_group("wreck")
-	EventBus.emit_signal("agent_disabled", self)
+	if not silent:
+		EventBus.emit_signal("agent_disabled", self)
 
 
 func _apply_wreck_lod() -> void:
@@ -1078,6 +1087,8 @@ func get_decoy_capacity() -> int:
 func restock_decoys() -> int:
 	var added: int = get_decoy_capacity() - decoys
 	decoys = get_decoy_capacity()
+	if is_player():
+		GameState.player_decoys = decoys
 	return int(max(0, added))
 
 
@@ -1099,6 +1110,8 @@ func _launch_decoys() -> void:
 		missile.set_meta("decoy_drawn", true)
 		if not (is_player() and GameState.cheat("infinite_ammo")):
 			decoys -= 1
+			if is_player():
+				GameState.player_decoys = decoys
 		var side: Vector3 = offset.cross(Vector3.UP)
 		side = (side.normalized() if side.length_squared() > 0.01 else Vector3.RIGHT) * (1.0 if randf() < 0.5 else -1.0)
 		var decoy = DecoyScript.new()

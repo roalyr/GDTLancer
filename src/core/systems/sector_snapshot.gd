@@ -4,6 +4,8 @@
 
 extends Reference
 
+const Interp = preload("res://src/core/utils/interp.gd")
+
 
 static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platform_slots: Array, tree: SceneTree) -> Dictionary:
 	var beacons := {}
@@ -70,7 +72,7 @@ static func _capture_wrecks(tree: SceneTree) -> Array:
 	for body in tree.get_nodes_in_group("agent_body"):
 		if not (is_instance_valid(body) and body.get("is_wreck")):
 			continue
-		if body.is_in_group("loose_lance") or body.is_in_group("ore_chunk") or (body.has_method("is_player") and body.is_player()):
+		if body.is_in_group("loose_lance") or body.is_in_group("ore_chunk") or body.get("is_platform") or (body.has_method("is_player") and body.is_player()):
 			continue
 		var tmpl = body.get("ship_template")
 		var tmpl_id: String = str(tmpl.template_id) if tmpl != null and tmpl.get("template_id") != null else ""
@@ -170,7 +172,7 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 			"ship_template_id": str(w.get("ship_template_id", "")),
 		})
 		if is_instance_valid(body):
-			body.become_wreck()
+			body.become_wreck(true)
 			var salvage = w.get("salvage", {})
 			body.salvage = salvage.duplicate() if salvage is Dictionary else {}
 			body.wreck_time_ms = now_ms - int(total_age * 1000.0)
@@ -194,6 +196,9 @@ static func _apply_ship_state(body: RigidBody, entry: Dictionary, elapsed: float
 		body.hull = float(body.hull_max) * hull_share
 		var cargo = entry.get("cargo", {})
 		if cargo is Dictionary and body.has_method("add_cargo"):
+			for cid in body.cargo.keys():
+				if cid != Constants.FUEL_COMMODITY:
+					body.cargo.erase(cid)
 			for cid in cargo:
 				body.add_cargo(str(cid), int(cargo[cid]))
 	if ai != null and ai.has_method("_change_state"):
@@ -202,6 +207,8 @@ static func _apply_ship_state(body: RigidBody, entry: Dictionary, elapsed: float
 		var pos_arr = entry.get("pos", [])
 		if pos_arr is Array and pos_arr.size() == 3:
 			body.global_transform.origin = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+			Interp.placed(body)
 	elif is_instance_valid(station):
 		var scatter := Vector3(rand_range(-1, 1), rand_range(-0.3, 0.3), rand_range(-1, 1)).normalized() * rand_range(300.0, Constants.AI_PATROL_RADIUS)
 		body.global_transform.origin = station.global_transform.origin + scatter
+		Interp.placed(body)

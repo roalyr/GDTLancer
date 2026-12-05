@@ -15,7 +15,6 @@ var run_traffic: bool = true  # The evolution sim switches this off: no travelle
 
 var _player_agent_body: RigidBody = null
 var _next_agent_uid: int = 0  # Counter for generating unique agent UIDs
-var _npc_bodies: Array = []  # Live NPCs in the current sector
 var _respawn_timer: Timer = null
 var traffic: Node = null  # The travelling NPCs (Traffic)
 var offscreen: Node = null  # Far ships resolved by rule (Offscreen)
@@ -27,6 +26,7 @@ var _active_sector_id: String = ""
 
 
 func _ready():
+	pause_mode = Node.PAUSE_MODE_STOP
 	GlobalRefs.set_agent_spawner(self)
 	if is_instance_valid(Settings):
 		_max_wrecks = int(Settings.get_option("max_wrecks"))
@@ -60,7 +60,6 @@ func _on_Zone_Loaded(_zone_instance, _zone_path, agent_container_node):
 		_active_sector_id = GameState.current_sector_id
 		if not is_instance_valid(_player_agent_body):
 			spawn_player()
-		_npc_bodies.clear()
 		_haven_slots = []
 		_platform_slots = []
 		_subcapital_slots = []
@@ -254,6 +253,7 @@ func _top_up_population(_fill: bool = false) -> void:
 	var layout = _find_layout()
 	Evolution.active = layout != null and not layout.havens.empty()
 	if not Evolution.active:
+		clear_old_wrecks()
 		return
 	if _haven_slots.empty():
 		_init_haven_slots(layout)
@@ -280,7 +280,7 @@ func _top_up_population(_fill: bool = false) -> void:
 
 
 func _on_zone_unloading(zone) -> void:
-	if not run_traffic or _active_sector_id == "" or GameState.current_zone_instance != zone or _haven_slots.empty():
+	if not run_traffic or _active_sector_id == "" or GameState.current_zone_instance != zone:
 		return
 	var layout = _find_layout()
 	if layout != null:
@@ -394,7 +394,6 @@ func _spawn_haven_life(layout: Node, haven: Dictionary, faction: String, life: D
 	})
 	if is_instance_valid(npc):
 		Evolution.attach_body(life.uid, npc)
-		_npc_bodies.append(npc)
 	return npc
 
 
@@ -451,8 +450,7 @@ func clear_old_wrecks() -> void:
 				excess -= 1
 	excess = wrecks.size() - max_wrecks
 	if excess > 0:
-		if looted_cap >= wrecks.size():
-			wrecks.sort_custom(self, "_older_wreck_first")
+		wrecks.sort_custom(self, "_older_wreck_first")
 		for wreck in wrecks:
 			if excess <= 0:
 				break

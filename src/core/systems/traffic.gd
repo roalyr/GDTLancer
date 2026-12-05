@@ -21,7 +21,9 @@ const Genome = preload("res://src/core/evolution/genome.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const BeaconNetwork = preload("res://src/scenes/game_world/sector_layout/beacon_network.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
+const Havens = preload("res://src/core/systems/havens.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
+const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 
 var _bodies: Dictionary = {}  # Traveller id -> its ship in the current sector
 var _unloading: bool = false  # The sector is going: its ships leave with it, not through a jump point
@@ -31,8 +33,14 @@ var _next_arrival: float = -INF  # World time from which the next traveller may 
 func _ready() -> void:
 	EventBus.connect("zone_unloading", self, "_on_zone_unloading")
 	EventBus.connect("zone_loaded", self, "_on_zone_loaded")
+	EventBus.connect("new_game_requested", self, "_reset_arrival_timer")
+	EventBus.connect("game_state_loaded", self, "_reset_arrival_timer")
 	EventBus.connect("agent_disabled", self, "_on_agent_disabled")
 	EventBus.connect("agent_despawning", self, "_on_agent_despawning")
+
+
+func _reset_arrival_timer(_arg = null) -> void:
+	_next_arrival = -INF
 
 
 # --- Roster ---
@@ -109,13 +117,10 @@ static func pilot_level(record: Dictionary) -> int:
 # none), as its havens fly.
 static func best_genome(faction: String, role: String) -> Dictionary:
 	if Evolution.frozen:
-		var flown: Array = FactionRoster.flown(TemplateDatabase.factions.get(faction, {}))
-		var kind: Array = []
-		for name in flown:
-			if role == "" or name.begins_with(role + "_"):
-				kind.append(name)
+		var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
+		var kind: Array = FactionRoster.flown(spec, role)
 		if kind.empty():
-			kind = flown
+			kind = FactionRoster.flown(spec)
 		if not kind.empty():
 			var genome_id: String = Evolution.archetype_genome(faction, kind[randi() % kind.size()])
 			if genome_id != "":
@@ -296,7 +301,6 @@ static func neighbours_of(sector_id: String) -> Array:
 
 
 static func jump_cost(record: Dictionary) -> int:
-	var ShipLaws = load("res://src/core/systems/ship_laws.gd")
 	var mass: float = float(ShipLaws.ship_stats(record.genome.ship).get("mass", Constants.FUEL_MASS_PER_UNIT))
 	return int(max(1.0, ceil(mass / Constants.FUEL_MASS_PER_UNIT)))
 
@@ -358,9 +362,6 @@ func _send_off(record: Dictionary, body: Node) -> void:
 func _station_to_visit(faction: String) -> Spatial:
 	if not is_inside_tree():
 		return null
-	var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
-	var enemies: Array = spec.get("enemies", [])
-	var rivals: Array = spec.get("rivals", [])
 	var fallback: Spatial = null
 	for station in get_tree().get_nodes_in_group("faction_station"):
 		if not (is_instance_valid(station) and station.has_method("get_undock_position")):
@@ -370,10 +371,8 @@ func _station_to_visit(faction: String) -> Spatial:
 		var st_faction: String = str(station.get("faction"))
 		if st_faction == faction:
 			return station
-		if fallback == null and not (st_faction in enemies) and not (st_faction in rivals):
-			var st_spec: Dictionary = TemplateDatabase.factions.get(st_faction, {})
-			if bool(st_spec.get("open_havens", false)) and not (faction in st_spec.get("enemies", [])) and not (faction in st_spec.get("rivals", [])):
-				fallback = station
+		if fallback == null and Havens.welcome_at(faction, st_faction, TemplateDatabase.factions):
+			fallback = station
 	return fallback
 
 
@@ -393,6 +392,10 @@ func _on_agent_despawning(body) -> void:
 	if not record.empty():  # Flew out through the jump point (DEPART): it jumps
 		_sync(record, body)
 		_depart(record)
+		if record.status != "transit" and int(record.fuel) < jump_cost(record):
+			# Stranded without jump fuel: retire from active roster so it doesn't despawn/respawn in a loop
+			GameState.travelers.erase(record)
+			GameState.traffic_replacements.append(GameState.world_time + Constants.TRAFFIC_REPLACE_TIME)
 
 
 func _on_agent_disabled(body) -> void:
@@ -406,17 +409,19 @@ func _on_agent_disabled(body) -> void:
 		GameState.traffic_replacements.append(GameState.world_time + Constants.TRAFFIC_REPLACE_TIME)
 
 
-func _on_zone_unloading(_zone) -> void:
+func _on_zone_unloading(zone) -> void:
 	_unloading = true
-	for id in _bodies:
-		var record: Dictionary = _record(id)
-		if not record.empty() and is_instance_valid(_bodies[id]):
-			_sync(record, _bodies[id])
+	if GameState.current_zone_instance == zone:
+		for id in _bodies:
+			var record: Dictionary = _record(id)
+			if not record.empty() and is_instance_valid(_bodies[id]):
+				_sync(record, _bodies[id])
 	_bodies.clear()
 
 
 func _on_zone_loaded(_zone, _path, _container) -> void:
 	_unloading = false
+	_next_arrival = -INF
 
 
 func _record(id: String) -> Dictionary:

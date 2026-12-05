@@ -15,7 +15,6 @@ const Fuel = preload("res://src/core/systems/fuel.gd")
 # --- State ---
 var _spawned_agent_bodies = []
 var _sector_loader = null
-var _pending_jump_target: String = ""
 var _reported_invalid_sectors: Dictionary = {}
 var _jump_transition_active: bool = false
 var _respawning: bool = false
@@ -63,8 +62,6 @@ func _ready():
 			EventBus.connect("new_game_requested", self, "_on_new_game_requested")
 	EventBus.connect("player_jump_requested", self, "_on_player_jump_requested")
 	EventBus.connect("agent_disabled", self, "_on_agent_disabled")
-	EventBus.connect("jump_available", self, "_on_jump_available")
-	EventBus.connect("jump_unavailable", self, "_on_jump_unavailable")
 
 	randomize()
 	# Do not load a zone at boot; wait for New Game / Load.
@@ -72,6 +69,7 @@ func _ready():
 
 func _on_new_game_requested() -> void:
 	_world_serial += 1
+	var serial: int = _world_serial
 	_respawning = false
 	# Ensure we don't inherit mouse/camera capture/rotation state from a prior session.
 	_reset_camera_input_state()
@@ -90,6 +88,8 @@ func _on_new_game_requested() -> void:
 	
 	# Wait a frame for cleanup to complete before loading new zone
 	yield(get_tree(), "idle_frame")
+	if serial != _world_serial:
+		return
 	
 	_setup_new_game()
 	load_sector(GameStateManager.home_sector_id())  # The game's home, or evolution's arena
@@ -98,6 +98,7 @@ func _on_new_game_requested() -> void:
 
 func _on_game_state_loaded() -> void:
 	_world_serial += 1
+	var serial: int = _world_serial
 	_respawning = false
 	# Ensure we don't inherit mouse/camera capture/rotation state from a prior session.
 	_reset_camera_input_state()
@@ -112,6 +113,8 @@ func _on_game_state_loaded() -> void:
 	
 	# Wait a frame for cleanup to complete before loading new zone
 	yield(get_tree(), "idle_frame")
+	if serial != _world_serial:
+		return
 
 	var saved_sector = _resolve_known_sector_id(GameState.current_sector_id, "GameState.current_sector_id")
 	GameState.current_sector_id = saved_sector
@@ -146,10 +149,16 @@ func _on_agent_disabled(agent_body) -> void:
 		_cleanup_all_agents()
 		_cleanup_current_zone()
 		yield(get_tree(), "idle_frame")
+		if serial != _world_serial:
+			_respawning = false
+			return
 		load_sector(GameState.current_sector_id)
 		var dock_state = _emit_loaded_dock_signal()
 		if dock_state is GDScriptFunctionState:
 			yield(dock_state, "completed")
+		if serial != _world_serial:
+			_respawning = false
+			return
 	GameStateManager.autosave()  # The autosave's slot: the player's own saves are kept
 	EventBus.emit_signal("announcement", Strings.t("msg.respawn", [GameState.player_bank]), "info")
 	_respawning = false
@@ -452,20 +461,14 @@ func _report_invalid_sector(context: String, requested_sector_id: String) -> voi
 
 
 # --- Jump Signal Handlers ---
-func _on_jump_available(target_sector_id, _name):
-	_pending_jump_target = target_sector_id
-
-
-func _on_jump_unavailable():
-	_pending_jump_target = ""
-
-
 # The player's jump burns fuel (Fuel) first; without enough it does not happen.
 func _on_player_jump_requested(target_sector_id):
-	if _jump_transition_active or not Constants.jumps_enabled:
+	if _jump_transition_active or _respawning or not Constants.jumps_enabled or GameState.player_docked_at != "":
 		return
 	var ship = GlobalRefs.player_agent_body
 	if is_instance_valid(ship):
+		if ship.get("is_wreck") or ship.get("is_docked"):
+			return
 		var refusal: String = Fuel.burn_for_jump(ship)
 		if refusal != "":
 			EventBus.emit_signal("announcement", refusal, "warning")
@@ -494,8 +497,10 @@ func _notification(what):
 			EventBus.disconnect("agent_despawning", self, "_on_Agent_Despawning")
 		if EventBus.is_connected("player_jump_requested", self, "_on_player_jump_requested"):
 			EventBus.disconnect("player_jump_requested", self, "_on_player_jump_requested")
-		if EventBus.is_connected("jump_available", self, "_on_jump_available"):
-			EventBus.disconnect("jump_available", self, "_on_jump_available")
-		if EventBus.is_connected("jump_unavailable", self, "_on_jump_unavailable"):
-			EventBus.disconnect("jump_unavailable", self, "_on_jump_unavailable")
+		if EventBus.is_connected("agent_disabled", self, "_on_agent_disabled"):
+			EventBus.disconnect("agent_disabled", self, "_on_agent_disabled")
+		if EventBus.is_connected("game_state_loaded", self, "_on_game_state_loaded"):
+			EventBus.disconnect("game_state_loaded", self, "_on_game_state_loaded")
+		if EventBus.is_connected("new_game_requested", self, "_on_new_game_requested"):
+			EventBus.disconnect("new_game_requested", self, "_on_new_game_requested")
 		_reset_jump_transition_foundation()

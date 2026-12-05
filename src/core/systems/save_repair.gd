@@ -31,6 +31,7 @@ static func repair(game_start: Resource) -> Array:
 		GameState.player_hull = -1.0
 		GameState.player_hull_scars = []
 		GameState.player_lance_nails = -1
+		GameState.player_decoys = -1
 		GameState.player_tool_ammo = []
 	if not haven_known(GameState.home_location_id) and haven_known(start_home):
 		notes.append(Strings.t("save.repair.home", [
@@ -55,9 +56,20 @@ static func repair(game_start: Resource) -> Array:
 	_drop_unknown(GameState.player_bounties, "faction")
 	_drop_unknown(GameState.station_markups, "haven")
 	_drop_unknown(GameState.station_markup_until, "haven")
+	for sector_id in GameState.sector_snapshots.keys():
+		if not TemplateDatabase.has_sector(str(sector_id)):
+			GameState.sector_snapshots.erase(sector_id)
 	for record in GameState.travelers.duplicate():
 		if not (record is Dictionary and faction_known(str(record.get("faction", "")))):
 			GameState.travelers.erase(record)  # Traffic fills the roster again
+			continue
+		if not TemplateDatabase.has_sector(str(record.get("sector", ""))):
+			GameState.travelers.erase(record)
+			continue
+		if str(record.get("from", "")) != "" and not TemplateDatabase.has_sector(str(record.get("from", ""))):
+			record["from"] = ""
+		if str(record.get("next", "")) != "" and not TemplateDatabase.has_sector(str(record.get("next", ""))):
+			record["next"] = ""
 	return notes
 
 

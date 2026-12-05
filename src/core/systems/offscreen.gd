@@ -100,6 +100,10 @@ func abstract(body: RigidBody) -> void:
 	_entries[body.get_instance_id()] = {"body": weakref(body), "velocity": body.linear_velocity, "tick_left": randf() * Constants.OFFSCREEN_TICK}
 	body.mode = RigidBody.MODE_STATIC
 	body.visible = false  # Not drawn either: zoomed in on, it would show frozen where it was
+	if body.has_method("set_afterburner"):
+		body.set_afterburner(false)
+	if body.has_method("_set_hit_surface_enabled"):
+		body._set_hit_surface_enabled(false)
 	_set_flown(body, false)
 	var uid: String = str(body.get("evo_uid")) if body.get("evo_uid") != null else ""
 	if uid != "":
@@ -113,6 +117,8 @@ func restore(body: RigidBody) -> void:
 		body.mode = RigidBody.MODE_RIGID
 		body.sleeping = false
 		body.linear_velocity = entry.get("velocity", Vector3.ZERO)
+		if body.has_method("_set_hit_surface_enabled"):
+			body._set_hit_surface_enabled(true)
 	body.visible = not body.get("is_docked")  # Docked while off-screen: stays hidden (Agent.dock_at)
 	_set_flown(body, true)
 
@@ -166,8 +172,16 @@ func _resolve_entry(id: int, dt: float) -> void:
 		return
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	if ai == null:
+		if body.get("is_platform"):
+			_resolve_platform(body, dt)
 		return
 	_resolve_ship(body, ai, entry, dt)
+
+
+func _resolve_platform(body: RigidBody, dt: float) -> void:
+	var enemy = _nearest_enemy(body)
+	if enemy != null and body.global_transform.origin.distance_to(enemy.global_transform.origin) <= Constants.OFFSCREEN_ENGAGE_RANGE:
+		enemy.apply_damage(body.get_damage_per_second() * Constants.OFFSCREEN_HIT_SHARE * dt, body)
 
 
 func _resolve_ship(body: RigidBody, ai: Node, entry: Dictionary, dt: float) -> void:
@@ -201,8 +215,12 @@ func _resolve_ship(body: RigidBody, ai: Node, entry: Dictionary, dt: float) -> v
 				entry["ore"] = float(entry.get("ore", 0.0)) + Constants.OFFSCREEN_ORE_PER_SECOND * dt
 				var units: int = int(min(floor(entry.ore), body.get_free_cargo()))
 				if units > 0:
-					body.add_cargo(rock.deposit_id if rock.get("deposit_id") != null else Constants.MINING_DEPOSIT, units)
-					entry.ore -= units
+					var taken: int = rock.take_deposit(units) if rock.has_method("take_deposit") else units
+					if taken > 0:
+						body.add_cargo(rock.deposit_id if rock.get("deposit_id") != null else Constants.MINING_DEPOSIT, taken)
+						entry.ore -= taken
+					else:
+						entry.ore = 0.0
 			return
 	var beacon = ai.get_beacon() if ai.has_method("get_beacon") else null
 	if beacon != null:  # A haven NPC: to the beacon it chose, then on to the next
@@ -255,7 +273,7 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 	if distance <= 1.0:
 		entry.velocity = Vector3.ZERO
 		return
-	var ai = body.get_node_or_null("AIController")
+	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	var top: float = body.get_top_speed() * Constants.OFFSCREEN_SPEED_SHARE
 	if ai != null and ai.has_method("is_cruising") and ai.is_cruising():
 		top = min(top, ai.cruise_speed())  # In no hurry, as flown (ShipControllerAI.is_cruising)
@@ -269,7 +287,7 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 	var push: Vector3 = NavigationSystem.compute_avoidance(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), own_radius, obstacles)
 	heading = (heading + push * Constants.OFFSCREEN_AVOID_GAIN).normalized()
 	var active_hazards: Array = []
-	for hazard in get_tree().get_nodes_in_group("hazard"):
+	for hazard in StepCache.group(get_tree(), "hazard"):
 		if is_instance_valid(hazard) and hazard is Spatial and hazard.get("radius") != null and float(hazard.radius) > 0.0:
 			if point.distance_to(hazard.global_transform.origin) > float(hazard.radius) + own_radius:
 				active_hazards.append(hazard)

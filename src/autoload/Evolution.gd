@@ -200,9 +200,13 @@ func serialize() -> Dictionary:
 			record["cargo"] = body.cargo.duplicate()  # Its hold flies on with it (a trader's goods, a miner's ore)
 		lives.append(record)
 	if frozen:  # Play: the NPCs flying, by archetype; no genomes, no pools
+		var delivered := {}
+		for faction in pools:
+			if float(pools[faction].get("delivered", 0.0)) > 0.0:
+				delivered[faction] = float(pools[faction].delivered)
 		return {
 			"version": SAVE_VERSION, "play": true, "run_id": run_id, "game_time": game_time, "real_time": real_time,
-			"totals": totals.duplicate(), "lives": lives, "next_uid": _next_uid,
+			"totals": totals.duplicate(), "lives": lives, "next_uid": _next_uid, "delivered": delivered,
 		}
 	return {
 		"version": SAVE_VERSION, "run_id": run_id, "game_time": game_time, "real_time": real_time,
@@ -270,6 +274,8 @@ func suspend_all() -> void:
 func begin_life(faction: String, zone_id: String) -> Dictionary:
 	for i in range(resume.size()):
 		var saved: Dictionary = resume[i]
+		if saved.get("subcapital", false) or saved.get("how", "") == "subcapital":
+			continue
 		if saved.get("faction") == faction and saved.get("zone") == zone_id and genomes.has(saved.get("genome_id", "")):
 			resume.remove(i)
 			_start(saved)
@@ -282,6 +288,15 @@ func begin_life(faction: String, zone_id: String) -> Dictionary:
 
 
 func begin_subcapital_life(faction: String, zone_id: String, archetype_name: String) -> Dictionary:
+	for i in range(resume.size()):
+		var saved: Dictionary = resume[i]
+		if not (saved.get("subcapital", false) or saved.get("how", "") == "subcapital"):
+			continue
+		if saved.get("faction") == faction and saved.get("zone") == zone_id and genomes.has(saved.get("genome_id", "")):
+			resume.remove(i)
+			saved["subcapital"] = true
+			_start(saved)
+			return saved
 	var pick: Dictionary = {}
 	if frozen:
 		var genome_id: String = archetype_genome(faction, archetype_name)
@@ -290,6 +305,7 @@ func begin_subcapital_life(faction: String, zone_id: String, archetype_name: Str
 		pick = {
 			"genome_id": genome_id,
 			"how": "subcapital",
+			"subcapital": true,
 			"level": -1,
 			"skill": Constants.SUBCAPITAL_SKILL,
 		}
@@ -297,6 +313,7 @@ func begin_subcapital_life(faction: String, zone_id: String, archetype_name: Str
 		pick = _pick_subcapital_genome(faction, archetype_name)
 		if pick.empty():
 			return {}
+		pick["subcapital"] = true
 	return _spawn_life_record(faction, zone_id, pick)
 
 
@@ -310,6 +327,8 @@ func _spawn_life_record(faction: String, zone_id: String, pick: Dictionary) -> D
 		"cost": Genome.cost(entry.genome), "hull_value": Genome.hull_value(entry.genome), "kills": 0, "victims": [], "earned": 0, "bounty": 0.0, "spent": 0.0,
 		"damage_dealt": 0.0, "damage_taken": 0.0, "docks": 0,
 	}
+	if bool(pick.get("subcapital", false)) or str(pick.get("how", "")) == "subcapital":
+		record["subcapital"] = true
 	if pick.has("level"):  # Play: the pilot came first, its hull by its level (-1: unranked sub-capital or unrated)
 		record.level = int(pick.level)
 		if not pick.has("skill"):
@@ -348,7 +367,9 @@ func _start(record: Dictionary) -> void:
 	for gene in overrides:
 		behavior[gene] = float(overrides[gene])
 	record.behavior = behavior
-	var job_tag: String = str(entry.genome.get("job", ""))
+	var job_tag: String = str(record.get("job_override", ""))
+	if job_tag == "":
+		job_tag = str(entry.genome.get("job", ""))
 	if job_tag != "":
 		record.combat = job_tag in ["patrol", "escort", "hunt"]
 	elif str(entry.genome.get("hull_line", "")) != "":
@@ -366,13 +387,21 @@ func _deserialize_play(data: Dictionary) -> bool:
 	real_time = float(data.get("real_time", 0.0))
 	totals = data.get("totals", totals)
 	_next_uid = int(data.get("next_uid", 0))
+	var saved_delivered: Dictionary = data.get("delivered", {})
+	for faction in saved_delivered:
+		if not pools.has(faction):
+			pools[faction] = {"cells": {}, "lives": 0}
+		pools[faction]["delivered"] = float(saved_delivered[faction])
 	for record in data.get("lives", []):
 		var faction: String = str(record.get("faction", ""))
 		var name: String = str(record.get("genome_id", "")).trim_prefix(faction + "-")
 		if not FactionRoster.flies(TemplateDatabase.factions.get(faction, {}), name):
 			continue
 		if archetype_genome(faction, name) == record.genome_id:
-			record.zone = _haven_for(faction, str(record.get("zone", "")))
+			var resolved_zone: String = _haven_for(faction, str(record.get("zone", "")))
+			if resolved_zone == "":
+				continue
+			record.zone = resolved_zone
 			resume.append(record)
 	_report_due = game_time + Constants.EVO_REPORT_INTERVAL
 	return true
@@ -790,13 +819,15 @@ func _place_in_archive(genome_id: String) -> String:
 # (EVO_SECTOR_ID), or the game's home (a frozen world's).
 func _haven_for(faction: String, zone_id: String) -> String:
 	var first := ""
-	for haven in Havens.populated(Constants.INITIAL_SECTOR_ID if frozen else Constants.EVO_SECTOR_ID):
-		if not haven.ships.has(faction):
-			continue
-		if haven.id == zone_id:
-			return zone_id
-		if first == "":
-			first = haven.id
+	var sectors: Array = TemplateDatabase.sector_layouts.keys() if frozen else [Constants.EVO_SECTOR_ID]
+	for sector_id in sectors:
+		for haven in Havens.populated(sector_id):
+			if not haven.ships.has(faction):
+				continue
+			if haven.id == zone_id:
+				return zone_id
+			if first == "":
+				first = haven.id
 	return first
 
 
@@ -1081,6 +1112,7 @@ func _prune_genomes() -> void:
 			break
 		if not keep.has(genome_id):
 			genomes.erase(genome_id)
+			TemplateDatabase.evolved.erase("evo_ship_" + genome_id)
 			excess -= 1
 
 

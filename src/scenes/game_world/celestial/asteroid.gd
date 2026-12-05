@@ -106,6 +106,18 @@ func get_deposit() -> int:
 	return deposit
 
 
+func take_deposit(amount: int) -> int:
+	if amount <= 0 or not mineable:
+		return 0
+	var have: int = get_deposit()
+	var taken: int = int(min(amount, have))
+	if taken > 0:
+		deposit = have - taken
+		_worked_at = GameState.world_time
+		_remember()
+	return taken
+
+
 # Seconds of world time until it is full again (0: full).
 func regrow_left() -> float:
 	var left: int = get_full_deposit() - get_deposit()
