@@ -700,12 +700,12 @@ const THREAT_COMBAT_HOLD = 12.0  # s the "combat" level (and its music) lasts af
 const TRAFFIC_DWELL_TIME = [240.0, 720.0]  # s of world time a traveller stays in a sector
 const TRAFFIC_TRANSIT_TIME = 60.0  # s between leaving a sector and arriving in the next
 const TRAFFIC_REPLACE_TIME = 600.0  # s before a lost traveller's place is filled again
-const TRAFFIC_FUEL_JUMPS = 4  # Fuel bought in Elace: this many jumps' worth
+const TRAFFIC_FUEL_JUMPS = 4  # Fuel bought at hubs: this many jumps' worth
 const TRAFFIC_START_BANK = 2000.0  # WP a new traveller has
 const TRAFFIC_ARRIVAL_SCATTER = 3000.0  # m round its jump shell point a traveller comes in at: never on top of another
 const TRAFFIC_ARRIVAL_GAP = 20.0  # s of world time between two travellers coming into the player's sector: a stream, not a pile
 const TRAFFIC_WORK_SEARCH = 40000.0  # m from the entry point a prospector looks for something to mine
-const TRAFFIC_SECTORS = ["sector_elace", "sector_cob", "sector_lywin", "sector_vidr"]  # Where travellers show up as ships; elsewhere their timetable runs off-screen only (NPCs do not jump with the player)
+const TRAFFIC_HUB_WEIGHT = 1.5  # LocationTemplate.traffic_weight >= this: a hub where travellers sell cargo, refuel and repair
 const TRAFFIC_HOTSPOT_HAVEN_CLEAR = 10000.0  # m past a field's edge: a territorial haven (a xenohive) this near makes it no traveller's hotspot
 
 # Prices (Market): physics value * (1 + the station's markup) * (1 -+ standing share).
@@ -1417,7 +1417,7 @@ const EVO_LOG_DIR = "user://evolution/logs/"  # One .jsonl per evolution run: ev
 # ==================================================================================================
 
 # Jumps between sectors: the player jumps (fuel, routes on the HUD); NPCs do not (each sector has its
-# own havens' population; travellers come in to Elace only: TRAFFIC_SECTORS). Off, the HUD shows no
+# own havens' population; travellers come in to any connected sector with traffic_weight > 0). Off, the HUD shows no
 # routes or jump toggle and a jump request is refused; the debug overlay's JUMP page still works. A
 # var so tests can exercise both (pre-run hook).
 var jumps_enabled: bool = true

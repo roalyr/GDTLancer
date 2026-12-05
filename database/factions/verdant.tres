@@ -26,7 +26,7 @@ station_material = "res://assets/art/materials_generic/mat_hull_faction_verdant.
 ship_scene = ""
 traffic = {
 "industrial": 2,
-"logistics": 1
+"logistics": 2
 }
 pilot_shares = {
 "ace": 0.1,

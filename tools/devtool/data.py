@@ -85,9 +85,7 @@ NOT_IN_GAME = {
     ("location_template.gd", "radiation_level"): "Sector-wide radiation is not in the game yet (hazards are markers: World, Hazards).",
     ("location_template.gd", "thermal_background_k"): "Sector temperature is not in the game yet.",
     ("location_template.gd", "gravity_well_penalty"): "Gravity wells are not in the game yet.",
-    ("location_template.gd", "mineral_density"): "Sector mineral density is not in the game yet (rocks come from beacons' fields).",
     ("location_template.gd", "propellant_sources"): "Propellant sources are not in the game yet.",
-    ("location_template.gd", "danger_level"): "Sector danger levels are not in the game yet.",
 }
 NOT_IN_GAME_TITLE = "Not in the game yet"
 # Scripts whose data only the tools read, by design (no "not in the game yet" notices): script -> who reads it.

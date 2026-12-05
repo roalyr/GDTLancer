@@ -132,8 +132,9 @@ func test_travellers_work_at_the_richest_field_clear_of_a_territory():
 	assert_eq(traffic._hotspot("verdant"), made.violet_belt, "The richest field: a rival's outpost by it draws them the more")
 	made.violet_belt.kind = "landmark"
 	assert_eq(traffic._hotspot("verdant"), made.open, "Not the hive's, the richer: a territory")
-	var point: Vector3 = traffic._work_point({"role": "prospector", "faction": "verdant"}, Vector3(9000, 0, 0))
-	assert_eq(point, Vector3(500, 0, 0), "A prospector at the rock there")
+	var point: Vector3 = traffic._work_point({"role": "industrial", "faction": "verdant"}, Vector3(9000, 0, 0))
+	assert_eq(point, Vector3(500, 0, 0), "An industrial traveller at the rock there")
+	assert_eq(traffic._work_point({"role": "prospector", "faction": "verdant"}, Vector3(9000, 0, 0)), Vector3(500, 0, 0), "Legacy prospector role still snaps to rock")
 	assert_eq(traffic._work_point({"role": "fighter", "faction": "verdant"}, Vector3(9000, 0, 0)), Vector3.ZERO, "Others at the field")
 
 
@@ -165,9 +166,14 @@ func test_travellers_come_in_one_at_a_time_and_apart():
 	assert_ne(a, b, "Two from the same sector come in apart")
 
 
-# NPCs do not jump with the player: in a sector outside TRAFFIC_SECTORS a traveller there is no
-# ship, and it still leaves on its timetable.
+# NPCs do not jump with the player: in a sector with traffic_weight <= 0 (e.g. sector_arena) a traveller
+# there is no ship, and it still leaves on its timetable.
 func test_travellers_are_ships_only_in_traffic_sectors_and_leave_elsewhere_on_time():
+	var arena = load("res://database/locations/sector_arena.tres")
+	TemplateDatabase.locations["sector_arena"] = arena
+	for id in ["sector_elace", "sector_cob", "sector_lywin", "sector_vidr"]:
+		assert_true(Traffic.is_traffic_sector(id), "%s is a traffic sector" % id)
+	assert_false(Traffic.is_traffic_sector("sector_arena"), "Arena has traffic_weight 0 and no connections")
 	var counting = Counting.new()
 	add_child_autofree(counting)
 	GameState.current_sector_id = "sector_arena"
@@ -180,7 +186,7 @@ func test_travellers_are_ships_only_in_traffic_sectors_and_leave_elsewhere_on_ti
 	record.sector = "sector_arena"
 	record.next = Constants.INITIAL_SECTOR_ID
 	counting.tick()
-	assert_eq(counting.spawned.size(), 0, "No traveller comes in outside TRAFFIC_SECTORS")
+	assert_eq(counting.spawned.size(), 0, "No traveller comes in outside traffic sectors")
 	GameState.world_time = float(record.until) + 1.0
 	counting.tick()
 	assert_eq(record.status, "transit", "It leaves the player's sector on time all the same")
@@ -188,16 +194,51 @@ func test_travellers_are_ships_only_in_traffic_sectors_and_leave_elsewhere_on_ti
 	GlobalRefs.agent_container = saved_container
 
 
+func test_multi_hub_restock_and_role_weighted_routing():
+	assert_true(Traffic.is_hub("sector_elace"))
+	assert_true(Traffic.is_hub("sector_lywin"))
+	assert_false(Traffic.is_hub("sector_cob"))
+	assert_false(Traffic.is_hub("sector_vidr"))
+
+	assert_gt(Traffic.sector_weight("sector_elace", "logistics"), Traffic.sector_weight("sector_vidr", "logistics"), "Logistics prefer hubs over frontier")
+	assert_gt(Traffic.sector_weight("sector_lywin", "logistics"), Traffic.sector_weight("sector_vidr", "logistics"))
+	assert_gt(Traffic.sector_weight("sector_cob", "industrial"), Traffic.sector_weight("sector_lywin", "industrial"), "Industrial prefer ore-rich Cob over Lywin")
+	assert_gt(Traffic.sector_weight("sector_vidr", "raider"), Traffic.sector_weight("sector_elace", "raider"), "Raiders prefer high-danger Vidr")
+	assert_gt(Traffic.sector_weight("sector_vidr", "scavenger"), Traffic.sector_weight("sector_lywin", "scavenger"), "Scavengers prefer high-danger Vidr")
+
+	traffic.fill_roster()
+	var record: Dictionary = GameState.travelers[0]
+	record.sector = "sector_vidr"
+	record.fuel = 1
+	var picked: String = traffic._pick_next(record)
+	assert_true(picked in ["sector_elace", "sector_lywin"], "Low-fuel traveller in Vidr picks a connected hub")
+	record.sector = "sector_cob"
+	record.next = "sector_lywin"
+	record.fuel = Traffic.jump_cost(record)
+	record.cargo = {"commodity_ore": 3}
+	record.hull = 0.5
+	var bank: float = float(record.bank)
+	GameState.world_time = float(record.until) + 1.0
+	traffic.tick()
+	GameState.world_time += Constants.TRAFFIC_TRANSIT_TIME + 1.0
+	traffic.tick()
+	assert_eq(record.sector, "sector_lywin")
+	assert_true(record.cargo.empty(), "Sold cargo in Lywin hub")
+	assert_gt(int(record.fuel), 0, "Refuelled in Lywin hub")
+	assert_eq(float(record.hull), 1.0, "Repaired in Lywin hub")
+	assert_ne(float(record.bank), bank)
+
+
 func test_who_travels_comes_from_the_factions():
 	var by_kind := {}
 	for entry in Traffic.roster():
 		by_kind["%s %s" % [entry.faction, entry.role]] = entry.count
 	var expected := {
-		"freeport industrial": 2, "freeport logistics": 3,
-		"raiders raider": 3, "scavengers scavenger": 2,
-		"syndicate raider": 1, "syndicate logistics": 2,
-		"verdant industrial": 2, "verdant logistics": 1,
-		"violet combat": 1, "violet logistics": 2,
+		"freeport combat": 1, "freeport industrial": 2, "freeport logistics": 4,
+		"raiders raider": 4, "scavengers scavenger": 3,
+		"syndicate logistics": 3, "syndicate raider": 1,
+		"verdant industrial": 2, "verdant logistics": 2,
+		"violet combat": 2, "violet logistics": 2,
 	}
 	assert_eq(by_kind.size(), expected.size(), "FactionTemplate.traffic: the rush's prospectors, the fighters guarding them, the raiders after them")
 	for kind in expected:

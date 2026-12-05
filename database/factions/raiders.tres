@@ -23,7 +23,7 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_raiders.tre
 station_material = "res://assets/art/materials_generic/mat_hull_faction_raiders.tres"
 ship_scene = ""
 traffic = {
-"raider": 3
+"raider": 4
 }
 pilot_shares = {
 }

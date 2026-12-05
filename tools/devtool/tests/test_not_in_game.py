@@ -50,7 +50,7 @@ class NotInGameTest(unittest.TestCase):
         self.assertEqual(sorted(marked - unread), [], "The game reads these now: take their notice out of data.NOT_IN_GAME")
 
     def test_notices_are_found_by_path_or_name(self):
-        self.assertTrue(data.not_in_game("res://schema/location_template.gd", "danger_level"))
+        self.assertTrue(data.not_in_game("res://schema/location_template.gd", "radiation_level"))
         self.assertEqual(data.not_in_game("res://schema/location_template.gd", "connections"), "")
 
 

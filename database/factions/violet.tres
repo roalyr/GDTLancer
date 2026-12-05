@@ -25,7 +25,7 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_violet.tres
 station_material = "res://assets/art/materials_generic/mat_hull_faction_violet.tres"
 ship_scene = ""
 traffic = {
-"combat": 1,
+"combat": 2,
 "logistics": 2
 }
 pilot_shares = {

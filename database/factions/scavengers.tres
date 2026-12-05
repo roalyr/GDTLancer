@@ -25,7 +25,7 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_scavengers.
 station_material = "res://assets/art/materials_generic/mat_hull_faction_scavengers.tres"
 ship_scene = ""
 traffic = {
-"scavenger": 2
+"scavenger": 3
 }
 pilot_shares = {
 }

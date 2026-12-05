@@ -1096,9 +1096,9 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            fields = [{"name": "danger_level", "type": "int", "hint_name": "", "hint_string": "", "comment": ""},
+            fields = [{"name": "radiation_level", "type": "float", "hint_name": "", "hint_string": "", "comment": ""},
                       {"name": "connections", "type": "PoolStringArray", "hint_name": "", "hint_string": "", "comment": ""}]
-            form = await self._form_with(pilot, app, fields, {"danger_level": 0, "connections": []},
+            form = await self._form_with(pilot, app, fields, {"radiation_level": 0.0, "connections": []},
                                          devapp.data.DEFINITIONS + "location_template.gd")
             self.assertEqual(len(form.fields[0].query(".not-in-game")), 1)
             self.assertEqual(len(form.fields[1].query(".not-in-game")), 0)

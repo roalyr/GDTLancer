@@ -5,14 +5,14 @@
 #    (WP), "cargo" {commodity: units}, "hull" (share, 1 = whole), "level" (its pilot's: pilot_level)}
 # Off-screen it keeps a timetable: it stays in a sector until "until", then jumps to "next", burning a
 # jump's fuel (ceil(mass / FUEL_MASS_PER_UNIT), as everyone), and arrives TRAFFIC_TRANSIT_TIME later.
-# Without fuel for a jump it stays put. In Elace it sells its cargo (home station prices) into its bank, buys
+# Without fuel for a jump it stays put. At any hub (is_hub: Elace or traffic_weight >= TRAFFIC_HUB_WEIGHT) it sells its cargo (home station prices) into its bank, buys
 # fuel and is repaired. In the player's sector it is a ship (its genome, built as an evolving NPC's is):
 # it comes in at the entry (apart from the others, one every TRAFFIC_ARRIVAL_GAP), flies by the
 # beacons to its work point (the sector's hotspot: _work_point), mines, raids or patrols there, and
 # when its time is up, or its hold full, it flies out toward "next" and jumps. A traveller that dies is
-# gone; another takes its place in Elace TRAFFIC_REPLACE_TIME later, from the best design of its kind.
-# Only in TRAFFIC_SECTORS (Elace) is it ever a ship: the player jumps, NPCs do not; in other
-# sectors the havens are the population, and a traveller's visits there stay on its timetable.
+# gone; another takes its place at a hub TRAFFIC_REPLACE_TIME later, from the best design of its kind.
+# Only in connected sectors with traffic_weight > 0 (is_traffic_sector) is it ever a ship: the player jumps, NPCs do not; in other
+# sectors (such as Arena) the havens are the population, and a traveller's visits there stay on its timetable.
 # A child of AgentSystem, ticked by its population timer.
 
 extends Node
@@ -153,13 +153,53 @@ func tick() -> void:
 			continue
 		if record.status == "transit" and now >= float(record.until):
 			_arrive(record)
-		elif record.status == "dwell" and now >= float(record.until) and (record.sector != GameState.current_sector_id or not record.sector in Constants.TRAFFIC_SECTORS):
+		elif record.status == "dwell" and now >= float(record.until) and (record.sector != GameState.current_sector_id or not is_traffic_sector(record.sector)):
 			_depart(record)
-		if record.status == "dwell" and record.sector == GameState.current_sector_id and GameState.current_sector_id in Constants.TRAFFIC_SECTORS \
+		if record.status == "dwell" and record.sector == GameState.current_sector_id and is_traffic_sector(GameState.current_sector_id) \
 				and not _unloading and is_instance_valid(GlobalRefs.agent_container) \
 				and now >= _next_arrival:
 			_next_arrival = now + Constants.TRAFFIC_ARRIVAL_GAP  # One at a time, as from a jump
 			_spawn(record)
+
+
+static func is_traffic_sector(sector_id: String) -> bool:
+	var loc = TemplateDatabase.locations.get(sector_id)
+	if loc == null:
+		return false
+	var weight = loc.get("traffic_weight")
+	return (weight == null or float(weight) > 0.0) and not neighbours_of(sector_id).empty()
+
+
+static func is_hub(sector_id: String) -> bool:
+	if sector_id == Constants.INITIAL_SECTOR_ID:
+		return true
+	var loc = TemplateDatabase.locations.get(sector_id)
+	if loc == null:
+		return false
+	var weight = loc.get("traffic_weight")
+	return weight != null and float(weight) >= Constants.TRAFFIC_HUB_WEIGHT
+
+
+static func sector_weight(sector_id: String, role: String) -> float:
+	var loc = TemplateDatabase.locations.get(sector_id)
+	if loc == null:
+		return 0.0
+	var base: float = float(loc.get("traffic_weight")) if loc.get("traffic_weight") != null else 1.0
+	if base <= 0.0:
+		return 0.0
+	var mineral: float = max(float(loc.get("mineral_density")) if loc.get("mineral_density") != null else 1.0, 0.1)
+	var danger: float = max(float(loc.get("danger_level")) if loc.get("danger_level") != null else 1.0, 1.0)
+	match role:
+		"logistics":
+			return base
+		"industrial":
+			return base * mineral
+		"raider", "scavenger":
+			return danger
+		"combat":
+			return (base + danger) * 0.5
+		_:
+			return base
 
 
 # Leaves for `next`, burning a jump's fuel, or stays a while longer without the fuel.
@@ -168,7 +208,7 @@ func _depart(record: Dictionary) -> void:
 		record.next = _pick_next(record)
 	var cost: int = jump_cost(record)
 	if int(record.fuel) < cost:
-		if record.sector == Constants.INITIAL_SECTOR_ID:
+		if is_hub(record.sector):
 			_restock(record)
 		record.until = GameState.world_time + Constants.TRAFFIC_DWELL_TIME[0]
 		if int(record.fuel) < cost:
@@ -184,12 +224,12 @@ func _arrive(record: Dictionary) -> void:
 	record.status = "dwell"
 	record["arriving"] = true  # Shows up at the jump shell, not at its work
 	record.until = GameState.world_time + rand_range(Constants.TRAFFIC_DWELL_TIME[0], Constants.TRAFFIC_DWELL_TIME[1])
-	if record.sector == Constants.INITIAL_SECTOR_ID:
+	if is_hub(record.sector):
 		_restock(record)
 	record.next = _pick_next(record)
 
 
-# In Elace: sells the hold at the home station's prices, buys fuel to TRAFFIC_FUEL_JUMPS jumps' worth, and is repaired.
+# At a hub: sells the hold at the home station's prices, buys fuel to TRAFFIC_FUEL_JUMPS jumps' worth, and is repaired.
 func _restock(record: Dictionary) -> void:
 	for commodity_id in record.cargo:
 		var commodity = TemplateDatabase.get_template(commodity_id)
@@ -205,14 +245,38 @@ func _restock(record: Dictionary) -> void:
 	record.hull = 1.0
 
 
-# A neighbour to go to: back toward Elace when short of fuel for two more jumps, anywhere otherwise.
+# A neighbour to go to: toward a hub when short of fuel for two more jumps, otherwise weighted by role.
 func _pick_next(record: Dictionary) -> String:
 	var neighbours: Array = neighbours_of(record.sector)
 	if neighbours.empty():
 		return record.sector
-	if Constants.INITIAL_SECTOR_ID in neighbours and int(record.fuel) < 2 * jump_cost(record):
-		return Constants.INITIAL_SECTOR_ID
-	return neighbours[randi() % neighbours.size()]
+	var role: String = str(record.get("role", ""))
+	if int(record.fuel) < 2 * jump_cost(record):
+		var hubs: Array = []
+		for n in neighbours:
+			if is_hub(n):
+				hubs.append(n)
+		if not hubs.empty():
+			return _pick_weighted(hubs, role)
+	return _pick_weighted(neighbours, role)
+
+
+static func _pick_weighted(candidates: Array, role: String) -> String:
+	var total := 0.0
+	var weights: Array = []
+	for sector_id in candidates:
+		var w: float = max(sector_weight(sector_id, role), 0.0)
+		weights.append(w)
+		total += w
+	if total <= 0.0:
+		return candidates[randi() % candidates.size()]
+	var roll: float = randf() * total
+	var acc := 0.0
+	for i in range(candidates.size()):
+		acc += float(weights[i])
+		if roll <= acc:
+			return candidates[i]
+	return candidates[candidates.size() - 1]
 
 
 static func neighbours_of(sector_id: String) -> Array:
@@ -354,7 +418,7 @@ func _jump_shell_point(entry: Vector3, sector_id: String) -> Vector3:
 func _work_point(record: Dictionary, entry: Vector3) -> Vector3:
 	var hotspot = _hotspot(record.faction)
 	var centre: Vector3 = hotspot.global_transform.origin if hotspot != null else entry
-	if record.role != "prospector":
+	if record.role != "industrial" and record.role != "prospector":
 		return centre
 	var best: Spatial = null
 	var best_distance: float = hotspot.radius + Constants.BEACON_LOITER_RADIUS if hotspot != null else Constants.TRAFFIC_WORK_SEARCH

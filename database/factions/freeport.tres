@@ -25,8 +25,9 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tr
 station_material = "res://assets/art/materials_generic/mat_hull_faction_freeport.tres"
 ship_scene = ""
 traffic = {
+"combat": 1,
 "industrial": 2,
-"logistics": 3
+"logistics": 4
 }
 pilot_shares = {
 }

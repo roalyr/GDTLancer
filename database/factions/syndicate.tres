@@ -24,8 +24,8 @@ hull_material = "res://assets/art/materials_generic/mat_hull_faction_syndicate.t
 station_material = "res://assets/art/materials_generic/mat_hull_faction_syndicate.tres"
 ship_scene = ""
 traffic = {
-"raider": 1,
-"logistics": 2
+"logistics": 3,
+"raider": 1
 }
 pilot_shares = {
 }
