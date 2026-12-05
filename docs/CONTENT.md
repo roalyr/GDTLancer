@@ -161,10 +161,11 @@ Routes go round planets and moons by themselves.
 
 ## Ships: canonical roster
 
-**Where:** `database/compiled/archetypes/` (compiled from `tools/data/ship_designs/`). There are **15 canonical ship models** across three hull lines and five weight classes (`light`, `medium`, `heavy`, `superheavy`, `subcapital`):
+**Where:** `database/compiled/archetypes/` (compiled from `tools/data/ship_designs/`). There are **19 canonical ship models** (15 human across three hull lines and five weight classes, plus 4 Xenohive hulls):
 - **Combat** (`patrol` / `escort`): `hornet` (Interceptor), `boar` (Corvette), `tiger` (Frigate), `condor` (Gunship), `orca` (Cruiser);
 - **Industrial** (`mine` / `scavenge`): `basalt` (Skiff), `quartz` (Cutter), `cobalt` (Tug), `crag` (Barge), `dune` (Carrier);
-- **Logistics** (`trade`): `pulse` (Shuttle), `courier` (Transport), `transit` (Freighter), `frontier` (Hauler), `epoch` (Bulk Freighter).
+- **Logistics** (`trade`): `pulse` (Shuttle), `courier` (Transport), `transit` (Freighter), `frontier` (Hauler), `epoch` (Bulk Freighter);
+- **Xenohive** (`xeno`): `xeno_drone` (Hive Drone), `xeno_stalker` (Hive Stalker), `xeno_ravager` (Hive Ravager), `xeno_harvester` (Hive Harvester).
 
 Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data/ship_designs/archive/`. A faction flies a model when its `roster` lists it and its `pilot_shares` have pilots of a level that flies that weight (sub-capitals spawn separately via `subcapitals` / `subcapital_families`).
 
@@ -207,11 +208,11 @@ What the era 68 lives say: fighters and raiders do best picky (high `engage`) an
 - An archetype's files must be what its `ShipDesign` makes, with the laws' stats. The Overview says when they are not, and `f` builds them.
 - Faction Shipyards (`shipyard = true`) sell that faction's flown hulls alongside the part catalogue.
 
-`database/presets/CATALOG.md` describes every design: the archetypes first, then every evolved draft whose genome could become a character's base. Bases are picked from evolution's drafts (`database/drafts/`): see [MAINTAINING.md](MAINTAINING.md).
+`tools/data/CATALOG.md` describes every design: the archetypes first, then every evolved draft whose genome could become a character's base. Bases are picked from evolution's drafts (`tools/data/drafts/`): see [MAINTAINING.md](MAINTAINING.md).
 
 ## Parts
 
-**Where:** `database/presets/parts/`. This is the part catalogue: three of every kind (light, medium, heavy) and one harpoon.
+**Where:** `database/compiled/parts/` (compiled from `tools/data/part_designs/`). This is the part catalogue: three of every kind (light, medium, heavy) and one harpoon.
 - A light part is small, a medium part medium and a heavy part large. Heavy parts therefore need heavy or superheavy hulls.
 - These are the only parts. Archetypes, starting kits, the store and evolution all use them, and the rules reject any other.
 - Names are plain and the same for every kind: "Laser Mk I-light", "Plating Mk I-heavy". The mark (`Constants.PART_MARK`) is the generation.
@@ -503,8 +504,8 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 - **Haven:** a station NPCs live from, set by a `HavenMarker` in a layout. Its `haven_id` is what game starts and saves name. "Station" is the model it is built with.
 - **Home port:** the haven a game start docks at. The player's storage, store and refits are there.
 - **Beacon:** a point on a sector's map: a patrol point, a rock field, a landmark or the entry.
-- **Hull line / weight class:** what a ship does (`combat`, `industrial`, `logistics`) and how big it is (`light`, `medium`, `heavy`, `superheavy`, `subcapital`).
-- **Archetype / Ship Model:** one of the fifteen canonical ship designs the game flies (`hornet`, `basalt`, `courier`, etc.), displayed as `Model (Class)`.
+- **Hull line / weight class:** what a ship does (`combat`, `industrial`, `logistics`, `xeno`) and how big it is (`light`, `medium`, `heavy`, `superheavy`, `subcapital`).
+- **Archetype / Ship Model:** one of the nineteen canonical ship designs the game flies (`hornet`, `basalt`, `courier`, `xeno_drone`, etc.), displayed as `Model (Class)`.
 - **Character:** who an archetype is (a name, what it is like) and how it is made: an evolved base genome with hand tweaks.
 - **Preset:** a design saved as files (ship and pilot). The archetypes and the part catalogue are presets.
 - **Draft:** a design evolution exported, kept in `tools/data/drafts/` to pick characters' bases from. It is never flown or sold.

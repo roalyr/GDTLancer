@@ -73,8 +73,8 @@ Evolution breeds ship designs under the game's rules, and the best become the ar
 ### Play and evolution
 
 The game and evolution are two separate modes, and neither ever reads the other's data:
-- **Play** flies the presets only: the archetypes and the part catalogue in `database/presets/`. Its saves are in `user://savegames/`.
-- **Evolution** is a developer's tool for breeding and balancing designs. Every ship in it flies a placeholder hull, in the arena (`sector_arena`). Its save, backups, life logs and status are in `user://evolution/`.
+- **Play** flies the compiled presets only: the archetypes and the part catalogue in `database/compiled/`. Its saves are in `user://savegames/`.
+- **Evolution** is a developer's tool for breeding and balancing designs. Every ship in it flies a placeholder hull in the arena (`sector_arena`), seeded from all 7 factions' `FactionRoster` entries (with `job` and `add_parts`/`remove_parts` overrides) and mutating one layer at a time (`hull`, `loadout`, or `behavior`). Its save, backups, life logs and status are in `user://evolution/`. Headless runs (`tools/evolution_sim.gd`) automatically call `Settings.apply_headless_profile()` in memory to disable lag slowdown and visual overhead without touching `user://settings.cfg`.
 
 New designs reach the game only by being exported as drafts and picked as archetypes (see below).
 
@@ -133,14 +133,14 @@ All from Tools, `m`, **Evolution islands**:
 
 ### Drafts, archetypes and the catalog
 
-- **Drafts** are evolution's best designs, exported as preset files to `database/drafts/era<N>_min<k>/`: era `N`, designs whose genome flew at least `k` lives. They are committed, but the game never reads them.
+- **Drafts** are evolution's best designs, exported as preset files to `tools/data/drafts/era<N>_min<k>/`: era `N`, designs whose genome flew at least `k` lives. They are committed, but the game never reads them.
   - The new-era flow exports them (below).
-  - **Export presets from evolution** exports them while an era runs. Its `clean` option empties the folder first (only a folder inside `database/drafts/`).
-- **Ship designs** (`tools/data/ship_designs/`) are what each archetype is compiled from: an evolved base genome, 3D model (`ship_scene`), name, words, and hand tweaks. **Pick archetypes from drafts** gives each ship design the drafts folder's design of the same family and weight class as its new base, and keeps its name, model, words and tweaks; designs the folder has nothing for stay as they are. Its `add` option also makes the archetypes that are missing.
+  - **Export presets from evolution** exports them while an era runs. Its `clean` option empties the folder first (only a folder inside `tools/data/drafts/`).
+- **Ship designs** (`tools/data/ship_designs/`) are what each archetype is compiled from: an evolved base genome, 3D model (`ship_scene`), name, words, and hand tweaks. **Pick archetypes from drafts** gives each ship design the drafts folder's design of the same model/archetype as its new base, and keeps its name, model, words and tweaks; designs the folder has nothing for stay as they are. Its `add` option also makes the archetypes that are missing.
 - **Part designs** (`tools/data/part_designs/`) are the authored source for `database/compiled/parts/`, compiled via `tools/apply_laws.gd` (Overview `a`).
 - **Compiled runtime data** (`database/compiled/`) is strictly one-way tool output (never edited by hand and never exposed in the DevTool). Any future data kind that grows a compilation step follows the same `tools/data/<kind>_designs/` → `database/compiled/<kind>/` split.
 - **Archetypes** (`database/compiled/archetypes/`) are what the game flies, compiled from their ship designs by **Build the archetypes** (`refit_archetypes`, Overview `f`).
-- **The catalog** (`database/presets/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`c` fixes it).
+- **The catalog** (`tools/data/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`c` fixes it).
 
 After changing a law or the part catalogue:
 1. **Apply the ship laws** (Overview `a`) rebuilds the catalogue's and stock hulls' stats from their genes.
@@ -151,12 +151,12 @@ The content rules flag both when they are needed.
 #### Updating the game's ships from a running era
 
 Do this as often as you like while an era runs (every hour or few), or once at its end. Era `N` is the one in the Tools tab.
-1. Tools, `m`, **Export presets from evolution**: `Minimum lives` 5 (or 10: fewer designs, on firmer evidence), `Empty ... first` yes, `To this folder` `res://database/drafts/era<N>_min5/`. It says "no niche's best has 5 lives yet" when it is too early: try again later.
+1. Tools, `m`, **Export presets from evolution**: `Minimum lives` 5 (or 10: fewer designs, on firmer evidence), `Empty ... first` yes, `To this folder` `res://tools/data/drafts/era<N>_min5/`. It says "no niche's best has 5 lives yet" when it is too early: try again later.
 2. **Pick archetypes from drafts**, folder `era<N>_min5`.
-3. Overview (`1`): press `f` (the archetypes from their characters' new bases), then `c` for `CATALOG.md`. Every rule must be green.
+3. Overview (`1`): press `f` (the archetypes from their ship designs' new bases), then `c` for `CATALOG.md`. Every rule must be green.
 4. Tools, **Run the tests**. They must all pass.
-5. Look at what changed: the Archetypes tab (`3`) side by side, `p` to price the characters again (a new base can make a tweak cost more), `d` on two designs to make them duel, and play the game a little.
-6. Commit: Tools, `g`. To keep the old archetypes instead, **Put back this file** on the files under `database/characters/` and `database/presets/` (or untick them), and commit only the drafts and the catalog.
+5. Look at what changed: the Archetypes tab (`3`) side by side, `p` to price the designs again (a new base can make a tweak cost more), `d` on two designs to make them duel, and play the game a little.
+6. Commit: Tools, `g`. To keep the old archetypes instead, **Put back this file** on the files under `tools/data/ship_designs/` and `database/compiled/` (or untick them), and commit only the drafts and the catalog.
 7. **Export the debug APK** to try it on a phone.
 
 Early in an era the picks change a lot from one export to the next, since each rests on few lives. When the same designs keep winning, the era has done its work.
@@ -167,8 +167,8 @@ At the era's end, run the new-era flow with `redo_drafts` yes, so its final draf
 
 A new era starts when the rules change, so fitness earned under the old ones no longer counts. It always goes through the tool: Tools, `m`, then `n` (or `tools/dev.py new_era label=<this era> next=<next era>`). Names are lower case letters, digits and `_` (`no_lance_family`, `one_model_flight`). With evolution stopped, the flow:
 1. copies the save to `backups/era<N>_<name>_t<hours>h_<date>.sav` and checks the copy byte for byte. A backup is never overwritten;
-2. exports that copy's drafts to `database/drafts/era<N>_min10/` and `_min5/`. Folders already there are left as they are, since drafts get edited after export, unless you ask to export again (`redo_drafts`);
-3. rewrites `database/presets/CATALOG.md`;
+2. exports that copy's drafts to `tools/data/drafts/era<N>_min10/` and `_min5/`. Folders already there are left as they are, since drafts get edited after export, unless you ask to export again (`redo_drafts`);
+3. rewrites `tools/data/CATALOG.md`;
 4. commits the drafts and the catalog (nothing else);
 5. records the new era in `user://evolution/era.json`;
 6. starts it, as `start` says:

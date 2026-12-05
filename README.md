@@ -42,7 +42,7 @@ When you need them:
 
 Reference, to look things up rather than read through:
 - [UI_LABELS.md](docs/UI_LABELS.md): every text in the UI and the look that sizes it.
-- [CATALOG.md](database/presets/CATALOG.md): every ship design, the archetypes and evolution's drafts (generated).
+- [CATALOG.md](tools/data/CATALOG.md): every ship design, the archetypes and evolution's drafts (generated).
 - [docs/godot/](docs/godot/): Godot 3.6's shading language and shader pages, for writing shaders offline.
 
 ## License
