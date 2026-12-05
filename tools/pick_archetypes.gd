@@ -28,6 +28,7 @@ func _initialize():
 
 func _run() -> void:
 	var Genome = load("res://src/core/evolution/genome.gd")
+	var ShipLaws = load("res://src/core/systems/ship_laws.gd")
 	var Validator = load("res://src/core/validation/content_validator.gd")
 	var archetype_ships_dir: String = root.get_node("Constants").ARCHETYPE_SHIPS_DIR
 	var archetype_agents_dir: String = root.get_node("Constants").ARCHETYPE_AGENTS_DIR
@@ -59,7 +60,13 @@ func _run() -> void:
 		var sheet_path: String = Validator.ship_design_path(archetype)
 		var sheet = ResourceLoader.load(sheet_path, "", true) if ResourceLoader.exists(sheet_path) else load("res://schema/ship_design.gd").new()
 		var desired_role: String = str(sheet.get("default_role")) if sheet.get("default_role") != null else ""
-		var agent = _best_candidate(by_arch[archetype], desired_role)
+		var desired_weight: String = str(sheet.get("weight_class")) if sheet.get("weight_class") != null else ""
+		if desired_weight == "" and not sheet.base_genome.empty():
+			desired_weight = ShipLaws.weight_class(float(sheet.base_genome.get("ship", {}).get("size", 1.0)))
+		var agent = _best_candidate(by_arch[archetype], desired_role, desired_weight)
+		if agent == null:
+			print("ARCHETYPES %s: skipped (no %s candidate)" % [archetype, desired_weight])
+			continue
 		var design: String = str(agent.template_id).trim_prefix("agent_preset_")
 		if not dry_run:
 			sheet.template_id = "design_" + archetype
@@ -90,14 +97,23 @@ func _run() -> void:
 	quit(0)
 
 
-static func _best_candidate(candidates: Array, desired_role: String):
+static func _best_candidate(candidates: Array, desired_role: String, desired_weight: String = ""):
+	var weighted: Array = []
+	if desired_weight != "":
+		for c in candidates:
+			if str(c.weight_class) == desired_weight:
+				weighted.append(c)
+		if weighted.empty():
+			return null
+	else:
+		weighted = candidates
 	var pool: Array = []
 	if desired_role != "":
-		for c in candidates:
+		for c in weighted:
 			if str(c.genome.get("job", "")) == desired_role:
 				pool.append(c)
 	if pool.empty():
-		pool = candidates
+		pool = weighted
 	var best = pool[0]
 	for c in pool:
 		if float(c.fitness) > float(best.fitness):

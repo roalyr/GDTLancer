@@ -13,6 +13,7 @@ const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 export var display_name: String = ""  # Model name ("Hornet")
 export var hull_line: String = ""  # "combat", "industrial", or "logistics"
 export var hull_class: String = ""  # "interceptor", "skiff", "shuttle", "bulk_freighter", etc.
+export var weight_class: String = ""  # "light", "medium", "heavy", "superheavy", or "subcapital"
 export var default_role: String = ""  # "patrol", "escort", "mine", "trade"
 export(String, MULTILINE) var summary: String = ""  # What it is like, in a sentence
 export var strengths: String = ""

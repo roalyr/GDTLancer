@@ -9,6 +9,7 @@ template_id = "design_condor"
 display_name = "Condor"
 hull_line = "combat"
 hull_class = "gunship"
+weight_class = "superheavy"
 default_role = "patrol"
 summary = "A slow fortress firing every kind of weapon at once; others rally to it."
 strengths = "firepower, toughness"
@@ -52,16 +53,16 @@ base_genome = {
 "kind": "sensor",
 "type": 2
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
-"capacitor": 0.0259737,
-"engine": 0.107184,
-"hold": 0.105931,
-"reactor": 0.115604,
-"structure": 0.645308
+"capacitor": 0.025713,
+"engine": 0.109297,
+"hold": 0.103199,
+"reactor": 0.122938,
+"structure": 0.638853
 },
-"size": 3.24565,
+"size": 3.54364,
 "tool_share": 0.938086,
 "type": 3
 },
@@ -117,9 +118,10 @@ base_genome = {
 },
 "kind": "cannon",
 "type": 3
+}, {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "condor_patrol_heavy_122i2 (era 71)"
-base_lives = 11
-base_fitness = -0.047896
+base_origin = "condor_patrol_superheavy_23 (era 71)"
+base_lives = 14
+base_fitness = -0.0629209
