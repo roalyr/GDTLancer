@@ -350,6 +350,64 @@ func test_burns_a_chunks_crust_off_waits_for_the_slag_to_cool_then_harpoons_it()
 	assert_true(tools.is_active(1), "Cooled: harpoon on it")
 
 
+func test_cooling_chunk_closes_to_harpoon_range():
+	ai.initialize({"patrol_center": Vector3.ZERO})
+	hostile.cargo_capacity = 10
+	var chunk = OreChunkScript.new()
+	chunk.setup({"test_scrap": 3}, null, 2.0)
+	add_child_autofree(chunk)
+	chunk.global_transform.origin = Vector3(0, 0, -900)
+	var laser = hostile.get_node("ToolController").get_tool(0)
+	laser.optimal_range = 1200.0
+	var harpoon = UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.optimal_range = 300.0
+	var tools = hostile.get_node("ToolController")
+	tools.set_tools([laser, harpoon])
+	ai._target_agent = chunk
+	ai._change_state(AIScript.AIState.SALVAGE)
+	ai._scan_timer = 10.0
+	ai._process_salvage()
+	assert_true(ai._orbiting, "Stopped within laser reach while burning crust")
+	chunk.cut(Constants.MINING_CRUST_HP)
+	ai._process_salvage()
+	assert_false(ai._orbiting, "Bared cooling chunk beyond harpoon range: approaches instead of waiting at laser range")
+	assert_eq(hostile.get_node("NavigationSystem")._current_command.type, NavigationSystem.CommandType.APPROACH)
+
+
+func test_rock_blocking_chunk_makes_miner_reposition():
+	ai.initialize({"patrol_center": Vector3.ZERO})
+	hostile.cargo_capacity = 10
+	var blocker := RigidBody.new()
+	blocker.mode = RigidBody.MODE_STATIC
+	blocker.collision_layer = Constants.SHOT_BLOCK_MASK
+	blocker.add_to_group("asteroid")
+	var shape := CollisionShape.new()
+	var sphere := SphereShape.new()
+	sphere.radius = 25.0
+	shape.shape = sphere
+	blocker.add_child(shape)
+	add_child_autofree(blocker)
+	blocker.global_transform.origin = Vector3(0, 0, -60)
+	var chunk = OreChunkScript.new()
+	chunk.setup({"test_scrap": 3}, null, 2.0)
+	add_child_autofree(chunk)
+	chunk.global_transform.origin = Vector3(0, 0, -140)
+	var harpoon = UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.optimal_range = 300.0
+	var tools = hostile.get_node("ToolController")
+	tools.set_tools([tools.get_tool(0), harpoon])
+	ai._target_agent = chunk
+	ai._change_state(AIScript.AIState.SALVAGE)
+	ai._scan_timer = 10.0
+	yield(get_tree(), "physics_frame")
+	ai._process_salvage()
+	assert_false(tools.is_active(0), "Blocked by asteroid: deactivates laser instead of firing into rock")
+	assert_true(ai._salvage_repositioning, "Blocked by asteroid: repositions")
+	assert_eq(hostile.get_node("NavigationSystem")._current_command.type, NavigationSystem.CommandType.ORBIT)
+
+
 class ReeledInTether extends Node:
 	var retracting := false
 	var launching := false

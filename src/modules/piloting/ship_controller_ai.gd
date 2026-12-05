@@ -137,6 +137,7 @@ var _rock: Spatial = null  # The rock it is mining
 var _mine_time: float = 0.0  # s on _rock without a chunk
 var _given_up: Dictionary = {}  # Rocks, wrecks, chunks and loose lances it gave up on (instance id -> true)
 var _salvage_time: float = 0.0  # s on its salvage target since it last got something off it
+var _salvage_repositioning: bool = false  # Orbiting to clear an asteroid between ship and target
 
 
 func _ready() -> void:
@@ -816,6 +817,7 @@ func _change_state(new_state: int) -> void:
 	_current_state = new_state
 	_repath_timer = 0.0
 	_orbiting = false
+	_salvage_repositioning = false
 	if _quiet_now:
 		_set_quiet(false)
 	_stalking = false
@@ -1146,20 +1148,53 @@ func _process_salvage() -> void:
 			_change_state(AIState.PATROL)
 		return  # No harpoon fitted (a loose lance it scoops up as it gets there), or not seen yet: keep closing in
 	var harpoon_range: float = _tool_controller.get_tool(index).optimal_range
+	if _tool_controller.rock_in_the_way(wreck):
+		for harpoon in range(_tool_controller.get_tool_count()):
+			if _tool_controller.get_tool(harpoon).tool_type == "harpoon" and _tool_controller.is_active(harpoon):
+				_tool_controller.deactivate(harpoon, "blocked")
+		if not _salvage_repositioning or _repath_timer <= 0.0:
+			_salvage_repositioning = true
+			_orbiting = false
+			_repath_timer = Constants.AI_REPATH_INTERVAL
+			agent_script.command_orbit(wreck, min(harpoon_range * 0.6, 180.0))
+		return
+	if _salvage_repositioning:
+		_salvage_repositioning = false
+		_orbiting = false
+		agent_script.command_approach(wreck)
 	var distance: float = agent_script.global_transform.origin.distance_to(wreck.global_transform.origin)
+	var has_active_harpoon := false
 	for harpoon in range(_tool_controller.get_tool_count()):
+		if _tool_controller.get_tool(harpoon).tool_type != "harpoon":
+			continue
 		if not _tool_controller.is_active(harpoon) and _tool_controller.can_target(_tool_controller.get_tool(harpoon), wreck):
 			_tool_controller.activate(harpoon, wreck)  # Launches once in reach
-	if distance <= harpoon_range * 0.8 and not _orbiting:
+		if _tool_controller.is_active(harpoon):
+			has_active_harpoon = true
+	if wreck.is_in_group("loose_lance") and not has_active_harpoon:
+		if _orbiting:
+			_orbiting = false
+			agent_script.command_approach(wreck)
+	elif distance <= harpoon_range * 0.8 and not _orbiting:
 		_orbiting = true  # Here: in reach; stop and let the tether reel it in
 		agent_script.command_stop()
-	elif distance > harpoon_range and _orbiting:
+	elif distance > harpoon_range * 0.85 and _orbiting:
 		_orbiting = false
 		agent_script.command_approach(wreck)
 
 
+func _harpoon_range() -> float:
+	if not is_instance_valid(_tool_controller):
+		return 0.0
+	for index in range(_tool_controller.get_tool_count()):
+		var tool_template = _tool_controller.get_tool(index)
+		if tool_template != null and tool_template.tool_type == "harpoon":
+			return float(tool_template.optimal_range)
+	return 0.0
+
+
 # An ore chunk not ready for the harpoon: burns its crust off from within its laser's reach, then
-# waits by the hot slag till it cools (Constants MINING).
+# closes to harpoon range while the hot slag cools (Constants MINING).
 func _work_chunk(chunk) -> void:
 	var laser: int = _mining_laser() if is_instance_valid(_tool_controller) else -1
 	if laser < 0:
@@ -1167,17 +1202,45 @@ func _work_chunk(chunk) -> void:
 		return
 	var reach: float = _tool_controller.get_tool(laser).optimal_range
 	var distance: float = agent_script.global_transform.origin.distance_to(chunk.global_transform.origin)
-	if distance <= reach * 0.8 and not _orbiting:
-		_orbiting = true
-		agent_script.command_stop()
-	elif distance > reach and _orbiting:
-		_orbiting = false
-		agent_script.command_approach(chunk)
 	if chunk.has_crust():
+		if _tool_controller.rock_in_the_way(chunk):
+			if _tool_controller.is_active(laser):
+				_tool_controller.deactivate(laser, "blocked")
+			if not _salvage_repositioning or _repath_timer <= 0.0:
+				_salvage_repositioning = true
+				_orbiting = false
+				_repath_timer = Constants.AI_REPATH_INTERVAL
+				agent_script.command_orbit(chunk, min(reach * 0.6, 200.0))
+			return
+		if _salvage_repositioning:
+			_salvage_repositioning = false
+			_orbiting = false
+			agent_script.command_approach(chunk)
+		if distance <= reach * 0.8 and not _orbiting:
+			_orbiting = true
+			agent_script.command_stop()
+		elif distance > reach and _orbiting:
+			_orbiting = false
+			agent_script.command_approach(chunk)
 		if not _tool_controller.is_active(laser):
 			_tool_controller.activate(laser, chunk)  # Fires once in reach
-	elif _tool_controller.is_active(laser):
-		_tool_controller.deactivate(laser, "bared")
+	else:
+		if _tool_controller.is_active(laser):
+			_tool_controller.deactivate(laser, "bared")
+			_salvage_time = 0.0
+		var close_range: float = _harpoon_range()
+		if close_range <= 0.0:
+			close_range = reach
+		if _salvage_repositioning:
+			_salvage_repositioning = false
+			_orbiting = false
+			agent_script.command_approach(chunk)
+		if distance <= close_range * 0.75 and not _orbiting:
+			_orbiting = true
+			agent_script.command_stop()
+		elif distance > close_range * 0.85 and _orbiting:
+			_orbiting = false
+			agent_script.command_approach(chunk)
 
 
 # Making up its mind about _target_agent (the decision in _pending, resolved by _tick_decision).
