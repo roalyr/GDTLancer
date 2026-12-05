@@ -2449,6 +2449,13 @@ func _tick_decision(delta: float) -> void:
 					_note("covered")
 			else:
 				_resume()
+		"guard":
+			if not _should_retreat():
+				agent_script._hold_grudge(target)
+				_note("guarded_ward")
+				_start_combat(target, true)
+			else:
+				_resume()
 		"respond":
 			_resume_target = null
 			if desire >= _disengage_level() and not _should_retreat():

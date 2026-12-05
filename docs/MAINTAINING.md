@@ -3,7 +3,7 @@
 This guide is for whoever runs evolution, releases versions and looks after the development tool.
 Content authors need only [GETTING_STARTED.md](GETTING_STARTED.md) (which also sets you up) and [CONTENT.md](CONTENT.md).
 
-The third of the guides the [README](../README.md#documentation) lists, after [GETTING_STARTED.md](GETTING_STARTED.md) and [CONTENT.md](CONTENT.md). Two pages go with it: [ISLANDS.md](ISLANDS.md) (setting up laptops for islands, once) and [PLAYTESTS.md](PLAYTESTS.md) (agent playtests).
+The third of the guides the [README](../README.md#documentation) lists, after [GETTING_STARTED.md](GETTING_STARTED.md) and [CONTENT.md](CONTENT.md). [ISLANDS.md](ISLANDS.md) goes with it (setting up laptops for islands, once).
 
 **How to read it:** the sections go from everyday to rare. Checks and releases come first, then the optional probes and playtests. Evolution comes after them: a long-running balance tool, needed only after a rule change ([When to run evolution](#when-to-run-evolution)); read its sections in order the first time. The development tool's own code comes last.
 
@@ -64,7 +64,7 @@ Content authors keep **Duel two archetypes** (Archetypes, `d`) and **Sector econ
 
 ## Agent playtests
 
-AI agents (Claude Code's `playtester`, `.claude/agents/playtester.md`) play the real game through its buttons and report bugs and confusing spots, on this machine and on the islands' hosts, one slot each. `tools/playtest/play.py` is what they drive; `tools/playtest/play.py slots` lists the slots, `push` updates the hosts. See [PLAYTESTS.md](PLAYTESTS.md): the parts, running them, checking their findings (they often take a design choice for a bug) and extending them.
+AI agents (Claude Code's `playtester`, `.claude/agents/playtester.md`) play the real game through its buttons and report bugs and confusing spots, on this machine and on the islands' hosts, one slot each. `tools/playtest/play.py` is what they drive; `tools/playtest/play.py slots` lists the slots, `push` updates the hosts.
 
 ## Evolution
 
@@ -222,4 +222,4 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
 ## History
 
 - The code was frozen on 2026-11-22. The notes on work left undone then (CPU and GPU optimisation work orders, view-detail and scar-mesh checks in play, the handover playtest) were deleted; they are in git history (last in c03a118).
-- The archetypes' character sheets were `docs/PRESETS.md` until 2026-11-24; they are data now, `database/characters/` (eff1f0f).
+- The archetypes' character sheets were `docs/PRESETS.md` until 2026-11-24; they are data now, `database/agents/` (eff1f0f).

@@ -35,7 +35,7 @@ func _ready() -> void:
 	_update_rendering()
 
 
-func _sync_msaa() -> void:
+func _sync_msaa(_key = "", _value = null) -> void:
 	var viewport: Viewport = get_node_or_null("Viewport")
 	if viewport != null:
 		var msaa_map := {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}

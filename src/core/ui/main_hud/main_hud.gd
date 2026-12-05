@@ -320,7 +320,7 @@ func _update_hud() -> void:
 	var dt: float = clamp((now - _hud_last_usec) / 1000000.0, 0.0, 1.0) if _hud_last_usec > 0 else 0.0
 	_hud_last_usec = now
 	var player = GlobalRefs.player_agent_body
-	if not (is_instance_valid(player) and bool(player.get("is_docked"))):
+	if not (is_instance_valid(player) and player.get("is_docked") == true):
 		# Every frame: what moves with the view (positions) and button highlights (a tap answers at once).
 		_update_route_target_overlay()
 		_update_world_target_overlay(false)

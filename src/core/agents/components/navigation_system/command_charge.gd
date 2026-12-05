@@ -111,9 +111,8 @@ func execute(delta: float):
 			out = (out * cos(angle) + side * sin(angle)).normalized()
 		thrust = out
 	else:
-		var aim_pos: Vector3 = target_pos
-		if is_ship:  # Pass beside it
-			aim_pos = target_pos + side * (_agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target_node) + Constants.NAV_CHARGE_PASS_CLEARANCE)
+		# Pass beside the target ship
+		var aim_pos: Vector3 = target_pos + side * (_agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target_node) + Constants.NAV_CHARGE_PASS_CLEARANCE)
 		var aim_offset: Vector3 = aim_pos - _agent_body.global_transform.origin
 		var aim_direction: Vector3 = aim_offset.normalized() if aim_offset.length() > 0.01 else direction
 		var speed: float = max(_movement_system.get_velocity().length(), Constants.NAV_CHARGE_MIN_LEAD_SPEED)
@@ -123,7 +122,7 @@ func execute(delta: float):
 		lead_time = min(lead_time, Constants.NAV_CHARGE_MAX_LEAD_TIME)
 		var lead: Vector3 = (aim_pos + _target_velocity * lead_time - _agent_body.global_transform.origin).normalized()
 		nose = lead
-		var strafe: float = strafe_share(distance, strike_at, _agent_body.weapon_reach_of(target_node)) if is_ship else 0.0
+		var strafe: float = strafe_share(distance, strike_at, _agent_body.weapon_reach_of(target_node))
 		cmd["strafe"] = strafe
 		var across: Vector3 = side - direction * side.dot(direction)
 		if strafe > 0.0 and across.length_squared() > 0.0001:  # Approach under its guns: across them
@@ -137,7 +136,7 @@ func execute(delta: float):
 		else:  # Head-on: lean against the slip with the thrust
 			var relative: Vector3 = _movement_system.get_velocity() - _target_velocity
 			var drift: Vector3 = relative - aim_direction * relative.dot(aim_direction)
-			var gain: float = Constants.NAV_CHARGE_STRIKE_DRIFT_GAIN if is_ship else Constants.NAV_CHARGE_DRIFT_GAIN
+			var gain: float = Constants.NAV_CHARGE_STRIKE_DRIFT_GAIN
 			thrust = (lead - drift / max(relative.length(), Constants.NAV_CHARGE_MIN_LEAD_SPEED) * gain).normalized()
 	_movement_system.request_rotation_to_pid(nose, delta, 1.0 if cmd.running_up else aim_gain(distance))
 	_movement_system.request_thrust_direction(thrust)

@@ -14,8 +14,6 @@ const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 const Interactions = preload("res://src/core/systems/interactions.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
-const NOTE_ASK = "THE GAME IS PAUSED WHILE THIS IS OPEN. TAP AN OPTION TO ASK IT, AGAIN TO END IT."
-const NOTE_PILOT = "THE GAME IS PAUSED WHILE THIS IS OPEN. WHAT ANYONE MAY KNOW OF THIS PILOT."
 
 var target = null  # The ship asked
 var _was_paused: bool = false

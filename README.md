@@ -38,7 +38,6 @@ This README is the way in: it lists every document, and each guide is in `docs/`
 
 When you need them:
 - [ISLANDS.md](docs/ISLANDS.md): setting up laptops to run evolution together (maintainers, once per laptop).
-- [PLAYTESTS.md](docs/PLAYTESTS.md): AI agents playing the game through its interface (maintainers).
 
 Reference, to look things up rather than read through:
 - [UI_LABELS.md](docs/UI_LABELS.md): every text in the UI and the look that sizes it.

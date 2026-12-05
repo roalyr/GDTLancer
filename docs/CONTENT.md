@@ -222,7 +222,7 @@ Every genome uses the catalogue's genes for its parts, so a change here re-balan
 
 ## Commodities, stock hulls, game starts
 
-**Where:** `database/registry/`. The game indexes these by `template_id`, and reports any field the script does not declare.
+**Where:** `database/`. The game indexes these by `template_id`, and reports any field the script does not declare.
 - `assets/ships/`: stock hulls, the hand-made ones (`ship_default`).
 - `assets/commodities/`: commodities.
   - What each haven sells and buys is set on its marker (World: `sells`, `buys`).
@@ -236,7 +236,7 @@ Every genome uses the catalogue's genes for its parts, so a change here re-balan
 - `locations/`: the sector graph, one Location per sector. The player jumps between connected sectors (fuel from the hold); NPCs stay in their sector: each sector's population is its havens' `ships`, and travellers show up in every connected sector with `traffic_weight > 0` (`Traffic`), refuelling/restocking at hubs (`traffic_weight >= Constants.TRAFFIC_HUB_WEIGHT`, e.g. Elace and Lywin) and picking destinations weighted by role (`traffic_weight`, `mineral_density`, `danger_level`). World lists a Location with no scene yet and opens it in Data.
 - `agents/`: the player's and the NPCs' agent settings.
 
-(These folders are under `database/registry/`, not the top-level `assets/` folder, which holds art, models and audio.)
+(These folders are under `database/`, not the top-level `assets/` folder, which holds art, models and audio.)
 
 ## A sector's economy
 
@@ -494,7 +494,7 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 | `assets/themes/` | the UI theme, its fonts and styles |
 | `src/` | the game's code; `src/autoload/Constants.gd` holds the tuning values |
 | `tools/` | the development tool (`tools/dev.py`, `tools/devtool/`) and the scripts it runs |
-| `docs/` | the guides ([GETTING_STARTED.md](GETTING_STARTED.md), this one, [MAINTAINING.md](MAINTAINING.md), [ISLANDS.md](ISLANDS.md), [PLAYTESTS.md](PLAYTESTS.md)), [UI_LABELS.md](UI_LABELS.md) and Godot 3.6 shader reference pages. The [README](../README.md#documentation) lists them all |
+| `docs/` | the guides ([GETTING_STARTED.md](GETTING_STARTED.md), this one, [MAINTAINING.md](MAINTAINING.md), [ISLANDS.md](ISLANDS.md)), [UI_LABELS.md](UI_LABELS.md) and Godot 3.6 shader reference pages. The [README](../README.md#documentation) lists them all |
 
 ## Glossary
 
