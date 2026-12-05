@@ -274,3 +274,30 @@ func test_dock_and_wreck_keep_physics_disabled_across_restore_and_release_effect
 	ship.become_wreck()
 	assert_false(ship.is_physics_processing())
 	assert_false(tools.is_physics_processing())
+
+
+func test_an_off_screen_ship_steers_round_a_star_hazard_without_entering_it():
+	var player = _ship("player", Vector3(100000, 0, 0), "player")
+	GlobalRefs.player_agent_body = player
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var star = Hazard.new()
+	star.set_physics_process(false)
+	star.core = 10000.0
+	star.radius = 25000.0
+	star.transform.origin = Vector3.ZERO
+	add_child_autofree(star)
+	var start := Vector3(15000, 18000, 15000)
+	var goal := Vector3(20000, 0, -36000)
+	var ship = _ship("syndicate", start)
+	offscreen.check()
+	assert_true(offscreen.is_offscreen(ship))
+	var entry: Dictionary = offscreen._entries[ship.get_instance_id()]
+	var min_dist: float = INF
+	for _step in range(1200):
+		offscreen._move(ship, entry, goal, 1.0, 0.0)
+		var d: float = ship.global_transform.origin.distance_to(Vector3.ZERO)
+		min_dist = min(min_dist, d)
+		if ship.global_transform.origin.distance_to(goal) < 50.0:
+			break
+	assert_gt(min_dist, star.radius - 0.1, "Never enters the star's radiation radius")
+	assert_lt(ship.global_transform.origin.distance_to(goal), 50.0, "Reaches the station cleanly around the star")

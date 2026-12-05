@@ -268,7 +268,19 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 	var heading: Vector3 = offset.normalized()
 	var push: Vector3 = NavigationSystem.compute_avoidance(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), own_radius, obstacles)
 	heading = (heading + push * Constants.OFFSCREEN_AVOID_GAIN).normalized()
-	var origin: Vector3 = _outside_obstacles(here + heading * speed * dt, own_radius, obstacles)
+	var active_hazards: Array = []
+	for hazard in get_tree().get_nodes_in_group("hazard"):
+		if is_instance_valid(hazard) and hazard is Spatial and hazard.get("radius") != null and float(hazard.radius) > 0.0:
+			if point.distance_to(hazard.global_transform.origin) > float(hazard.radius) + own_radius:
+				active_hazards.append(hazard)
+	if not active_hazards.empty():
+		var hazard_threats: Array = []
+		NavigationSystem._hazard_threats(here, heading, max(distance, speed * Constants.NAV_AVOID_LOOKAHEAD_TIME), own_radius, active_hazards, hazard_threats)
+		if not hazard_threats.empty():
+			var steered: Vector3 = NavigationSystem.steer_round(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), hazard_threats)
+			if steered.length_squared() > 0.0001:
+				heading = steered.normalized()
+	var origin: Vector3 = _outside_hazards(_outside_obstacles(here + heading * speed * dt, own_radius, obstacles), own_radius, active_hazards)
 	var velocity: Vector3 = (origin - here) / max(dt, 0.001)
 	if velocity.length_squared() < 0.0001:
 		entry.velocity = Vector3.ZERO
@@ -287,6 +299,17 @@ static func _outside_obstacles(at: Vector3, own_radius: float, obstacles: Array)
 		var keep: float = obstacle[1] + own_radius
 		if from_centre.length() < keep:
 			at = obstacle[0] + (from_centre.normalized() if from_centre.length_squared() > 0.01 else Vector3.UP) * keep
+	return at
+
+
+# `at`, moved outside any hazard's keep-out sphere (radius + own_radius + HAZARD_AVOID_MARGIN).
+static func _outside_hazards(at: Vector3, own_radius: float, hazards: Array) -> Vector3:
+	for hazard in hazards:
+		var centre: Vector3 = hazard.global_transform.origin
+		var keep: float = float(hazard.radius) + own_radius + Constants.HAZARD_AVOID_MARGIN
+		var from_centre: Vector3 = at - centre
+		if from_centre.length() < keep:
+			at = centre + (from_centre.normalized() if from_centre.length_squared() > 0.01 else Vector3.UP) * keep
 	return at
 
 
