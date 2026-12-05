@@ -471,3 +471,24 @@ func test_steer_round_turns_a_velocity_onto_the_keep_outs_tangent():
 	assert_eq(Nav.steer_round(Vector3.ZERO, Vector3(100, 0, 0), [threat]), Vector3(100, 0, 0), "Clear of it: as it was")
 	var inside: Vector3 = Nav.steer_round(Vector3(0, 0, -600), Vector3(0, 0, -50), [threat])
 	assert_almost_eq(inside.dot(Vector3(0, 0, -1)), 0.0, 0.01, "Inside it: along its face, no deeper")
+
+
+func test_navigation_avoids_hazard_spheres_and_blocks_inward_thrust():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var hazard = Hazard.new()
+	hazard.set_physics_process(false)
+	hazard.core = 1000.0
+	hazard.radius = 5000.0
+	hazard.transform.origin = Vector3(0, 0, -8000)
+	add_child_autofree(hazard)
+	var out: Array = []
+	Nav._hazard_threats(Vector3.ZERO, Vector3(0, 0, -1), 10000.0, 10.0, [hazard], out)
+	assert_eq(out.size(), 1, "Detects hazard sphere along path")
+	var expected_clearance: float = 5000.0 + 10.0 + Constants.HAZARD_AVOID_MARGIN
+	assert_almost_eq(out[0][1], expected_clearance, 0.01, "Clearance includes hazard radius + own radius + margin")
+	var steered: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 0, -200), out)
+	assert_gt(abs(steered.x) + abs(steered.y), 50.0, "Steers laterally round the hazard sphere")
+	var contacts: Array = Nav.hazard_contacts(Vector3(0, 0, -3500), 10.0, [hazard])
+	assert_eq(contacts.size(), 1, "Inside hazard clearance: reports inward contact")
+	assert_almost_eq(contacts[0], Vector3(0, 0, -1), Vector3.ONE * 0.01, "Contact points toward hazard centre to block inward thrust")

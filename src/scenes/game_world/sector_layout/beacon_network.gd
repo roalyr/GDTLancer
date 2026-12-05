@@ -232,7 +232,10 @@ func _link(i: int, j: int) -> Array:
 static func link_cost(length: float, hazard: float, heat: float, speed: float, caution: float, hull_max: float) -> float:
 	var care: float = max(0.0, caution) / Constants.AI_AVOID_SHARE
 	var damage_share: float = hazard / max(speed, 1.0) / max(hull_max, 1.0)
-	return length / max(speed, 1.0) + care * (Constants.ROUTE_HEAT_COST * heat + Constants.ROUTE_DAMAGE_COST * damage_share)
+	if damage_share >= Constants.ROUTE_HAZARD_LETHAL_SHARE:
+		return INF
+	var hazard_care: float = max(1.0, care)
+	return length / max(speed, 1.0) + care * Constants.ROUTE_HEAT_COST * heat + hazard_care * Constants.ROUTE_DAMAGE_COST * damage_share
 
 
 # Dijkstra from `from` over the beacons: {"cost": [s to each beacon], "prev": [index before it, -1:

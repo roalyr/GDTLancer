@@ -1159,6 +1159,7 @@ const RADIO_SPEAKER_COOLDOWN = 15.0  # s
 const RADIO_LOG_LINES = 8  # Lines the debug overlay keeps
 const RADIO_LOG_MAX = 50  # Lines kept in the map window radio log history
 const HAZARD_RADIATION_DPS = 12.0  # Hull a second at a star's surface (a reference ship has 120)
+const HAZARD_AVOID_MARGIN = 300.0  # m extra clearance outside a hazard's radius for NavigationSystem
 # Beacons (BeaconNetwork) remember what goes on round them: heat (hull lost to enemy fire within
 # BEACON_HEAT_RADIUS, as shares of the victims' hulls, a kill counting BEACON_HEAT_PER_KILL more) and
 # traffic (ships passing within BEACON_TRAFFIC_RADIUS), each halving every *_HALF_LIFE s; and when
@@ -1184,6 +1185,7 @@ const BEACON_TRAFFIC_WORDS = [[1.0, "QUIET"], [4.0, "BUSY"], [INF, "CROWDED"]]
 const ROUTE_SOLID_MARGIN = 1.1  # A route leg keeps this many radii from a planet's or moon's centre
 const ROUTE_HEAT_COST = 60.0  # s
 const ROUTE_DAMAGE_COST = 600.0  # s per whole hull
+const ROUTE_HAZARD_LETHAL_SHARE = 0.5  # Straight route legs costing >= this share of hull in hazard damage are blocked (INF)
 const ROUTE_SAMPLES = 16  # Points a link is sampled at for hazards
 const ROUTE_WAYPOINT_REACHED = 1500.0  # m from a waypoint at which the next is flown to
 # Where an NPC goes (BeaconNetwork.choose): interest / (route time + ROUTE_TIME_FLOOR), by its job.

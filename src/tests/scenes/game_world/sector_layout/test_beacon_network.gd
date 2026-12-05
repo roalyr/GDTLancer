@@ -47,16 +47,18 @@ func test_radiation_grows_toward_the_star():
 	assert_eq(star.exposure(Vector3(-20000, 0, 17000), Vector3(20000, 0, 17000)), 0.0, "Past it")
 
 
-func test_careful_ships_go_round_the_star_and_fearless_ones_through():
+func test_careful_and_fearless_ships_both_route_round_lethal_star_radiation():
 	_star()
 	_beacon("landmark", Vector3(-12000, 0, 17000))
 	_beacon("landmark", Vector3(12000, 0, 17000))
 	var from := Vector3(-20000, 0, 0)
 	var to := Vector3(20000, 0, 0)
 	var careful: Array = network.route(from, to, 150.0, Constants.AI_AVOID_SHARE, 120.0)
-	assert_eq(careful.size(), 3, "By both beacons")
+	assert_eq(careful.size(), 3, "Careful: by both landmarks")
 	assert_eq(careful.back(), to)
-	assert_eq(network.route(from, to, 150.0, 0.0, 120.0), [to], "Straight through")
+	var fearless: Array = network.route(from, to, 150.0, 0.0, 120.0)
+	assert_eq(fearless.size(), 3, "Fearless: still routes round lethal star radiation")
+	assert_eq(fearless.back(), to)
 
 
 func test_fire_heats_the_nearest_beacon_and_heat_fades():

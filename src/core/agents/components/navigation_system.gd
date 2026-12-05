@@ -19,6 +19,7 @@ var _avoid_timer: float = randf() * Constants.NAV_AVOID_INTERVAL  # Staggers shi
 var _avoid_push := Vector3.ZERO  # Last avoidance push, applied every step until the next check
 var _avoid_contacts: Array = []  # Directions to the planets it is up against (contacts), as of the last push
 var _avoid_threats: Array = []  # [centre, clearance] of the obstacles in its way, as of the last check (steer_round)
+var _hazard_threats_cache: Array = []  # [centre, clearance] of hazard spheres in its way, always steered round
 
 # --- Child Components ---
 var _command_handlers = {}
@@ -219,31 +220,37 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 	if _avoid_timer <= 0.0:
 		_avoid_timer += Constants.NAV_AVOID_INTERVAL
 		var index: Dictionary = get_obstacle_index(get_tree())
+		var hazards: Array = get_tree().get_nodes_in_group("hazard")
 		var own_radius: float = agent_body.get_apparent_radius() if agent_body.has_method("get_apparent_radius") else 10.0
 		var requested = movement_system.get_requested_force() if movement_system.has_method("get_requested_force") else null
 		var intent: Vector3 = requested if requested is Vector3 else Vector3.ZERO
 		var position: Vector3 = agent_body.global_transform.origin
 		_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
-		_avoid_contacts = contacts(position, own_radius, index.celestials)
+		_avoid_contacts = contacts(position, own_radius, index.celestials) + hazard_contacts(position, own_radius, hazards)
 		_avoid_threats = []
+		_hazard_threats_cache = []
 		var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
 		var speed: float = max(agent_body.linear_velocity.length(), Constants.NAV_AVOID_MIN_SPEED)
+		var lookahead: float = speed * Constants.NAV_AVOID_LOOKAHEAD_TIME
 		for heading in [agent_body.linear_velocity, wanted if wanted is Vector3 else Vector3.ZERO]:
 			if heading.length() > Constants.NAV_AVOID_MIN_SPEED:
-				_threats_along(position, heading.normalized(), speed * Constants.NAV_AVOID_LOOKAHEAD_TIME, own_radius, index.tree, target_node, _avoid_threats)
-	if not straight:
-		var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
-		if wanted is Vector3:
-			if not _avoid_threats.empty():
-				var steered: Vector3 = steer_round(agent_body.global_transform.origin, wanted, _avoid_threats)
-				movement_system.steer_velocity(steered - wanted)
-				if steered.distance_squared_to(wanted) > 0.01 and steered.length_squared() > 0.01 and get_current_command_type() != CommandType.CHARGE and movement_system.has_method("redirect_rotation_to"):
-					movement_system.redirect_rotation_to(steered, delta)
-		elif _avoid_push != Vector3.ZERO:
-			movement_system.request_thrust_direction(_avoid_push, min(1.0, _avoid_push.length()) * Constants.NAV_AVOID_THRUST)  # A command's own thrust (a charge): pushed aside
+				_threats_along(position, heading.normalized(), lookahead, own_radius, index.tree, target_node, _avoid_threats)
+				_hazard_threats(position, heading.normalized(), lookahead, own_radius, hazards, _hazard_threats_cache)
+		if _hazard_threats_cache.empty():
+			_hazard_threats(position, Vector3.FORWARD, 0.0, own_radius, hazards, _hazard_threats_cache)
+	var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
+	var threats: Array = _hazard_threats_cache if straight else (_avoid_threats + _hazard_threats_cache)
+	if wanted is Vector3:
+		if not threats.empty():
+			var steered: Vector3 = steer_round(agent_body.global_transform.origin, wanted, threats)
+			movement_system.steer_velocity(steered - wanted)
+			if steered.distance_squared_to(wanted) > 0.01 and steered.length_squared() > 0.01 and get_current_command_type() != CommandType.CHARGE and movement_system.has_method("redirect_rotation_to"):
+				movement_system.redirect_rotation_to(steered, delta)
+	elif not straight and _avoid_push != Vector3.ZERO:
+		movement_system.request_thrust_direction(_avoid_push, min(1.0, _avoid_push.length()) * Constants.NAV_AVOID_THRUST)  # A command's own thrust (a charge): pushed aside
 	if not _avoid_contacts.empty() and movement_system.has_method("cancel_thrust_toward"):
 		for inward in _avoid_contacts:
-			movement_system.cancel_thrust_toward(inward)  # Against a planet: no pressing on into it
+			movement_system.cancel_thrust_toward(inward)  # Against a planet or hazard: no pressing on into it
 
 
 # Every obstacle as [centre, radius, node]. Obstacles never move (rocks, stations, planets and moons
@@ -441,6 +448,48 @@ static func _push_along(position: Vector3, heading: Vector3, reach: float, own_r
 		var urgency: float = (1.0 - miss / clearance) * (1.0 - clamp(along / (reach + clearance), 0.0, 1.0))
 		push += away * urgency
 	return push
+
+
+# Adds to `out` [centre, clearance] of hazard spheres whose keep-out (radius + own_radius +
+# HAZARD_AVOID_MARGIN) a path from `position` along `heading` crosses within `reach` m, or that
+# `position` is already inside.
+static func _hazard_threats(position: Vector3, heading: Vector3, reach: float, own_radius: float, hazards: Array, out: Array) -> void:
+	for hazard in hazards:
+		if not (is_instance_valid(hazard) and hazard is Spatial):
+			continue
+		var radius_val = hazard.get("radius")
+		if radius_val == null or float(radius_val) <= 0.0:
+			continue
+		var centre: Vector3 = hazard.global_transform.origin
+		var clearance: float = float(radius_val) + own_radius + Constants.HAZARD_AVOID_MARGIN
+		var to_centre: Vector3 = centre - position
+		var along: float = to_centre.dot(heading)
+		var inside: bool = to_centre.length() < clearance
+		if not inside and (along < -clearance or along > reach + clearance or (to_centre - heading * along).length() >= clearance):
+			continue
+		var duplicate := false
+		for known in out:
+			if known[0] == centre:
+				duplicate = true
+				break
+		if not duplicate:
+			out.append([centre, clearance])
+
+
+# Directions (unit) to hazard centres whose keep-out sphere `position` is inside.
+static func hazard_contacts(position: Vector3, own_radius: float, hazards: Array) -> Array:
+	var found: Array = []
+	for hazard in hazards:
+		if not (is_instance_valid(hazard) and hazard is Spatial):
+			continue
+		var radius_val = hazard.get("radius")
+		if radius_val == null or float(radius_val) <= 0.0:
+			continue
+		var to_centre: Vector3 = hazard.global_transform.origin - position
+		var clearance: float = float(radius_val) + own_radius + Constants.HAZARD_AVOID_MARGIN
+		if to_centre.length() < clearance and to_centre.length_squared() > 0.01:
+			found.append(to_centre.normalized())
+	return found
 
 
 # Directions (unit) to the planets and moons a ship at `position` is up against (within
