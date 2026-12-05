@@ -142,3 +142,17 @@ func test_spawn_player_on_route_arrival_preserves_saved_rotation():
 		spawned_body.global_transform.origin.normalized().dot(Vector3(0, 0, -1)) > 0.8,
 		"Route arrivals should land on the side facing the system the jump came from."
 	)
+
+
+func test_respawn_player_in_place_converts_wreck_and_spawns_live_ship():
+	agent_system_instance._on_Zone_Loaded(null, null, mock_agent_container)
+	var old_wreck = GlobalRefs.player_agent_body
+	assert_not_null(old_wreck)
+	old_wreck.is_wreck = true
+	agent_system_instance.respawn_player_in_place()
+	assert_eq(old_wreck.agent_type, "npc", "Old player wreck becomes salvageable NPC wreck")
+	assert_null(old_wreck.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME), "Old wreck loses PlayerInputHandler")
+	var new_player = GlobalRefs.player_agent_body
+	assert_not_null(new_player)
+	assert_ne(new_player, old_wreck, "Respawn creates a fresh live player body")
+	assert_false(new_player.is_wreck, "New player ship is not a wreck")

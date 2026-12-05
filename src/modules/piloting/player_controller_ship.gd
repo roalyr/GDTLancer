@@ -522,7 +522,7 @@ func _is_jump_transition_active() -> bool:
 # Space on a non-ship target / the Dock button: jump along a selected route, or dock at a
 # selected station. Docking is only ever at a station.
 func _handle_interact_input() -> void:
-	if _is_jump_transition_active() or GameState.player_docked_at != "":
+	if _is_jump_transition_active() or GameState.player_docked_at != "" or (is_instance_valid(agent_body) and agent_body.get("is_wreck")):
 		return
 	if is_instance_valid(_selected_target):
 		if _is_route_target(_selected_target) or _selected_target.is_in_group("jump_point"):
@@ -535,6 +535,8 @@ func _handle_interact_input() -> void:
 
 
 func request_dock(station: Spatial) -> void:
+	if is_instance_valid(agent_body) and agent_body.get("is_wreck"):
+		return
 	_clear_queued_jump()
 	var gap: float = get_docking_gap(station)
 	if gap > Constants.DOCKING_ACTION_RADIUS:
@@ -1119,7 +1121,7 @@ func _on_player_docked(location_id):
 	GameState.player_docked_at = location_id
 	if is_instance_valid(_tool_controller):
 		_tool_controller.deactivate_all("docked")
-	if agent_body.has_method("dock_at"):
+	if is_instance_valid(agent_body) and not agent_body.get("is_wreck") and agent_body.has_method("dock_at"):
 		agent_body.dock_at(_find_station(location_id))
 	if HomePort.is_home(location_id):
 		var result: Dictionary = HomePort.service(agent_body)

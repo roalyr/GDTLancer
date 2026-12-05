@@ -456,3 +456,29 @@ func test_a_wrecked_target_hands_over_to_the_nearest_hostile_it_sees():
 	controller._on_agent_disabled(near)
 	assert_eq(controller._selected_target, near, "None left: the wreck stays selected")
 	controller.free()
+
+
+func test_wrecked_player_cannot_dock_or_undock():
+	var station := StaticBody.new()
+	station.add_to_group("dockable_station")
+	var st_script := GDScript.new()
+	st_script.source_code = "extends StaticBody\nvar location_id := \"station_test\"\nvar faction := \"verdant\"\nfunc get_obstacle_radius() -> float: return 50.0\n"
+	st_script.reload()
+	station.set_script(st_script)
+	add_child_autofree(station)
+	var player = load("res://src/core/agents/agent.gd").new()
+	player.agent_type = "player"
+	add_child_autofree(player)
+	var controller = PlayerControllerScript.new()
+	player.add_child(controller)
+	controller.agent_body = player
+	controller.agent_script = player
+	controller._selected_target = station
+	watch_signals(EventBus)
+	player.become_wreck()
+	controller.request_dock(station)
+	controller._handle_interact_input()
+	assert_false(player.is_docked, "Wrecked player cannot dock via controller")
+	assert_eq(get_signal_emit_count(EventBus, "player_docked"), 0, "No player_docked emitted when wrecked")
+	player.dock_at(station)
+	assert_false(player.is_docked, "Agent.dock_at ignores wrecked ship")

@@ -592,6 +592,8 @@ func get_fitted_tool_ids() -> Array:
 # A docked ship is inside the station: hidden, without collision and undetectable (see detects),
 # so nothing can see, hit or target it until it undocks.
 func dock_at(station: Spatial) -> void:
+	if is_wreck:
+		return
 	if not is_docked:
 		_undocked_collision = [collision_layer, collision_mask]
 	is_docked = true
@@ -619,6 +621,8 @@ func dock_at(station: Spatial) -> void:
 
 
 func undock() -> void:
+	if is_wreck:
+		return
 	if is_docked and _undocked_collision.size() == 2:
 		collision_layer = _undocked_collision[0]
 		collision_mask = _undocked_collision[1]

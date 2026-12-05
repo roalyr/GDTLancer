@@ -72,6 +72,7 @@ func _ready():
 
 func _on_new_game_requested() -> void:
 	_world_serial += 1
+	_respawning = false
 	# Ensure we don't inherit mouse/camera capture/rotation state from a prior session.
 	_reset_camera_input_state()
 	_reset_jump_transition_foundation()
@@ -97,6 +98,7 @@ func _on_new_game_requested() -> void:
 
 func _on_game_state_loaded() -> void:
 	_world_serial += 1
+	_respawning = false
 	# Ensure we don't inherit mouse/camera capture/rotation state from a prior session.
 	_reset_camera_input_state()
 	_reset_jump_transition_foundation()
@@ -132,11 +134,14 @@ func _on_agent_disabled(agent_body) -> void:
 	var fade_state = _fade_transition_overlay(1.0, Constants.RESPAWN_FADE_DURATION)
 	if fade_state is GDScriptFunctionState:
 		yield(fade_state, "completed")
+	if serial != _world_serial:
+		_respawning = false
+		return
 	var died_in_sector: String = GameState.current_sector_id
 	GameStateManager.lose_ship()
 	_reset_camera_input_state()
-	if died_in_sector == GameState.current_sector_id and is_instance_valid(GlobalRefs.current_zone) and is_instance_valid(GlobalRefs.agent_system):
-		GlobalRefs.agent_system.respawn_player_in_place()
+	if died_in_sector == GameState.current_sector_id and is_instance_valid(GlobalRefs.current_zone) and is_instance_valid(GlobalRefs.agent_spawner):
+		GlobalRefs.agent_spawner.respawn_player_in_place()
 	else:
 		_cleanup_all_agents()
 		_cleanup_current_zone()
