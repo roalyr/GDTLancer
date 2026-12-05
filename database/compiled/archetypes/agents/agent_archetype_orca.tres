@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter subcapital"
 temperament = "measured"
 traits = [  ]
-lives = 0
-fitness = -0.777817
-origin = "fighter_subcapital_10"
+lives = 6
+fitness = -0.390042
+origin = "orca_patrol_subcapital_431 (era 73)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.5,
 "trade": 0.0
 },
+"hull_line": "combat",
+"job": "patrol",
+"model": "orca",
 "modules": [ {
 "genes": {
 "mass": 2000.0
@@ -77,6 +80,7 @@ genome = {
 }, {
 }, {
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -129,5 +133,6 @@ genome = {
 }, {
 }, {
 }, {
-} ]
+} ],
+"weight_class": "subcapital"
 }

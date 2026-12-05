@@ -13,10 +13,10 @@ behavior = {
 "burn": 0.46051,
 "caution": 0.618488,
 "disengage": 0.1,
-"engage": 3.60555,
+"engage": 4.0,
 "haul": 0.265506,
 "mercy": 0.6,
-"prospect": 0.153176,
+"prospect": 0.211557,
 "pursuit": 0.5,
 "quiet": 0.368411,
 "range": 1.08148,
@@ -34,18 +34,18 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
-lives = 15
-fitness = -0.0430863
-origin = "xeno_stalker_patrol_medium_67i2 (era 71), tuned by hand"
+lives = 13
+fitness = -0.0595865
+origin = "xeno_stalker_patrol_medium_401i1 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.46051,
 "caution": 0.618488,
 "disengage": 0.1,
-"engage": 3.60555,
+"engage": 4.0,
 "haul": 0.265506,
 "mercy": 0.6,
-"prospect": 0.153176,
+"prospect": 0.211557,
 "pursuit": 0.5,
 "quiet": 0.368411,
 "range": 1.08148,
@@ -64,7 +64,7 @@ genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "behavior",
 "ship": {
 "shares": {
 "capacitor": 0.0701984,

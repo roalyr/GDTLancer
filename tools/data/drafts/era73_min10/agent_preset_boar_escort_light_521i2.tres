@@ -1,0 +1,105 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_boar_escort_light_521i2"
+agent_type = "npc"
+ship_template_id = "preset_ship_boar_escort_light_521i2"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.46051,
+"caution": 0.618488,
+"disengage": 0.1,
+"engage": 3.60555,
+"haul": 0.265506,
+"mercy": 0.6,
+"prospect": 0.153176,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.08148,
+"retreat_hull": 0.653016,
+"return_fire": 0.195125,
+"teamwork": 1.8,
+"trade": 0.0
+}
+role = "boar:escort"
+family = "escort"
+hull_line = ""
+hull_class = ""
+weight_class = "light"
+default_role = ""
+archetype = "boar:escort light"
+temperament = "cautious"
+traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
+lives = 12
+fitness = -0.137747
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.46051,
+"caution": 0.618488,
+"disengage": 0.1,
+"engage": 3.60555,
+"haul": 0.265506,
+"mercy": 0.6,
+"prospect": 0.153176,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.08148,
+"retreat_hull": 0.653016,
+"return_fire": 0.195125,
+"teamwork": 1.8,
+"trade": 0.0
+},
+"hull_line": "combat",
+"job": "escort",
+"model": "boar",
+"modules": [ {
+"genes": {
+"mass": 124.313
+},
+"kind": "power_cell",
+"type": 1
+} ],
+"mutated_layer": "loadout",
+"ship": {
+"shares": {
+"capacitor": 0.0319849,
+"engine": 0.244334,
+"hold": 0.129699,
+"reactor": 0.0289193,
+"structure": 0.565063
+},
+"size": 0.714178,
+"tool_share": 1.0,
+"type": 1
+},
+"tools": [ {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+"genes": {
+"count": 80.0,
+"mass": 150.0,
+"round_mass": 2.0
+},
+"kind": "cannon",
+"type": 1
+}, {
+"genes": {
+"count": 80.0,
+"mass": 150.0,
+"round_mass": 2.0
+},
+"kind": "cannon",
+"type": 1
+} ],
+"weight_class": "medium"
+}

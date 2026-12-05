@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter subcapital"
 temperament = "cautious"
 traits = [  ]
-lives = 0
-fitness = -0.777817
-origin = "trader_subcapital_12"
+lives = 14
+fitness = 0.0370475
+origin = "epoch_trade_subcapital_428 (era 73)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.0,
 "trade": 1.0
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "epoch",
 "modules": [ {
 "genes": {
 "mass": 2000.0
@@ -72,6 +75,7 @@ genome = {
 }, {
 }, {
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -111,5 +115,6 @@ genome = {
 }, {
 }, {
 }, {
-} ]
+} ],
+"weight_class": "subcapital"
 }

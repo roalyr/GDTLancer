@@ -27,20 +27,20 @@ add_parts = [  ]
 remove_parts = [  ]
 base_genome = {
 "behavior": {
-"burn": 0.727176,
-"caution": 0.878882,
-"disengage": 2.94337,
-"engage": 3.7677,
-"haul": 0.232286,
-"mercy": 0.069617,
+"burn": 0.8,
+"caution": 1.0,
+"disengage": 2.13586,
+"engage": 4.0,
+"haul": 0.550131,
+"mercy": 0.277994,
 "prospect": 0.0,
-"pursuit": 1.52819,
-"quiet": 0.330541,
-"range": 1.21391,
-"retreat_hull": 0.417565,
-"return_fire": 0.746089,
-"teamwork": 1.47921,
-"trade": 0.942049
+"pursuit": 2.39093,
+"quiet": 0.370052,
+"range": 1.5,
+"retreat_hull": 0.0,
+"return_fire": 0.0,
+"teamwork": 2.0,
+"trade": 0.685101
 },
 "hull_line": "logistics",
 "job": "trade",
@@ -52,16 +52,16 @@ base_genome = {
 "kind": "rack",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
-"capacitor": 0.0668271,
-"engine": 0.309427,
-"hold": 0.269787,
-"reactor": 0.0196378,
-"structure": 0.334322
+"capacitor": 0.057145,
+"engine": 0.32,
+"hold": 0.27,
+"reactor": 0.023626,
+"structure": 0.330522
 },
-"size": 0.447429,
+"size": 0.432724,
 "tool_share": 0.602973,
 "type": 1
 },
@@ -69,6 +69,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "pulse_trade_light_101i1 (era 71)"
-base_lives = 10
-base_fitness = 0.0287865
+base_origin = "pulse_trade_light_531i2 (era 73)"
+base_lives = 13
+base_fitness = 0.37464

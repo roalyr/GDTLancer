@@ -570,7 +570,7 @@ const AI_MINE_SEARCH_RANGE = 6000.0  # m; rocks further than this are not worth 
 const AI_MINE_HEAT_WEIGHT = 1.0  # A rock seems (1 + caution * this * beacon heat) times further (ShipControllerAI _rock_danger)
 const AI_MINE_PICKET_PULL = 0.7  # and this times as far near its own faction's picket (era 57: prospectors died in 35% of lives)
 const AI_MINE_GIVE_UP = 120.0  # s on one rock without a chunk before it tries another
-const AI_SALVAGE_GIVE_UP = 60.0  # s on one wreck, chunk or loose lance without getting anything off it before it gives that up
+const AI_SALVAGE_GIVE_UP = 90.0  # s on one wreck, chunk or loose lance without getting anything off it before it gives that up
 const AI_DEPART_ARRIVAL_DISTANCE = 300.0  # m from its spawn point at which a hauler leaves the sector
 
 # NPCs hesitate like people: a decision the rule calls for (engage, break off, answer being shot)

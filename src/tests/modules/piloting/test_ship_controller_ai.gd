@@ -1096,6 +1096,30 @@ func test_gives_up_a_wreck_it_gets_nothing_off_and_goes_for_others():
 	assert_null(ai.scan_for_wreck(), "and does not go back to it")
 
 
+func test_melting_chunk_crust_resets_salvage_give_up_timer():
+	ai.initialize({"patrol_center": Vector3.ZERO})
+	hostile.cargo_capacity = 10
+	var chunk = OreChunkScript.new()
+	chunk.setup({"test_scrap": 3}, null, 2.0)
+	add_child_autofree(chunk)
+	chunk.global_transform.origin = Vector3(0, 0, -100)
+	var laser = UtilityToolTemplate.new()
+	laser.tool_type = "laser"
+	laser.optimal_range = 300.0
+	var harpoon = UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.optimal_range = 300.0
+	hostile.get_node("ToolController").set_tools([laser, harpoon])
+	ai._target_agent = chunk
+	ai._change_state(AIScript.AIState.SALVAGE)
+	ai._think(Constants.AI_SALVAGE_GIVE_UP * 0.6)
+	chunk.crust -= 10.0
+	ai._think(Constants.AI_SALVAGE_GIVE_UP * 0.6)
+	assert_eq(ai.get_state(), AIScript.AIState.SALVAGE, "Crust melting: keeps working past AI_SALVAGE_GIVE_UP")
+	ai._think(Constants.AI_SALVAGE_GIVE_UP * 1.1)
+	assert_eq(ai.get_state(), AIScript.AIState.PATROL, "Crust stops melting for too long: gives up")
+
+
 func test_patrols_and_unhurried_trips_home_are_cruised_fights_are_flat_out():
 	_set_speed(hostile, 200.0, false)
 	ai.initialize({"patrol_center": Vector3.ZERO})

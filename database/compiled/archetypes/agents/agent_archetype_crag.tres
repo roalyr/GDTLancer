@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector superheavy"
 temperament = "cautious"
 traits = [ "quick to fight", "stubborn", "standoff", "skittish", "team player", "wary" ]
-lives = 11
-fitness = -0.13641
-origin = "crag_mine_superheavy_19 (era 71), tuned by hand"
+lives = 9
+fitness = -0.0371409
+origin = "crag_mine_superheavy_155i2 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.078005,
@@ -78,10 +78,10 @@ genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 500.0
+"mass": 250.0
 },
 "kind": "sensor",
-"type": 3
+"type": 2
 }, {
 }, {
 "genes": {
@@ -90,7 +90,7 @@ genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.050501,
@@ -105,11 +105,11 @@ genome = {
 },
 "tools": [ {
 "genes": {
-"energy": 6.5,
-"mass": 450.0
+"energy": 16.0,
+"mass": 1100.0
 },
 "kind": "laser",
-"type": 2
+"type": 3
 }, {
 "genes": {
 },

@@ -138,6 +138,7 @@ var _mine_time: float = 0.0  # s on _rock without a chunk
 var _given_up: Dictionary = {}  # Rocks, wrecks, chunks and loose lances it gave up on (instance id -> true)
 var _salvage_time: float = 0.0  # s on its salvage target since it last got something off it
 var _salvage_repositioning: bool = false  # Orbiting to clear an asteroid between ship and target
+var _last_chunk_crust: float = -1.0  # Last observed crust HP on the chunk being worked
 
 
 func _ready() -> void:
@@ -818,6 +819,7 @@ func _change_state(new_state: int) -> void:
 	_repath_timer = 0.0
 	_orbiting = false
 	_salvage_repositioning = false
+	_last_chunk_crust = -1.0
 	if _quiet_now:
 		_set_quiet(false)
 	_stalking = false
@@ -1126,6 +1128,13 @@ func _process_salvage() -> void:
 	if _due_home():
 		_change_state(AIState.DEPART)  # Its time is up: home to retire, whatever is left here
 		return
+	if wreck.has_method("has_crust") and wreck.has_crust():
+		var crust_val = wreck.get("crust")
+		if crust_val != null:
+			var crust_hp: float = float(crust_val)
+			if _last_chunk_crust >= 0.0 and crust_hp < _last_chunk_crust:
+				_salvage_time = 0.0
+			_last_chunk_crust = crust_hp
 	if _salvage_time > Constants.AI_SALVAGE_GIVE_UP:
 		_given_up[wreck.get_instance_id()] = true  # Nothing off it for a while (out of reach, wedged in a rock)
 		_note("gave_up")
@@ -1225,6 +1234,7 @@ func _work_chunk(chunk) -> void:
 		if not _tool_controller.is_active(laser):
 			_tool_controller.activate(laser, chunk)  # Fires once in reach
 	else:
+		_last_chunk_crust = -1.0
 		if _tool_controller.is_active(laser):
 			_tool_controller.deactivate(laser, "bared")
 			_salvage_time = 0.0

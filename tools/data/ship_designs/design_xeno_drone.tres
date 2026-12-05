@@ -92,6 +92,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "xeno_drone_patrol_light_68i2 (era 71)"
-base_lives = 12
-base_fitness = -0.214512
+base_origin = "xeno_drone_patrol_light_68i2 (era 73)"
+base_lives = 9
+base_fitness = -0.147094

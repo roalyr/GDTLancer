@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 14
-fitness = -0.0923791
-origin = "xeno_ravager_patrol_heavy_200i1 (era 71), tuned by hand"
+lives = 13
+fitness = -0.123841
+origin = "xeno_ravager_patrol_heavy_393i1 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,
@@ -64,7 +64,7 @@ genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
 "capacitor": 0.0283782,
@@ -74,7 +74,7 @@ genome = {
 "structure": 0.572111
 },
 "size": 1.93736,
-"tool_share": 0.932213,
+"tool_share": 0.966506,
 "type": 3
 },
 "tools": [ {
@@ -87,18 +87,18 @@ genome = {
 "type": 1
 }, {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
-},
-"kind": "laser",
-"type": 3
-}, {
-"genes": {
-"count": 4.0,
-"round_mass": 100.034
+"count": 3.5,
+"round_mass": 39.03
 },
 "kind": "missile",
-"type": 2
+"type": 1
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
 }, {
 }, {
 "genes": {

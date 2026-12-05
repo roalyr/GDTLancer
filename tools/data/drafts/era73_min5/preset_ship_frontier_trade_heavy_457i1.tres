@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_frontier_trade_heavy_457i1"
+ship_model_name = "Frontier Trade Heavy 457 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 25666
+ship_scene = ExtResource( 2 )
+hull_integrity = 187
+cargo_capacity = 299
+interaction_radius = 22.1231
+apparent_radius = 17.6985
+signature = 2212.31
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 7
+module_slots = 1
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_light", "preset_missile_medium", "preset_missile_light", "preset_laser_light", "preset_missile_medium" ]
+equipped_modules = [  ]
+salvage_yield = {
+"commodity_intact_components": 8,
+"commodity_salvaged_parts": 24,
+"commodity_scrap": 48
+}
+power_capacity = 461.163
+power_regen = 9.25434
+mass = 19249.3
+linear_thrust = 909085.0
+angular_thrust = 1.48827e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.47487
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0718722,
+"engine": 0.136173,
+"hold": 0.465749,
+"reactor": 0.0285985,
+"structure": 0.297607
+},
+"size": 3.20821,
+"tool_share": 0.996939,
+"type": 4
+}

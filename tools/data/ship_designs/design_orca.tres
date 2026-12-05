@@ -40,6 +40,9 @@ base_genome = {
 "teamwork": 1.5,
 "trade": 0.0
 },
+"hull_line": "combat",
+"job": "patrol",
+"model": "orca",
 "modules": [ {
 "genes": {
 "mass": 2000.0
@@ -63,6 +66,7 @@ base_genome = {
 }, {
 }, {
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -115,8 +119,9 @@ base_genome = {
 }, {
 }, {
 }, {
-} ]
+} ],
+"weight_class": "subcapital"
 }
-base_origin = "fighter_subcapital_10"
-base_lives = 0
-base_fitness = -0.777817
+base_origin = "orca_patrol_subcapital_431 (era 73)"
+base_lives = 6
+base_fitness = -0.390042

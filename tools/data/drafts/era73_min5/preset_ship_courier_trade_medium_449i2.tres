@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_courier_trade_medium_449i2"
+ship_model_name = "Courier Trade Medium 449 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 8382
+ship_scene = ExtResource( 2 )
+hull_integrity = 65
+cargo_capacity = 102
+interaction_radius = 15.2349
+apparent_radius = 12.1879
+signature = 1523.49
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [  ]
+equipped_modules = [ "preset_damper_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 6,
+"commodity_scrap": 22
+}
+power_capacity = 116.891
+power_regen = 5.76246
+mass = 6286.26
+linear_thrust = 388683.0
+angular_thrust = 438193.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.01566
+variant_type = 2
+law_genes = {
+"shares": {
+"capacitor": 0.0557842,
+"engine": 0.16222,
+"hold": 0.488211,
+"reactor": 0.051733,
+"structure": 0.242052
+},
+"size": 1.04771,
+"tool_share": 0.614377,
+"type": 2
+}

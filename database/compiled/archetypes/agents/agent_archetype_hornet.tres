@@ -35,8 +35,8 @@ archetype = "cannon-fighter light"
 temperament = "measured"
 traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
 lives = 12
-fitness = -0.0115547
-origin = "hornet_patrol_light_53 (era 71), tuned by hand"
+fitness = -0.136184
+origin = "hornet_patrol_light_53 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.603535,

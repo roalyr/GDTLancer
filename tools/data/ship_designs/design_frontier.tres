@@ -52,7 +52,7 @@ base_genome = {
 "kind": "magazine",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.071666,
@@ -74,11 +74,11 @@ base_genome = {
 "type": 1
 }, {
 "genes": {
-"count": 4.0,
-"round_mass": 100.034
+"count": 3.0,
+"round_mass": 260.0
 },
 "kind": "missile",
-"type": 2
+"type": 3
 }, {
 "genes": {
 "count": 3.5,
@@ -106,6 +106,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "frontier_trade_superheavy_15 (era 71)"
-base_lives = 10
-base_fitness = -0.125406
+base_origin = "frontier_trade_superheavy_497i1 (era 73)"
+base_lives = 9
+base_fitness = -0.475672

@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector subcapital"
 temperament = "cautious"
 traits = [  ]
-lives = 0
-fitness = -0.777817
-origin = "prospector_subcapital_11"
+lives = 6
+fitness = -0.098899
+origin = "dune_mine_subcapital_601i2 (era 73)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -54,6 +54,9 @@ genome = {
 "teamwork": 1.0,
 "trade": 0.0
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "dune",
 "modules": [ {
 "genes": {
 "count": 4.0,
@@ -81,9 +84,15 @@ genome = {
 "kind": "thruster",
 "type": 3
 }, {
+"genes": {
+"mass": 200.0
+},
+"kind": "decoy",
+"type": 2
 }, {
 }, {
 } ],
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -97,18 +106,18 @@ genome = {
 },
 "tools": [ {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 3
+"type": 2
 }, {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 3
+"type": 2
 }, {
 "genes": {
 },
@@ -124,6 +133,19 @@ genome = {
 }, {
 }, {
 }, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
 }, {
-} ]
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+} ],
+"weight_class": "subcapital"
 }

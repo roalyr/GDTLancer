@@ -53,17 +53,17 @@ base_genome = {
 "kind": "sensor",
 "type": 2
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.025713,
-"engine": 0.109297,
-"hold": 0.103199,
-"reactor": 0.122938,
-"structure": 0.638853
+"capacitor": 0.0268639,
+"engine": 0.106174,
+"hold": 0.112051,
+"reactor": 0.119426,
+"structure": 0.635485
 },
 "size": 3.54364,
-"tool_share": 0.938086,
+"tool_share": 0.970332,
 "type": 3
 },
 "tools": [ {
@@ -122,6 +122,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "condor_patrol_superheavy_11 (era 72)"
-base_lives = 5
-base_fitness = -0.182623
+base_origin = "condor_patrol_superheavy_644i2 (era 73)"
+base_lives = 11
+base_fitness = -0.023913

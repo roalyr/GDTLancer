@@ -67,10 +67,10 @@ base_genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 500.0
+"mass": 250.0
 },
 "kind": "sensor",
-"type": 3
+"type": 2
 }, {
 }, {
 "genes": {
@@ -79,7 +79,7 @@ base_genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.050501,
@@ -94,11 +94,11 @@ base_genome = {
 },
 "tools": [ {
 "genes": {
-"energy": 6.5,
-"mass": 450.0
+"energy": 16.0,
+"mass": 1100.0
 },
 "kind": "laser",
-"type": 2
+"type": 3
 }, {
 "genes": {
 },
@@ -114,6 +114,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "crag_mine_superheavy_19 (era 71)"
-base_lives = 11
-base_fitness = -0.13641
+base_origin = "crag_mine_superheavy_155i2 (era 73)"
+base_lives = 9
+base_fitness = -0.0371409

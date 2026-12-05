@@ -10,20 +10,20 @@ ship_template_id = "preset_ship_archetype_pulse"
 faction = ""
 skill = 0.5
 behavior = {
-"burn": 0.727176,
-"caution": 0.878882,
-"disengage": 2.94337,
-"engage": 3.7677,
-"haul": 0.232286,
-"mercy": 0.069617,
+"burn": 0.8,
+"caution": 1.0,
+"disengage": 2.13586,
+"engage": 4.0,
+"haul": 0.550131,
+"mercy": 0.277994,
 "prospect": 0.0,
-"pursuit": 1.52819,
-"quiet": 0.330541,
-"range": 1.21391,
-"retreat_hull": 0.417565,
-"return_fire": 0.746089,
-"teamwork": 1.47921,
-"trade": 0.942049
+"pursuit": 2.39093,
+"quiet": 0.370052,
+"range": 1.5,
+"retreat_hull": 0.0,
+"return_fire": 0.0,
+"teamwork": 2.0,
+"trade": 0.685101
 }
 role = "drifter"
 family = "drifter"
@@ -33,26 +33,26 @@ weight_class = "light"
 default_role = "trade"
 archetype = "drifter light"
 temperament = "cautious"
-traits = [ "picks its fights", "quick to break off", "ruthless", "wary" ]
-lives = 10
-fitness = 0.0287865
-origin = "pulse_trade_light_101i1 (era 71), tuned by hand"
+traits = [ "picks its fights", "quick to break off", "standoff", "relentless", "runs silent", "team player", "wary" ]
+lives = 13
+fitness = 0.37464
+origin = "pulse_trade_light_531i2 (era 73), tuned by hand"
 genome = {
 "behavior": {
-"burn": 0.727176,
-"caution": 0.878882,
-"disengage": 2.94337,
-"engage": 3.7677,
-"haul": 0.232286,
-"mercy": 0.069617,
+"burn": 0.8,
+"caution": 1.0,
+"disengage": 2.13586,
+"engage": 4.0,
+"haul": 0.550131,
+"mercy": 0.277994,
 "prospect": 0.0,
-"pursuit": 1.52819,
-"quiet": 0.330541,
-"range": 1.21391,
-"retreat_hull": 0.417565,
-"return_fire": 0.746089,
-"teamwork": 1.47921,
-"trade": 0.942049
+"pursuit": 2.39093,
+"quiet": 0.370052,
+"range": 1.5,
+"retreat_hull": 0.0,
+"return_fire": 0.0,
+"teamwork": 2.0,
+"trade": 0.685101
 },
 "hull_line": "logistics",
 "job": "trade",
@@ -64,16 +64,16 @@ genome = {
 "kind": "rack",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
-"capacitor": 0.0668271,
+"capacitor": 0.057145,
 "engine": 0.32,
 "hold": 0.27,
-"reactor": 0.0196378,
-"structure": 0.334322
+"reactor": 0.023626,
+"structure": 0.330522
 },
-"size": 0.447429,
+"size": 0.432724,
 "tool_share": 0.602973,
 "type": 1
 },

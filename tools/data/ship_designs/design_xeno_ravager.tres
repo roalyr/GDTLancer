@@ -54,7 +54,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
 "capacitor": 0.0283782,
@@ -64,7 +64,7 @@ base_genome = {
 "structure": 0.572111
 },
 "size": 1.93736,
-"tool_share": 0.932213,
+"tool_share": 0.966506,
 "type": 3
 },
 "tools": [ {
@@ -77,18 +77,18 @@ base_genome = {
 "type": 1
 }, {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
-},
-"kind": "laser",
-"type": 3
-}, {
-"genes": {
-"count": 4.0,
-"round_mass": 100.034
+"count": 3.5,
+"round_mass": 39.03
 },
 "kind": "missile",
-"type": 2
+"type": 1
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
 }, {
 }, {
 "genes": {
@@ -100,6 +100,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "xeno_ravager_patrol_heavy_200i1 (era 71)"
-base_lives = 14
-base_fitness = -0.0923791
+base_origin = "xeno_ravager_patrol_heavy_393i1 (era 73)"
+base_lives = 13
+base_fitness = -0.123841

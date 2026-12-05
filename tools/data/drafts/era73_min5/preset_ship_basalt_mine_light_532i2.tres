@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_basalt_mine_light_532i2"
+ship_model_name = "Basalt Mine Light 532 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 5116
+ship_scene = ExtResource( 2 )
+hull_integrity = 51
+cargo_capacity = 35
+interaction_radius = 12.9232
+apparent_radius = 10.3385
+signature = 1292.32
+sensor_strength = 1.0
+tool_slots_small = 2
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 1
+module_slot_size = "small"
+equipped_tools = [ "preset_laser_light", "preset_harpoon" ]
+equipped_modules = [ "preset_lance_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 4,
+"commodity_scrap": 15
+}
+power_capacity = 119.304
+power_regen = 5.79723
+mass = 3836.95
+linear_thrust = 370743.0
+angular_thrust = 354547.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.861546
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0932806,
+"engine": 0.252178,
+"hold": 0.27715,
+"reactor": 0.0853251,
+"structure": 0.292066
+},
+"size": 0.639491,
+"tool_share": 0.884011,
+"type": 1
+}

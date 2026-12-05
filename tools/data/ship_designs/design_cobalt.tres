@@ -102,6 +102,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "cobalt_mine_heavy_2 (era 71)"
+base_origin = "cobalt_mine_heavy_18 (era 73)"
 base_lives = 10
-base_fitness = -0.170228
+base_fitness = -0.130174

@@ -35,8 +35,8 @@ archetype = "prospector heavy"
 temperament = "cautious"
 traits = [ "standoff", "skittish", "lets runners go", "shoots back", "wary" ]
 lives = 10
-fitness = -0.170228
-origin = "cobalt_mine_heavy_2 (era 71), tuned by hand"
+fitness = -0.130174
+origin = "cobalt_mine_heavy_18 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.093339,

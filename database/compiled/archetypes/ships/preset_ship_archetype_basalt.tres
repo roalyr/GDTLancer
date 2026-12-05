@@ -12,42 +12,42 @@ hull_line = "industrial"
 hull_class = "skiff"
 weight_class = "light"
 default_role = "mine"
-base_value = 5472
+base_value = 5116
 ship_scene = ExtResource( 2 )
-hull_integrity = 55
-cargo_capacity = 39
-interaction_radius = 13.2161
-apparent_radius = 10.5728
-signature = 1321.61
+hull_integrity = 51
+cargo_capacity = 35
+interaction_radius = 12.9232
+apparent_radius = 10.3385
+signature = 1292.32
 sensor_strength = 1.0
-tool_slots_small = 3
+tool_slots_small = 2
 tool_slots_medium = 0
 tool_slots_large = 0
 module_slots = 1
 module_slot_size = "small"
-equipped_tools = [ "preset_laser_light", "preset_harpoon", "preset_laser_light" ]
+equipped_tools = [ "preset_laser_light", "preset_harpoon" ]
 equipped_modules = [ "preset_lance_light" ]
 salvage_yield = {
 "commodity_salvaged_parts": 4,
-"commodity_scrap": 16
+"commodity_scrap": 15
 }
-power_capacity = 123.367
-power_regen = 5.29142
-mass = 4103.77
-linear_thrust = 389527.0
-angular_thrust = 380952.0
+power_capacity = 119.304
+power_regen = 5.79723
+mass = 3836.95
+linear_thrust = 370743.0
+angular_thrust = 354547.0
 alignment_threshold_angle_deg = 45.0
-model_scale = 0.88107
+model_scale = 0.861545
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.090186,
-"engine": 0.249092,
-"hold": 0.286608,
-"reactor": 0.072082,
-"structure": 0.302033
+"capacitor": 0.0932806,
+"engine": 0.252178,
+"hold": 0.27715,
+"reactor": 0.0853251,
+"structure": 0.292066
 },
-"size": 0.683961,
-"tool_share": 0.888127,
+"size": 0.639491,
+"tool_share": 0.884011,
 "type": 1
 }

@@ -40,6 +40,9 @@ base_genome = {
 "teamwork": 1.0,
 "trade": 0.0
 },
+"hull_line": "industrial",
+"job": "mine",
+"model": "dune",
 "modules": [ {
 "genes": {
 "count": 4.0,
@@ -67,9 +70,15 @@ base_genome = {
 "kind": "thruster",
 "type": 3
 }, {
+"genes": {
+"mass": 200.0
+},
+"kind": "decoy",
+"type": 2
 }, {
 }, {
 } ],
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -83,18 +92,18 @@ base_genome = {
 },
 "tools": [ {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 3
+"type": 2
 }, {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 3
+"type": 2
 }, {
 "genes": {
 },
@@ -110,9 +119,22 @@ base_genome = {
 }, {
 }, {
 }, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
 }, {
-} ]
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+} ],
+"weight_class": "subcapital"
 }
-base_origin = "prospector_subcapital_11"
-base_lives = 0
-base_fitness = -0.777817
+base_origin = "dune_mine_subcapital_601i2 (era 73)"
+base_lives = 6
+base_fitness = -0.098899

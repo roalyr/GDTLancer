@@ -40,6 +40,9 @@ base_genome = {
 "teamwork": 1.0,
 "trade": 1.0
 },
+"hull_line": "logistics",
+"job": "trade",
+"model": "epoch",
 "modules": [ {
 "genes": {
 "mass": 2000.0
@@ -58,6 +61,7 @@ base_genome = {
 }, {
 }, {
 } ],
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -97,8 +101,9 @@ base_genome = {
 }, {
 }, {
 }, {
-} ]
+} ],
+"weight_class": "subcapital"
 }
-base_origin = "trader_subcapital_12"
-base_lives = 0
-base_fitness = -0.777817
+base_origin = "epoch_trade_subcapital_428 (era 73)"
+base_lives = 14
+base_fitness = 0.0370475

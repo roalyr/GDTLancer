@@ -54,7 +54,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.027201,
@@ -100,6 +100,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "tiger_patrol_heavy_22 (era 71)"
-base_lives = 15
-base_fitness = -0.00409991
+base_origin = "tiger_patrol_heavy_86i2 (era 73)"
+base_lives = 11
+base_fitness = 0.117076

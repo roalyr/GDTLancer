@@ -14,8 +14,8 @@ weight_class = "superheavy"
 default_role = "patrol"
 base_value = 28349
 ship_scene = ExtResource( 2 )
-hull_integrity = 372
-cargo_capacity = 73
+hull_integrity = 371
+cargo_capacity = 79
 interaction_radius = 22.8687
 apparent_radius = 18.2949
 signature = 2286.87
@@ -29,26 +29,26 @@ equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missil
 equipped_modules = [ "preset_sensor_medium" ]
 salvage_yield = {
 "commodity_intact_components": 19,
-"commodity_salvaged_parts": 34,
+"commodity_salvaged_parts": 33,
 "commodity_scrap": 43
 }
-power_capacity = 182.235
-power_regen = 37.603
+power_capacity = 190.392
+power_regen = 36.6348
 mass = 21261.8
-linear_thrust = 815713.0
-angular_thrust = 1.38042e+06
+linear_thrust = 794706.0
+angular_thrust = 1.34487e+06
 alignment_threshold_angle_deg = 45.0
 model_scale = 1.52458
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.025713,
-"engine": 0.109297,
-"hold": 0.103199,
-"reactor": 0.122938,
-"structure": 0.638853
+"capacitor": 0.0268639,
+"engine": 0.106174,
+"hold": 0.112051,
+"reactor": 0.119426,
+"structure": 0.635485
 },
 "size": 3.54364,
-"tool_share": 0.938086,
+"tool_share": 0.970332,
 "type": 3
 }

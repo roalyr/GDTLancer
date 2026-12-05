@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "cannon-fighter light"
 temperament = "measured"
 traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
-lives = 12
-fitness = -0.214512
-origin = "xeno_drone_patrol_light_68i2 (era 71), tuned by hand"
+lives = 9
+fitness = -0.147094
+origin = "xeno_drone_patrol_light_68i2 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.603535,

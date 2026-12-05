@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_crag_mine_heavy_66i1"
+ship_model_name = "Crag Mine Heavy 66 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 25944
+ship_scene = ExtResource( 2 )
+hull_integrity = 289
+cargo_capacity = 93
+interaction_radius = 22.2028
+apparent_radius = 17.7622
+signature = 2220.28
+sensor_strength = 1.0
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 5
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_medium", "preset_harpoon", "preset_missile_heavy" ]
+equipped_modules = [ "preset_lance_medium", "preset_thruster_medium", "preset_plating_heavy", "preset_sensor_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 28,
+"commodity_scrap": 57
+}
+power_capacity = 332.117
+power_regen = 35.8372
+mass = 19458.1
+linear_thrust = 1.11994e+06
+angular_thrust = 1.84006e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.48019
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0512049,
+"engine": 0.169847,
+"hold": 0.142773,
+"reactor": 0.127344,
+"structure": 0.508831
+},
+"size": 3.24302,
+"tool_share": 0.351123,
+"type": 4
+}

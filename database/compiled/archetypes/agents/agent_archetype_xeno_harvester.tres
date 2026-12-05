@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector medium"
 temperament = "cautious"
 traits = [ "stubborn", "lets runners go", "shoots back", "wary" ]
-lives = 5
-fitness = -0.182164
-origin = "xeno_harvester_scavenge_medium_52 (era 72), tuned by hand"
+lives = 14
+fitness = -0.0342177
+origin = "xeno_harvester_mine_medium_494i1 (era 73), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.283229,
@@ -55,7 +55,7 @@ genome = {
 "trade": 0.0
 },
 "hull_line": "xeno",
-"job": "scavenge",
+"job": "mine",
 "model": "xeno_harvester",
 "modules": [ {
 "genes": {
@@ -65,17 +65,17 @@ genome = {
 "kind": "lance",
 "type": 2
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.131436,
-"engine": 0.212732,
-"hold": 0.189994,
-"reactor": 0.143288,
-"structure": 0.32255
+"capacitor": 0.131947,
+"engine": 0.213693,
+"hold": 0.192325,
+"reactor": 0.139702,
+"structure": 0.322333
 },
 "size": 1.66321,
-"tool_share": 0.88828,
+"tool_share": 0.805601,
 "type": 2
 },
 "tools": [ {

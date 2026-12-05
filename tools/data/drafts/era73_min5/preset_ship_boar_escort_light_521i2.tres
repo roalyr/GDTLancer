@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_boar_escort_light_521i2"
+ship_model_name = "Boar Escort Light 521 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 5713
+ship_scene = ExtResource( 2 )
+hull_integrity = 94
+cargo_capacity = 19
+interaction_radius = 13.4079
+apparent_radius = 10.7263
+signature = 1340.79
+sensor_strength = 1.0
+tool_slots_small = 3
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 1
+module_slot_size = "small"
+equipped_tools = [ "preset_laser_light", "preset_cannon_light", "preset_cannon_light" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 4,
+"commodity_scrap": 16
+}
+power_capacity = 45.6858
+power_regen = 2.41821
+mass = 4285.07
+linear_thrust = 398012.0
+angular_thrust = 394901.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.893859
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0319849,
+"engine": 0.244334,
+"hold": 0.129699,
+"reactor": 0.0289193,
+"structure": 0.565063
+},
+"size": 0.714178,
+"tool_share": 1.0,
+"type": 1
+}
