@@ -206,14 +206,11 @@ func test_too_slow_or_oblique_glances_off():
 	assert_eq(target.hull, 200.0)
 	thrower.linear_velocity = Vector3(0, 0, -250)
 	assert_eq(lance.strike(target, Vector3(8, 0, -30), Vector3(1, 0, 0.2).normalized(), 0.99), 0.0, "Nearly side-on, off the hull's middle: glances off")
-	lance._glanced.clear()
 	assert_gt(lance.strike(target, Vector3(8, 0, -30), Vector3(1, 0, 0.2).normalized(), 0.0), 0.0, "unless it slips between parts")
-	lance._glanced.clear()
 	lance.reload_left = 0.0
 	thrower.linear_velocity = Vector3(0, 0, -250)
 	target.linear_velocity = Vector3.ZERO
 	assert_gt(lance.strike(target, Vector3(0, 0, -25), Vector3(1, 0, 0.2).normalized(), 0.5), 0.0, "Driving at the hull's middle: in, whichever face of its box it meets")
-	lance._glanced.clear()
 	lance.reload_left = 0.0
 	thrower.linear_velocity = Vector3(-250, 0, -60)
 	target.linear_velocity = Vector3.ZERO

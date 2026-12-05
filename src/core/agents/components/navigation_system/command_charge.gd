@@ -99,7 +99,7 @@ func execute(delta: float):
 		cmd.run_up_time = 0.0
 	cmd.throws = throws
 
-	var side: Vector3 = _pass_side(cmd, direction) if is_ship else Vector3.ZERO
+	var side: Vector3 = _pass_side(cmd, direction)
 	var nose: Vector3
 	var thrust: Vector3
 	if cmd.running_up:

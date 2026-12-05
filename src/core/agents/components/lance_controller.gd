@@ -39,7 +39,6 @@ var throws: int = 0  # Lances thrown since it was fitted (a charge counts its th
 var reload_left: float = 0.0  # s until the next lance is seated
 var _agent: RigidBody = null
 var _nose: float = 0.0  # m from the ship's origin to its nose, along -Z
-var _glanced: Dictionary = {}  # Instance id -> s before it can glance off that ship again (one event per pass)
 var _charged: Dictionary = {}  # Instance id -> s before the same ship is told again that it is being charged
 var _watch_left: float = randf() * Constants.CHARGE_WATCH_INTERVAL  # s until the next look for ships it is charging (staggered)
 var _seat_mesh: MeshInstance = null
@@ -186,10 +185,6 @@ func _physics_process(delta: float) -> void:
 		reload_left = max(0.0, reload_left - delta)
 		if reload_left <= 0.0:
 			_update_visuals()
-	for id in _glanced.keys():
-		_glanced[id] -= delta
-		if _glanced[id] <= 0.0:
-			_glanced.erase(id)
 	for id in _charged.keys():
 		_charged[id] -= delta
 		if _charged[id] <= 0.0:
@@ -336,7 +331,6 @@ func strike_rock(rock: Spatial, point: Vector3, normal: Vector3, roll: float = -
 	elif roll >= ShipLaws.lance_hit_chance(lance, angle):
 		reason = "at %d degrees" % int(angle)
 	if reason != "":
-		_glanced[rock.get_instance_id()] = 1.0
 		drop_lance(point, motion, normal)
 		emit_signal("glanced", rock, reason)
 		return 0.0
@@ -426,7 +420,6 @@ func strike(target: RigidBody, point: Vector3, normal: Vector3, roll: float = -1
 	if roll < 0.0:
 		roll = randf()
 	if damage <= 0.0 or roll >= ShipLaws.lance_hit_chance(lance, angle):
-		_glanced[target.get_instance_id()] = 1.0
 		drop_lance(point, lance_velocity, normal, target.linear_velocity)
 		emit_signal("glanced", target, "too slow, %d of %d m/s" % [int(closing), int(Constants.LAW_LANCE_MIN_SPEED)] if damage <= 0.0 else "at %d degrees" % int(angle))
 		return 0.0

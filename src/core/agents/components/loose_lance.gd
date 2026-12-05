@@ -10,8 +10,10 @@
 
 extends RigidBody
 const Interp = preload("res://src/core/utils/interp.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 const LANCE_CONTROLLER_PATH = "res://src/core/agents/components/lance_controller.gd"  # Loaded when used: it preloads this
+var _lance_controller_script = null
 
 var is_wreck: bool = true
 var is_docked: bool = false
@@ -57,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	if _scoop_left > 0.0 or is_queued_for_deletion():
 		return
 	_scoop_left = Constants.LANCE_SCOOP_INTERVAL
-	for body in get_tree().get_nodes_in_group("agent_body"):
+	for body in StepCache.group(get_tree(), "agent_body"):
 		if can_be_scooped_by(body) and recover_lance_into(body):
 			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 			if ai != null and ai.has_method("_on_lance_recovered"):
@@ -124,13 +126,19 @@ func take_salvage(_units: int) -> Dictionary:
 	return {}
 
 
+func _lance_controller():
+	if _lance_controller_script == null:
+		_lance_controller_script = load(LANCE_CONTROLLER_PATH)
+	return _lance_controller_script
+
+
 func recoverable_lances_for(salvager) -> int:
-	return load(LANCE_CONTROLLER_PATH).recoverable_from(self, salvager)
+	return _lance_controller().recoverable_from(self, salvager)
 
 
 # Takes the lance back into `salvager`; the empty body goes.
 func recover_lance_into(salvager) -> bool:
-	if not load(LANCE_CONTROLLER_PATH).recover_from(self, salvager):
+	if not _lance_controller().recover_from(self, salvager):
 		return false
 	call_deferred("despawn")
 	return true

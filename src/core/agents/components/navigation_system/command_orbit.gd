@@ -43,12 +43,14 @@ func execute(delta: float):
 	if normal == Vector3.ZERO or abs(normal.dot(radial_dir)) > 0.95:
 		normal = pick_orbit_normal(radial_dir, relative_velocity, cmd.get("clockwise", false))
 		cmd["normal"] = normal
-	var tangent_dir: Vector3 = normal.cross(radial_dir).normalized()
+	var cross: Vector3 = normal.cross(radial_dir)
+	var tangent_dir: Vector3 = cross.normalized() if cross.length_squared() > 0.0001 else _movement_system.get_forward()
 
 	var top_speed: float = _movement_system.top_speed()
 	var desired: Vector3 = get_orbit_velocity(radial_dir, tangent_dir, current_radius, radius, top_speed, _movement_system.acceleration())
 	var velocity: Vector3 = target_velocity + desired
-	_movement_system.request_rotation_to_pid(velocity.normalized() if velocity.length_squared() > 0.01 else desired.normalized(), delta)
+	var heading: Vector3 = velocity.normalized() if velocity.length_squared() > 0.01 else (desired.normalized() if desired.length_squared() > 0.0001 else _movement_system.get_forward())
+	_movement_system.request_rotation_to_pid(heading, delta)
 	_movement_system.request_velocity_pid(velocity, delta)
 
 

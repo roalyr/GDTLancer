@@ -51,6 +51,9 @@ func _ready():
 	agent_body.custom_integrator = true
 
 
+var _cached_inverse_inertia: Vector3 = Vector3.ZERO
+
+
 func initialize_movement_params(params: Dictionary):
 	linear_thrust = params.get("linear_thrust", linear_thrust)
 	angular_thrust = params.get("angular_thrust", angular_thrust)
@@ -104,6 +107,7 @@ func _course_forward() -> Vector3:
 func integrate_forces(state: PhysicsDirectBodyState):
 	if not is_instance_valid(agent_body):
 		return
+	_cached_inverse_inertia = state.inverse_inertia
 	
 	# Apply global linear drag
 	var linear_drag_force = -state.linear_velocity * Constants.LINEAR_DRAG * agent_body.mass
@@ -117,6 +121,9 @@ func integrate_forces(state: PhysicsDirectBodyState):
 	if _wanted_velocity != null:
 		_accumulated_force += _velocity_force(_wanted_velocity, _wanted_response, state.linear_velocity, state.step)
 		_wanted_velocity = null
+	var max_thrust: float = thrust()
+	if _accumulated_force.length_squared() > max_thrust * max_thrust:
+		_accumulated_force = _accumulated_force.normalized() * max_thrust
 	# Apply accumulated forces from navigation commands (scaled by throttle)
 	var engines: Vector3 = _accumulated_force * thrust_throttle
 	state.add_central_force(engines + _external_force)
@@ -339,6 +346,8 @@ func _step() -> float:
 
 
 func _inverse_inertia() -> Vector3:
+	if _cached_inverse_inertia != Vector3.ZERO:
+		return _cached_inverse_inertia
 	var state = PhysicsServer.body_get_direct_state(agent_body.get_rid())
 	return state.inverse_inertia if state != null else Vector3.ZERO
 
