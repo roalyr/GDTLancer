@@ -249,3 +249,18 @@ func test_shown_when_rules_name_real_fields():
 				for value in values:
 					if choices != "":
 						assert_true(value in choices.split(","), "%s: %s is no choice of %s" % [path, value, other])
+
+
+func test_all_project_filenames_are_fat_safe():
+	var PresetExporter = load("res://src/core/evolution/preset_exporter.gd")
+	assert_eq(PresetExporter.design_id("V9", "s+0.0|boar:escort|-"), "boar_escort_medium_9", "design_id sanitizes colons")
+	var bad_chars := [":", "*", "?", "\"", "<", ">", "|", "\\"]
+	var bad_paths: Array = []
+	for root_dir in ["res://database", "res://tools/data", "res://scenes", "res://assets", "res://src"]:
+		for path in Validator._files_under(root_dir, [".tres", ".gd", ".tscn", ".json", ".md", ".py", ".png", ".ogg", ".wav", ".glb", ".blend", ".gdshader", ".glsl", ".ttf"]):
+			var fname: String = path.get_file()
+			for ch in bad_chars:
+				if fname.find(ch) >= 0:
+					bad_paths.append(path)
+					break
+	assert_eq(bad_paths, [], "No project filenames may contain FAT-unsafe characters")

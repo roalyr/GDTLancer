@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_hornet:hunt_light_42"
+template_id = "agent_preset_hornet_hunt_light_42"
 agent_type = "npc"
-ship_template_id = "preset_ship_hornet:hunt_light_42"
+ship_template_id = "preset_ship_hornet_hunt_light_42"
 faction = ""
 skill = 0.5
 behavior = {

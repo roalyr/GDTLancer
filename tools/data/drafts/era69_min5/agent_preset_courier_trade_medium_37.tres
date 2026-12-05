@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_courier:trade_medium_37"
+template_id = "agent_preset_courier_trade_medium_37"
 agent_type = "npc"
-ship_template_id = "preset_ship_courier:trade_medium_37"
+ship_template_id = "preset_ship_courier_trade_medium_37"
 faction = ""
 skill = 0.5
 behavior = {

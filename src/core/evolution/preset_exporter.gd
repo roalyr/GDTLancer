@@ -49,12 +49,19 @@ static func weight_class(size_class: float) -> String:
 	return Constants.PRESET_WEIGHT_CLASSES.back()[0]
 
 
-# A design's id: its archetype and its genome's number ("missile_raider_light_12085"), no faction.
+# A design's id: its archetype and its genome's number ("boar_escort_medium_9"), no faction,
+# sanitized to strictly [a-z0-9_] so exported filenames stay safe on FAT/Termux filesystems.
 static func design_id(genome_id: String, niche: String) -> String:
 	var number: String = genome_id
 	while number != "" and not number[0].is_valid_integer():
 		number = number.substr(1)
-	return ("%s_%s" % [archetype(niche), number]).replace("-", "_").replace(" ", "_").to_lower()
+	var raw: String = ("%s_%s" % [archetype(niche), number]).to_lower()
+	var clean := ""
+	for ch in raw:
+		clean += ch if ch.is_valid_identifier() or ch.is_valid_integer() else "_"
+	while clean.find("__") >= 0:
+		clean = clean.replace("__", "_")
+	return clean.trim_prefix("_").trim_suffix("_")
 
 
 # Returns a line per preset written.

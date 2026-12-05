@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_ship_boar:escort_medium_61"
+template_id = "preset_ship_boar_escort_medium_61"
 ship_model_name = "Boar:escort Medium 61 Mk I"
 model_name = ""
 hull_line = ""

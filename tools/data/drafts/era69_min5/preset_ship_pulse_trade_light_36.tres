@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_ship_pulse:trade_light_36"
+template_id = "preset_ship_pulse_trade_light_36"
 ship_model_name = "Pulse:trade Light 36 Mk I"
 model_name = ""
 hull_line = ""

@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_crag:scavenge_superheavy_44"
+template_id = "agent_preset_crag_scavenge_superheavy_44"
 agent_type = "npc"
-ship_template_id = "preset_ship_crag:scavenge_superheavy_44"
+ship_template_id = "preset_ship_crag_scavenge_superheavy_44"
 faction = ""
 skill = 0.5
 behavior = {

@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_ship_condor:patrol_superheavy_51"
+template_id = "preset_ship_condor_patrol_superheavy_51"
 ship_model_name = "Condor:patrol Superheavy 51 Mk I"
 model_name = ""
 hull_line = ""

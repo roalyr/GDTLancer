@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_condor:hunt_superheavy_41"
+template_id = "agent_preset_condor_hunt_superheavy_41"
 agent_type = "npc"
-ship_template_id = "preset_ship_condor:hunt_superheavy_41"
+ship_template_id = "preset_ship_condor_hunt_superheavy_41"
 faction = ""
 skill = 0.5
 behavior = {

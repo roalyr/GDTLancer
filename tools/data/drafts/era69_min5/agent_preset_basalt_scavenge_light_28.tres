@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_basalt:mine_light_16"
+template_id = "agent_preset_basalt_scavenge_light_28"
 agent_type = "npc"
-ship_template_id = "preset_ship_basalt:mine_light_16"
+ship_template_id = "preset_ship_basalt_scavenge_light_28"
 faction = ""
 skill = 0.5
 behavior = {
@@ -25,17 +25,17 @@ behavior = {
 "teamwork": 0.383934,
 "trade": 0.252883
 }
-role = "basalt:mine"
-family = "mine"
+role = "basalt:scavenge"
+family = "scavenge"
 hull_line = ""
 hull_class = ""
 weight_class = "light"
 default_role = ""
-archetype = "basalt:mine light"
+archetype = "basalt:scavenge light"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "loner", "wary", "sneaky" ]
-lives = 6
-fitness = -0.103582
+lives = 8
+fitness = -0.257238
 origin = ""
 genome = {
 "behavior": {
@@ -55,7 +55,7 @@ genome = {
 "trade": 0.252883
 },
 "hull_line": "industrial",
-"job": "mine",
+"job": "scavenge",
 "model": "basalt",
 "modules": [ {
 "genes": {

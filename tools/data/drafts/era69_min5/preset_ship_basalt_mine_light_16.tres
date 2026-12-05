@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_ship_basalt:mine_light_16"
+template_id = "preset_ship_basalt_mine_light_16"
 ship_model_name = "Basalt:mine Light 16 Mk I"
 model_name = ""
 hull_line = ""

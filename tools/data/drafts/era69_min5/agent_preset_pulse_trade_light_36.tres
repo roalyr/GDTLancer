@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "agent_preset_pulse:trade_light_36"
+template_id = "agent_preset_pulse_trade_light_36"
 agent_type = "npc"
-ship_template_id = "preset_ship_pulse:trade_light_36"
+ship_template_id = "preset_ship_pulse_trade_light_36"
 faction = ""
 skill = 0.5
 behavior = {

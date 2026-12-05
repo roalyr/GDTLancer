@@ -40,8 +40,8 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| boar:escort_medium_9 | boar:escort | cautious | picks its fights, stubborn, skittish, runs silent, team player | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-light | yes | 12 | -0.19 | 7855 | era69_min10 |
-| boar:escort_medium_61 | boar:escort | cautious | picks its fights, stubborn, skittish, runs silent, team player | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-medium |  | 5 | -0.04 | 7855 | era69_min5 |
+| boar_escort_medium_9 | boar:escort | cautious | picks its fights, stubborn, skittish, runs silent, team player | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-light | yes | 12 | -0.19 | 7855 | era69_min10 |
+| boar_escort_medium_61 | boar:escort | cautious | picks its fights, stubborn, skittish, runs silent, team player | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-medium |  | 5 | -0.04 | 7855 | era69_min5 |
 
 ## Fighter
 
@@ -80,19 +80,19 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| hornet:hunt_light_42 | hornet:hunt | measured | picks its fights, stubborn, ruthless, sneaky | Laser Mk I-light, Cannon Mk I-light x2, Harpoon Mk I | Power Cell Mk I-light |  | 5 | -0.12 | 5670 | era69_min5 |
+| hornet_hunt_light_42 | hornet:hunt | measured | picks its fights, stubborn, ruthless, sneaky | Laser Mk I-light, Cannon Mk I-light x2, Harpoon Mk I | Power Cell Mk I-light |  | 5 | -0.12 | 5670 | era69_min5 |
 
 ### Heavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| tiger:hunt_heavy_40 | tiger:hunt | measured | stubborn, standoff, wary, sneaky | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy, Harpoon Mk I | Power Cell Mk I-light |  | 7 | +0.10 | 15499 | era69_min5 |
+| tiger_hunt_heavy_40 | tiger:hunt | measured | stubborn, standoff, wary, sneaky | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy, Harpoon Mk I | Power Cell Mk I-light |  | 7 | +0.10 | 15499 | era69_min5 |
 
 ### Superheavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| condor:hunt_superheavy_41 | condor:hunt | cautious | picks its fights, standoff, runs silent, wary | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium, Harpoon Mk I | Sensor Mk I-light |  | 8 | -0.12 | 28349 | era69_min5 |
+| condor_hunt_superheavy_41 | condor:hunt | cautious | picks its fights, standoff, runs silent, wary | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium, Harpoon Mk I | Sensor Mk I-light |  | 8 | -0.12 | 28349 | era69_min5 |
 
 ## Mine
 
@@ -100,7 +100,7 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| basalt:mine_light_16 | basalt:mine | cautious | picks its fights, skittish, loner, wary, sneaky | Laser Mk I-light x2, Harpoon Mk I | Lance Mk I-light |  | 6 | -0.10 | 5472 | era69_min5 |
+| basalt_mine_light_16 | basalt:mine | cautious | picks its fights, skittish, loner, wary, sneaky | Laser Mk I-light x2, Harpoon Mk I | Lance Mk I-light |  | 6 | -0.10 | 5472 | era69_min5 |
 
 ## Patrol
 
@@ -108,19 +108,19 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| hornet:patrol_light_8 | hornet:patrol | measured | picks its fights, stubborn, ruthless, loud | Laser Mk I-light, Cannon Mk I-light x2 | Power Cell Mk I-light |  | 6 | -0.34 | 5670 | era69_min5 |
+| hornet_patrol_light_8 | hornet:patrol | measured | picks its fights, stubborn, ruthless, loud | Laser Mk I-light, Cannon Mk I-light x2 | Power Cell Mk I-light |  | 6 | -0.34 | 5670 | era69_min5 |
 
 ### Heavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| tiger:patrol_heavy_22 | tiger:patrol | measured | stubborn, standoff, wary, sneaky | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light |  | 7 | -0.11 | 15499 | era69_min5 |
+| tiger_patrol_heavy_22 | tiger:patrol | measured | stubborn, standoff, wary, sneaky | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light |  | 7 | -0.11 | 15499 | era69_min5 |
 
 ### Superheavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| condor:patrol_superheavy_51 | condor:patrol | cautious | picks its fights, standoff, runs silent, wary | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium | Sensor Mk I-light |  | 7 | -0.08 | 28349 | era69_min5 |
+| condor_patrol_superheavy_51 | condor:patrol | cautious | picks its fights, standoff, runs silent, wary | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium | Sensor Mk I-light |  | 7 | -0.08 | 28349 | era69_min5 |
 
 ## Prospector
 
@@ -192,13 +192,13 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| basalt:scavenge_light_28 | basalt:scavenge | cautious | picks its fights, skittish, loner, wary, sneaky | Laser Mk I-light x2, Harpoon Mk I | Lance Mk I-light |  | 8 | -0.26 | 5472 | era69_min5 |
+| basalt_scavenge_light_28 | basalt:scavenge | cautious | picks its fights, skittish, loner, wary, sneaky | Laser Mk I-light x2, Harpoon Mk I | Lance Mk I-light |  | 8 | -0.26 | 5472 | era69_min5 |
 
 ### Superheavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| crag:scavenge_superheavy_44 | crag:scavenge | cautious | quick to fight, stubborn, standoff, skittish, team player, wary, sneaky | Laser Mk I-medium, Harpoon Mk I, Missile Rack Mk I-heavy | Lance Mk I-medium, Thruster Mk I-medium, Plating Mk I-heavy, Sensor Mk I-heavy, Decoy Launcher Mk I-heavy |  | 8 | +0.01 | 29116 | era69_min5 |
+| crag_scavenge_superheavy_44 | crag:scavenge | cautious | quick to fight, stubborn, standoff, skittish, team player, wary, sneaky | Laser Mk I-medium, Harpoon Mk I, Missile Rack Mk I-heavy | Lance Mk I-medium, Thruster Mk I-medium, Plating Mk I-heavy, Sensor Mk I-heavy, Decoy Launcher Mk I-heavy |  | 8 | +0.01 | 29116 | era69_min5 |
 
 ## Scavenger
 
@@ -234,13 +234,13 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| pulse:trade_light_36 | pulse:trade | cautious | picks its fights, quick to break off, ruthless, wary |  |  |  | 6 | -0.37 | 3462 | era69_min5 |
+| pulse_trade_light_36 | pulse:trade | cautious | picks its fights, quick to break off, ruthless, wary |  |  |  | 6 | -0.37 | 3462 | era69_min5 |
 
 ### Medium
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| courier:trade_medium_37 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-medium |  | 6 | -0.01 | 7832 | era69_min5 |
+| courier_trade_medium_37 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-medium |  | 6 | -0.01 | 7832 | era69_min5 |
 
 ## Trader
 

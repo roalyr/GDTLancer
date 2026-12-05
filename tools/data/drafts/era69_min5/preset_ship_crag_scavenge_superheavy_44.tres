@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_ship_crag:scavenge_superheavy_44"
+template_id = "preset_ship_crag_scavenge_superheavy_44"
 ship_model_name = "Crag:scavenge Superheavy 44 Mk I"
 model_name = ""
 hull_line = ""
