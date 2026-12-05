@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter superheavy"
 temperament = "cautious"
 traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
-lives = 14
-fitness = -0.0629209
-origin = "condor_patrol_superheavy_23 (era 71), tuned by hand"
+lives = 5
+fitness = -0.182623
+origin = "condor_patrol_superheavy_11 (era 72), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.008562,

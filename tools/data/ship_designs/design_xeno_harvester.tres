@@ -42,7 +42,7 @@ base_genome = {
 "trade": 0.0
 },
 "hull_line": "xeno",
-"job": "mine",
+"job": "scavenge",
 "model": "xeno_harvester",
 "modules": [ {
 "genes": {
@@ -52,7 +52,7 @@ base_genome = {
 "kind": "lance",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.131436,
@@ -87,14 +87,14 @@ base_genome = {
 "type": 0
 }, {
 "genes": {
-"energy": 6.5,
-"mass": 450.0
+"energy": 2.511,
+"mass": 150.0
 },
 "kind": "laser",
-"type": 2
+"type": 1
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_harvester_mine_medium_179i1 (era 71)"
-base_lives = 18
-base_fitness = -0.0205497
+base_origin = "xeno_harvester_scavenge_medium_52 (era 72)"
+base_lives = 5
+base_fitness = -0.182164

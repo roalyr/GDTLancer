@@ -122,6 +122,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "condor_patrol_superheavy_23 (era 71)"
-base_lives = 14
-base_fitness = -0.0629209
+base_origin = "condor_patrol_superheavy_11 (era 72)"
+base_lives = 5
+base_fitness = -0.182623

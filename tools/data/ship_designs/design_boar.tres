@@ -53,7 +53,7 @@ base_genome = {
 "kind": "power_cell",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.062308,
@@ -68,11 +68,11 @@ base_genome = {
 },
 "tools": [ {
 "genes": {
-"count": 4.0,
-"round_mass": 100.034
+"energy": 2.511,
+"mass": 150.0
 },
-"kind": "missile",
-"type": 2
+"kind": "laser",
+"type": 1
 }, {
 "genes": {
 "count": 80.0,
@@ -92,6 +92,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "boar_escort_medium_9 (era 71)"
-base_lives = 22
-base_fitness = 0.0173222
+base_origin = "boar_escort_medium_215i1 (era 72)"
+base_lives = 8
+base_fitness = -0.0793645
