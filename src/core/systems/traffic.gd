@@ -223,6 +223,7 @@ func _depart(record: Dictionary) -> void:
 func _arrive(record: Dictionary) -> void:
 	record.status = "dwell"
 	record["arriving"] = true  # Shows up at the jump shell, not at its work
+	record.erase("visited_station")
 	record.until = GameState.world_time + rand_range(Constants.TRAFFIC_DWELL_TIME[0], Constants.TRAFFIC_DWELL_TIME[1])
 	if is_hub(record.sector):
 		_restock(record)
@@ -313,7 +314,8 @@ func _spawn(record: Dictionary) -> void:
 	var arriving: bool = bool(record.get("arriving", false))
 	record.erase("arriving")
 	var work: Vector3 = _work_point(record, entry)
-	var position: Vector3 = _jump_shell_point(entry, record.from if arriving else record.next) + _scatter(Constants.TRAFFIC_ARRIVAL_SCATTER)  # In at the entry, apart, then off to work
+	var exit_point: Vector3 = _departure_point(record.next)
+	var position: Vector3 = _jump_shell_point(entry, record.from if record.from != "" else record.next) + _scatter(Constants.TRAFFIC_ARRIVAL_SCATTER) if arriving else work + _scatter(Constants.TRAFFIC_ARRIVAL_SCATTER)
 	var body = spawner.spawn_npc_from_template(Constants.NPC_BASE_TEMPLATE_PATH, position, {
 		"faction": record.faction,
 		"ship_template_id": built.ship_template_id,
@@ -322,7 +324,7 @@ func _spawn(record: Dictionary) -> void:
 		"pilot_level": int(record.level),
 		"behavior": record.genome.get("behavior", Genome.default_behavior()),
 		"patrol_center": work,
-		"home_point": _jump_shell_point(entry, record.next),
+		"home_point": exit_point,
 		"wallet": float(record.bank),
 	})
 	if not is_instance_valid(body):
@@ -334,14 +336,45 @@ func _spawn(record: Dictionary) -> void:
 	_bodies[record.id] = body
 
 
-# Its time is up: it flies out toward its next sector (ShipControllerAI DEPART) and jumps there.
+# Its time is up: it visits an open/friendly station if appropriate, then flies out along its next sector's jump vector and jumps there.
 func _send_off(record: Dictionary, body: Node) -> void:
 	if int(record.fuel) < jump_cost(record):  # It cannot jump: it stays a while longer
 		record.until = GameState.world_time + Constants.TRAFFIC_DWELL_TIME[0]
 		return
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-	if ai != null and ai.has_method("leave_toward") and not ai.is_leaving():
-		ai.leave_toward(_jump_shell_point(_entry_point(), record.next))
+	if ai == null or ai.is_leaving():
+		return
+	var exit_point: Vector3 = _departure_point(record.next)
+	if record.role in ["logistics", "industrial", "scavenger"] and not bool(record.get("visited_station", false)):
+		var station: Spatial = _station_to_visit(str(record.faction))
+		if is_instance_valid(station) and ai.has_method("visit_station_then_leave"):
+			record["visited_station"] = true
+			ai.visit_station_then_leave(station, exit_point)
+			return
+	if ai.has_method("leave_toward"):
+		ai.leave_toward(exit_point)
+
+
+func _station_to_visit(faction: String) -> Spatial:
+	if not is_inside_tree():
+		return null
+	var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
+	var enemies: Array = spec.get("enemies", [])
+	var rivals: Array = spec.get("rivals", [])
+	var fallback: Spatial = null
+	for station in get_tree().get_nodes_in_group("faction_station"):
+		if not (is_instance_valid(station) and station.has_method("get_undock_position")):
+			continue
+		if is_instance_valid(GlobalRefs.current_zone) and not GlobalRefs.current_zone.is_a_parent_of(station):
+			continue
+		var st_faction: String = str(station.get("faction"))
+		if st_faction == faction:
+			return station
+		if fallback == null and not (st_faction in enemies) and not (st_faction in rivals):
+			var st_spec: Dictionary = TemplateDatabase.factions.get(st_faction, {})
+			if bool(st_spec.get("open_havens", false)) and not (faction in st_spec.get("enemies", [])) and not (faction in st_spec.get("rivals", [])):
+				fallback = station
+	return fallback
 
 
 func _sync(record: Dictionary, body: Node) -> void:
@@ -409,6 +442,16 @@ func _jump_shell_point(entry: Vector3, sector_id: String) -> Vector3:
 		distance = radius
 	var direction: Vector3 = (there.global_position - here.global_position).normalized() if here != null and there != null else _scatter(1.0).normalized()
 	return entry + direction * distance * 0.9
+
+
+# Outward departure point along the destination sector's jump vector from the sector centre.
+func _departure_point(sector_id: String) -> Vector3:
+	var here = TemplateDatabase.locations.get(GameState.current_sector_id)
+	var there = TemplateDatabase.locations.get(sector_id)
+	var direction: Vector3 = (there.global_position - here.global_position).normalized() if here != null and there != null and here.global_position != there.global_position else _scatter(1.0).normalized()
+	var network = BeaconNetwork.of(self) if is_inside_tree() else null
+	var radius: float = float(network.play_radius) if network != null and network.play_radius < INF else 50000.0
+	return direction * radius
 
 
 # Prospectors work the nearest minable thing to the entry point; the rest keep near it.

@@ -566,3 +566,44 @@ func test_steer_round_handles_extreme_angles_poles_and_antiparallel_traps():
 	var escaped: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(200, 0, 0), trap)
 	assert_almost_eq(escaped.length(), 200.0, 0.01, "Anti-parallel overlap keeps speed")
 	assert_true(Nav._clears_all(Vector3.ZERO, escaped.normalized(), trap), "Escapes perpendicular to anti-parallel overlap trap")
+
+
+func test_steer_round_commits_to_preferred_side_across_antipodal_perturbations():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var planet := [[Vector3(0, 0, -4000), 4800.0]]
+	var preferred := Vector3(1, 0, 0)
+	var left_perturbed: Vector3 = Nav.steer_round(Vector3(10, 0, 0), Vector3(0, 0, -200), planet, preferred)
+	var right_perturbed: Vector3 = Nav.steer_round(Vector3(-10, 0, 0), Vector3(0, 0, -200), planet, preferred)
+	assert_gt(left_perturbed.x, 0.0, "Commits to +X preferred side")
+	assert_gt(right_perturbed.x, 0.0, "Holds +X commitment across antipodal line instead of oscillating")
+
+
+func test_surface_contact_adds_outward_lift_even_when_slow():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var planet = _planet(3000.0, Vector3(0, 0, 0))
+	add_child_autofree(planet)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3.ZERO
+	add_child_autofree(ship)
+	ship.global_transform.origin = Vector3(0, 0, 3010.0)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.016)
+	assert_false(nav._avoid_threats.empty(), "Slow ship inside planet keep-out still detects celestial threat")
+	assert_false(nav._avoid_celestial_contacts.empty(), "Surface contact detected at 3010m on 3000m planet")
+	var args = get_call_parameters(move_mock, "steer_velocity")
+	assert_not_null(args, "Steers velocity off the surface")
+	var final_vel: Vector3 = Vector3(0, 0, -200) + args[0]
+	assert_gt(final_vel.z, 0.0, "Outward radial lift pushes ship off the planet surface")

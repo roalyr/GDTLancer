@@ -243,3 +243,54 @@ func test_who_travels_comes_from_the_factions():
 	assert_eq(by_kind.size(), expected.size(), "FactionTemplate.traffic: the rush's prospectors, the fighters guarding them, the raiders after them")
 	for kind in expected:
 		assert_eq(by_kind.get(kind), expected[kind], kind)
+
+
+func test_departure_point_aligns_with_jump_vector():
+	GameState.current_sector_id = "sector_elace"
+	var exit_cob: Vector3 = traffic._departure_point("sector_cob")
+	var expected_dir: Vector3 = (TemplateDatabase.locations["sector_cob"].global_position - TemplateDatabase.locations["sector_elace"].global_position).normalized()
+	assert_almost_eq(exit_cob.normalized().dot(expected_dir), 1.0, 0.001, "Departure point aligns outward with Elace->Cob jump vector")
+	assert_almost_eq(exit_cob.length(), 50000.0, 1.0, "Fallback departure radius without BeaconNetwork is 50 km")
+
+
+func test_traveller_labels_and_station_visit_before_departure():
+	var AgentScript = load("res://src/core/agents/agent.gd")
+	var AIScript = load("res://src/modules/piloting/ship_controller_ai.gd")
+	var ship = AgentScript.new()
+	var tmpl := ShipTemplate.new()
+	ship.ship_template = tmpl
+	add_child_autofree(ship)
+	var ai = AIScript.new()
+	ship.add_child(ai)
+	ai.initialize({"patrol_center": Vector3.ZERO})
+
+	var exit_pt := Vector3(-50000, 0, 0)
+	ai.leave_toward(exit_pt)
+	assert_eq(ai.get_activity_label(), "DEPARTING", "Traveller leaving directly shows DEPARTING, not HAULING")
+
+	var station_script := GDScript.new()
+	station_script.source_code = "extends Spatial\nvar location_id := \"station_test\"\nvar faction := \"scavengers\"\nfunc get_undock_position() -> Vector3: return global_transform.origin\n"
+	station_script.reload()
+	var station := Spatial.new()
+	station.set_script(station_script)
+	station.global_transform.origin = Vector3(100, 0, 0)
+	add_child_autofree(station)
+
+	ship.global_transform.origin = Vector3(100, 0, 0)
+	ai.visit_station_then_leave(station, exit_pt)
+	assert_eq(ai.get_activity_label(), "DOCKING", "Empty traveller heading to station shows DOCKING")
+	ship.cargo_capacity = 10
+	ship.cargo = {"test_ore": 2}
+	var saved_comm = TemplateDatabase.assets_commodities
+	var ore = CommodityTemplate.new()
+	ore.base_value = 50
+	TemplateDatabase.assets_commodities = {"test_ore": ore}
+	assert_eq(ai.get_activity_label(), "HAULING", "Loaded traveller heading to station shows HAULING")
+	TemplateDatabase.assets_commodities = saved_comm
+
+	ai._process_depart()
+	assert_eq(ai.get_state(), AIScript.AIState.DOCKED, "Arriving at station docks the traveller")
+	assert_true(ai.is_leaving(), "Still marked as leaving while docked before departure")
+	ai._process_docked(Constants.HAVEN_DOCK_TIME + 1.0)
+	assert_eq(ai.get_state(), AIScript.AIState.DEPART, "After dock time, undocks straight into DEPART")
+	assert_eq(ai.get_activity_label(), "DEPARTING", "Undocked traveller now shows DEPARTING toward jump exit")

@@ -63,6 +63,8 @@ var _current_state: int = AIState.IDLE
 var _target_agent: RigidBody = null
 var _home_position: Vector3 = Vector3.ZERO  # Middle of its patrol
 var _home_point: Vector3 = Vector3.ZERO  # Where it came from; it leaves the sector from there
+var _visit_station: Spatial = null  # Station a traveller visits and docks at before leaving the sector
+var _depart_after_dock: bool = false  # Traveller undocks straight into DEPART toward its jump exit
 var _patrol_destination: Vector3 = Vector3.ZERO
 var _has_patrol_destination: bool = false
 var _repath_timer: float = 0.0
@@ -210,6 +212,10 @@ func get_activity_label() -> String:
 		return "COVERING"
 	if _current_state == AIState.PATROL and get_ward() != null:
 		return "IN WING" if _wing else "ESCORTING"
+	if _current_state == AIState.DEPART and _havens.empty():
+		if is_instance_valid(_visit_station):
+			return "HAULING" if agent_script.get_cargo_value() > 0.0 else "DOCKING"
+		return "DEPARTING"
 	if _current_state == AIState.DEPART and is_trader() and not get_caravan().empty():
 		return "IN CARAVAN"
 	if mustering_at() != null:
@@ -1296,17 +1302,44 @@ func _resume() -> void:
 # A traveller whose time in the sector is up (Traffic): out through `point` and away.
 func leave_toward(point: Vector3) -> void:
 	_home_point = point
+	_visit_station = null
+	_depart_after_dock = false
+	_change_state(AIState.DEPART)
+
+
+# A traveller visits `station` and docks there before departing out through `exit_point`.
+func visit_station_then_leave(station: Spatial, exit_point: Vector3) -> void:
+	_home_point = exit_point
+	_visit_station = station
+	_depart_after_dock = true
 	_change_state(AIState.DEPART)
 
 
 func is_leaving() -> bool:
-	return _current_state == AIState.DEPART
+	return _current_state == AIState.DEPART or _depart_after_dock
 
 
 # Full hold: fly back to where it came from and leave the sector with the loot.
 func _process_depart() -> void:
 	if not _havens.empty():
 		_process_run_home()
+		return
+	if is_instance_valid(_visit_station):
+		var dock_point: Vector3 = _visit_station.get_undock_position()
+		if agent_script.global_transform.origin.distance_to(dock_point) <= Constants.HAVEN_DOCK_DISTANCE:
+			var st: Spatial = _visit_station
+			_visit_station = null
+			_dock(st, false)
+			_dock_timer = Constants.HAVEN_DOCK_TIME
+			return
+		if _trip.empty() or _trip.back() != dock_point:
+			_set_trip(dock_point)
+		elif _trip.size() > 1 and agent_script.global_transform.origin.distance_to(_trip[0]) <= Constants.ROUTE_WAYPOINT_REACHED:
+			_trip.pop_front()
+			agent_script.command_move_to(_trip[0])
+		elif _repath_timer <= 0.0:
+			_repath_timer = Constants.AI_REPATH_INTERVAL * 4.0
+			agent_script.command_move_to(_trip[0])
 		return
 	if agent_script.global_transform.origin.distance_to(_home_point) <= Constants.AI_DEPART_ARRIVAL_DISTANCE:
 		_change_state(AIState.IDLE)
@@ -1720,6 +1753,10 @@ func _process_docked(delta: float) -> void:
 	if _dock_timer > -Constants.HAVEN_DOCK_MAX_WAIT and is_station_watched():
 		return
 	agent_script.undock()
+	if _depart_after_dock:
+		_depart_after_dock = false
+		_change_state(AIState.DEPART)
+		return
 	_change_state(AIState.PATROL)
 	start_muster(_station)
 
@@ -2050,16 +2087,23 @@ func _pick_patrol_destination() -> Vector3:
 		if not _route.empty():  # Far from it: there by the beacons, round hazards and hot spots, as everyone goes
 			return _route.pop_front()
 	var point: Vector3 = centre
+	var obstacles: Array = NavigationSystem.get_obstacles(get_tree())
 	for _try in range(8):
 		var direction = Vector3(rand_range(-1, 1), rand_range(-1, 1), rand_range(-1, 1)).normalized()
 		point = centre + direction * randf() * radius
 		var inside := false
-		for obstacle in NavigationSystem.get_obstacles(get_tree()):
-			if point.distance_to(obstacle[0]) < obstacle[1] * 1.5 + Constants.AI_PATROL_ARRIVAL_DISTANCE:
+		for obstacle in obstacles:
+			if point.distance_to(obstacle[0]) < obstacle[1] * Constants.NAV_AVOID_CLEARANCE + Constants.AI_PATROL_ARRIVAL_DISTANCE:
 				inside = true
 				break
 		if not inside:
 			return point
+	for obstacle in obstacles:
+		var keep_out: float = obstacle[1] * Constants.NAV_AVOID_CLEARANCE + Constants.AI_PATROL_ARRIVAL_DISTANCE
+		var off: Vector3 = point - obstacle[0]
+		if off.length() < keep_out:
+			var away: Vector3 = off.normalized() if off.length_squared() > 0.01 else Vector3.UP
+			point = obstacle[0] + away * keep_out
 	return point
 
 
