@@ -1227,7 +1227,7 @@ HELP = """\
                       its market (m), routes timed for a ship (r; [ and ] change the ship), hulls (h),
                       problems (p), the 0.x scope (o)
   3 Factions          wars (pick a cell, w), pilots and archetypes (e: edit in Data), traffic, havens (enter: World)
-  4 Ships & Parts     sub-tabs: Archetypes (the fifteen canonical ship models: e edits ShipDesign, f recompiles, p prices, d duels)
+  4 Ships & Parts     sub-tabs: Archetypes (the nineteen canonical ship models: e edits ShipDesign, f recompiles, p prices, d duels)
                       and Parts & Economy (weapons w, modules m, commodities c, starting kits k, trade routes t; a compiles parts)
   5 Art & Audio       sub-tabs: Models (import i, Blender o, review sheet s, placeholder shape c, field rock f, scene e)
                       and Shaders, Paints & Music (y syncs shader blocks, g patterns, v pattern sheet, ctrl+s saves music)

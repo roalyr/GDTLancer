@@ -158,3 +158,34 @@ func save_file() -> void:
 
 func reset_to_defaults() -> void:
 	_values = DEFAULTS.duplicate()
+
+
+# Applies maximum-performance in-memory settings for headless evolution runs without touching
+# user://settings.cfg, while preserving Constants.WRECK_MAX so scavengers have wrecks to work on.
+func apply_headless_profile() -> void:
+	_persist = false
+	var overrides := {
+		"slow_down_on_lag": false,
+		"vsync": false,
+		"frame_cap": 0,
+		"particles": false,
+		"hit_effects": false,
+		"engine_exhausts": "off",
+		"dynamic_lights": "off",
+		"tether_rope": "simple",
+		"smooth_motion": false,
+		"render_scale": 0.25,
+		"pixel_smoothing": false,
+		"msaa": "off",
+		"fxaa": false,
+		"glow": false,
+		"bracket_fade": false,
+		"jump_animation": false,
+		"music": 0.0,
+		"effects": 0.0,
+		"wreck_lod": 2,
+		"max_wrecks": Constants.WRECK_MAX,
+	}
+	for key in overrides:
+		_values[key] = overrides[key]
+		emit_signal("changed", key, overrides[key])

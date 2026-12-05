@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 1.8,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "missile-cannon-fighter"
+family = "fighter"
 hull_line = "combat"
 hull_class = "corvette"
 weight_class = "medium"
 default_role = "escort"
 archetype = "boar"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
 lives = 25
 fitness = 0.535124
 origin = "fighter_medium_23060i2 (era 68), tuned by hand"

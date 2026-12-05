@@ -25,14 +25,14 @@ behavior = {
 "teamwork": 1.0,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "prospector"
+family = "prospector"
 hull_line = "industrial"
 hull_class = "carrier"
 weight_class = "subcapital"
 default_role = "mine"
 archetype = "dune"
-temperament = ""
+temperament = "cautious"
 traits = [  ]
 lives = 0
 fitness = -0.777817

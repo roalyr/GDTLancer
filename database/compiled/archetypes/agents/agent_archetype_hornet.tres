@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 0.723458,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "cannon-fighter"
+family = "fighter"
 hull_line = "combat"
 hull_class = "interceptor"
 weight_class = "light"
 default_role = "patrol"
 archetype = "hornet"
-temperament = ""
-traits = [  ]
+temperament = "measured"
+traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
 lives = 31
 fitness = 0.728379
 origin = "fighter_light_22672i1 (era 68), tuned by hand"

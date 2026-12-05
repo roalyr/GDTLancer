@@ -25,13 +25,13 @@ func test_sector_layouts_and_havens_are_complete():
 
 
 func test_archetypes_are_complete():
-	assert_eq(Validator.archetype_names().size(), 15, "Fifteen canonical ship models across combat, industrial, and logistics lines")
+	assert_eq(Validator.archetype_names().size(), 19, "Nineteen canonical ship models (15 human + 4 Xenohive)")
 	assert_eq(_texts(Validator.archetypes()), [])
 	for name in Validator.archetype_names():
 		var agent = load(Validator._archetype_agent_path(name))
 		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres"))
 		assert_ne(ship.model_name, "", "%s has model_name" % name)
-		assert_true(ship.hull_line in ["combat", "industrial", "logistics"], "%s has valid hull_line" % name)
+		assert_true(ship.hull_line in ["combat", "industrial", "logistics", "xeno"], "%s has valid hull_line" % name)
 		assert_ne(ship.hull_class, "", "%s has hull_class" % name)
 		assert_ne(ship.weight_class, "", "%s has weight_class" % name)
 		assert_ne(ship.default_role, "", "%s has default_role" % name)

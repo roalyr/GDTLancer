@@ -25,14 +25,14 @@ behavior = {
 "teamwork": 1.5,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "missile-cannon-fighter"
+family = "fighter"
 hull_line = "combat"
 hull_class = "cruiser"
 weight_class = "subcapital"
 default_role = "patrol"
 archetype = "orca"
-temperament = ""
+temperament = "measured"
 traits = [  ]
 lives = 0
 fitness = -0.777817

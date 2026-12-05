@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 1.2,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "missile-cannon-fighter"
+family = "fighter"
 hull_line = "combat"
 hull_class = "gunship"
 weight_class = "superheavy"
 default_role = "patrol"
 archetype = "condor"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
 lives = 18
 fitness = 0.742084
 origin = "fighter_superheavy_23262i2 (era 68), tuned by hand"

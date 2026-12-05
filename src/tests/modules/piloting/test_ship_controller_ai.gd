@@ -1145,8 +1145,8 @@ func test_the_radio_says_what_it_works():
 
 func test_xenohive_workers_and_roaming_patrols_roam_while_hive_guards_hold_territory():
 	var shares: Dictionary = load("res://src/core/systems/faction_roster.gd").archetype_shares(TemplateDatabase.factions.xenohive)
-	assert_gt(float(shares.get("basalt", 0.0)), 0.0, "Xenohive spawns prospectors")
-	assert_gt(float(shares.get("quartz", 0.0)), 0.0)
+	assert_gt(float(shares.get("xeno_harvester", 0.0)), 0.0, "Xenohive spawns harvesters")
+	assert_gt(float(shares.get("xeno_drone", 0.0)), 0.0)
 	var network: Node = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").new()
 	add_child_autofree(network)
 	var havens := {"territorial": true, "stations": [], "centre": Vector3.ZERO, "radius": 50000.0}

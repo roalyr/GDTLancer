@@ -90,6 +90,8 @@ static func _hull_line_for(role_or_family: String) -> String:
 			return "industrial"
 		"logistics", "trader", "trade":
 			return "logistics"
+		"xeno":
+			return "xeno"
 	return ""
 
 

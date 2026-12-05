@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 1.46035,
 "trade": 0.0
 }
-role = ""
-family = ""
+role = "prospector"
+family = "prospector"
 hull_line = "industrial"
 hull_class = "cutter"
 weight_class = "medium"
 default_role = "mine"
 archetype = "quartz"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "stubborn", "lets runners go", "shoots back", "wary" ]
 lives = 17
 fitness = 0.0620918
 origin = "prospector_medium_22598i1 (era 68), tuned by hand"

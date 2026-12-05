@@ -58,7 +58,7 @@ class LawTest(unittest.TestCase):
         self.assertGreater(base["dps_laser"], 0.0, "the catalogue's laser counts")
 
     def test_every_archetype_is_listed(self):
-        self.assertEqual(len(characters.archetype_names()), 15)
+        self.assertEqual(len(characters.archetype_names()), 19)
 
 
 class StandingTest(unittest.TestCase):

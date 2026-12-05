@@ -25,14 +25,14 @@ behavior = {
 "teamwork": 1.0,
 "trade": 1.0
 }
-role = ""
-family = ""
+role = "missile-fighter"
+family = "fighter"
 hull_line = "logistics"
 hull_class = "bulk_freighter"
 weight_class = "subcapital"
 default_role = "trade"
 archetype = "epoch"
-temperament = ""
+temperament = "cautious"
 traits = [  ]
 lives = 0
 fitness = -0.777817

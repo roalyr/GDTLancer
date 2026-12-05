@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 0.866994,
 "trade": 0.061759
 }
-role = ""
-family = ""
+role = "missile-cannon-fighter"
+family = "fighter"
 hull_line = "combat"
 hull_class = "frigate"
 weight_class = "heavy"
 default_role = "patrol"
 archetype = "tiger"
-temperament = ""
-traits = [  ]
+temperament = "measured"
+traits = [ "stubborn", "standoff", "wary", "sneaky" ]
 lives = 8
 fitness = 0.438803
 origin = "fighter_heavy_23774i2 (era 68), tuned by hand"

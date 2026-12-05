@@ -99,6 +99,10 @@ func _run():
 	Directory.new().remove(_stop_path)  # A stale request from a run that died
 	change_scene("res://scenes/levels/game_world/main_game_scene.tscn")
 	yield(_wait(1.0), "completed")
+	var settings = root.get_node_or_null("Settings")
+	if settings != null and settings.has_method("apply_headless_profile"):
+		settings.apply_headless_profile()
+	OS.vsync_enabled = false
 	refs.agent_spawner.run_traffic = false  # No travellers among the evolving NPCs
 	refs.agent_spawner.offscreen.enabled = false  # Every NPC flown: fitness from real fights only
 	evolution.island = island  # Before the save loads: an island past the first drops the ships in flight (Evolution.deserialize)

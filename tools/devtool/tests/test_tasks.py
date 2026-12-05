@@ -228,7 +228,7 @@ class DataKindsTest(unittest.TestCase):
         self.assertEqual(len(parts), 40, "Three of every kind, and the harpoon")
         ships = set(data.KINDS_BY_KEY["ship_designs"].files())
         self.assertFalse(parts & ships)
-        self.assertEqual(len(ships), 15, "A ship design for every archetype")
+        self.assertEqual(len(ships), 19, "A ship design for every archetype")
 
 
     def test_the_ui_theme_kind_lists_the_theme_its_fonts_and_styles(self):

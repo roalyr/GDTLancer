@@ -424,7 +424,7 @@ Plain letters are each tab's own actions, and the footer lists them.
    - `i` imports, `o` opens it in Blender and `s` makes a review sheet.
    - `ctrl+n` starts a new model from a starter.
    - `c` sets a placeholder's shape, and `f` puts a rock in the asteroid fields or takes it out.
-3. **Archetypes:** the fifteen canonical ship designs side by side as the game flies them, each with its `ShipDesign` (what it is like, its tweaks and their price).
+3. **Archetypes:** the nineteen canonical ship designs side by side as the game flies them, each with its `ShipDesign` (what it is like, its tweaks and their price).
    - `e` opens a design's character in Data, `h` its ship (to set its model), and `s` makes a review sheet.
    - `p` prices the characters' tweaks.
    - Press `d` on one design, then `d` on another, and they duel.
@@ -474,8 +474,8 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 |---|---|
 | `schema/` | the scripts each kind of data file is made from (their notes are the form's field notes) |
 | `database/agents/` | the player's and NPCs' base templates |
-| `database/compiled/archetypes/agents/` | compiled: the fifteen canonical archetypes' pilots (built from `tools/data/ship_designs/`) |
-| `database/compiled/archetypes/ships/` | compiled: the fifteen canonical ship designs the game flies (built from `tools/data/ship_designs/`) |
+| `database/compiled/archetypes/agents/` | compiled: the nineteen canonical archetypes' pilots (built from `tools/data/ship_designs/`) |
+| `database/compiled/archetypes/ships/` | compiled: the nineteen canonical ship designs the game flies (built from `tools/data/ship_designs/`) |
 | `database/compiled/parts/` | compiled: the part catalogue (built from `tools/data/part_designs/`) |
 | `database/commodities/` | trade and salvage commodities |
 | `database/factions/` | factions |

@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 1.47921,
 "trade": 0.942049
 }
-role = ""
-family = ""
+role = "drifter"
+family = "drifter"
 hull_line = "logistics"
 hull_class = "shuttle"
 weight_class = "light"
 default_role = "trade"
 archetype = "pulse"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "picks its fights", "quick to break off", "ruthless", "wary" ]
 lives = 21
 fitness = 0.34295
 origin = "trader_light_22658i4 (era 68), tuned by hand"

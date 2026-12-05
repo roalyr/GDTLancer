@@ -13,7 +13,7 @@ var _saved: Dictionary = {}
 func before_each():
 	_saved = TemplateDatabase.assets_commodities
 	var goods := {}
-	for id in ["commodity_biotech", "commodity_tech"]:
+	for id in ["commodity_alloys", "commodity_biotech", "commodity_tech"]:
 		var good := CommodityTemplate.new()
 		good.template_id = id
 		good.base_value = 60
@@ -35,7 +35,7 @@ func after_each():
 func test_the_arena_trade_is_symmetric():
 	var green: Dictionary = Market.best_trade("arena_verdant_haven", "verdant")
 	var purple: Dictionary = Market.best_trade("arena_violet_haven", "violet")
-	assert_eq(green.get("commodity"), "commodity_biotech", "Verdant makes biotech")
+	assert_eq(green.get("commodity"), "commodity_alloys", "Verdant makes alloys")
 	assert_eq(purple.get("commodity"), "commodity_tech", "Violet makes tech")
 	assert_true(Havens.welcome("verdant", str(green.get("to", ""))), "Verdant sells where it is welcome")
 	assert_true(Havens.welcome("violet", str(purple.get("to", ""))), "Violet sells where it is welcome")
@@ -51,9 +51,9 @@ func test_a_trader_sells_only_where_it_is_welcome():
 
 
 func test_a_trade_round_pays_at_any_markup():
-	var verdant_biotech: float = 60.0 * Havens.sells("arena_verdant_haven").commodity_biotech * (1.0 + Constants.PRICE_MARKUP_MAX)
-	var port_biotech: float = 60.0 * Havens.buys("station_arena_home", "commodity_biotech") * Constants.PRICE_CARGO_SELL_SHARE
-	assert_gt(port_biotech, verdant_biotech * 0.9, "Bought dearest, sold cheapest: about even at worst")
+	var verdant_alloys: float = 60.0 * Havens.sells("arena_verdant_haven").commodity_alloys * (1.0 + Constants.PRICE_MARKUP_MAX)
+	var port_alloys: float = 60.0 * Havens.buys("station_arena_home", "commodity_alloys") * Constants.PRICE_CARGO_SELL_SHARE
+	assert_gt(port_alloys, verdant_alloys * 0.9, "Bought dearest, sold cheapest: about even at worst")
 
 
 func test_traders_are_their_own_family():

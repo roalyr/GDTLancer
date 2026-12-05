@@ -235,6 +235,10 @@
     "en": "MEDIUM HULLS",
     "uk": "СЕРЕДНІ КОРПУСИ"
   },
+  "fit.hulls.subcapital": {
+    "en": "Sub-capital",
+    "uk": "Субкапітальний"
+  },
   "fit.hulls.superheavy": {
     "en": "SUPERHEAVY HULLS",
     "uk": "НАДВАЖКІ КОРПУСИ"
@@ -1526,6 +1530,22 @@
   "name.hive": {
     "en": "Hive",
     "uk": "Рій"
+  },
+  "name.hive_drone_swarmer": {
+    "en": "Hive Drone (Swarmer)",
+    "uk": "Дрон Рою (Ройовик)"
+  },
+  "name.hive_harvester_forager": {
+    "en": "Hive Harvester (Forager)",
+    "uk": "Жнець Рою (Збирач)"
+  },
+  "name.hive_ravager_behemoth": {
+    "en": "Hive Ravager (Behemoth)",
+    "uk": "Спустошувач Рою (Бегемот)"
+  },
+  "name.hive_stalker_striker": {
+    "en": "Hive Stalker (Striker)",
+    "uk": "Сталкер Рою (Ударник)"
   },
   "name.hornet_interceptor": {
     "en": "Hornet (Interceptor)",

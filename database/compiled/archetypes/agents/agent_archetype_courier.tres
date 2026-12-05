@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 1.18738,
 "trade": 0.964912
 }
-role = ""
-family = ""
+role = "drifter"
+family = "drifter"
 hull_line = "logistics"
 hull_class = "transport"
 weight_class = "medium"
 default_role = "trade"
 archetype = "courier"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "picks its fights", "skittish", "merciful", "wary", "sneaky" ]
 lives = 22
 fitness = 0.0746458
 origin = "trader_medium_21949i2 (era 68), tuned by hand"

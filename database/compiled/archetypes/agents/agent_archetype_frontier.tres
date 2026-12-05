@@ -25,15 +25,15 @@ behavior = {
 "teamwork": 2.0,
 "trade": 0.994714
 }
-role = ""
-family = ""
+role = "missile-fighter"
+family = "fighter"
 hull_line = "logistics"
 hull_class = "hauler"
 weight_class = "superheavy"
 default_role = "trade"
 archetype = "frontier"
-temperament = ""
-traits = [  ]
+temperament = "cautious"
+traits = [ "picks its fights", "skittish", "team player", "loud" ]
 lives = 26
 fitness = 0.00345201
 origin = "trader_superheavy_23861i2 (era 68), tuned by hand"
