@@ -40,6 +40,7 @@ const SlagMaterial = preload("res://assets/art/effects/hull_slag_material.tres")
 const _TEMPLATES := {}  # Template mesh path -> {"vertices", "normals", "indices"} (filled once each)
 const _INDEX_CACHE := {}  # Template mesh path -> indices of a full chunk of its blobs
 
+var _size_factor := 1.0  # Ship's interaction radius / HULL_SCAR_REFERENCE_RADIUS
 var _capacity := 1  # Scars at most
 var _next := 0  # Slot the next new scar takes (round robin)
 var _count := 0  # Scars in use (slots 0.._count-1)
@@ -98,25 +99,61 @@ static func stretch_for(normal: Vector3, shot_dir: Vector3) -> float:
 
 # A scar's width in metres for a hit of `damage`.
 static func size_for_damage(damage: float) -> float:
-	return clamp(Constants.HULL_SCAR_SIZE_PER_SQRT_DAMAGE * sqrt(max(damage, 0.0)), Constants.HULL_SCAR_MIN_SIZE, Constants.HULL_SCAR_MAX_SIZE)
+	return clamp(Constants.HULL_SCAR_SIZE_BASE * pow(max(damage, 0.0), Constants.HULL_SCAR_DAMAGE_EXPONENT), Constants.HULL_SCAR_MIN_SIZE, Constants.HULL_SCAR_MAX_SIZE)
 
 
 # `size_factor`: the ship's interaction radius over Constants.HULL_SCAR_REFERENCE_RADIUS; scar and
-# slag capacity scale with it.
-func _init(size_factor: float = 1.0) -> void:
+# slag capacity scale with it. `slag_max`: per-ship slag cap (scars derive 2:1); -1 uses Constants.HULL_SLAG_MAX.
+func _init(size_factor: float = 1.0, slag_max: int = -1) -> void:
 	name = "HullScars"
-	ScarMaterial.set_shader_param("cool_time", Constants.HULL_SCAR_COOL_TIME)
-	_capacity = int(max(1.0, round(Constants.HULL_SCAR_MAX_PER_SHIP * size_factor)))
+	_size_factor = size_factor
+	var effective_slag_max: int = slag_max if slag_max > 0 else Constants.HULL_SLAG_MAX
+	var effective_scar_max: int = int(max(1, effective_slag_max / Constants.HULL_SLAG_PER_SCAR))
+	_capacity = int(max(1.0, round(effective_scar_max * size_factor)))
 	for list in [_placed, _data, _blobs]:
 		list.resize(_capacity)
 	_chunks.resize(_chunk_count(_capacity))
-	_slag_capacity = int(max(1.0, round(Constants.HULL_SLAG_MAX * size_factor)))
+	_slag_capacity = int(max(1.0, round(effective_slag_max * size_factor)))
 	for list in [_slag_scar, _slag_jitter, _slag_data, _slag_placed, _slag_blobs]:
 		list.resize(_slag_capacity)
 	_slag_chunks.resize(_chunk_count(_slag_capacity))
 	_slag_root = Spatial.new()
 	_slag_root.name = "Slag"
 	add_child(_slag_root)
+
+
+# Resizes the scar and slag pools live from `slag_max` (scars derived 2:1), keeping the newest scars.
+func set_mark_limit(slag_max: int) -> void:
+	var effective_slag_max: int = slag_max if slag_max > 0 else Constants.HULL_SLAG_MAX
+	var effective_scar_max: int = int(max(1, effective_slag_max / Constants.HULL_SLAG_PER_SCAR))
+	var new_scar_cap: int = int(max(1.0, round(effective_scar_max * _size_factor)))
+	var new_slag_cap: int = int(max(1.0, round(effective_slag_max * _size_factor)))
+	if new_scar_cap == _capacity and new_slag_cap == _slag_capacity:
+		return
+	var saved: Array = export_scars()
+	var had_slag: bool = _slag_count > 0
+	for node in _chunks + _slag_chunks:
+		if node != null:
+			node.queue_free()
+	_chunks.clear()
+	_slag_chunks.clear()
+	_dirty.clear()
+	_slag_dirty.clear()
+	_count = 0
+	_next = 0
+	_slag_count = 0
+	_capacity = new_scar_cap
+	_slag_capacity = new_slag_cap
+	for list in [_placed, _data, _blobs]:
+		list.resize(_capacity)
+	_chunks.resize(_chunk_count(_capacity))
+	for list in [_slag_scar, _slag_jitter, _slag_data, _slag_placed, _slag_blobs]:
+		list.resize(_slag_capacity)
+	_slag_chunks.resize(_chunk_count(_slag_capacity))
+	import_scars(saved)
+	if had_slag:
+		sync_slag_to_scars()
+		flush()
 
 
 static func _chunk_count(blobs: int) -> int:
@@ -140,9 +177,6 @@ func _process(delta: float) -> void:
 		return
 	var now: float = clock()
 	var frame: int = Engine.get_idle_frames()
-	if now <= _hot_until + 0.5 and _CLOCK_SET.scar != frame:  # A little past cold, so the last frame shows it cold
-		_CLOCK_SET.scar = frame
-		ScarMaterial.set_shader_param("now", now)  # Shared: one value for every ship
 	if _slag_count > 0 and _CLOCK_SET.slag != frame:
 		_CLOCK_SET.slag = frame
 		SlagMaterial.set_shader_param("now", now)  # Slag flares up for as long as it is there
@@ -294,15 +328,15 @@ static func _blob_arrays(template_mesh: Mesh, placed: Transform, data: Color, lu
 	uv2.resize(count)
 	colors.resize(count)
 	var time_seed := Vector2(data.r, data.g)
-	var facing := Color(data.b, 0.0, 0.0, 1.0)
 	for k in range(count):
 		var point: Vector3 = template.vertices[k]
 		var normal: Vector3 = template.normals[k]
 		var bump: float = sin(point.x * 9.0 + phase) * sin(point.z * 7.0 + phase * 1.7) * sin(point.y * 5.0 + phase * 2.3)
+		var dome_h: float = clamp((point.y + bump * lump * 0.5) * 2.0, 0.0, 1.0)
 		vertices[k] = placed.xform(point + normal * bump * lump)
 		normals[k] = normal_basis.xform(normal).normalized()
 		uv2[k] = time_seed
-		colors[k] = facing
+		colors[k] = Color(data.b, dome_h, 0.0, 1.0)
 	return [vertices, normals, uv2, colors]
 
 
@@ -400,7 +434,7 @@ func _seat_slag(index: int) -> void:
 	var share: float = min(Constants.HULL_SLAG_SIZE_SHARE, Constants.HULL_SLAG_MAX_SIZE / max(scar_size, 0.001))
 	var jitter: Vector2 = _slag_jitter[index]
 	var offset: Vector3 = placed.basis.x * jitter.x + placed.basis.z * jitter.y
-	offset += placed.basis.y * (0.5 + 0.05 * share)  # Sit cleanly on the scar's dome above lump bumps
+	offset += placed.basis.y * (0.5 - 0.15 * share)  # Sit closer to the scar's dome
 	var data: Color = _slag_data[index]
 	data.a = scar_size * share
 	_slag_data[index] = data
@@ -486,7 +520,6 @@ func _fits(hit_pos: Vector3, hit_normal: Vector3, shot_dir: Vector3, length: flo
 
 func _warm(now: float) -> void:
 	_hot_until = now + Constants.HULL_SCAR_COOL_TIME
-	ScarMaterial.set_shader_param("now", now)
 	set_process(true)
 
 

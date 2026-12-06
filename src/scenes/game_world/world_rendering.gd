@@ -140,6 +140,10 @@ func _on_settings_changed(key: String, value) -> void:
 			for body in get_tree().get_nodes_in_group("agent_body"):
 				if body.has_method("set_hit_effects"):
 					body.set_hit_effects(Settings.hit_effects_shown_for(body))
+		"max_hull_marks":
+			for body in get_tree().get_nodes_in_group("agent_body"):
+				if body.has_method("set_max_hull_marks"):
+					body.set_max_hull_marks(int(value))
 
 
 func set_downscale_factor(factor: float) -> void:

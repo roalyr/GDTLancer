@@ -1963,6 +1963,14 @@
     "en": "LANGUAGE",
     "uk": "МОВА"
   },
+  "options.max_hull_marks.about": {
+    "en": "Maximum slag marks kept on each ship (scars are half as many). Lower caps reduce mesh work on heavily scarred hulls.",
+    "uk": "Максимальна кількість слідів шлаку на кожному кораблі (шрамів удвічі менше). Менша межа зменшує навантаження на сильно пошкоджених корпусах."
+  },
+  "options.max_hull_marks.name": {
+    "en": "MAX HULL MARKS",
+    "uk": "МАКС. СЛІДІВ"
+  },
   "options.max_wrecks.about": {
     "en": "Maximum number of ship wrecks kept in the local sector at once. Oldest unheld wrecks are cleared past this limit.",
     "uk": "Максимальна кількість уламків кораблів у поточному секторі одночасно. Найстаріші незахоплені уламки прибираються понад цю межу."

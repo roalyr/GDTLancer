@@ -46,7 +46,7 @@ func test_twist_turns_about_the_normal_only():
 
 
 func test_size_follows_damage_within_limits():
-	assert_almost_eq(HullScars.size_for_damage(6.0), Constants.HULL_SCAR_SIZE_PER_SQRT_DAMAGE * sqrt(6.0), 0.001)
+	assert_almost_eq(HullScars.size_for_damage(6.0), Constants.HULL_SCAR_SIZE_BASE * pow(6.0, Constants.HULL_SCAR_DAMAGE_EXPONENT), 0.001)
 	assert_eq(HullScars.size_for_damage(0.0), Constants.HULL_SCAR_MIN_SIZE)
 	assert_eq(HullScars.size_for_damage(10000.0), Constants.HULL_SCAR_MAX_SIZE)
 
@@ -229,3 +229,19 @@ func test_sync_slag_to_scars_tracks_a_fraction_of_scars():
 		scars.add_scar(Vector3(i * 10.0, 0, 0), Vector3.UP, Vector3.DOWN, 6.0)
 	scars.sync_slag_to_scars()
 	assert_eq(scars.get_slag_count(), int(ceil(10 * Constants.HULL_SLAG_SCAR_FRACTION)), "Tracks fraction of total scars")
+
+
+func test_mark_limit_derives_scars_at_two_to_one_and_resizes_live():
+	var high = HullScars.new(1.0, 1024)
+	add_child_autofree(high)
+	assert_eq(high.get_slag_capacity(), 1024)
+	assert_eq(high.get_scar_capacity(), 512)
+	for i in range(80):
+		high.add_scar(Vector3(i * 10.0, 0, 0), Vector3.UP, Vector3.DOWN, 6.0)
+	high.sync_slag_to_scars()
+	assert_eq(high.get_scar_count(), 80)
+	high.set_mark_limit(128)
+	assert_eq(high.get_slag_capacity(), 128)
+	assert_eq(high.get_scar_capacity(), 64)
+	assert_eq(high.get_scar_count(), 64, "Resizing down keeps the newest scars up to the 2:1 derived cap")
+	assert_almost_eq(float(high.export_scars()[0][9]), 16 * 10.0, 0.01, "Oldest 16 gave way")

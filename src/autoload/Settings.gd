@@ -6,6 +6,7 @@
 #   "hit_effects"  (String) Agent: hull scars and slag, and the hit surface shots land on ("all",
 #                          "player", "off": Constants.HIT_EFFECTS_MODES; off: the convex hull,
 #                          cheaper); ships made after a change take it in full
+#   "max_hull_marks" (int) HullScars: per-ship slag cap (Constants.HULL_SLAG_MAX_STEPS; scars derive 2:1)
 #   "hud_preset"   (String) MainHUD.apply_hud_preset (Constants.HUD_PRESETS)
 #   "music"        (float) AudioBuses: the Music bus's loudness, one of Constants.VOLUME_STEPS
 #                          (0: off, AmbientMusic fades every track out and none plays)
@@ -87,6 +88,7 @@ const DEFAULTS = {
 	"ship_indicators": "pips",
 	"wreck_lod": 0,
 	"max_wrecks": Constants.WRECK_MAX,
+	"max_hull_marks": Constants.HULL_SLAG_MAX,
 }
 
 
@@ -204,6 +206,7 @@ func apply_headless_profile() -> void:
 		"effects": 0.0,
 		"wreck_lod": 2,
 		"max_wrecks": Constants.WRECK_MAX,
+		"max_hull_marks": Constants.HULL_SLAG_MAX_STEPS.back(),
 	}
 	for key in overrides:
 		_values[key] = overrides[key]

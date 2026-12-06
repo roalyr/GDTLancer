@@ -30,6 +30,7 @@ const OPTIONS = {
 	"ButtonFullscreen": ["fullscreen", null],
 	"ButtonParticles": ["particles", null],
 	"ButtonHitEffects": ["hit_effects", "HIT_EFFECTS_MODES"],
+	"ButtonMaxHullMarks": ["max_hull_marks", "HULL_SLAG_MAX_STEPS"],
 	"ButtonExhausts": ["engine_exhausts", "ENGINE_EXHAUST_MODES"],
 	"ButtonDynamicLights": ["dynamic_lights", "DYNAMIC_LIGHTS_LEVELS"],
 	"ButtonShadows": ["shadows", "SHADOW_LEVELS"],
@@ -53,7 +54,7 @@ const OPTIONS = {
 const CATEGORIES = [
 	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera", "ButtonMaxWrecks"]],
 	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
-		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonExhausts",
+		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
 	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade", "ButtonShipIndicators"]],
@@ -257,7 +258,7 @@ static func shown_value(key: String, value) -> String:
 			return Strings.t("options.value.no_cap") if int(value) == 0 else Strings.t("options.value.fps", [int(value)])
 		"wreck_lod":
 			return Strings.t("options.wreck_lod.level", [int(value)])
-		"max_wrecks":
+		"max_wrecks", "max_hull_marks":
 			return str(int(value))
 	if key in PERCENT:
 		return percent_text(value)

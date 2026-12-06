@@ -327,12 +327,13 @@ const SHOT_BLOCK_MASK = 0x7FFFFFFF & ~HIT_SURFACE_LAYER  # What blocks a line of
 # Scar and slag counts are for a ship of interaction radius HULL_SCAR_REFERENCE_RADIUS (the reference
 # ship) and scale with it: a heavy of twice the radius carries twice as many.
 const HULL_SCAR_REFERENCE_RADIUS = 15.0  # m
-const HULL_SCAR_MAX_PER_SHIP = 144  # The oldest scar gives way beyond this
-const HULL_SCAR_SIZE_PER_SQRT_DAMAGE = 0.15  # m across; a 5-damage hit leaves about 0.34 m
-const HULL_SCAR_MIN_SIZE = 0.15  # m
-const HULL_SCAR_MAX_SIZE = 0.75  # m
-const HULL_SCAR_FLATNESS = 0.35  # Height as a share of the width
-const HULL_SCAR_SINK = 0.25  # Share of the height the blob's centre sits below the plating
+const HULL_SCAR_MAX_PER_SHIP = 256  # Derived 2:1 from HULL_SLAG_MAX / HULL_SLAG_PER_SCAR; oldest gives way beyond this
+const HULL_SCAR_SIZE_BASE = 0.5  # m across for a 1-damage hit; scales gently via HULL_SCAR_DAMAGE_EXPONENT
+const HULL_SCAR_DAMAGE_EXPONENT = 0.3  # Sub-square-root growth so heavy hits stay proportional
+const HULL_SCAR_MIN_SIZE = 0.3  # m
+const HULL_SCAR_MAX_SIZE = 1.3  # m
+const HULL_SCAR_FLATNESS = 0.24  # Height as a share of the width
+const HULL_SCAR_SINK = 0.30  # Share of the height the blob's centre sits below the plating
 const HULL_SCAR_MIN_FACING = 0.5  # Cosine; glancing hits stretch along the beam up to 1/this
 const HULL_SCAR_ROUND_STRETCH = 1.3  # Below this stretch a scar turns freely about its normal; above, it stays along the beam
 const HULL_SCAR_COOL_TIME = 20.0  # s from the hit until the scar is cold char
@@ -340,12 +341,13 @@ const HULL_SCAR_LUMP = 0.12  # Bumps on a scar's dome, as a share of its size
 const HULL_SCAR_CHUNK_BLOBS = 16  # Blobs merged into one chunk mesh (one draw call; a change rebuilds only its chunk)
 # Slag (HullScars): lasting damage shows as small slag blobs on the scars that flare up again every
 # few seconds, as if re-igniting (timings in hull_slag_material.tres). Scales with total scars.
-const HULL_SLAG_MAX = 224  # Per-ship slag cap (scaled with size_factor)
+const HULL_SLAG_MAX = 512  # Default per-ship slag cap (scaled with size_factor)
+const HULL_SLAG_MAX_STEPS = [1024, 512, 256, 128]  # The Options button (Settings "max_hull_marks"; scars derive 2:1)
 const HULL_SLAG_SCAR_FRACTION = 0.35  # Share of a ship's scars that carry flaring slag (damage-invariant)
 const HULL_SLAG_PER_SCAR = 2  # At most this many slag blobs on one scar
 const HULL_SLAG_LUMP = 0.25  # Bumps on a slag blob, as a share of its size
-const HULL_SLAG_SIZE_SHARE = 0.7  # A slag blob's size as a share of its scar's
-const HULL_SLAG_MAX_SIZE = 0.225  # m: never larger than this (a fresh hit's scar is about 0.34 m)
+const HULL_SLAG_SIZE_SHARE = 0.38  # A slag blob's size as a share of its scar's
+const HULL_SLAG_MAX_SIZE = 0.2  # m: never larger than this (small solid detail on larger scorch marks)
 
 
 # ==================================================================================================

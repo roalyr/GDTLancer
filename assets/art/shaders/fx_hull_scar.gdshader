@@ -1,26 +1,16 @@
-// Hull scar blobs (HullScars): squashed spheres sunk into the plating, all of a ship's merged into
-// one mesh (lumps and placement baked on the CPU). Glows white-orange when hit, cools through dull
-// red to dark char over cool_time. Unshaded:
-// char is near black and the glow is its own light, so no light passes.
-// With relight_min > 0 (slag, hull_slag_material.tres) a blob does not stay cold: it flares up again
-// every relight_min..relight_max s (its own period, from its seed), as if the slag re-ignited.
-// Per vertex (the same for a whole blob): UV2.x = hit time (on the `now` clock), UV2.y = random
-// seed, COLOR.r = facing (1 head-on).
+// Hull scorch marks (HullScars): squashed spheres sunk into the plating, all of a ship's merged
+// into one mesh (lumps and placement baked on the CPU). Always dark burnt char with a smooth
+// dithered alpha rim (COLOR.g = dome height). Unshaded: no light passes.
 shader_type spatial;
-render_mode cull_back, unshaded, shadows_disabled;
+render_mode blend_mix, depth_draw_never, cull_back, unshaded, shadows_disabled;
 
-uniform float now = 0.0;  // HullScars.clock(), set by HullScars while any scar is hot or slag is on
-uniform float cool_time = 20.0;  // s; Constants.HULL_SCAR_COOL_TIME / HULL_SLAG_COOL_TIME
-uniform float relight_min = 0.0;  // s between flare-ups, shortest; 0: never (scars)
-uniform float relight_max = 0.0;  // s, longest
-uniform float relight_rise = 0.6;  // s a flare-up takes to brighten
 uniform vec4 char_color : hint_color = vec4(0.05, 0.045, 0.04, 1.0);
-uniform vec4 glow_color : hint_color = vec4(0.75, 0.16, 0.03, 1.0);  // Cooling: dull red
-uniform vec4 hot_color : hint_color = vec4(1.0, 0.85, 0.55, 1.0);  // Just hit: white-orange
 
 // Dither and posterization (the dither block).
-uniform float posterization_levels = 8.0;
-uniform float dither_strength = 0.9;
+uniform float posterization_levels = 3.0;
+uniform float dither_strength = 1.0;
+uniform float edge_fade_start = 0.58;  // COLOR.g where the plating-contact rim starts to fade out
+uniform float edge_fade_end = 0.99;  // COLOR.g where the dome is fully solid (<= start: off)
 
 // @common dither
 // Bayer dithering and posterization, the look every shader shares. The shader declares
@@ -64,29 +54,10 @@ vec3 dither_posterize3(vec3 value, vec2 fragcoord) {
 }
 // @end
 
-varying float heat;
-
-void vertex() {
-	float age = max(now - UV2.x, 0.0);
-	float rise = 1.0;
-	if (relight_min > 0.0) {
-		float period = mix(relight_min, relight_max, fract(UV2.y * 7.31));
-		if (age > period) {
-			age = mod(age, period);
-			rise = smoothstep(0.0, relight_rise, age);  // Re-ignites: brightens, then cools again
-		}
-	}
-	float left = clamp(1.0 - age / cool_time, 0.0, 1.0);
-	heat = rise * left * sqrt(left) * mix(0.8, 1.0, COLOR.r);  // Lingering ember fade before dropping below dither floor
-}
-
 void fragment() {
-	// Facing the camera: the dome's middle, hottest and lightest; its rim cools and darkens first,
-	// so a blob reads as a lump, not a flat patch.
-	// Heat and shading are dithered and posterized, so blobs band like the hull they sit on.
 	float middle = dither_posterize(clamp(dot(NORMAL, VIEW), 0.0, 1.0), FRAGCOORD.xy);
-	float h = dither_posterize(heat * mix(0.45, 1.0, middle), FRAGCOORD.xy);
-	vec3 glow = mix(glow_color.rgb, hot_color.rgb, h * sqrt(h));
-	vec3 cold = char_color.rgb * mix(0.6, 1.6, middle);
-	ALBEDO = mix(cold, glow, smoothstep(0.0, 0.4, h));
+	ALBEDO = char_color.rgb * mix(0.6, 1.6, middle);
+	float edge = (edge_fade_end > edge_fade_start) ? smoothstep(edge_fade_start, edge_fade_end, COLOR.g) : 1.0;
+	float smooth_alpha = edge * edge * edge;
+	ALPHA = (smooth_alpha >= 0.99) ? 1.0 : dither_posterize(smooth_alpha, FRAGCOORD.xy);
 }

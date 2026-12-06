@@ -158,7 +158,7 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
 				_mount_parts()  # After the collision hull and hit surface: fitted parts are looks, not hull
 				_place_lances()  # Place lance controllers on the model's dedicated Lance hardpoints now that the model is in
-				_hull_scars = HullScars.new(interaction_radius / Constants.HULL_SCAR_REFERENCE_RADIUS)
+				_hull_scars = HullScars.new(interaction_radius / Constants.HULL_SCAR_REFERENCE_RADIUS, int(Settings.get_option("max_hull_marks")))
 				_hull_scars.set_enabled(hit_fx_on)
 				ship_visual.add_child(_hull_scars)
 				if is_player():
@@ -966,6 +966,13 @@ func set_hit_effects(on: bool) -> void:
 			_hull_scars.set_enabled(on)
 		else:
 			_hull_scars.visible = on
+
+
+func set_max_hull_marks(slag_max: int) -> void:
+	if is_instance_valid(_hull_scars) and _hull_scars.has_method("set_mark_limit"):
+		_hull_scars.set_mark_limit(slag_max)
+		if is_player():
+			GameState.player_hull_scars = _hull_scars.export_scars()
 
 
 func get_damage_trail_count() -> int:
