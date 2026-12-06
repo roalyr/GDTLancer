@@ -153,15 +153,18 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 				_add_collision_hull(ship_visual, model_node.transform * ship_visual.transform)
 				_measure_hull_bounds(ship_visual)
 				_mesh_lods = MeshLod.attach(ship_visual, ViewDetail.attach(self, get_apparent_radius()))  # One view band for the model, scars and effects
-				if Settings.get_option("hit_effects"):  # Off (Options): shots land on the convex hull, no scars
+				var hit_fx_on: bool = Settings.hit_effects_shown_for(self)
+				if hit_fx_on:  # Off (Options): shots land on the convex hull, no scars
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
 				_mount_parts()  # After the collision hull and hit surface: fitted parts are looks, not hull
 				_place_lances()  # Place lance controllers on the model's dedicated Lance hardpoints now that the model is in
 				_hull_scars = HullScars.new(interaction_radius / Constants.HULL_SCAR_REFERENCE_RADIUS)
-				_hull_scars.visible = Settings.get_option("hit_effects")
+				_hull_scars.set_enabled(hit_fx_on)
 				ship_visual.add_child(_hull_scars)
 				if is_player():
 					_hull_scars.import_scars(GameState.player_hull_scars)
+					if _hull_scars.visible:
+						_hull_scars.sync_slag_to_scars()
 			else:
 				printerr("AgentBody Error: 'Model' node not found!")
 		else:
@@ -854,6 +857,7 @@ func register_hit(from_global: Vector3, damage: float, aim_at = null) -> Vector3
 			normal = hit.normal
 			if hit.collider != self and is_instance_valid(_hull_scars) and _hull_scars.visible and damage > 0.0:  # On the plating
 				_hull_scars.add_scar(point, normal, aim - from_global, damage, hit.collider)
+				_hull_scars.sync_slag_to_scars()
 				if is_player():
 					GameState.player_hull_scars = _hull_scars.export_scars()
 			break
@@ -934,7 +938,7 @@ func _update_damage_trails() -> void:
 	for trail in _damage_trails:
 		trail.strength = lost
 	if is_instance_valid(_hull_scars) and _hull_scars.visible:
-		_hull_scars.set_slag_count(int(floor(lost * _hull_scars.get_slag_capacity() + 0.0001)))
+		_hull_scars.sync_slag_to_scars()
 
 
 # Where an ember emitter for a hit at `point` sits: part of the way in toward the hull centre, since
@@ -956,8 +960,7 @@ func _set_hit_surface_enabled(enabled: bool) -> void:
 func set_hit_effects(on: bool) -> void:
 	if on and not has_meta(CollisionHull.HIT_SURFACE_NAME) and is_instance_valid(_hull_scars) and is_instance_valid(_hull_scars.get_parent()):
 		CollisionHull.add_hit_surface(self, _hull_scars.get_parent())
-		if is_docked:
-			_set_hit_surface_enabled(false)
+	_set_hit_surface_enabled(on and not is_docked)
 	if is_instance_valid(_hull_scars):
 		if _hull_scars.has_method("set_enabled"):
 			_hull_scars.set_enabled(on)

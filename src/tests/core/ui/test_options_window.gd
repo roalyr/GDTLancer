@@ -56,6 +56,14 @@ func test_buttons_step_their_options():
 	assert_eq(window.row_text("ButtonExhausts"), "ENGINE EXHAUSTS: OFF")
 	assert_eq(Settings.migrate_value("engine_exhausts", true), "all")
 	assert_eq(Settings.migrate_value("engine_exhausts", false), "off")
+	window.step("hit_effects")
+	assert_eq(Settings.get_option("hit_effects"), "player")
+	assert_eq(window.row_text("ButtonHitEffects"), "HIT EFFECTS: PLAYER ONLY")
+	window.step("hit_effects")
+	assert_eq(Settings.get_option("hit_effects"), "off")
+	assert_eq(window.row_text("ButtonHitEffects"), "HIT EFFECTS: OFF")
+	assert_eq(Settings.migrate_value("hit_effects", true), "all")
+	assert_eq(Settings.migrate_value("hit_effects", false), "off")
 	window.step("ship_indicators")
 	assert_eq(Settings.get_option("ship_indicators"), "numbers")
 	assert_eq(window.row_text("ButtonShipIndicators"), "SHIP INDICATORS: NUMBERS")
@@ -88,14 +96,27 @@ func test_hud_look_greys_the_marks():
 
 func test_hit_effects_off_hides_scars_and_makes_none():
 	var AgentScript = load("res://src/core/agents/agent.gd")
-	var ship = AgentScript.new()
-	add_child_autofree(ship)
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	add_child_autofree(player)
+	var ai = AgentScript.new()
+	ai.agent_type = "ai"
+	add_child_autofree(ai)
+	Settings.set_option("hit_effects", "all")
+	assert_true(Settings.hit_effects_shown_for(player))
+	assert_true(Settings.hit_effects_shown_for(ai))
+	Settings.set_option("hit_effects", "player")
+	assert_true(Settings.hit_effects_shown_for(player))
+	assert_false(Settings.hit_effects_shown_for(ai))
+	Settings.set_option("hit_effects", "off")
+	assert_false(Settings.hit_effects_shown_for(player))
+	assert_false(Settings.hit_effects_shown_for(ai))
 	var scars = Spatial.new()
-	ship._hull_scars = scars
+	player._hull_scars = scars
 	add_child_autofree(scars)
-	ship.set_hit_effects(false)
+	player.set_hit_effects(false)
 	assert_false(scars.visible)
-	ship.set_hit_effects(true)
+	player.set_hit_effects(true)
 	assert_true(scars.visible)
 
 

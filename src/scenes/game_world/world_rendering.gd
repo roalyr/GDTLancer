@@ -139,7 +139,7 @@ func _on_settings_changed(key: String, value) -> void:
 		"hit_effects":
 			for body in get_tree().get_nodes_in_group("agent_body"):
 				if body.has_method("set_hit_effects"):
-					body.set_hit_effects(bool(value))
+					body.set_hit_effects(Settings.hit_effects_shown_for(body))
 
 
 func set_downscale_factor(factor: float) -> void:

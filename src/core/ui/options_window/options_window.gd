@@ -29,7 +29,7 @@ const OPTIONS = {
 	"ButtonFrameCap": ["frame_cap", "FRAME_CAP_STEPS"],
 	"ButtonFullscreen": ["fullscreen", null],
 	"ButtonParticles": ["particles", null],
-	"ButtonHitEffects": ["hit_effects", null],
+	"ButtonHitEffects": ["hit_effects", "HIT_EFFECTS_MODES"],
 	"ButtonExhausts": ["engine_exhausts", "ENGINE_EXHAUST_MODES"],
 	"ButtonDynamicLights": ["dynamic_lights", "DYNAMIC_LIGHTS_LEVELS"],
 	"ButtonShadows": ["shadows", "SHADOW_LEVELS"],

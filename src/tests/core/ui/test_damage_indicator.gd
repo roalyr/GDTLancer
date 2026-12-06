@@ -45,7 +45,7 @@ func test_starts_idle_and_ignores_other_ships_or_zero_damage() -> void:
 
 
 func test_directional_hit_shows_arc_even_with_fx_off_and_fades_out() -> void:
-	Settings.set_option("hit_effects", false)
+	Settings.set_option("hit_effects", "off")
 	Settings.set_option("particles", false)
 	var attacker := DummyShip.new()
 	attacker.translation = Vector3(50, 0, -50)

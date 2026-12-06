@@ -77,7 +77,7 @@ void vertex() {
 		}
 	}
 	float left = clamp(1.0 - age / cool_time, 0.0, 1.0);
-	heat = rise * left * left * mix(0.8, 1.0, COLOR.r);  // Fast fade at first, then a long dull glow
+	heat = rise * left * sqrt(left) * mix(0.8, 1.0, COLOR.r);  // Lingering ember fade before dropping below dither floor
 }
 
 void fragment() {
@@ -86,7 +86,7 @@ void fragment() {
 	// Heat and shading are dithered and posterized, so blobs band like the hull they sit on.
 	float middle = dither_posterize(clamp(dot(NORMAL, VIEW), 0.0, 1.0), FRAGCOORD.xy);
 	float h = dither_posterize(heat * mix(0.45, 1.0, middle), FRAGCOORD.xy);
-	vec3 glow = mix(glow_color.rgb, hot_color.rgb, h * h);
+	vec3 glow = mix(glow_color.rgb, hot_color.rgb, h * sqrt(h));
 	vec3 cold = char_color.rgb * mix(0.6, 1.6, middle);
 	ALBEDO = mix(cold, glow, smoothstep(0.0, 0.4, h));
 }

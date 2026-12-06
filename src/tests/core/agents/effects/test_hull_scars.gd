@@ -216,3 +216,16 @@ func test_blob_vertices_carry_hit_time_seed_and_facing():
 		assert_almost_eq(blob[3][k].r, 0.75, 0.0001)
 		assert_lt(abs(blob[0][k].y - 5.0), 0.36, "Placed: squashed to 0.7 high, at y 5")
 		assert_almost_eq(blob[1][k].length(), 1.0, 0.001, "with unit normals.")
+
+
+func test_sync_slag_to_scars_tracks_a_fraction_of_scars():
+	var scars = _scars()
+	scars.sync_slag_to_scars()
+	assert_eq(scars.get_slag_count(), 0, "No scars, no slag")
+	scars.add_scar(Vector3.ZERO, Vector3.UP, Vector3.DOWN, 6.0)
+	scars.sync_slag_to_scars()
+	assert_eq(scars.get_slag_count(), 1, "First scar gets a slag blob")
+	for i in range(1, 10):
+		scars.add_scar(Vector3(i * 10.0, 0, 0), Vector3.UP, Vector3.DOWN, 6.0)
+	scars.sync_slag_to_scars()
+	assert_eq(scars.get_slag_count(), int(ceil(10 * Constants.HULL_SLAG_SCAR_FRACTION)), "Tracks fraction of total scars")

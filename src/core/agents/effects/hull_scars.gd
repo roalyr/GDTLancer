@@ -347,6 +347,11 @@ func get_draw_count() -> int:
 	return count
 
 
+# Sets slag count to a damage-invariant fraction of current scars (Constants.HULL_SLAG_SCAR_FRACTION).
+func sync_slag_to_scars() -> void:
+	set_slag_count(int(ceil(_count * Constants.HULL_SLAG_SCAR_FRACTION)))
+
+
 # Shows `count` slag blobs: at most get_slag_capacity() and Constants.HULL_SLAG_PER_SCAR per scar,
 # each Constants.HULL_SLAG_SIZE_SHARE of its scar's size, up to HULL_SLAG_MAX_SIZE. New ones go on
 # the scars with the fewest, newest first, and start hot.
@@ -395,7 +400,7 @@ func _seat_slag(index: int) -> void:
 	var share: float = min(Constants.HULL_SLAG_SIZE_SHARE, Constants.HULL_SLAG_MAX_SIZE / max(scar_size, 0.001))
 	var jitter: Vector2 = _slag_jitter[index]
 	var offset: Vector3 = placed.basis.x * jitter.x + placed.basis.z * jitter.y
-	offset += placed.basis.y * (0.5 - 0.25 * share)  # Up on its scar's dome (the mesh is 1 unit across), half sunk in it
+	offset += placed.basis.y * (0.5 + 0.05 * share)  # Sit cleanly on the scar's dome above lump bumps
 	var data: Color = _slag_data[index]
 	data.a = scar_size * share
 	_slag_data[index] = data

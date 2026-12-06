@@ -3,8 +3,9 @@
 # Whoever an option concerns applies it on "changed" and on its own start:
 #   "particles"    (bool)  WorldRendering.set_particles_enabled
 #   "render_scale" (float) WorldRendering.set_downscale_factor (one of Constants.RENDER_SCALE_STEPS)
-#   "hit_effects"  (bool)  Agent: hull scars and slag, and the hit surface shots land on (off: the
-#                          convex hull, cheaper); ships made after a change take it in full
+#   "hit_effects"  (String) Agent: hull scars and slag, and the hit surface shots land on ("all",
+#                          "player", "off": Constants.HIT_EFFECTS_MODES; off: the convex hull,
+#                          cheaper); ships made after a change take it in full
 #   "hud_preset"   (String) MainHUD.apply_hud_preset (Constants.HUD_PRESETS)
 #   "music"        (float) AudioBuses: the Music bus's loudness, one of Constants.VOLUME_STEPS
 #                          (0: off, AmbientMusic fades every track out and none plays)
@@ -57,7 +58,7 @@ const SECTION = "options"
 const DEFAULTS = {
 	"particles": true,
 	"render_scale": 1.0,
-	"hit_effects": true,
+	"hit_effects": "all",
 	"hud_preset": "standard",
 	"music": 1.0,  # Was on/off: a saved bool is not kept
 	"effects": 1.0,
@@ -107,8 +108,18 @@ func exhausts_shown_for(agent) -> bool:
 	return true
 
 
+# Whether `agent`'s hull scars, slag, and detailed hit surface are enabled (Settings "hit_effects").
+func hit_effects_shown_for(agent) -> bool:
+	match str(get_option("hit_effects")):
+		"off":
+			return false
+		"player":
+			return is_instance_valid(agent) and agent.has_method("is_player") and agent.is_player()
+	return true
+
+
 static func migrate_value(key: String, value):
-	if key == "engine_exhausts" and typeof(value) == TYPE_BOOL:
+	if (key == "engine_exhausts" or key == "hit_effects") and typeof(value) == TYPE_BOOL:
 		return "all" if value else "off"
 	return value
 
@@ -176,7 +187,7 @@ func apply_headless_profile() -> void:
 		"vsync": false,
 		"frame_cap": 0,
 		"particles": false,
-		"hit_effects": false,
+		"hit_effects": "off",
 		"engine_exhausts": "off",
 		"dynamic_lights": "off",
 		"shadows": "off",

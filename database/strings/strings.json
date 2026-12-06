@@ -1932,8 +1932,8 @@
     "uk": "Торкніться рядка, щоб змінити його; тут з'явиться, що він робить."
   },
   "options.hit_effects.about": {
-    "en": "Scars and molten slag on hulls where shots land, and the detailed surface shots strike. Off is cheaper; ships made after a change take it in full.",
-    "uk": "Шрами та розплавлений шлак на корпусах у місцях влучань і детальна поверхня для пострілів. Вимкнено дешевше; кораблі, створені після зміни, отримують її повністю."
+    "en": "Scars and molten slag on hulls where shots land, and the detailed surface shots strike: all ships, player ship only, or off. Off is cheaper; ships made after a change take it in full.",
+    "uk": "Шрами та розплавлений шлак на корпусах у місцях влучань і детальна поверхня для пострілів: усі кораблі, лише корабель гравця або вимкнено. Вимкнено дешевше; кораблі, створені після зміни, отримують її повністю."
   },
   "options.hit_effects.name": {
     "en": "HIT EFFECTS",
