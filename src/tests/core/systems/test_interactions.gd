@@ -177,22 +177,24 @@ func test_the_window_lists_the_options_as_toggles():
 	add_child_autofree(window)
 	window.open(fighter)
 	assert_true(get_tree().paused, "Paused while open, as the options window")
-	var options = window.get_node("Center/Panel/Overflow/Layout/Options")
-	var hire: Button = options.get_node("Option_hire")
+	var options = window.get_node("Center/Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options")
+	var pilot = window.get_node("Center/Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot")
+	assert_true(pilot.visible and options.visible, "Pilot info and interaction sidebar show together without tabs")
+	var hire: Button = options.find_node("Option_hire", true, false)
 	assert_eq(hire.text, "HIRE AS ESCORT: OFF")
 	hire.emit_signal("pressed")
 	assert_eq(_ai(fighter).player_role(), "hire", "Tapped: asked")
-	hire = options.get_node_or_null("Option_hire")
 	for child in options.get_children():
-		if child.name.begins_with("Option_hire") and not child.is_queued_for_deletion():
-			hire = child
+		if not child.is_queued_for_deletion():
+			var found = child.find_node("Option_hire", true, false)
+			if found != null:
+				hire = found
 	assert_eq(hire.text, "HIRE AS ESCORT: ON")
 	hire.emit_signal("pressed")
 	assert_eq(_ai(fighter).player_role(), "", "Tapped again: let go")
 	window.open(_ship(Vector3(0, 0, 900), "raiders", true))
-	assert_eq(window.tab, "pilot", "A hostile: nothing to ask, its pilot shown")
-	window.show_tab("ask")
-	assert_true(options.get_node_or_null("Note_none") != null or options.get_child_count() > 2, "and on ASK, why there is nothing")
+	assert_true(pilot.visible and options.visible, "A hostile: pilot info and why nothing is offered both show")
+	assert_true(options.get_node_or_null("Note_none") != null or options.get_child_count() > 2, "Sidebar explains why there is nothing")
 	window.close()
 	assert_false(get_tree().paused)
 	GlobalRefs.player_agent_body = before

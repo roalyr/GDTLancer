@@ -73,9 +73,15 @@ static func misread_factor(judgement: float) -> float:
 	return factor if randf() < 0.5 else 1.0 / factor
 
 
-# The faction tag written before a ship's name on the HUD ("[VERDANT]"), "" for none.
+# The faction tag written before a ship's name on the HUD ("[VAF]"), "" for none.
 static func faction_tag(ship) -> String:
-	var name: String = ship.get_faction_name() if is_instance_valid(ship) and ship.has_method("get_faction_name") else ""
+	if not is_instance_valid(ship):
+		return ""
+	var faction_id: String = str(ship.get("faction")) if ship.get("faction") != null else ""
+	var tag: String = str(TemplateDatabase.factions.get(faction_id, {}).get("tag", "")) if faction_id != "" else ""
+	if tag != "":
+		return "[%s]" % tag.to_upper()
+	var name: String = ship.get_faction_name() if ship.has_method("get_faction_name") else ""
 	return "[%s]" % name.to_upper() if name != "" else ""
 
 
@@ -109,11 +115,11 @@ static func public_record(player, ship) -> Array:
 	var postings: Dictionary = Bounty.postings(ship)
 	for faction in postings:
 		if float(postings[faction]) >= 1.0:
-			wanted.append("%s %d WP" % [str(TemplateDatabase.factions.get(faction, {}).get("name", faction)).to_upper(), int(round(float(postings[faction])))])
+			wanted.append("%s %s" % [str(TemplateDatabase.factions.get(faction, {}).get("name", faction)).to_upper(), Strings.t("unit.wp", [int(round(float(postings[faction])))])])
 	rows.append(["WANTED BY", PoolStringArray(wanted).join(", ") if not wanted.empty() else "NO ONE"])
 	if is_instance_valid(player):
 		var price: float = Bounty.claimable(player, ship)
-		rows.append(["PAID TO YOU FOR IT", "%d WP" % int(round(price)) if price >= 1.0 else "NOTHING"])
+		rows.append(["PAID TO YOU FOR IT", Strings.t("unit.wp", [int(round(price))]) if price >= 1.0 else "NOTHING"])
 	var shown: Array = []
 	for row in rows:
 		if str(row[1]) != "":

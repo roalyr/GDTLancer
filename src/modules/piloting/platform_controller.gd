@@ -33,7 +33,7 @@ static func build(faction: String) -> Dictionary:
 	var genome: Dictionary = Genome.seed_genome(Constants.PLATFORM_SEED)
 	var ship_id: String = "platform_ship@%s" % faction
 	if not TemplateDatabase.evolved.has(ship_id):
-		var ship = ShipLaws.build_ship_template(genome.ship, ship_id, "Weapon Platform", faction)
+		var ship = ShipLaws.build_ship_template(genome.ship, ship_id, Strings.t("name.weapon_platform"), faction)
 		ship.ship_scene = load(Constants.PLATFORM_HULL_SCENE)
 		TemplateDatabase.register_evolved(ship)
 	var fit := {"tools": [], "modules": []}

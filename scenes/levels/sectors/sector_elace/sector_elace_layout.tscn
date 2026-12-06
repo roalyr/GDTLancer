@@ -60,6 +60,7 @@ haven_id = "verdant_post"
 display_name = "Verdant Outpost"
 faction = "verdant"
 model = ExtResource( 7 )
+seen_anywhere = true
 platforms = 1
 ships = {
 "verdant": 4
@@ -86,6 +87,7 @@ haven_id = "violet_post"
 display_name = "Violet Outpost"
 faction = "violet"
 model = ExtResource( 7 )
+seen_anywhere = true
 platforms = 1
 ships = {
 "violet": 4
@@ -113,6 +115,7 @@ haven_id = "elace_refinery"
 display_name = "Elace Refinery"
 faction = "freeport"
 model = ExtResource( 8 )
+seen_anywhere = true
 platforms = 1
 ships = {
 }

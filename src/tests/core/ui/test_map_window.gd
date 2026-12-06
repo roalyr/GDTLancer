@@ -281,6 +281,11 @@ func test_trade_routes_view_builds_and_filters_rows():
 	var TradeRoutesView = preload("res://src/core/ui/helpers/trade_routes_view.gd")
 	var all_rows: Array = TradeRoutesView.build_rows()
 	assert_true(all_rows.size() > 0, "TradeRoutesView should find station commodity rows")
+	if GameState.current_sector_id != Constants.EVO_SECTOR_ID:
+		for row in all_rows:
+			assert_ne(row.sector_id, Constants.EVO_SECTOR_ID, "Arena should be excluded from Trades list")
+	for row in all_rows:
+		assert_ne(row.station_name, row.station_id, "Station display string should be used instead of ID slug: " + row.station_id)
 	var first: Dictionary = all_rows[0]
 	for key in ["commodity_id", "buy", "sell", "sector_id", "station_id", "standing_word"]:
 		assert_true(first.has(key), "Row should include " + key)
@@ -307,4 +312,55 @@ func test_trade_routes_view_builds_and_filters_rows():
 			GameState.player_standing[hostile_faction] = prev_val
 		else:
 			GameState.player_standing.erase(hostile_faction)
+
+	var view = TradeRoutesView.new()
+	add_child_autofree(view)
+	view.refresh()
+	assert_false(view._reset_btn.visible, "Reset button hidden when no filters are active")
+	view.sector_filter = first.sector_id
+	view.welcome_only = true
+	view._on_sort_pressed("buy")
+	assert_true(view._reset_btn.visible, "Reset button visible when filters are active")
+	assert_eq(view.sort_col, "buy")
+	assert_true(view.sort_asc, "Buy defaults to ascending (cheapest first)")
+	view._on_sort_pressed("sell")
+	assert_eq(view.sort_col, "sell")
+	assert_false(view.sort_asc, "Sell defaults to descending (highest first)")
+	view._reset_filters()
+	assert_eq(view.sector_filter, "")
+	assert_eq(view.commodity_filter, "")
+	assert_false(view.welcome_only)
+	assert_false(view._reset_btn.visible)
+
 	TemplateDatabase.assets_commodities = saved_commodities
+
+
+func test_sector_map_side_projection_and_toggle():
+	var MapItems = load("res://src/core/ui/map_window/map_items.gd")
+	var zone := Spatial.new()
+	add_child_autofree(zone)
+	var rock := StaticBody.new()
+	rock.add_to_group("asteroid")
+	rock.transform.origin = Vector3(1000, 2000, 3000)
+	zone.add_child(rock)
+
+	var top_items: Array = MapItems.sector(zone, [rock], null, null, INF, false)
+	assert_eq(top_items.size(), 1)
+	assert_eq(top_items[0].at, Vector2(1000, 3000), "Top projection maps (x, z)")
+
+	var side_items: Array = MapItems.sector(zone, [rock], null, null, INF, true)
+	assert_eq(side_items.size(), 1)
+	assert_eq(side_items[0].at, Vector2(1000, -2000), "Side projection maps (x, -y) so +y is up")
+
+	var map = load("res://scenes/ui/menus/map_window.tscn").instance()
+	add_child_autofree(map)
+	map.show_tab(map.SECTOR)
+	var btn: Button = map.get_node("Panel/Overflow/Layout/Body/Side/ButtonProjection")
+	assert_true(btn.visible, "Projection toggle visible on SECTOR tab")
+	assert_eq(btn.text, "VIEW: TOP")
+	assert_false(map.side_view)
+	map.toggle_projection()
+	assert_true(map.side_view)
+	assert_eq(btn.text, "VIEW: SIDE")
+	map.show_tab(map.GLOBAL)
+	assert_false(btn.visible, "Projection toggle hidden on GLOBAL tab")

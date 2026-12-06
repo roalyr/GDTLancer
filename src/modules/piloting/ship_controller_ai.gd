@@ -56,6 +56,8 @@ const ACTIVITY_LABELS = {
 
 # Which pending decision gives way to which (higher wins): being shot outranks anything else.
 const DECISION_PRIORITY = {"engage": 0, "disengage": 0, "let_go": 0, "assist": 1, "respond": 2, "guard": 2}
+const WORKER_JOBS = ["mine", "trade", "scavenge"]
+const COMBAT_JOBS = ["patrol", "escort", "hunt"]
 
 
 var agent_script: RigidBody = null
@@ -1171,7 +1173,7 @@ func _process_salvage() -> void:
 			agent_script.command_approach(wreck)
 		return  # No harpoon fitted (a loose lance it scoops up as it gets there), or not seen yet: keep closing in
 	var harpoon_range: float = _tool_controller.get_tool(index).optimal_range
-	if _tool_controller.rock_in_the_way(wreck):
+	if not wreck.is_in_group("loose_lance") and _tool_controller.rock_in_the_way(wreck):
 		for harpoon in range(_tool_controller.get_tool_count()):
 			if _tool_controller.get_tool(harpoon).tool_type == "harpoon" and _tool_controller.is_active(harpoon):
 				_tool_controller.deactivate(harpoon, "blocked")
@@ -1556,15 +1558,16 @@ func _busy_mining_past(enemy) -> bool:
 
 
 func can_mine() -> bool:
-	return is_prospector() and agent_script.get_free_cargo() > 0
+	return is_prospector() and can_charge() and agent_script.get_free_cargo() > 0
 
 
-# A trader by its genes and kit: the trade gene, no harpoon and no lance (Genome role "trader").
+# A trader by its job override or genes and kit: explicit job_override wins; otherwise the
+# trade gene, no harpoon and no lance (Genome role "trader").
 func is_trader() -> bool:
 	if _havens.empty() or not is_instance_valid(_tool_controller):
 		return false
-	if _job_override == "trade":
-		return Havens.trades(str(agent_script.faction))
+	if _job_override != "":
+		return _job_override == "trade" and Havens.trades(str(agent_script.faction))
 	if _trade < 0.5:
 		return false
 	return not _has_harpoon() and agent_script.get_lances().empty() and Havens.trades(str(agent_script.faction))
@@ -1581,11 +1584,31 @@ func has_trade_to_make() -> bool:
 	return false
 
 
-# A miner by its genes and kit, whether or not its hold has room now (an escort keeps by it home).
+# A miner by its job override or genes and kit, whether or not its hold has room or lances remain.
 func is_prospector() -> bool:
-	if _prospect < 0.5 or not is_instance_valid(_tool_controller) or not can_charge():
+	if _job_override != "" and _job_override != "mine":
+		return false
+	if not is_instance_valid(_tool_controller) or not (agent_script.has_method("get_lances") and not agent_script.get_lances().empty()):
+		return false
+	if _job_override == "mine":
+		return _mining_laser() >= 0 and _has_harpoon()
+	if _prospect < 0.5:
 		return false
 	return _mining_laser() >= 0 and _has_harpoon()
+
+
+# Whether this ship is a worker (miner, trader, scavenger, or unarmed non-combat ship).
+func is_worker() -> bool:
+	if _job_override != "":
+		return _job_override in WORKER_JOBS
+	if is_prospector() or is_trader():
+		return true
+	var default_role: String = _ship_default_role()
+	if default_role in WORKER_JOBS:
+		return true
+	if default_role in COMBAT_JOBS:
+		return false
+	return agent_script.get_damage_per_second() <= 0.0
 
 
 func _mining_laser() -> int:
@@ -2180,17 +2203,20 @@ func roams() -> bool:
 # default_role if trade/escort, else patrol.
 func get_job() -> String:
 	if _job_override != "":
-		if _job_override != "mine" or can_mine():
-			return _job_override
-	var default_role := _ship_default_role()
+		if _job_override == "mine" and not can_mine():
+			return "scavenge" if _has_harpoon() else "patrol"
+		return _job_override
 	if can_mine():
 		return "mine"
-	if (agent_script.get_damage_per_second() <= 0.0 and not can_charge()) or default_role == "scavenge":
+	var default_role := _ship_default_role()
+	if is_trader() or default_role == "trade":
+		return "trade"
+	if default_role == "scavenge" or (agent_script.get_damage_per_second() <= 0.0 and not can_charge()):
 		return "scavenge"
 	if default_role == "hunt" or TemplateDatabase.factions.get(agent_script.faction, {}).get("outlaw", false):
 		return "hunt"
-	if default_role in ["trade", "escort"]:
-		return default_role
+	if default_role == "escort":
+		return "escort"
 	return "patrol"
 
 

@@ -27,6 +27,7 @@ script = ExtResource( 4 )
 haven_id = "lywin_station"
 display_name = "Agri-Forge Hub Lywin"
 faction = "violet"
+seen_anywhere = true
 platforms = 3
 ships = {
 "violet": 5.0
@@ -56,6 +57,7 @@ script = ExtResource( 4 )
 haven_id = "lywin_exchange"
 display_name = "Lywin Exchange"
 faction = "freeport"
+seen_anywhere = true
 platforms = 2
 ships = {
 "freeport": 4.0

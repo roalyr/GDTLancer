@@ -6,6 +6,7 @@
 script = ExtResource( 1 )
 template_id = "xenohive"
 display_name = "Hive"
+tag = "XE"
 color = Color( 0.35, 0.95, 0.75, 1.0 )
 enemies = [ "raiders" ]
 rivals = [  ]

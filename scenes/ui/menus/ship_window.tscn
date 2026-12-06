@@ -42,6 +42,9 @@ size_flags_vertical = 4
 text = "SHIP"
 autowrap = true
 theme_type_variation = "TitleLabel"
+__meta__ = {
+"str": "ship.title"
+}
 
 [node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
 rect_min_size = Vector2( 160, 64 )

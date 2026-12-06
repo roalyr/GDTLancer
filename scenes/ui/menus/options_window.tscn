@@ -42,12 +42,18 @@ size_flags_vertical = 4
 theme_type_variation = "TitleLabel"
 text = "OPTIONS"
 autowrap = true
+__meta__ = {
+"str": "options.title"
+}
 
 [node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
 rect_min_size = Vector2( 160, 64 )
 focus_mode = 0
 theme_type_variation = "CloseButton"
 text = "CLOSE"
+__meta__ = {
+"str": "common.close"
+}
 
 [node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout"]
 custom_constants/separation = 4
@@ -87,3 +93,6 @@ autowrap = true
 theme_type_variation = "SmallNoteLabel"
 autowrap = true
 text = "THE GAME IS PAUSED WHILE THIS IS OPEN. TAP A ROW TO CHANGE IT."
+__meta__ = {
+"str": "options.note"
+}

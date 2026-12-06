@@ -497,6 +497,8 @@ static func _job_for_role(role: String) -> String:
 	match role:
 		"industrial", "prospector":
 			return "mine"
+		"logistics":
+			return "trade"
 		"raider":
 			return "hunt"
 		"scavenger":

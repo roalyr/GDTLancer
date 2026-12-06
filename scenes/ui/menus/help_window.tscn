@@ -42,12 +42,18 @@ size_flags_vertical = 4
 theme_type_variation = "TitleLabel"
 text = "HELP"
 autowrap = true
+__meta__ = {
+"str": "help.title"
+}
 
 [node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
 rect_min_size = Vector2( 160, 64 )
 focus_mode = 0
 theme_type_variation = "CloseButton"
 text = "CLOSE"
+__meta__ = {
+"str": "common.close"
+}
 
 [node name="Body" type="HBoxContainer" parent="Panel/Overflow/Layout"]
 size_flags_vertical = 3
@@ -85,3 +91,6 @@ theme_type_variation = "LargeLabel"
 theme_type_variation = "SmallNoteLabel"
 autowrap = true
 text = "SELECT A TOPIC ON THE LEFT."
+__meta__ = {
+"str": "help.note"
+}

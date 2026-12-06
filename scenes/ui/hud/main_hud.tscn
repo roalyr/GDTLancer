@@ -389,7 +389,8 @@ text = "APPROACH"
 align = 1
 valign = 1
 __meta__ = {
-"_edit_lock_": true
+"_edit_lock_": true,
+"str": "hud.button.approach"
 }
 
 [node name="ButtonFlee" type="TextureButton" parent="ScreenControls/BottomCenterZone"]
@@ -436,7 +437,8 @@ text = "DOCK"
 align = 1
 valign = 1
 __meta__ = {
-"_edit_lock_": true
+"_edit_lock_": true,
+"str": "hud.button.dock"
 }
 
 [node name="ButtonInteract" type="TextureButton" parent="ScreenControls/BottomCenterZone"]
@@ -459,7 +461,8 @@ text = "INTERACT"
 align = 1
 valign = 1
 __meta__ = {
-"_edit_lock_": true
+"_edit_lock_": true,
+"str": "hud.button.interact"
 }
 
 [node name="TemporaryToolZone" type="HBoxContainer" parent="ScreenControls"]

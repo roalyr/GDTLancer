@@ -134,9 +134,12 @@ func test_the_strip_tags_the_faction_and_names_the_level():
 	var raider = _ship(Vector3(0, 0, -1500), "raiders", 50.0)
 	raider.pilot_level = 3
 	var tag: String = PilotLevel.faction_tag(raider)
-	assert_eq(tag, "[%s]" % raider.get_faction_name().to_upper())
+	assert_eq(tag, "[RA]")
 	assert_eq(Zone.name_text(raider, "Raider"), tag + " RAIDER")
 	assert_eq(Zone.threat_text(player, raider), Zone.threat_word(player, raider) + " · ACE")
+	var expected_tags := {"freeport": "FL", "scavengers": "SCV", "violet": "VAF", "verdant": "VP", "raiders": "RA", "syndicate": "SY", "xenohive": "XE"}
+	for faction_id in expected_tags:
+		assert_eq(TemplateDatabase.factions.get(faction_id, {}).get("tag", ""), expected_tags[faction_id], "Faction tag for %s" % faction_id)
 	raider.pilot_level = -1
 	assert_eq(Zone.threat_text(player, raider), Zone.threat_word(player, raider), "No level: the word alone")
 
@@ -150,17 +153,14 @@ func test_the_window_has_a_pilot_tab_of_public_facts():
 	var window = load("res://scenes/ui/menus/interaction_window.tscn").instance()
 	add_child_autofree(window)
 	window.open(raider)
-	assert_eq(window.tab, "pilot", "Nothing to ask of a hostile: opens on its pilot")
-	var pilot = window.get_node("Center/Panel/Overflow/Layout/Pilot")
-	assert_true(pilot.visible)
+	var pilot = window.get_node("Center/Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot")
+	var options = window.get_node("Center/Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options")
+	assert_true(pilot.visible and options.visible, "Single-view window shows pilot info and options sidebar together")
 	assert_eq(pilot.get_node("Value_LEVEL").text, "REGULAR")
 	assert_string_contains(pilot.get_node("Value_WANTED_BY").text, "120 WP")
 	assert_eq(pilot.get_node("Value_FLIES_FOR").text, raider.get_faction_name().to_upper())
 	for row in PilotLevel.public_record(player, raider):
 		assert_false(str(row[0]) in ["WALLET", "SKILL", "JUDGEMENT"], "Nothing private")
-	window.show_tab("ask")
-	assert_false(pilot.visible)
-	assert_true(window.get_node("Center/Panel/Overflow/Layout/Options").visible)
 	window.close()
 
 

@@ -19,16 +19,17 @@ const SECTOR = "sector"
 const GLOBAL = "global"
 const RADIO = "radio"
 const TRADES = "trades"
-const FILTERS = {  # Per tab, the side bar's switches: [filter key (MapItems'), its name]
-	SECTOR: [["stars", "STARS"], ["planets", "PLANETS"], ["moons", "MOONS"], ["belts", "BELTS"], ["rocks", "ROCKS"],
-		["stations", "STATIONS"], ["ships", "SHIPS"], ["wrecks", "WRECKS"], ["beacons", "BEACONS"], ["pickups", "PICKUPS"],
-		["hazards", "HAZARDS"], ["area", "PLAY AREA"], ["labels", "NAMES"]],
-	GLOBAL: [["routes", "ROUTES"], ["labels", "NAMES"]],
+const FILTERS = {  # Per tab, the side bar's switches: filter keys (MapItems')
+	SECTOR: ["stars", "planets", "moons", "belts", "rocks",
+		"stations", "ships", "wrecks", "beacons", "pickups",
+		"hazards", "area", "labels"],
+	GLOBAL: ["routes", "labels"],
 }
 const TARGETABLE = ["ship", "platform", "station", "beacon", "distress", "wreck", "pickup", "rock", "star", "planet", "moon"]
 const FILTER_HEIGHT = 48.0
 
 var tab: String = SECTOR
+var side_view: bool = false
 var _was_paused: bool = false
 var _shown: Dictionary = {SECTOR: {}, GLOBAL: {}}  # Filter key -> on, per tab
 var _fit_pending: bool = false  # Fit the view once it has its size (laid out)
@@ -38,6 +39,7 @@ onready var _title: Label = $Panel/Overflow/Layout/Header/Title
 onready var _filters: VBoxContainer = $Panel/Overflow/Layout/Body/Side/Filters/List
 onready var _info: Label = $Panel/Overflow/Layout/Body/Side/Info
 onready var _target: Button = $Panel/Overflow/Layout/Body/Side/ButtonTarget
+onready var _projection: Button = $Panel/Overflow/Layout/Body/Side/ButtonProjection
 onready var _centre: Button = $Panel/Overflow/Layout/Body/Side/ButtonCentre
 
 
@@ -66,6 +68,7 @@ func _ready() -> void:
 	side.get_node("Zoom/ButtonZoomIn").connect("pressed", _view, "zoom", [MapView.ZOOM_STEP])
 	side.get_node("Zoom/ButtonZoomOut").connect("pressed", _view, "zoom", [1.0 / MapView.ZOOM_STEP])
 	side.get_node("Zoom/ButtonFit").connect("pressed", _view, "fit")
+	_projection.connect("pressed", self, "toggle_projection")
 	_centre.connect("pressed", self, "centre_on_ship")
 	_target.connect("pressed", self, "target_picked")
 	_view.connect("picked", self, "_on_picked")
@@ -160,14 +163,33 @@ func refresh() -> void:
 		var targets: Array = projector.collect_world_projected_targets() if projector != null else []
 		var layout: Dictionary = TemplateDatabase.sector_layouts.get(GameState.current_sector_id, {})
 		var namer: Object = hud if hud != null and hud.has_method("_resolve_target_display_name") else null
-		_view.set_items(MapItems.sector(GlobalRefs.current_zone, targets, GlobalRefs.player_agent_body, namer, float(layout.get("play_radius", INF))))
+		_view.set_items(MapItems.sector(GlobalRefs.current_zone, targets, GlobalRefs.player_agent_body, namer, float(layout.get("play_radius", INF)), side_view))
 		var location = TemplateDatabase.locations.get(GameState.current_sector_id)
 		_title.text = Strings.t("map.title", [str(location.location_name).to_upper() if location != null else GameState.current_sector_id.to_upper()])
 	else:
 		var known: Dictionary = MapItems.global(TemplateDatabase.locations, GameState.current_sector_id)
 		_view.set_items(known.sectors, known.routes)
 		_title.text = Strings.t("map.title_sectors", [known.sectors.size()])
+	_projection.visible = tab == SECTOR
+	_projection.text = Strings.t("map.button.view_side") if side_view else Strings.t("map.button.view_top")
+	_projection.modulate = Constants.UI_SWITCH_ON_MODULATE if side_view else Constants.UI_SWITCH_OFF_MODULATE
 	_centre.visible = tab == SECTOR
+
+
+func toggle_projection() -> void:
+	side_view = not side_view
+	var prev_ref = _view.selected.get("ref") if not _view.selected.empty() else null
+	refresh()
+	if prev_ref != null:
+		var reselected: Dictionary = {}
+		for item in _view.items:
+			if item.get("ref") == prev_ref:
+				reselected = item
+				break
+		_view.selected = reselected
+		_on_picked(reselected)
+	if tab == SECTOR:
+		centre_on_ship()
 
 
 func centre_on_ship() -> void:
@@ -193,15 +215,15 @@ func _build_filters() -> void:
 	for child in _filters.get_children():
 		_filters.remove_child(child)
 		child.queue_free()
-	for spec in FILTERS[tab]:
-		var on: bool = _shown[tab].get(spec[0], true)
+	for filter_key in FILTERS[tab]:
+		var on: bool = _shown[tab].get(filter_key, true)
 		var button := Button.new()
-		button.name = "Filter_" + spec[0]
-		button.text = "%s: %s" % [Strings.t("map.filter." + spec[0]), Strings.t("hud.on") if on else Strings.t("hud.off")]
+		button.name = "Filter_" + filter_key
+		button.text = "%s: %s" % [Strings.t("map.filter." + filter_key), Strings.t("hud.on") if on else Strings.t("hud.off")]
 		button.rect_min_size = Vector2(0, FILTER_HEIGHT)
 		button.focus_mode = Control.FOCUS_NONE
 		button.modulate = Constants.UI_SWITCH_ON_MODULATE if on else Constants.UI_SWITCH_OFF_MODULATE
-		button.connect("pressed", self, "toggle_filter", [spec[0]])
+		button.connect("pressed", self, "toggle_filter", [filter_key])
 		_filters.add_child(button)
 
 

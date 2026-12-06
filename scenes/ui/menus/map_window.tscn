@@ -126,6 +126,15 @@ __meta__ = {
 "str": "map.button.fit"
 }
 
+[node name="ButtonProjection" type="Button" parent="Panel/Overflow/Layout/Body/Side"]
+rect_min_size = Vector2( 0, 56 )
+focus_mode = 0
+theme_type_variation = "LightButton"
+text = "VIEW: TOP"
+__meta__ = {
+"str": "map.button.view_top"
+}
+
 [node name="ButtonCentre" type="Button" parent="Panel/Overflow/Layout/Body/Side"]
 rect_min_size = Vector2( 0, 56 )
 focus_mode = 0

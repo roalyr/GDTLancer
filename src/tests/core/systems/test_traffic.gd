@@ -306,10 +306,11 @@ func test_new_travellers_arrive_at_jump_shell():
 func test_job_for_role_mapping():
 	assert_eq(Traffic._job_for_role("industrial"), "mine")
 	assert_eq(Traffic._job_for_role("prospector"), "mine")
+	assert_eq(Traffic._job_for_role("logistics"), "trade")
 	assert_eq(Traffic._job_for_role("raider"), "hunt")
 	assert_eq(Traffic._job_for_role("scavenger"), "scavenge")
 	assert_eq(Traffic._job_for_role("combat"), "patrol")
-	assert_eq(Traffic._job_for_role("logistics"), "")
+	assert_eq(Traffic._job_for_role("unknown"), "")
 
 
 func test_work_point_routes_by_role():

@@ -6,6 +6,7 @@
 script = ExtResource( 1 )
 template_id = "freeport"
 display_name = "Freelancers"
+tag = "FL"
 color = Color( 0.45, 0.75, 1.0, 1.0 )
 enemies = [ "raiders" ]
 rivals = [  ]

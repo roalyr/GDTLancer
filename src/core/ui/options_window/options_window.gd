@@ -256,7 +256,7 @@ static func shown_value(key: String, value) -> String:
 		"frame_cap":
 			return Strings.t("options.value.no_cap") if int(value) == 0 else Strings.t("options.value.fps", [int(value)])
 		"wreck_lod":
-			return "LOD%d" % int(value)
+			return Strings.t("options.wreck_lod.level", [int(value)])
 		"max_wrecks":
 			return str(int(value))
 	if key in PERCENT:

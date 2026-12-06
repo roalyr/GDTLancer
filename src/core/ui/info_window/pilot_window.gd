@@ -35,15 +35,17 @@ func _fill_standing() -> void:
 	for faction in ids:
 		var spec: Dictionary = TemplateDatabase.factions[faction]
 		var name: String = str(spec.get("name", faction))
+		var tag: String = str(spec.get("tag", ""))
+		var display: String = ("[%s] %s" % [tag.to_upper(), name]) if tag != "" else name
 		var war: Array = []
 		for enemy in spec.get("enemies", []):
 			war.append(str(TemplateDatabase.factions.get(enemy, {}).get("name", enemy)))
 		var war_line: String = Strings.t("pilot.at_war", [PoolStringArray(war).join(", ")]) if not war.empty() else Strings.t("pilot.at_war_none")
 		if not Standing.has_standing(faction):
-			add_row(name, Strings.t("pilot.no_standing") + " " + war_line)
+			add_row(display, Strings.t("pilot.no_standing") + " " + war_line)
 			continue
 		var word: String = Standing.label(faction)
-		var row: Control = add_row("%s  %s" % [name, Strings.t("standing." + word.to_lower())], standing_meaning(faction, word) + " " + war_line)
+		var row: Control = add_row("%s  %s" % [display, Strings.t("standing." + word.to_lower())], standing_meaning(faction, word) + " " + war_line)
 		row.get_node("Row/Text/Name").add_color_override("font_color", TargetKinds.side_color(STANDING_SIDES[word]))
 		row.get_node("Row").add_child(_standing_bar(Standing.of(faction), TargetKinds.side_color(STANDING_SIDES[word])))
 
@@ -96,7 +98,7 @@ func _fill_bounties() -> void:
 		if amount <= 0:
 			continue
 		total += amount
-		add_row("%s  %d WP" % [TemplateDatabase.factions.get(faction, {}).get("name", faction), amount], "")
+		add_row("%s  %s" % [TemplateDatabase.factions.get(faction, {}).get("name", faction), Strings.t("unit.wp", [amount])], "")
 	if total <= 0:
 		add_note(Strings.t("pilot.bounties_none"))
 	else:

@@ -12,6 +12,7 @@ class_name FactionTemplate
 const SHOWN_WHEN = {"starting_standing": {"no_standing": [false]}}
 
 export var display_name: String = ""  # Its name as the player reads it (its id is the file name)
+export var tag: String = ""  # Short faction tag shown in the top HUD and pilot standings (e.g. "FL", "VAF")
 export var color: Color = Color(1, 1, 1, 1)  # Its brackets and names on the HUD
 export var enemies: Array = []  # Faction ids it is at war with (both ways: either side's list counts)
 export var rivals: Array = []  # Faction ids with closed docks (symmetric; no open war)
@@ -45,7 +46,7 @@ export var roster: Array = []  # Optional per-entry roster: [{"archetype": Strin
 # when it has them, so `has("territory")` tells a territorial faction.
 func to_spec() -> Dictionary:
 	var spec := {
-		"name": display_name, "color": color, "enemies": enemies.duplicate(), "rivals": rivals.duplicate(), "standing": starting_standing,
+		"name": display_name, "tag": tag, "color": color, "enemies": enemies.duplicate(), "rivals": rivals.duplicate(), "standing": starting_standing,
 		"no_standing": no_standing, "outlaw": outlaw, "grey_market": grey_market, "loose_affiliation": loose_affiliation,
 		"distress": distress, "silent": silent, "hive_growth": hive_growth, "escorts": escorts,
 		"patrol_wages": patrol_wages, "open_havens": open_havens, "subcapitals": subcapitals,

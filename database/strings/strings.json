@@ -345,7 +345,7 @@
   },
   "help.topic.factions.body": {
     "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Freelancers have loose affiliation and react individually rather than swarming. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
-    "uk": "На фронтирі діють сім фракцій: Зелені старателі (видобуток руди та сплави), Агрофордж Вайлет груп (припаси й техніка), Найманці (відкриті порти, патрулі та вільні перевізники), Збирачі (нейтральні пункти брухту), Рейдери (безжальні пірати), Синдикат (сірі контрабандисти) та мандрівний Рій.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Найманці не мають жорсткої координації й реагують індивідуально. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Рою кочують між секторами.\n\nВеликі кооперативи та Найманці періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Freelancers не мають жорсткої координації й реагують індивідуально. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
   },
   "help.topic.factions.title": {
     "en": "Factions & Sub-Capitals",
@@ -385,7 +385,7 @@
   },
   "help.topic.mining.body": {
     "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons. Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
-    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами. Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nЗбирачі розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Рою дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0) та максимальну кількість уламків у секторі."
+    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами. Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nScavengers розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0) та максимальну кількість уламків у секторі."
   },
   "help.topic.mining.title": {
     "en": "Mining, Salvage & Settings",
@@ -393,7 +393,7 @@
   },
   "help.topic.overview.body": {
     "en": "GDTLancer is an open-sector space sandbox.\n\nYou start in a Basalt (Skiff) industrial hull with standard equipment, starting starship fuel in your cargo hold, empty station storage, and 1000 WP in the bank.\n\nIf your ship is destroyed, the live sector state (NPCs, asteroid timers, and wrecks) is preserved. You are resupplied at a station with a Basalt (Skiff) and standard equipment (with no free fuel), while your station storage and bank balance remain intact.",
-    "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на промисловому корпусі Базальт (Скіф) зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з кораблем Базальт (Скіф) і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
+    "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на промисловому корпусі Basalt (Skiff) зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з кораблем Basalt (Skiff) і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
   },
   "help.topic.overview.title": {
     "en": "Overview",
@@ -799,6 +799,14 @@
     "en": "TRAVEL",
     "uk": "СТРИБОК"
   },
+  "map.button.view_side": {
+    "en": "VIEW: SIDE",
+    "uk": "ВИД: ЗБОКУ"
+  },
+  "map.button.view_top": {
+    "en": "VIEW: TOP",
+    "uk": "ВИД: ЗГОРИ"
+  },
   "map.filter.area": {
     "en": "PLAY AREA",
     "uk": "МЕЖІ ГРИ"
@@ -979,6 +987,10 @@
     "en": "%s UNITS",
     "uk": "%s ОД."
   },
+  "map.you": {
+    "en": "YOU",
+    "uk": "ВИ"
+  },
   "menu.button.exit": {
     "en": "Exit",
     "uk": "Вихід"
@@ -1103,6 +1115,10 @@
     "en": "Can not dock with target",
     "uk": "До цієї цілі не можна причалити"
   },
+  "msg.dock.hostile": {
+    "en": "%s refuses docking: hostile standing",
+    "uk": "%s відмовляє у стиковці: ворожа репутація"
+  },
   "msg.dock.select_station": {
     "en": "Select a station to dock at",
     "uk": "Оберіть станцію, щоб причалити"
@@ -1110,10 +1126,6 @@
   "msg.dock.too_far": {
     "en": "Too far to dock: %.0f m to the station, %.0f m needed",
     "uk": "Задалеко для причалювання: %.0f м до станції, треба %.0f м"
-  },
-  "msg.dock.hostile": {
-    "en": "%s refuses docking: hostile standing",
-    "uk": "%s відмовляє у стиковці: ворожа репутація"
   },
   "msg.escort_pay": {
     "en": "Escort pay from %s: %d WP",
@@ -1377,7 +1389,7 @@
   },
   "name.agri_forge_violet_group": {
     "en": "Agri-Forge Violet Group",
-    "uk": "Агрофордж Вайлет груп"
+    "uk": "Agri-Forge Violet Group"
   },
   "name.alloy_billets": {
     "en": "Alloy Billets",
@@ -1393,7 +1405,7 @@
   },
   "name.basalt_skiff": {
     "en": "Basalt (Skiff)",
-    "uk": "Базальт (Скіф)"
+    "uk": "Basalt (Skiff)"
   },
   "name.biotech": {
     "en": "Biotech",
@@ -1401,7 +1413,7 @@
   },
   "name.boar_corvette": {
     "en": "Boar (Corvette)",
-    "uk": "Вепр (Корвет)"
+    "uk": "Boar (Corvette)"
   },
   "name.bruiser": {
     "en": "Bruiser",
@@ -1441,11 +1453,11 @@
   },
   "name.cobalt_tug": {
     "en": "Cobalt (Tug)",
-    "uk": "Кобальт (Буксир)"
+    "uk": "Cobalt (Tug)"
   },
   "name.condor_gunship": {
     "en": "Condor (Gunship)",
-    "uk": "Кондор (Ганшип)"
+    "uk": "Condor (Gunship)"
   },
   "name.core_miner": {
     "en": "Core miner",
@@ -1461,11 +1473,11 @@
   },
   "name.courier_transport": {
     "en": "Courier (Transport)",
-    "uk": "Кур'єр (Транспорт)"
+    "uk": "Courier (Transport)"
   },
   "name.crag_barge": {
     "en": "Crag (Barge)",
-    "uk": "Скеля (Баржа)"
+    "uk": "Crag (Barge)"
   },
   "name.cruiser": {
     "en": "Cruiser",
@@ -1497,11 +1509,11 @@
   },
   "name.dune_carrier": {
     "en": "Dune (Carrier)",
-    "uk": "Дюна (Авіаносець)"
+    "uk": "Dune (Carrier)"
   },
   "name.epoch_bulk_freighter": {
     "en": "Epoch (Bulk Freighter)",
-    "uk": "Епоха (Балкер)"
+    "uk": "Epoch (Bulk Freighter)"
   },
   "name.escort": {
     "en": "Escort",
@@ -1509,11 +1521,11 @@
   },
   "name.freelancers": {
     "en": "Freelancers",
-    "uk": "Найманці"
+    "uk": "Freelancers"
   },
   "name.frontier_hauler": {
     "en": "Frontier (Hauler)",
-    "uk": "Рубіж (Тягач)"
+    "uk": "Frontier (Hauler)"
   },
   "name.ghost_barge": {
     "en": "Ghost barge",
@@ -1537,27 +1549,27 @@
   },
   "name.hive": {
     "en": "Hive",
-    "uk": "Рій"
+    "uk": "Hive"
   },
   "name.hive_drone_swarmer": {
     "en": "Hive Drone (Swarmer)",
-    "uk": "Дрон Рою (Ройовик)"
+    "uk": "Hive Drone (Swarmer)"
   },
   "name.hive_harvester_forager": {
     "en": "Hive Harvester (Forager)",
-    "uk": "Жнець Рою (Збирач)"
+    "uk": "Hive Harvester (Forager)"
   },
   "name.hive_ravager_behemoth": {
     "en": "Hive Ravager (Behemoth)",
-    "uk": "Спустошувач Рою (Бегемот)"
+    "uk": "Hive Ravager (Behemoth)"
   },
   "name.hive_stalker_striker": {
     "en": "Hive Stalker (Striker)",
-    "uk": "Сталкер Рою (Ударник)"
+    "uk": "Hive Stalker (Striker)"
   },
   "name.hornet_interceptor": {
     "en": "Hornet (Interceptor)",
-    "uk": "Шершень (Перехоплювач)"
+    "uk": "Hornet (Interceptor)"
   },
   "name.hostile_fighter": {
     "en": "Hostile Fighter",
@@ -1653,7 +1665,7 @@
   },
   "name.orca_cruiser": {
     "en": "Orca (Cruiser)",
-    "uk": "Косатка (Крейсер)"
+    "uk": "Orca (Cruiser)"
   },
   "name.ore": {
     "en": "Ore",
@@ -1693,15 +1705,15 @@
   },
   "name.pulse_shuttle": {
     "en": "Pulse (Shuttle)",
-    "uk": "Пульс (Шатл)"
+    "uk": "Pulse (Shuttle)"
   },
   "name.quartz_cutter": {
     "en": "Quartz (Cutter)",
-    "uk": "Кварц (Катер)"
+    "uk": "Quartz (Cutter)"
   },
   "name.raiders": {
     "en": "Raiders",
-    "uk": "Рейдери"
+    "uk": "Raiders"
   },
   "name.rations_meds": {
     "en": "Rations & Meds",
@@ -1729,7 +1741,7 @@
   },
   "name.scavengers": {
     "en": "Scavengers",
-    "uk": "Збирателі"
+    "uk": "Scavengers"
   },
   "name.scrap_metal": {
     "en": "Scrap Metal",
@@ -1777,7 +1789,7 @@
   },
   "name.syndicate": {
     "en": "Syndicate",
-    "uk": "Синдикат"
+    "uk": "Syndicate"
   },
   "name.tech_components": {
     "en": "Tech Components",
@@ -1805,19 +1817,23 @@
   },
   "name.tiger_frigate": {
     "en": "Tiger (Frigate)",
-    "uk": "Тигр (Фрегат)"
+    "uk": "Tiger (Frigate)"
   },
   "name.transit_freighter": {
     "en": "Transit (Freighter)",
-    "uk": "Транзит (Фрейтер)"
+    "uk": "Transit (Freighter)"
   },
   "name.verdant_prospectors": {
     "en": "Verdant Prospectors",
-    "uk": "Зелені старателі"
+    "uk": "Verdant Prospectors"
   },
   "name.vulture": {
     "en": "Vulture",
     "uk": "Стерв'ятник"
+  },
+  "name.weapon_platform": {
+    "en": "Weapon Platform",
+    "uk": "Збройова платформа"
   },
   "name.xeno_biotech": {
     "en": "Xeno-Biotech",
@@ -1999,6 +2015,22 @@
     "en": "RENDER SCALE",
     "uk": "МАСШТАБ РЕНДЕРИНГУ"
   },
+  "options.shadow_style.about": {
+    "en": "How shadow edges look on hulls and rocks: SMOOTH uses hardware shadow filtering, while DITHERED matches the toon shading.",
+    "uk": "Вигляд країв тіней на корпусах і камінні: ГЛАДКІ використовують апаратне згладжування, а ЗЕРНИСТІ пасують до стилізованого освітлення."
+  },
+  "options.shadow_style.name": {
+    "en": "SHADOW STYLE",
+    "uk": "СТИЛЬ ТІНЕЙ"
+  },
+  "options.shadows.about": {
+    "en": "Local star-tracking shadows on ships, stations, and nearby rocks. OFF disables shadows; LOW casts crisp self-shadows nearby; MEDIUM and HIGH widen the shadow range and detail.",
+    "uk": "Локальні тіні від найближчої зорі на кораблях, станціях і астероїдах поруч. ВИМК. вимикає тіні; НИЗЬКІ дають чіткі власні тіні поблизу; СЕРЕДНІ й ВИСОКІ збільшують дальність і деталізацію."
+  },
+  "options.shadows.name": {
+    "en": "SHADOWS",
+    "uk": "ТІНІ"
+  },
   "options.ship_indicators.about": {
     "en": "Shows nearby detected ships as color-coded squares (switching to numbers when crowded) or always as 2-digit counts.",
     "uk": "Показує виявлені кораблі поблизу кольоровими квадратами (або числами, коли їх багато) чи завжди двозначними числами."
@@ -2091,6 +2123,10 @@
     "en": "COMPLEX",
     "uk": "СКЛАДНИЙ"
   },
+  "options.value.dithered": {
+    "en": "DITHERED",
+    "uk": "ЗЕРНИСТІ"
+  },
   "options.value.few": {
     "en": "FEW",
     "uk": "ДЕКІЛЬКА"
@@ -2098,6 +2134,18 @@
   "options.value.fps": {
     "en": "%d FPS",
     "uk": "%d КАДР/С"
+  },
+  "options.value.high": {
+    "en": "HIGH",
+    "uk": "ВИСОКІ"
+  },
+  "options.value.low": {
+    "en": "LOW",
+    "uk": "НИЗЬКІ"
+  },
+  "options.value.medium": {
+    "en": "MEDIUM",
+    "uk": "СЕРЕДНІ"
   },
   "options.value.no_cap": {
     "en": "NO CAP",
@@ -2127,6 +2175,10 @@
     "en": "SIMPLE",
     "uk": "ПРОСТИЙ"
   },
+  "options.value.smooth": {
+    "en": "SMOOTH",
+    "uk": "ГЛАДКІ"
+  },
   "options.values": {
     "en": "Values: %s",
     "uk": "Значення: %s"
@@ -2142,6 +2194,10 @@
   "options.wreck_lod.about": {
     "en": "Highest mesh detail level used for ship wrecks (LOD0 is full detail; higher numbers use simpler meshes for better performance).",
     "uk": "Найвищий рівень деталізації моделей для уламків кораблів (LOD0 — повна деталізація; більші значення використовують простіші моделі для кращої швидкодії)."
+  },
+  "options.wreck_lod.level": {
+    "en": "LOD%d",
+    "uk": "LOD%d"
   },
   "options.wreck_lod.name": {
     "en": "WRECK LOD",
@@ -2551,6 +2607,26 @@
     "en": "Tools",
     "uk": "Інструменти"
   },
+  "ship_laws.desc.cannon": {
+    "en": "%.0f kg: %d rounds of %.1f kg, %.0f damage each at %.0f m/s. Fixed forward: the ship aims, leading the target.",
+    "uk": "%.0f кг: %d снарядів по %.1f кг, %.0f шкоди кожен на %.0f м/с. Фіксована вперед: корабель наводиться з випередженням."
+  },
+  "ship_laws.desc.lance": {
+    "en": "%.0f kg: %d lances of %.0f kg, %.0f damage at %.0f m/s (none under %.0f m/s); an armoured prow, +%d hull.",
+    "uk": "%.0f кг: %d списів по %.0f кг, %.0f шкоди на %.0f м/с (без шкоди нижче %.0f м/с); броньований ніс, +%d корпусу."
+  },
+  "ship_laws.desc.missile": {
+    "en": "%.0f kg: %d missiles of %.0f kg, %.0f damage, %.0f m/s, %.0f m reach. Guided; more only at a base or from a missile ship's wreck.",
+    "uk": "%.0f кг: %d ракет по %.0f кг, %.0f шкоди, %.0f м/с, дальність %.0f м. Керовані; поповнення лише на базі або з уламків ракетного корабля."
+  },
+  "ship_laws.desc.module": {
+    "en": "%.0f kg.",
+    "uk": "%.0f кг."
+  },
+  "ship_laws.desc.tool": {
+    "en": "%.0f kg, %.1f per shot.",
+    "uk": "%.0f кг, %.1f за постріл."
+  },
   "size.large": {
     "en": "large",
     "uk": "великий"
@@ -2712,8 +2788,8 @@
     "uk": "ЛИШЕ ДОСТУПНІ"
   },
   "trade.col.buy": {
-    "en": "BUY",
-    "uk": "КУПІВЛЯ"
+    "en": "YOU BUY",
+    "uk": "КУПИТИ"
   },
   "trade.col.commodity": {
     "en": "COMMODITY",
@@ -2724,8 +2800,8 @@
     "uk": "СЕКТОР"
   },
   "trade.col.sell": {
-    "en": "SELL",
-    "uk": "ПРОДАЖ"
+    "en": "YOU SELL",
+    "uk": "ПРОДАТИ"
   },
   "trade.col.standing": {
     "en": "STANDING",
@@ -2746,6 +2822,10 @@
   "trade.filter.commodity_all": {
     "en": "ALL COMMODITIES",
     "uk": "УСІ ТОВАРИ"
+  },
+  "trade.filter.reset": {
+    "en": "RESET",
+    "uk": "СКИНУТИ"
   },
   "trade.filter.sector": {
     "en": "SECTOR: %s",
@@ -2806,6 +2886,10 @@
   "unit.t": {
     "en": "%.1f t",
     "uk": "%.1f т"
+  },
+  "unit.wp": {
+    "en": "%d WP",
+    "uk": "%d WP"
   },
   "word.ace": {
     "en": "ace",
@@ -3034,41 +3118,5 @@
   "word.wanted_by": {
     "en": "wanted by",
     "uk": "розшукує"
-  },
-  "options.shadows.name": {
-    "en": "SHADOWS",
-    "uk": "ТІНІ"
-  },
-  "options.shadows.about": {
-    "en": "Local star-tracking shadows on ships, stations, and nearby rocks. OFF disables shadows; LOW casts crisp self-shadows nearby; MEDIUM and HIGH widen the shadow range and detail.",
-    "uk": "Локальні тіні від найближчої зорі на кораблях, станціях і астероїдах поруч. ВИМК. вимикає тіні; НИЗЬКІ дають чіткі власні тіні поблизу; СЕРЕДНІ й ВИСОКІ збільшують дальність і деталізацію."
-  },
-  "options.shadow_style.name": {
-    "en": "SHADOW STYLE",
-    "uk": "СТИЛЬ ТІНЕЙ"
-  },
-  "options.shadow_style.about": {
-    "en": "How shadow edges look on hulls and rocks: SMOOTH uses hardware shadow filtering, while DITHERED matches the toon shading.",
-    "uk": "Вигляд країв тіней на корпусах і камінні: ГЛАДКІ використовують апаратне згладжування, а ЗЕРНИСТІ пасують до стилізованого освітлення."
-  },
-  "options.value.low": {
-    "en": "LOW",
-    "uk": "НИЗЬКІ"
-  },
-  "options.value.medium": {
-    "en": "MEDIUM",
-    "uk": "СЕРЕДНІ"
-  },
-  "options.value.high": {
-    "en": "HIGH",
-    "uk": "ВИСОКІ"
-  },
-  "options.value.smooth": {
-    "en": "SMOOTH",
-    "uk": "ГЛАДКІ"
-  },
-  "options.value.dithered": {
-    "en": "DITHERED",
-    "uk": "ЗЕРНИСТІ"
   }
 }

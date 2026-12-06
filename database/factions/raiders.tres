@@ -6,6 +6,7 @@
 script = ExtResource( 1 )
 template_id = "raiders"
 display_name = "Raiders"
+tag = "RA"
 color = Color( 1.0, 0.55, 0.3, 1.0 )
 enemies = [ "verdant", "violet", "freeport", "xenohive" ]
 rivals = [ "scavengers" ]

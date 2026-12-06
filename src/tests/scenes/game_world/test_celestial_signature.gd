@@ -83,3 +83,10 @@ func test_the_home_port_runs_a_beacon():
 		if haven.id == "station_elace_home":
 			home = haven
 	assert_true(home.get("seen_anywhere", false), "The way home is always on the sensors (SectorLayout gives its station a beacon).")
+
+
+func test_all_lawful_and_freeport_bases_have_seen_anywhere():
+	for sector_id in TemplateDatabase.sector_layouts:
+		for haven in TemplateDatabase.sector_layouts[sector_id].get("havens", []):
+			if str(haven.get("faction", "")) in ["freeport", "verdant", "violet"]:
+				assert_true(haven.get("seen_anywhere", false), "%s (%s) in %s should have seen_anywhere = true" % [haven.get("id"), haven.get("faction"), sector_id])

@@ -695,7 +695,6 @@ func _on_ButtonInteract_pressed():
 const TOOL_ROW_MAX = 8
 var _flight_row_width: float = 0.0  # BottomCenterZone's width at UI scale 1.0, as in the scene
 var _flight_row_fit: float = 1.0  # Its scale (fit_flight_row)
-const TOOL_ACTIONS = {"laser": ["FIRE", "CEASE"], "missile": ["LAUNCH", "HOLD"], "cannon": ["FIRE", "CEASE"], "harpoon": ["LAUNCH", "RELEASE"]}
 const TOOL_WEAPON_TYPES = ["laser", "missile", "cannon"]
 var _tool_btn_cache: Dictionary = {}  # button -> {"label": Label, "bar": Control, "pip": ColorRect}
 
@@ -732,7 +731,6 @@ func _update_tool_buttons() -> void:
 			continue
 		var tool_template = tools.get_tool(index)
 		var active: bool = tools.is_active(index)
-		var actions: Array = TOOL_ACTIONS.get(tool_template.tool_type, ["USE", "STOP"])
 		var name: String = Strings.name_of(tool_template.hud_label) if tool_template.hud_label != "" else Strings.name_of(tool_template.tool_name).to_upper()
 		var action: String = ""
 		var fill: float = tools.get_cycle_progress(index) if active else 0.0

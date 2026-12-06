@@ -6,6 +6,7 @@
 script = ExtResource( 1 )
 template_id = "verdant"
 display_name = "Verdant Prospectors"
+tag = "VP"
 color = Color( 0.45, 1, 0.35, 1 )
 enemies = [ "raiders" ]
 rivals = [ "scavengers", "syndicate" ]

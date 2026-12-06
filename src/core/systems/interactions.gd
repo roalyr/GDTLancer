@@ -19,7 +19,6 @@ const Wages = preload("res://src/core/systems/wages.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
 
 const KINDS = ["escort", "hire", "wing", "caravan"]
-const LABELS = {"escort": "ESCORT IT", "hire": "HIRE AS ESCORT", "wing": "LEAD IT IN YOUR WING", "caravan": "JOIN ITS CARAVAN"}
 
 
 static func controller_of(player):

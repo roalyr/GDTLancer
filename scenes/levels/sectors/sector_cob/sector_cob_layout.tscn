@@ -27,6 +27,7 @@ script = ExtResource( 4 )
 haven_id = "cob_station"
 display_name = "Verdant Hub Cob"
 faction = "verdant"
+seen_anywhere = true
 platforms = 3
 ships = {
 "verdant": 5.0

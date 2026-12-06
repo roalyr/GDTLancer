@@ -230,7 +230,7 @@ static func build_laser_template(genes: Dictionary, part_type: int, template_id:
 	tool_template.tool_type = "laser"
 	tool_template.tool_name = PartCatalog.name("laser", part_type)
 	tool_template.hud_label = PartCatalog.hud_label("laser", part_type)
-	tool_template.description = "%.0f kg, %.1f per shot." % [stats.mass, stats.power_per_cycle]
+	tool_template.description = Strings.t("ship_laws.desc.tool", [stats.mass, stats.power_per_cycle])
 	tool_template.variant_type = part_type
 	tool_template.internal = Constants.PART_INTERNAL_KINDS.has(tool_template.tool_type)
 	tool_template.law_genes = clamp_laser_genes(genes)
@@ -322,12 +322,12 @@ static func build_weapon_template(kind: String, genes: Dictionary, part_type: in
 	tool_template.tool_name = PartCatalog.name(kind, part_type)
 	tool_template.hud_label = PartCatalog.hud_label(kind, part_type)
 	if kind == "missile":
-		tool_template.description = "%.0f kg: %d missiles of %.0f kg, %.0f damage, %.0f m/s, %.0f m reach. Guided; more only at a base or from a missile ship's wreck." % [
-			stats.mass, stats.ammo, stats.round_mass, stats.damage, stats.projectile_speed, stats.optimal_range]
+		tool_template.description = Strings.t("ship_laws.desc.missile", [
+			stats.mass, stats.ammo, stats.round_mass, stats.damage, stats.projectile_speed, stats.optimal_range])
 		tool_template.law_genes = clamp_missile_genes(genes)
 	else:
-		tool_template.description = "%.0f kg: %d rounds of %.1f kg, %.0f damage each at %.0f m/s. Fixed forward: the ship aims, leading the target." % [
-			stats.mass, stats.ammo, stats.round_mass, stats.damage, stats.projectile_speed]
+		tool_template.description = Strings.t("ship_laws.desc.cannon", [
+			stats.mass, stats.ammo, stats.round_mass, stats.damage, stats.projectile_speed])
 		tool_template.law_genes = clamp_cannon_genes(genes)
 	tool_template.variant_type = part_type
 	tool_template.internal = Constants.PART_INTERNAL_KINDS.has(tool_template.tool_type)
@@ -419,11 +419,11 @@ static func build_module_template(kind: String, genes: Dictionary, part_type: in
 	module.stat_modifiers = stats.stat_modifiers
 	module.base_value = stats.base_value
 	module.module_name = PartCatalog.name(kind, part_type)
-	module.description = "%.0f kg." % stats.mass
+	module.description = Strings.t("ship_laws.desc.module", [stats.mass])
 	if kind == "lance":
 		module.lance = stats.lance
-		module.description = "%.0f kg: %d lances of %.0f kg, %.0f damage at %.0f m/s (none under %.0f m/s); an armoured prow, +%d hull." % [
-			stats.mass, stats.lance.count, stats.lance.nail_mass, stats.lance.damage, Constants.LAW_LANCE_REF_SPEED, Constants.LAW_LANCE_MIN_SPEED, stats.stat_modifiers.hull]
+		module.description = Strings.t("ship_laws.desc.lance", [
+			stats.mass, stats.lance.count, stats.lance.nail_mass, stats.lance.damage, Constants.LAW_LANCE_REF_SPEED, Constants.LAW_LANCE_MIN_SPEED, stats.stat_modifiers.hull])
 	module.module_kind = kind
 	module.internal = Constants.PART_INTERNAL_KINDS.has(kind)
 	module.variant_type = part_type

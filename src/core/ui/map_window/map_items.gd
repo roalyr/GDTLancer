@@ -20,7 +20,7 @@ const FILTER_OF_KIND = {"ship": "ships", "platform": "stations", "station": "sta
 # collect_world_projected_targets); `player` sees them as its brackets do (Agent.detects); `namer`
 # names a target (MainHUD._resolve_target_display_name), or null for node names; `play_radius`: the
 # layout's (INF: none).
-static func sector(zone: Node, targets: Array, player: Node, namer: Object = null, play_radius: float = INF) -> Array:
+static func sector(zone: Node, targets: Array, player: Node, namer: Object = null, play_radius: float = INF, side: bool = false) -> Array:
 	var out: Array = []
 	if not is_instance_valid(zone):
 		return out
@@ -29,7 +29,7 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		out.append(_item("area", "area", Vector2.ZERO, play_radius, Color(1, 1, 1, 0.25), "", null))
 	for hazard in zone.get_tree().get_nodes_in_group("hazard") if zone.is_inside_tree() else []:
 		if zone.is_a_parent_of(hazard):
-			var item := _item("hazards", "hazard", _flat(to_sector, hazard), float(hazard.radius), Constants.COLOR_UI_TARGET_HOSTILE,
+			var item := _item("hazards", "hazard", _flat(to_sector, hazard, side), float(hazard.radius), Constants.COLOR_UI_TARGET_HOSTILE,
 				Strings.word(str(hazard.get("kind"))).to_upper(), hazard)
 			item["core"] = float(hazard.get("core")) if hazard.get("core") != null else 0.0
 			out.append(item)
@@ -40,7 +40,7 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		if is_instance_valid(player) and player.has_method("detects") and not player.detects(target):
 			continue  # As its bracket: an undetected ship is not shown
 		var kind: String = TargetKinds.kind_of(target)
-		var at: Vector2 = _flat(to_sector, target)
+		var at: Vector2 = _flat(to_sector, target, side)
 		var name: String = namer.call("_resolve_target_display_name", target) if namer != null else str(target.name)
 		if kind == "body":
 			var star: bool = bool(target.get("is_star"))
@@ -67,11 +67,12 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		out.append(item)
 	for parent in belts:
 		if belts[parent].size() >= BELT_MIN_ROCKS and parent != zone:
-			out.append(_belt(belts[parent], parent, to_sector))
+			out.append(_belt(belts[parent], parent, to_sector, side))
 	if is_instance_valid(player) and player is Spatial:
-		var item := _item("player", "player", _flat(to_sector, player), 0.0, Color.white, "YOU", player)
+		var item := _item("player", "player", _flat(to_sector, player, side), 0.0, Color.white, Strings.t("map.you"), player)
 		var forward: Vector3 = to_sector.basis.xform(-player.global_transform.basis.z)
-		item["heading"] = Vector2(forward.x, forward.z).normalized() if Vector2(forward.x, forward.z).length() > 0.001 else Vector2(0, -1)
+		var h2 := Vector2(forward.x, -forward.y) if side else Vector2(forward.x, forward.z)
+		item["heading"] = h2.normalized() if h2.length() > 0.001 else Vector2(0, -1)
 		out.append(item)
 	return out
 
@@ -105,8 +106,8 @@ static func global(locations: Dictionary, current_id: String) -> Dictionary:
 
 
 # A belt's circle: centred on its node, out to its farthest rock (as the development tool's map).
-static func _belt(rocks: Array, parent: Node, to_sector: Transform) -> Dictionary:
-	var centre: Vector2 = _flat(to_sector, parent) if parent is Spatial else Vector2.ZERO
+static func _belt(rocks: Array, parent: Node, to_sector: Transform, side: bool = false) -> Dictionary:
+	var centre: Vector2 = _flat(to_sector, parent, side) if parent is Spatial else Vector2.ZERO
 	var reach := 0.0
 	for at in rocks:
 		reach = max(reach, centre.distance_to(at))
@@ -120,6 +121,6 @@ static func _item(filter: String, kind: String, at: Vector2, radius: float, colo
 		"hostile": false, "filled": false}
 
 
-static func _flat(to_sector: Transform, node: Spatial) -> Vector2:
+static func _flat(to_sector: Transform, node: Spatial, side: bool = false) -> Vector2:
 	var at: Vector3 = to_sector.xform(node.global_transform.origin)
-	return Vector2(at.x, at.z)
+	return Vector2(at.x, -at.y) if side else Vector2(at.x, at.z)

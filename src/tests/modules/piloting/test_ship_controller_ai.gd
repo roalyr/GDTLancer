@@ -1386,3 +1386,84 @@ func test_explicit_trade_job_override_remains_trader_with_harpoon():
 	ship.add_child(trade_ai)
 	trade_ai.initialize({"patrol_center": Vector3.ZERO, "havens": {"stations": []}, "job_override": "trade"})
 	assert_true(trade_ai.is_trader(), "Explicit trade job stays a trader even with a harpoon")
+
+
+func test_prospector_stays_worker_when_out_of_lances():
+	var Wages = load("res://src/core/systems/wages.gd")
+	ai.name = Constants.AI_CONTROLLER_NODE_NAME
+	var lance = _give_lance(hostile)
+	_set_speed(hostile, 200.0, false)
+	var laser := UtilityToolTemplate.new()
+	laser.tool_type = "laser"
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	hostile.get_node("ToolController").set_tools([laser, harpoon])
+	ai.initialize({"patrol_center": Vector3.ZERO, "behavior": {"prospect": 1.0}})
+	lance.nails = 0
+	assert_true(ai.is_prospector(), "Miner out of lances is still a prospector")
+	assert_false(ai.can_mine(), "Miner out of lances cannot mine until lance is recovered")
+	assert_true(Wages.is_worker(hostile), "Miner out of lances remains a worker (no fighter hire/wing options)")
+
+
+func test_salvage_does_not_reposition_for_loose_lance_in_asteroid():
+	var lance = _give_lance(hostile)
+	_set_speed(hostile, 200.0, false)
+	hostile.power_max = 100.0
+	hostile.power = 100.0
+	hostile.fit_stats = {"sensor_strength": 10.0}
+	var blocker := StaticBody.new()
+	blocker.add_to_group("asteroid")
+	var shape := CollisionShape.new()
+	var sphere := SphereShape.new()
+	sphere.radius = 25.0
+	shape.shape = sphere
+	blocker.add_child(shape)
+	add_child_autofree(blocker)
+	blocker.global_transform.origin = Vector3(0, 0, -60)
+
+	var loose = lance.drop_lance(Vector3(0, 0, -140), Vector3.ZERO)
+	lance.nails = 0
+	autofree(loose)
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	harpoon.optimal_range = 300.0
+	var tools = hostile.get_node("ToolController")
+	tools.set_tools([tools.get_tool(0), harpoon])
+	ai._target_agent = loose
+	ai._change_state(AIScript.AIState.SALVAGE)
+	ai._scan_timer = 10.0
+	yield(get_tree(), "physics_frame")
+	ai._process_salvage()
+	assert_false(ai._salvage_repositioning, "LooseLance in asteroid does not trigger rock_in_the_way orbiting")
+	assert_true(tools.is_active(1), "Harpoon stays active to pull the lance out")
+
+
+func test_job_and_worker_classification_is_hardened():
+	_give_lance(hostile)
+	_set_speed(hostile, 200.0, false)
+	var laser := UtilityToolTemplate.new()
+	laser.tool_type = "laser"
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	hostile.get_node("ToolController").set_tools([laser, harpoon])
+	ai.initialize({"patrol_center": Vector3.ZERO, "job_override": "scavenge", "behavior": {"prospect": 1.0}})
+	assert_false(ai.is_prospector(), "Explicit scavenge job overrides prospect gene")
+	assert_true(ai.is_worker(), "Scavenge job is a worker")
+	assert_eq(ai.get_job(), "scavenge")
+
+	var unarmed_patrol = _make_ship(Vector3.ZERO, "violet", 50.0)
+	unarmed_patrol.ship_template.default_role = "patrol"
+	unarmed_patrol.get_node("ToolController").set_tools([])
+	var patrol_ai: Node = AIScript.new()
+	unarmed_patrol.add_child(patrol_ai)
+	patrol_ai.initialize({"patrol_center": Vector3.ZERO})
+	assert_false(patrol_ai.is_worker(), "Patrol hull without weapons is not misclassified as a worker")
+
+	var unarmed_trader = _make_ship(Vector3.ZERO, "violet", 50.0)
+	unarmed_trader.ship_template.default_role = "trade"
+	unarmed_trader.get_node("ToolController").set_tools([])
+	var trader_ai: Node = AIScript.new()
+	unarmed_trader.add_child(trader_ai)
+	trader_ai.initialize({"patrol_center": Vector3.ZERO})
+	assert_eq(trader_ai.get_job(), "trade", "Trade hull keeps trade job instead of falling back to scavenge")
+	assert_true(trader_ai.is_worker(), "Trade hull is a worker")
