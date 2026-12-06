@@ -431,11 +431,12 @@ func _seat_slag(index: int) -> void:
 	var scar: int = _slag_scar[index]
 	var placed: Transform = _placed[scar]
 	var scar_size: float = _data[scar].a
-	var share: float = min(Constants.HULL_SLAG_SIZE_SHARE, Constants.HULL_SLAG_MAX_SIZE / max(scar_size, 0.001))
+	var data: Color = _slag_data[index]
+	var target_size: float = lerp(Constants.HULL_SLAG_MIN_SIZE, Constants.HULL_SLAG_MAX_SIZE, data.g)
+	var share: float = min(Constants.HULL_SLAG_SIZE_SHARE, target_size / max(scar_size, 0.001))
 	var jitter: Vector2 = _slag_jitter[index]
 	var offset: Vector3 = placed.basis.x * jitter.x + placed.basis.z * jitter.y
 	offset += placed.basis.y * (0.5 - 0.15 * share)  # Sit closer to the scar's dome
-	var data: Color = _slag_data[index]
 	data.a = scar_size * share
 	_slag_data[index] = data
 	_slag_placed[index] = Transform(Basis(placed.basis.x * share, placed.basis.y * share, placed.basis.z * share), placed.origin + offset)

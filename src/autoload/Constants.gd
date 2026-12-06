@@ -347,7 +347,8 @@ const HULL_SLAG_SCAR_FRACTION = 0.35  # Share of a ship's scars that carry flari
 const HULL_SLAG_PER_SCAR = 2  # At most this many slag blobs on one scar
 const HULL_SLAG_LUMP = 0.25  # Bumps on a slag blob, as a share of its size
 const HULL_SLAG_SIZE_SHARE = 0.38  # A slag blob's size as a share of its scar's
-const HULL_SLAG_MAX_SIZE = 0.2  # m: never larger than this (small solid detail on larger scorch marks)
+const HULL_SLAG_MIN_SIZE = 0.05  # m: smallest slag blob
+const HULL_SLAG_MAX_SIZE = 0.25  # m: largest slag blob
 
 
 # ==================================================================================================
