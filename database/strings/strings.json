@@ -2347,6 +2347,10 @@
     "en": "by %s",
     "uk": "від %s"
   },
+  "radio.claiming_bounty": {
+    "en": "Claiming bounty on %s.",
+    "uk": "Забираю нагороду за %s."
+  },
   "radio.engaging": {
     "en": "Engaging %s.",
     "uk": "Атакую %s."
@@ -2396,8 +2400,8 @@
     "uk": "Виходжу з бою, тікаю."
   },
   "radio.running_for": {
-    "en": "Breaking off, running for %s.",
-    "uk": "Виходжу з бою, тікаю до %s."
+    "en": "Fleeing to %s.",
+    "uk": "Тікаю до %s."
   },
   "radio.scavenging": {
     "en": "Looking for pickings at %s.",

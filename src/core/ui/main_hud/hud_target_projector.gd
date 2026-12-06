@@ -259,8 +259,8 @@ func is_world_projectable_target(node: Node) -> bool:
 		return false
 	if node.is_in_group("jump_point"):
 		return false
-	if node.is_in_group("beacon") and not node.get("player_visible"):
-		return false  # The NPCs' (Beacon.player_visible)
+	if node.is_in_group("beacon"):
+		return bool(node.get("player_visible"))  # The NPCs' (Beacon.player_visible); beacons use collision_layer 0
 	if node is RigidBody:
 		if node.has_method("is_player") and node.is_player():
 			return false

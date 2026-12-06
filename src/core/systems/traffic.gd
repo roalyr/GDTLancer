@@ -24,6 +24,8 @@ const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
+const ShipDesignScript = preload("res://schema/ship_design.gd")
+const PartCatalogScript = preload("res://src/core/systems/part_catalog.gd")
 
 var _bodies: Dictionary = {}  # Traveller id -> its ship in the current sector
 var _unloading: bool = false  # The sector is going: its ships leave with it, not through a jump point
@@ -93,6 +95,7 @@ func _new_traveler(faction: String, role: String) -> Dictionary:
 	var record := {
 		"id": "T%d" % GameState.traffic_next_id, "faction": faction, "role": role, "genome": genome,
 		"sector": Constants.INITIAL_SECTOR_ID, "status": "dwell", "from": "", "next": "",
+		"arriving": true,
 		"until": GameState.world_time + rand_range(Constants.TRAFFIC_DWELL_TIME[0], Constants.TRAFFIC_DWELL_TIME[1]),
 		"fuel": 0, "bank": Constants.TRAFFIC_START_BANK, "cargo": {}, "hull": 1.0,
 	}
@@ -122,9 +125,30 @@ static func best_genome(faction: String, role: String) -> Dictionary:
 		if kind.empty():
 			kind = FactionRoster.flown(spec)
 		if not kind.empty():
-			var genome_id: String = Evolution.archetype_genome(faction, kind[randi() % kind.size()])
+			var chosen_arch: String = kind[randi() % kind.size()]
+			var genome_id: String = Evolution.archetype_genome(faction, chosen_arch)
 			if genome_id != "":
-				return Evolution.genomes[genome_id].genome.duplicate(true)
+				var g: Dictionary = Evolution.genomes[genome_id].genome.duplicate(true)
+				var matching: Array = []
+				for entry in FactionRoster.entries(spec):
+					if entry.archetype == chosen_arch:
+						matching.append(entry)
+				if not matching.empty():
+					var picked: Dictionary = matching[randi() % matching.size()]
+					for rem_id in picked.get("remove_parts", []):
+						for group in ["tools", "modules"]:
+							var idx: int = ShipDesignScript._index_of(g.get(group, []), str(rem_id))
+							if idx >= 0:
+								g[group][idx] = {}
+								break
+					for add_id in picked.get("add_parts", []):
+						var part: Dictionary = ShipDesignScript.part_of(str(add_id))
+						if not part.empty():
+							var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
+							if not g.has(group):
+								g[group] = []
+							Evolution._place_genome_part(g[group], part)
+				return g
 	var best: Dictionary = {}
 	var best_fitness: float = -INF
 	var marker: String = "|%s|" % role
@@ -330,6 +354,8 @@ func _spawn(record: Dictionary) -> void:
 		"patrol_center": work,
 		"home_point": exit_point,
 		"wallet": float(record.bank),
+		"roam_beacons": str(record.role) != "logistics",
+		"job_override": _job_for_role(str(record.role)),
 	})
 	if not is_instance_valid(body):
 		return
@@ -359,10 +385,11 @@ func _send_off(record: Dictionary, body: Node) -> void:
 		ai.leave_toward(exit_point)
 
 
-func _station_to_visit(faction: String) -> Spatial:
+func _welcome_stations(faction: String) -> Array:
 	if not is_inside_tree():
-		return null
-	var fallback: Spatial = null
+		return []
+	var own: Array = []
+	var open: Array = []
 	for station in get_tree().get_nodes_in_group("faction_station"):
 		if not (is_instance_valid(station) and station.has_method("get_undock_position")):
 			continue
@@ -370,10 +397,17 @@ func _station_to_visit(faction: String) -> Spatial:
 			continue
 		var st_faction: String = str(station.get("faction"))
 		if st_faction == faction:
-			return station
-		if fallback == null and Havens.welcome_at(faction, st_faction, TemplateDatabase.factions):
-			fallback = station
-	return fallback
+			own.append(station)
+		elif Havens.welcome_at(faction, st_faction, TemplateDatabase.factions):
+			open.append(station)
+	return own if not own.empty() else open
+
+
+func _station_to_visit(faction: String) -> Spatial:
+	var candidates: Array = _welcome_stations(faction)
+	if candidates.empty():
+		return null
+	return candidates[randi() % candidates.size()]
 
 
 func _sync(record: Dictionary, body: Node) -> void:
@@ -459,23 +493,86 @@ func _departure_point(sector_id: String) -> Vector3:
 	return direction * radius
 
 
-# Prospectors work the nearest minable thing to the entry point; the rest keep near it.
-# Where a traveller works: the sector's hotspot (_hotspot), the rush that draws prospectors to mine,
-# raiders to prey on them and fighters to guard or contest it; a prospector at the rock there
-# nearest its middle. With no hotspot, a prospector the minable thing nearest the entry, others the entry.
+static func _job_for_role(role: String) -> String:
+	match role:
+		"industrial", "prospector":
+			return "mine"
+		"raider":
+			return "hunt"
+		"scavenger":
+			return "scavenge"
+		"combat":
+			return "patrol"
+		_:
+			return ""
+
+
+# Where a traveller works by role: logistics head to welcome stations, combat patrols faction
+# pickets (or welcome stations), prospectors mine weighted ore fields, and raiders/scavengers
+# work weighted ore fields; falls back to entry when no matching target exists.
 func _work_point(record: Dictionary, entry: Vector3) -> Vector3:
-	var hotspot = _hotspot(record.faction)
-	var centre: Vector3 = hotspot.global_transform.origin if hotspot != null else entry
-	if record.role != "industrial" and record.role != "prospector":
+	var role: String = str(record.get("role", ""))
+	var faction: String = str(record.get("faction", ""))
+	if role == "logistics":
+		var station: Spatial = _station_to_visit(faction)
+		return station.get_undock_position() if is_instance_valid(station) else entry
+	if role == "combat":
+		var network = BeaconNetwork.of(self) if is_inside_tree() else null
+		if network != null:
+			var pickets: Array = []
+			for beacon in network.beacons:
+				if beacon.kind == "patrol" and beacon.faction == faction:
+					pickets.append(beacon)
+			if not pickets.empty():
+				return pickets[randi() % pickets.size()].global_transform.origin
+		var station: Spatial = _station_to_visit(faction)
+		if is_instance_valid(station):
+			return station.get_undock_position()
+	var field = _pick_field(faction)
+	var centre: Vector3 = field.global_transform.origin if field != null else entry
+	if role != "industrial" and role != "prospector":
 		return centre
 	var best: Spatial = null
-	var best_distance: float = hotspot.radius + Constants.BEACON_LOITER_RADIUS if hotspot != null else Constants.TRAFFIC_WORK_SEARCH
+	var best_distance: float = field.radius + Constants.BEACON_LOITER_RADIUS if field != null else Constants.TRAFFIC_WORK_SEARCH
 	for rock in get_tree().get_nodes_in_group("mineable"):
 		var distance: float = rock.global_transform.origin.distance_to(centre)
 		if distance < best_distance:
 			best = rock
 			best_distance = distance
 	return best.global_transform.origin if best != null else centre
+
+
+# Picks a non-territorial ore-bearing field beacon weighted by its ore deposit, or null if none.
+func _pick_field(_faction: String):
+	var network = BeaconNetwork.of(self) if is_inside_tree() else null
+	if network == null:
+		return null
+	var rocks: Array = get_tree().get_nodes_in_group("mineable")
+	var candidates: Array = []
+	var weights: Array = []
+	var total := 0.0
+	for beacon in network.beacons:
+		if beacon.kind != "field" or _territory_near(network, beacon):
+			continue
+		var ore := 0
+		for rock in rocks:
+			if rock.global_transform.origin.distance_to(beacon.global_transform.origin) <= beacon.radius + Constants.BEACON_LOITER_RADIUS:
+				ore += rock.get_deposit()
+		if ore > 0:
+			candidates.append(beacon)
+			weights.append(float(ore))
+			total += float(ore)
+	if candidates.empty():
+		return null
+	if candidates.size() == 1:
+		return candidates[0]
+	var roll: float = randf() * total
+	var acc := 0.0
+	for i in range(candidates.size()):
+		acc += float(weights[i])
+		if roll <= acc:
+			return candidates[i]
+	return candidates[candidates.size() - 1]
 
 
 # The field beacon of the current sector with the most ore in reach (as BeaconNetwork counts it),

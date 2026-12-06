@@ -48,10 +48,12 @@ roster = [ {
 "job": "scavenge",
 "share": 0.75
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "pulse",
 "job": "trade",
 "share": 0.25
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "courier",
 "job": "trade",
 "share": 0.25

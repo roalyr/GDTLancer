@@ -1303,3 +1303,86 @@ func test_xenohive_ignores_bounties_outside_territory():
 	wanted.bounties = {"violet": 5000.0}
 	assert_false(Bounty.is_worth_hunting(xeno, wanted), "no_standing xenohive ignores human bounties")
 	assert_false(xeno.is_enemy_of(wanted), "Roaming xenohive stays neutral outside hive territory")
+
+
+func test_unarmed_ship_never_engages_assists_or_hesitates_on_attack():
+	var unarmed = _make_ship(Vector3.ZERO, "freeport", 50.0)
+	unarmed.get_node("ToolController").set_tools([])
+	var ally = _make_ship(Vector3(100, 0, 0), "freeport", 50.0)
+	var enemy = _make_ship(Vector3(200, 0, 0), "raiders", 50.0)
+	var unarmed_ai: Node = AIScript.new()
+	unarmed.add_child(unarmed_ai)
+	unarmed_ai.initialize({"patrol_center": Vector3.ZERO})
+
+	assert_eq(unarmed_ai.desire_against(enemy), 0.0, "Unarmed ship has zero combat desire even with armed allies nearby")
+	assert_null(unarmed_ai.scan_for_target(), "Unarmed ship never picks a combat target")
+	unarmed_ai._assist(ally, enemy)
+	assert_eq(unarmed_ai.get_state(), AIScript.AIState.PATROL, "Unarmed ship does not assist in combat")
+	assert_false(unarmed_ai.has_pending_decision(), "Unarmed ship does not hesitate to assist")
+	unarmed_ai._react_to_attack(enemy)
+	assert_eq(unarmed_ai.get_state(), AIScript.AIState.FLEE, "Unarmed ship flees immediately when attacked")
+
+
+func test_roam_beacons_allows_non_haven_ships_to_roam():
+	var network: Node = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").new()
+	add_child_autofree(network)
+	var roamer = _make_ship(Vector3.ZERO, "freeport", 50.0)
+	var roamer_ai: Node = AIScript.new()
+	roamer.add_child(roamer_ai)
+	roamer_ai.initialize({"patrol_center": Vector3.ZERO, "roam_beacons": true})
+	assert_true(roamer_ai.roams(), "Non-haven traveller with roam_beacons roams sector beacons")
+
+	var stationary = _make_ship(Vector3(50, 0, 0), "freeport", 50.0)
+	var stationary_ai: Node = AIScript.new()
+	stationary.add_child(stationary_ai)
+	stationary_ai.initialize({"patrol_center": Vector3.ZERO, "roam_beacons": false})
+	assert_false(stationary_ai.roams(), "Non-haven ship without roam_beacons stays at patrol centre")
+
+
+func test_bounty_claim_and_flee_destination_radio_lines():
+	watch_signals(EventBus)
+	var hunter = _make_ship(Vector3.ZERO, "syndicate", 50.0)
+	var hunter_ai: Node = AIScript.new()
+	hunter.add_child(hunter_ai)
+	hunter_ai.initialize({"patrol_center": Vector3.ZERO})
+
+	var wanted = _make_ship(Vector3(500, 0, 0), "raiders", 50.0)
+	wanted.bounties = {"freeport": 100000.0}
+	hunter_ai._target_agent = wanted
+	hunter_ai._provoked = false
+	hunter_ai._change_state(AIScript.AIState.COMBAT)
+	assert_signal_emitted(EventBus, "radio_message")
+	var combat_line: Array = get_signal_parameters(EventBus, "radio_message")
+	assert_string_contains(combat_line[1], "Claiming bounty on")
+
+	var station_script := GDScript.new()
+	station_script.source_code = "extends Spatial\nvar faction := \"syndicate\"\nvar location_name := \"Syndicate Den\"\nfunc get_undock_position() -> Vector3: return global_transform.origin\n"
+	station_script.reload()
+	var station := Spatial.new()
+	station.set_script(station_script)
+	station.add_to_group("faction_station")
+	station.global_transform.origin = Vector3(-5000, 0, 0)
+	add_child_autofree(station)
+
+	var saved_zone = GlobalRefs.current_zone
+	GlobalRefs.current_zone = null
+	var runner = _make_ship(Vector3(100, 0, 0), "syndicate", 50.0)
+	var runner_ai: Node = AIScript.new()
+	runner.add_child(runner_ai)
+	runner_ai.initialize({"patrol_center": Vector3.ZERO})
+	runner_ai._target_agent = wanted
+	runner_ai._change_state(AIScript.AIState.FLEE)
+	var flee_line: Array = get_signal_parameters(EventBus, "radio_message")
+	assert_string_contains(flee_line[1], "Fleeing to")
+	GlobalRefs.current_zone = saved_zone
+
+
+func test_explicit_trade_job_override_remains_trader_with_harpoon():
+	var ship = _make_ship(Vector3.ZERO, "syndicate", 50.0)
+	var harpoon := UtilityToolTemplate.new()
+	harpoon.tool_type = "harpoon"
+	ship.get_node("ToolController").set_tools([harpoon])
+	var trade_ai: Node = AIScript.new()
+	ship.add_child(trade_ai)
+	trade_ai.initialize({"patrol_center": Vector3.ZERO, "havens": {"stations": []}, "job_override": "trade"})
+	assert_true(trade_ai.is_trader(), "Explicit trade job stays a trader even with a harpoon")

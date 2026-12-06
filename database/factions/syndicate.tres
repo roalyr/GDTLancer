@@ -42,6 +42,7 @@ roster = [ {
 "remove_parts": [ "preset_cannon_light" ],
 "share": 0.25
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "courier",
 "behavior": {
 "caution": 0.85,
@@ -57,15 +58,20 @@ roster = [ {
 "job": "scavenge",
 "share": 0.15
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "tiger",
 "job": "patrol",
 "share": 0.15
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "hornet",
 "job": "patrol",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.15
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "boar",
 "job": "patrol",
+"remove_parts": [ "preset_cannon_medium" ],
 "share": 0.15
 } ]

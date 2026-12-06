@@ -52,19 +52,23 @@ roster = [ {
 "job": "hunt",
 "share": 0.75
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "hornet",
 "behavior": {
 "mercy": 0.15,
 "pursuit": 1.8
 },
 "job": "hunt",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.25
 }, {
+"add_parts": [ "preset_harpoon" ],
 "archetype": "boar",
 "behavior": {
 "mercy": 0.15,
 "pursuit": 1.8
 },
 "job": "hunt",
+"remove_parts": [ "preset_cannon_medium" ],
 "share": 0.25
 } ]

@@ -902,3 +902,19 @@ func test_ships_coming_and_going_leave_the_other_brackets_alone():
 	assert_eq(hud._world_target_buttons[near.get_instance_id()], bracket, "A zone's sweep keeps the brackets still wanted")
 	assert_true(bracket.visible, "shown as they were")
 	other.free()
+
+
+func test_player_visible_beacons_are_projectable_despite_zero_collision_layer() -> void:
+	var BeaconScript = load("res://src/scenes/game_world/sector_layout/beacon.gd")
+	var projector = load("res://src/core/ui/main_hud/hud_target_projector.gd").new(null)
+
+	var visible_beacon = BeaconScript.new()
+	visible_beacon.player_visible = true
+	add_child_autofree(visible_beacon)
+	assert_eq(visible_beacon.collision_layer, 0, "Beacons have collision_layer 0")
+	assert_true(projector.is_world_projectable_target(visible_beacon), "player_visible beacons are projectable on HUD and map")
+
+	var hidden_beacon = BeaconScript.new()
+	hidden_beacon.player_visible = false
+	add_child_autofree(hidden_beacon)
+	assert_false(projector.is_world_projectable_target(hidden_beacon), "NPC-only beacons are not projectable")

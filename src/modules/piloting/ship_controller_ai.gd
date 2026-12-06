@@ -32,6 +32,7 @@
 extends Node
 
 const Havens = preload("res://src/core/systems/havens.gd")
+const Bounty = preload("res://src/core/systems/bounty.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 
@@ -84,6 +85,7 @@ var _range_memo: Array = []  # [target, covering, range] worked out this think
 var _threat = null  # The latest scan's enemy too strong for it that has not seen it (_keep_clear)
 var _avoided = null  # The one it last kept clear of
 var _havens: Dictionary = {}  # Haven NPCs: {"zone_id" (its haven), "stations" (where it is welcome), "refuges" (faction -> those), "centre", "radius" (the play area), "territorial"}
+var _roam_beacons: bool = false  # Travellers: roam sector beacons by job without a haven
 var _hive_guard: bool = false  # Territorial fighters only: true guards the hive sphere, false roams sector beacons
 var _beacon: Node = null  # The beacon it is going to or staying at (BeaconNetwork)
 var _ward: Node = null  # The worker it escorts (Wages), if any; or the player, who hired it or leads it (Interactions)
@@ -163,6 +165,7 @@ func initialize(config: Dictionary) -> void:
 	skill = clamp(float(config.get("skill", skill)), 0.0, 1.0)
 	judgement = clamp(float(config.get("judgement", judgement)), 0.0, 1.0)
 	_havens = config.get("havens", {})
+	_roam_beacons = bool(config.get("roam_beacons", false))
 	_job_override = str(config.get("job_override", ""))
 	_hive_guard = bool(config.get("hive_guard", randf() < 0.5))
 	var behavior: Dictionary = config.get("behavior", {})
@@ -860,9 +863,8 @@ func _change_state(new_state: int) -> void:
 			_note("fled")
 			if not _shooting_back:
 				_note("held_fire")
-			if not _havens.empty():
-				_station = _pick_refuge(_target_agent)
-			if is_instance_valid(_station) and not _havens.empty():
+			_station = _pick_refuge(_target_agent)
+			if is_instance_valid(_station):
 				_set_trip(_station.get_undock_position())
 			else:
 				agent_script.command_flee(_target_agent)
@@ -899,11 +901,15 @@ func _announce(state: int) -> void:
 	match state:
 		AIState.COMBAT:
 			if is_instance_valid(_target_agent):
-				Radio.say(agent_script, Strings.t("radio.returning_fire" if _provoked else "radio.engaging", [Radio.name_of(_target_agent)]))
+				var key: String = "radio.returning_fire"
+				if not _provoked:
+					var faction_enemy: bool = _target_agent.get("faction") in TemplateDatabase.factions.get(agent_script.faction, {}).get("enemies", [])
+					key = "radio.claiming_bounty" if (not faction_enemy and Bounty.is_worth_hunting(agent_script, _target_agent)) else "radio.engaging"
+				Radio.say(agent_script, Strings.t(key, [Radio.name_of(_target_agent)]))
 		AIState.FLEE:
 			if _call_distress():
 				return
-			if is_instance_valid(_station) and not _havens.empty():
+			if is_instance_valid(_station):
 				Radio.say(agent_script, Strings.t("radio.running_for", [Radio.name_of(_station)]))
 			else:
 				Radio.say(agent_script, Strings.t("radio.running"))
@@ -1086,7 +1092,7 @@ func _fire_at(target) -> void:
 
 func _process_flee() -> void:
 	_run_dark()
-	if not _havens.empty():
+	if not _havens.empty() or is_instance_valid(_station):
 		_process_run_home()
 		if _shooting_back and not _dark and _is_live_target(_target_agent):
 			_fire_at(_target_agent)  # Running, but shooting back at whatever reaches
@@ -1555,7 +1561,11 @@ func can_mine() -> bool:
 
 # A trader by its genes and kit: the trade gene, no harpoon and no lance (Genome role "trader").
 func is_trader() -> bool:
-	if _trade < 0.5 or _havens.empty() or not is_instance_valid(_tool_controller):
+	if _havens.empty() or not is_instance_valid(_tool_controller):
+		return false
+	if _job_override == "trade":
+		return Havens.trades(str(agent_script.faction))
+	if _trade < 0.5:
 		return false
 	return not _has_harpoon() and agent_script.get_lances().empty() and Havens.trades(str(agent_script.faction))
 
@@ -1715,7 +1725,7 @@ func _process_run_home() -> void:
 	if agent_script.global_transform.origin.distance_to(dock_point) <= Constants.HAVEN_DOCK_DISTANCE:
 		if _current_state == AIState.FLEE:
 			_note("escaped")
-		_dock(_station, true)
+		_dock(_station, not _havens.empty())
 		return
 	if _trip.empty() or _trip.back() != dock_point:
 		_set_trip(dock_point)
@@ -1781,10 +1791,23 @@ func is_station_watched() -> bool:
 
 # Its own station to run to: near itself and away from the threat (if any).
 func _pick_refuge(threat) -> Spatial:
+	var candidates: Array = []
+	if not _havens.empty():
+		candidates = _havens.get("stations", [])
+	elif is_inside_tree():
+		var own_faction: String = str(agent_script.faction)
+		for station in get_tree().get_nodes_in_group("faction_station"):
+			if not (is_instance_valid(station) and station.has_method("get_undock_position")):
+				continue
+			if is_instance_valid(GlobalRefs.current_zone) and not GlobalRefs.current_zone.is_a_parent_of(station):
+				continue
+			var st_faction: String = str(station.get("faction"))
+			if st_faction == own_faction or Havens.welcome_at(own_faction, st_faction, TemplateDatabase.factions):
+				candidates.append(station)
 	var best: Spatial = null
 	var best_score: float = INF
 	var own_pos: Vector3 = agent_script.global_transform.origin
-	for station in _havens.get("stations", []):
+	for station in candidates:
 		if not is_instance_valid(station):
 			continue
 		var score: float = own_pos.distance_to(station.global_transform.origin)
@@ -2033,6 +2056,8 @@ func scan_for_target() -> RigidBody:
 # How much this ship wants to fight `target` (see Constants AI block and CombatAssessment): its side
 # (its friends near it) against the target's.
 func desire_against(target) -> float:
+	if agent_script.get_damage_per_second() <= 0.0:
+		return 0.0
 	var ours: Dictionary = CombatAssessment.side_of(agent_script)
 	var theirs: Dictionary = CombatAssessment.side_of(target)
 	var desire: float = compute_desire(ours.hull, ours.dps, theirs.hull, theirs.dps, target.get_salvage_value())
@@ -2139,8 +2164,10 @@ func _reached(point: Vector3, arrival: float) -> bool:
 # Goes about the sector by its beacons: haven NPCs in a sector with a network. Territorial
 # workers (prospectors, scavengers) and non-guard patrols roam; hive-guard fighters stay near home.
 func roams() -> bool:
-	if _havens.empty() or BeaconNetwork.of(agent_script) == null:
+	if BeaconNetwork.of(agent_script) == null:
 		return false
+	if _havens.empty():
+		return _roam_beacons
 	if not _havens.get("territorial", false):
 		return true
 	if is_prospector() or get_job() == "scavenge":
@@ -2268,6 +2295,8 @@ func _on_agent_damaged(agent_body, _amount, source) -> void:
 # going to help (a decision, as any other: veterans make it sooner), and goes if its side, the friend
 # included, wants that fight; the sturdier of the two wants it more and covers the friend (cover_factor). The attacker becomes its enemy too.
 func _assist(friend, source) -> void:
+	if agent_script.get_damage_per_second() <= 0.0:
+		return
 	if not _is_live_target(source) or source == agent_script or not _is_live_target(friend):
 		return
 	if friend == _ward and _ward_is_player() and str(source.get("faction")) != str(agent_script.faction):
@@ -2303,6 +2332,8 @@ func _assist(friend, source) -> void:
 # (_should_retreat) or the attacker is outside the play area; while it decides it keeps firing at
 # whatever it was fighting (_process_hesitate). Already on that attacker, or running: nothing.
 func _guard(source) -> void:
+	if agent_script.get_damage_per_second() <= 0.0:
+		return
 	if _current_state in [AIState.DISABLED, AIState.FLEE, AIState.DOCKED] or not _in_play_area(source.global_transform.origin):
 		return
 	if (_current_state == AIState.COMBAT and _target_agent == source) or (not _pending.empty() and _pending.target == source):
@@ -2348,10 +2379,11 @@ func _react_to_attack(source) -> void:
 		_provoked = true
 		_since_hit = 0.0
 		return
-	if is_mining_work():
+	if is_mining_work() or agent_script.get_damage_per_second() <= 0.0:
 		_target_agent = source
-		_note("fled_work")
-		_change_state(AIState.FLEE)  # A prospector at work runs home, it does not fight
+		if is_mining_work():
+			_note("fled_work")
+		_change_state(AIState.FLEE)  # A prospector at work or an unarmed ship runs, it does not fight
 		return
 	# Shot at: once it has made up its mind, fight back if the rule says so, otherwise run.
 	_consider("respond", source, desire_against(source), _disengage_level())

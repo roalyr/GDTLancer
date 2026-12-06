@@ -294,3 +294,76 @@ func test_traveller_labels_and_station_visit_before_departure():
 	ai._process_docked(Constants.HAVEN_DOCK_TIME + 1.0)
 	assert_eq(ai.get_state(), AIScript.AIState.DEPART, "After dock time, undocks straight into DEPART")
 	assert_eq(ai.get_activity_label(), "DEPARTING", "Undocked traveller now shows DEPARTING toward jump exit")
+
+
+func test_new_travellers_arrive_at_jump_shell():
+	traffic.fill_roster()
+	assert_gt(GameState.travelers.size(), 0)
+	for record in GameState.travelers:
+		assert_true(bool(record.get("arriving", false)), "New traveller spawns at jump shell, not work point")
+
+
+func test_job_for_role_mapping():
+	assert_eq(Traffic._job_for_role("industrial"), "mine")
+	assert_eq(Traffic._job_for_role("prospector"), "mine")
+	assert_eq(Traffic._job_for_role("raider"), "hunt")
+	assert_eq(Traffic._job_for_role("scavenger"), "scavenge")
+	assert_eq(Traffic._job_for_role("combat"), "patrol")
+	assert_eq(Traffic._job_for_role("logistics"), "")
+
+
+func test_work_point_routes_by_role():
+	var network = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").new()
+	add_child_autofree(network)
+	var field = load("res://src/scenes/game_world/sector_layout/beacon.gd").new()
+	field.kind = "field"
+	field.radius = 3000.0
+	field.transform.origin = Vector3(0, -24000, 0)
+	network.add_child(field)
+	network.register(field)
+
+	var rock = load(Constants.FIELD_ROCK_SCENE).instance()
+	rock.deposit = 100
+	rock.transform.origin = Vector3(0, -24000, 500)
+	add_child_autofree(rock)
+
+	var picket = load("res://src/scenes/game_world/sector_layout/beacon.gd").new()
+	picket.kind = "patrol"
+	picket.faction = "violet"
+	picket.transform.origin = Vector3(24000, 0, -8000)
+	network.add_child(picket)
+	network.register(picket)
+
+	var entry := Vector3(9000, 0, 0)
+	assert_eq(traffic._work_point({"role": "logistics", "faction": "freeport"}, entry), entry, "Logistics falls back to entry without welcome stations")
+
+	var station_script := GDScript.new()
+	station_script.source_code = "extends Spatial\nvar faction := \"freeport\"\nfunc get_undock_position() -> Vector3: return global_transform.origin\n"
+	station_script.reload()
+	var station := Spatial.new()
+	station.set_script(station_script)
+	station.add_to_group("faction_station")
+	station.global_transform.origin = Vector3(30000, 0, 5000)
+	add_child_autofree(station)
+
+	var saved_zone = GlobalRefs.current_zone
+	GlobalRefs.current_zone = null
+	assert_eq(traffic._work_point({"role": "logistics", "faction": "freeport"}, entry), Vector3(30000, 0, 5000), "Logistics works at a welcome station, not a field")
+	assert_eq(traffic._work_point({"role": "combat", "faction": "violet"}, entry), Vector3(24000, 0, -8000), "Combat prefers its faction patrol beacon over a field")
+	assert_eq(traffic._work_point({"role": "industrial", "faction": "verdant"}, entry), Vector3(0, -24000, 500), "Industrial snaps to ore rock in field")
+	GlobalRefs.current_zone = saved_zone
+
+
+func test_opportunistic_factions_carry_harpoons_in_frozen_traffic():
+	var saved_frozen: bool = Evolution.frozen
+	Evolution.frozen = true
+	for pair in [["raiders", "raider"], ["syndicate", "logistics"], ["syndicate", "raider"], ["scavengers", "scavenger"]]:
+		for _i in range(6):
+			var g: Dictionary = Traffic.best_genome(pair[0], pair[1])
+			var has_harpoon := false
+			for part in g.get("tools", []):
+				if part is Dictionary and str(part.get("kind", "")) == "harpoon":
+					has_harpoon = true
+					break
+			assert_true(has_harpoon, "%s (%s) traveller carries a harpoon" % [pair[0], pair[1]])
+	Evolution.frozen = saved_frozen
