@@ -12,11 +12,12 @@
 #   the ship's thrust pushes away from its exhaust (EngineExhaustSet).
 #   A scene with an "Engines" node of its own (EngineExhaustSet) keeps that instead: its exhausts'
 #   own +Z is their direction.
-# - Hardpoints: empties named "Weapon..." (tools) and "Module..." (modules), fixed, facing forward.
-#   Each fitted part that is not internal (its template's `internal`) takes the next free hardpoint
-#   of its kind, in the scene's order, and shows there (mount_parts; Constants.PART_FORMS); internal
-#   parts take none. A part with no hardpoint left is not drawn. Hardpoints only show the fit: tools
-#   still fire from the ship's centre.
+# - Hardpoints: empties named "Tool..." (tools), "Module..." (modules), and "Lance..." (lances),
+#   fixed, facing forward. Each fitted part that is not internal (its template's `internal`) takes
+#   the next free hardpoint of its kind, in the scene's order, and shows there (mount_parts;
+#   Constants.PART_FORMS); internal parts take none. Lances use dedicated "Lance..." hardpoints
+#   drawn by LanceController (their quiver is internal). A part with no hardpoint left is not drawn.
+#   Hardpoints only show the fit: tools still fire from the ship's centre.
 # - Nothing else: the collision hull, hit surface and levels of detail come from the model's .glb
 #   files (CollisionHull, MeshLod; tools/import_model.sh makes the LODs and hit surfaces).
 
@@ -29,8 +30,9 @@ const ExhaustSet = preload("res://src/core/agents/effects/engine_exhaust_set.gd"
 const PrimitiveForm = preload("res://src/scenes/game_world/models/primitive_form.gd")
 const Defaults = preload("res://src/autoload/Constants.gd")  # Read in the editor too, where autoloads are not
 const ENGINE_PREFIX = "Engine"
-const WEAPON_PREFIX = "Weapon"
+const TOOL_PREFIX = "Tool"
 const MODULE_PREFIX = "Module"
+const LANCE_PREFIX = "Lance"
 const MOUNTS = "Mounts"  # The node mount_parts builds the fitted parts under
 # Which way a nozzle's exhaust points, in model space (nose -Z, top +Y), by the word after "Engine".
 const NOZZLE_DIRECTIONS = {
@@ -99,10 +101,14 @@ static func add_exhausts(root: Spatial) -> void:
 	root.add_child(engines)
 
 
-# The weapon ("Weapon...") and module ("Module...") hardpoints under `root`, in root space, in the
-# scene's order: {"tools": [Transform], "modules": [Transform]}.
+# The tool ("Tool..."), module ("Module...") and lance ("Lance...") hardpoints under `root`, in
+# root space, in the scene's order: {"tools": [Transform], "modules": [Transform], "lances": [Transform]}.
 static func hardpoints(root: Node) -> Dictionary:
-	return {"tools": _markers(root, WEAPON_PREFIX), "modules": _markers(root, MODULE_PREFIX)}
+	return {
+		"tools": _markers(root, TOOL_PREFIX),
+		"modules": _markers(root, MODULE_PREFIX),
+		"lances": _markers(root, LANCE_PREFIX),
+	}
 
 
 # Shows each fitted part that is not internal (ShipFit fit: {"tools": [id], "modules": [id]}) at

@@ -76,9 +76,10 @@ func test_a_ship_needs_a_nozzle_facing_each_way():
 
 func test_hardpoints_come_in_scene_order():
 	var points: Dictionary = ShipModel.hardpoints(_hull())
-	assert_eq(points.tools.size(), 2, "Weapon000, Weapon001")
+	assert_eq(points.tools.size(), 2, "Tool000, Tool001")
 	assert_almost_eq(points.tools[0].origin.x, 1.2, 0.001, "in their order")
 	assert_eq(points.modules.size(), 1)
+	assert_eq(points.lances.size(), 1)
 
 
 func test_materials_come_from_the_library_by_name():
@@ -141,19 +142,23 @@ func test_a_station_fits_itself_to_its_model():
 func test_the_dev_tool_summary_counts_nozzles_and_hardpoints():
 	var summary: Dictionary = ModelCheck.ship_summary(TEST_HULL_SCENE)
 	assert_eq_deep(summary.nozzles, {"rear": 2, "front": 1, "top": 1, "bottom": 1, "left": 1, "right": 1})
-	assert_eq([summary.weapons, summary.modules], [2, 1])
+	assert_eq([summary.tools, summary.modules, summary.lances], [2, 1, 1])
 
 
 func test_lod_children_do_not_duplicate_hardpoints():
 	var hull: Spatial = _hull()
 	var lod := Spatial.new()
 	lod.filename = "res://src/tests/fixtures/models/test_hull/lod/test_hull_LOD1.glb"
-	var dup_weapon := Position3D.new()
-	dup_weapon.name = "Weapon"
-	lod.add_child(dup_weapon)
+	var dup_tool := Position3D.new()
+	dup_tool.name = "Tool"
+	lod.add_child(dup_tool)
+	var dup_lance := Position3D.new()
+	dup_lance.name = "Lance"
+	lod.add_child(dup_lance)
 	hull.add_child(lod)
 	var points: Dictionary = ShipModel.hardpoints(hull)
 	assert_eq(points.tools.size(), 2, "LOD children are skipped by ShipModel._collect()")
+	assert_eq(points.lances.size(), 1, "LOD children are skipped for Lance hardpoints too")
 
 
 func test_dress_null_applies_offwhite_fallback_to_paint_surfaces():

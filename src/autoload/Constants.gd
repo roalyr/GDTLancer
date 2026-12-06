@@ -942,9 +942,7 @@ const LANCE_LOOSE_MAX = 12
 const LANCE_SCOOP_RANGE = 60.0  # m, centre to centre
 const LANCE_SCOOP_SPEED = 20.0  # m/s
 const DEV_SPEED_FACTOR = 5.0  # The DEV page's MAXIMUM SPEED X5: the player's engines push this many times harder
-const LANCE_SHOW_ON_HULL = false  # Seated and stowed lances drawn on the hull; off: every equipment piece gets a model of its own
-const LANCE_QUIVER_RING = 0.25  # Spares sit round the stern this share of the nose distance off the axis
-const LANCE_QUIVER_SCALE = 0.6  # and are drawn this much shorter (stowed)
+const LANCE_SHOW_ON_HULL = true  # Seated lance drawn on the hull at its Lance hardpoint; quiver is internal
 
 # Ship types and part types (lineages 1-3): seeds evolution starts from.
 const SHIP_TYPE_SEEDS = {
@@ -981,8 +979,9 @@ const XENO_HIVE_SEED = 13
 #   engines   the main nozzles, a set facing each way (a ship flies at top speed in any direction):
 #             "rear", "front", "top", "bottom", and "sides" (x > 0: a right nozzle there, a left one
 #             across)
-#   weapons   tool hardpoints, fixed, facing forward
+#   tools     tool hardpoints, fixed, facing forward
 #   modules   module hardpoints (only parts that are not internal take one)
+#   lances    dedicated lance hardpoints, fixed, facing forward (for the seated lance)
 # Ship models (ShipModel) are this long nose to tail at model scale 1 (tools/import_model.sh scales a
 # model made at any size to it); a ship's model_scale stretches it.
 const SHIP_MODEL_LENGTH = 17.0  # m
@@ -1030,14 +1029,16 @@ const PART_FORMS = {
 	],
 }
 # Part kinds built internal (ShipLaws: the catalogue's templates carry it as `internal`, which the
-# dev tool edits): inside the hull, they take no hardpoint. The lance draws its own seat.
+# dev tool edits): inside the hull, they take no hardpoint. Lances draw their own seated lance at
+# dedicated Lance hardpoints (their quiver is internal).
 const PART_INTERNAL_KINDS = ["plating", "thruster", "power_cell", "lance", "damper", "afterburner", "magazine", "rack"]
 const HULL_FORMS = {
 	"fighter": {"engines": {
 		"rear": [Vector3(0.07, 0, 0.47)], "front": [Vector3(0.08, 0, -0.03)], "top": [Vector3(0, 0.045, 0.1)],
 		"bottom": [Vector3(0, -0.045, 0.1)], "sides": [Vector3(0.34, 0, 0.22)]},
-	"weapons": [Vector3(0.12, -0.015, 0.0), Vector3(0.22, -0.015, 0.06), Vector3(0.06, -0.04, -0.15), Vector3(0.3, 0, 0.12)],
+	"tools": [Vector3(0.12, -0.015, 0.0), Vector3(0.22, -0.015, 0.06), Vector3(0.06, -0.04, -0.15), Vector3(0.3, 0, 0.12)],
 	"modules": [Vector3(0.05, 0.045, 0.18), Vector3(0.05, -0.045, 0.2)],
+	"lances": [Vector3(0, -0.02, -0.35), Vector3(0.08, -0.02, -0.25)],
 	"parts": [
 		{"shape": "box", "size": Vector3(0.12, 0.08, 0.6), "at": Vector3(0, 0, 0.05), "look": "paint"},
 		{"shape": "cone", "size": Vector3(0.12, 0.08, 0.3), "at": Vector3(0, 0, -0.4), "look": "paint"},
@@ -1052,8 +1053,9 @@ const HULL_FORMS = {
 	"prospector": {"engines": {
 		"rear": [Vector3(0, 0, 0.43)], "front": [Vector3(0.1, -0.06, -0.16)], "top": [Vector3(0, 0.12, 0.12)],
 		"bottom": [Vector3(0, -0.12, 0.05)], "sides": [Vector3(0.16, 0, 0.08)]},
-	"weapons": [Vector3(0.12, 0.06, -0.1), Vector3(0.14, -0.04, -0.06), Vector3(0.06, -0.1, -0.12), Vector3(0.15, 0.02, 0.15)],
+	"tools": [Vector3(0.12, 0.06, -0.1), Vector3(0.14, -0.04, -0.06), Vector3(0.06, -0.1, -0.12), Vector3(0.15, 0.02, 0.15)],
 	"modules": [Vector3(0.07, 0.11, 0.12), Vector3(0.08, -0.11, 0.15)],
+	"lances": [Vector3(0, -0.02, -0.22), Vector3(0.09, -0.04, -0.22)],
 	"parts": [
 		{"shape": "sphere", "size": Vector3(0.32, 0.24, 0.5), "at": Vector3(0, 0, 0.05), "look": "paint"},
 		{"shape": "box", "size": Vector3(0.14, 0.1, 0.18), "at": Vector3(0, 0.1, -0.14)},
@@ -1067,8 +1069,9 @@ const HULL_FORMS = {
 	"trader": {"engines": {
 		"rear": [Vector3(0.08, 0, 0.44)], "front": [Vector3(0.105, -0.03, -0.235)], "top": [Vector3(0, 0.04, 0.25)],
 		"bottom": [Vector3(0, -0.04, 0.25)], "sides": [Vector3(0.17, 0, -0.14)]},
-	"weapons": [Vector3(0.08, 0.05, -0.38), Vector3(0.17, 0.04, -0.2), Vector3(0.17, -0.04, -0.08), Vector3(0.04, -0.04, 0.3)],
+	"tools": [Vector3(0.08, 0.05, -0.38), Vector3(0.17, 0.04, -0.2), Vector3(0.17, -0.04, -0.08), Vector3(0.04, -0.04, 0.3)],
 	"modules": [Vector3(0.04, 0.04, 0.32), Vector3(0.1, 0.065, -0.14)],
+	"lances": [Vector3(0, -0.03, -0.4), Vector3(0.09, -0.03, -0.35)],
 	"parts": [
 		{"shape": "box", "size": Vector3(0.08, 0.08, 0.76), "at": Vector3(0, 0, 0)},
 		{"shape": "box", "size": Vector3(0.16, 0.11, 0.14), "at": Vector3(0, 0.02, -0.38), "look": "paint"},
@@ -1095,7 +1098,7 @@ const DRAFTS_DIR = "res://tools/data/drafts/"  # Evolution's exported drafts, ne
 # a post a rock with silos, a refinery a spine of tanks and stacks, a den a spiked rock.
 # A weapon platform's form (PlaceholderHull "platform_heavy"): a squat hub, three barrels forward
 # (laser, missile pod, cannon), radiator fins, its hardpoints round the front; no engines.
-const PLATFORM_FORM = {"engines": {}, "weapons": [Vector3(0, 0.06, -0.36), Vector3(0.2, 0, -0.32), Vector3(0.2, 0.12, -0.2), Vector3(0.1, -0.12, -0.25)], "modules": [Vector3(0.12, 0.17, 0.1)], "parts": [
+const PLATFORM_FORM = {"engines": {}, "tools": [Vector3(0, 0.06, -0.36), Vector3(0.2, 0, -0.32), Vector3(0.2, 0.12, -0.2), Vector3(0.1, -0.12, -0.25)], "modules": [Vector3(0.12, 0.17, 0.1)], "parts": [
 	{"shape": "sphere", "size": Vector3(0.5, 0.36, 0.5), "at": Vector3(0, 0, 0.05), "look": "paint"},
 	{"shape": "cylinder", "size": Vector3(0.62, 0.62, 0.06), "at": Vector3(0, -0.16, 0.05), "turn": Vector3(90, 0, 0)},
 	{"shape": "cylinder", "size": Vector3(0.05, 0.05, 0.5), "at": Vector3(0, 0.06, -0.38)},

@@ -156,6 +156,7 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 				if Settings.get_option("hit_effects"):  # Off (Options): shots land on the convex hull, no scars
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
 				_mount_parts()  # After the collision hull and hit surface: fitted parts are looks, not hull
+				_place_lances()  # Place lance controllers on the model's dedicated Lance hardpoints now that the model is in
 				_hull_scars = HullScars.new(interaction_radius / Constants.HULL_SCAR_REFERENCE_RADIUS)
 				_hull_scars.visible = Settings.get_option("hit_effects")
 				ship_visual.add_child(_hull_scars)
@@ -396,11 +397,40 @@ func _mount_parts() -> void:
 	ShipModel.mount_parts(ship_visual, fit, load(paint_path) if paint_path != "" else null)
 
 
+# Dedicated Lance hardpoints on the model in AgentBody space ([Vector3], in scene order).
+func _lance_hardpoints() -> Array:
+	var model_node: Node = get_node_or_null("Model")
+	if model_node == null:
+		return []
+	var ship_visual: Spatial = null
+	for child in model_node.get_children():
+		if child is Spatial and child.has_method("paint"):
+			ship_visual = child
+	if ship_visual == null:
+		return []
+	var to_body: Transform = model_node.transform * ship_visual.transform
+	var out: Array = []
+	for hp in ShipModel.hardpoints(ship_visual).lances:
+		out.append(to_body.xform(hp.origin))
+	return out
+
+
+func _place_lances() -> void:
+	var lance_points: Array = _lance_hardpoints()
+	var lances: Array = get_lances()
+	for i in range(lances.size()):
+		if i < lance_points.size():
+			lances[i].set_mount_pos(lance_points[i])
+		else:
+			lances[i].refresh_default_mount(i, lances.size())
+
+
 # --- Kinetic lance (LanceController) ---
 
-# Each lance module in the fit gets a LanceController, side by side across the bow (the player's
-# keep their lances left across sectors and saves: GameState.player_lance_nails, their total, filled
-# in launcher order); no lance, none. Spent lances lighten the ship.
+# Each lance module in the fit gets a LanceController, placed at its dedicated Lance hardpoint (or
+# side by side across the bow when the model has none; the player's keep their lances left across
+# sectors and saves: GameState.player_lance_nails, their total, filled in launcher order); no lance,
+# none. Spent lances lighten the ship.
 func _refresh_lance() -> void:
 	var wanted: Array = []  # [module_id, stats]
 	for module_id in fit.get("modules", []):
@@ -430,6 +460,7 @@ func _refresh_lance() -> void:
 	var left: int = -1
 	if is_player() and spawned:
 		left = GameState.player_lance_nails  # Spawned with them: as they were left
+	var lance_points: Array = _lance_hardpoints()
 	for i in range(wanted.size()):
 		var controller = LanceController.new()
 		add_child(controller)
@@ -439,7 +470,8 @@ func _refresh_lance() -> void:
 			left -= nails
 		elif not spawned and prev_by_id.has(wanted[i][0]) and not prev_by_id[wanted[i][0]].empty():
 			nails = int(prev_by_id[wanted[i][0]].pop_front())
-		controller.setup(self, wanted[i][0], wanted[i][1], nails, i, wanted.size())
+		var mount_pos = lance_points[i] if i < lance_points.size() else null
+		controller.setup(self, wanted[i][0], wanted[i][1], nails, i, wanted.size(), mount_pos)
 		controller.connect("nails_changed", self, "_on_lance_nails_changed")
 		if is_player():  # A glance leaves no mark: say what the tip met
 			controller.connect("struck", self, "_on_player_lance_struck")

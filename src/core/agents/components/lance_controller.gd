@@ -1,7 +1,8 @@
 # LanceController: a kinetic lance launcher (a "lance" module; ShipLaws.lance_stats, Constants
-# LAW_LANCE_*). A ship may carry several, side by side across its bow (mount_offset: one sits on the
-# axis). A lance sits in the seat; spares wait in a quiver on the hull (salvaging a wreck with a harpoon recovers the lances stuck in it that fit this seat:
-# Agent.recoverable_lances_for). Only while armed (the player's LANCE button; an NPC while it charges)
+# LAW_LANCE_*). A ship may carry several, placed at its dedicated Lance hardpoints (or spread
+# across its bow when a hull has none). The armed/seated lance sits at the hardpoint; spares are
+# kept internally (salvaging a wreck with a harpoon recovers the lances stuck in it that fit this
+# seat: Agent.recoverable_lances_for). Only while armed (the player's LANCE button; an NPC while it charges)
 # does it fire, and only at the charge's target (NavigationSystem CHARGE): once within
 # Constants.LANCE_RELEASE_RANGE of it, the seat throws the lance at LANCE_LAUNCH_SPEED toward it,
 # aimed (within LANCE_AIM_CONE of the nose) so that the lance's flight relative to the target runs
@@ -42,26 +43,49 @@ var _nose: float = 0.0  # m from the ship's origin to its nose, along -Z
 var _charged: Dictionary = {}  # Instance id -> s before the same ship is told again that it is being charged
 var _watch_left: float = randf() * Constants.CHARGE_WATCH_INTERVAL  # s until the next look for ships it is charging (staggered)
 var _seat_mesh: MeshInstance = null
-var _quiver: Spatial = null
-var mount_offset: float = 0.0  # m off the ship's axis, across (+X), that this launcher sits
+var mount_pos: Vector3 = Vector3.ZERO  # Base of the seated lance in `_agent` local space; extends forward (-Z) by lance.length
+var mount_offset: float = 0.0  # m off the ship's axis, across (+X), kept in sync with mount_pos.x
 
 
-# Launcher `index` of `count` on the ship: the launchers spread evenly across the middle half of the
-# bow's width (one alone sits on the axis).
-func setup(agent: RigidBody, p_module_id: String, p_lance: Dictionary, p_nails: int = -1, index: int = 0, count: int = 1) -> void:
+# Launcher `index` of `count` on the ship: placed at `p_mount_pos` (the model's Lance hardpoint in
+# `_agent` space) when given, or spread evenly across the middle half of the bow's width.
+func setup(agent: RigidBody, p_module_id: String, p_lance: Dictionary, p_nails: int = -1, index: int = 0, count: int = 1, p_mount_pos = null) -> void:
 	_agent = agent
 	module_id = p_module_id
 	lance = p_lance
 	nails = int(lance.count) if p_nails < 0 else int(min(p_nails, lance.count))
 	reload_left = 0.0
 	name = "LanceController" if index == 0 else "LanceController%d" % (index + 1)
+	if p_mount_pos is Vector3:
+		mount_pos = p_mount_pos
+		mount_offset = mount_pos.x
+	else:
+		_set_default_mount(index, count)
+	_build_visuals()
+
+
+func _set_default_mount(index: int, count: int) -> void:
 	_nose = _measure_nose()
 	mount_offset = 0.0
 	if count > 1:
 		var bounds = _agent.get("hull_bounds")
 		var width: float = bounds.size.x if bounds is AABB and bounds.size.x > 0.0 else _nose
 		mount_offset = lerp(-0.25, 0.25, float(index) / float(count - 1)) * width
-	_build_visuals()
+	mount_pos = Vector3(mount_offset, 0.0, -_seat())
+
+
+# Updates the seated lance's base position in `_agent` local space and moves its mesh if built.
+func set_mount_pos(pos: Vector3) -> void:
+	mount_pos = pos
+	mount_offset = pos.x
+	if is_instance_valid(_seat_mesh):
+		_seat_mesh.transform = Transform(_basis_along(Vector3.FORWARD), mount_pos + Vector3(0.0, 0.0, -float(lance.length) * 0.5))
+
+
+# Recomputes the fallback bow mount once hull bounds exist, for hulls without dedicated Lance hardpoints.
+func refresh_default_mount(index: int, count: int) -> void:
+	_set_default_mount(index, count)
+	set_mount_pos(mount_pos)
 
 
 func is_seated() -> bool:
@@ -75,11 +99,11 @@ func _seat() -> float:
 
 # Lance length past the ship's origin to its tip (m).
 func get_reach() -> float:
-	return _seat() + float(lance.length)
+	return max(0.0, -mount_pos.z) + float(lance.length)
 
 
 func get_tip() -> Vector3:
-	return _agent.global_transform.xform(Vector3(mount_offset, 0, -get_reach()))
+	return _agent.global_transform.xform(mount_pos + Vector3(0.0, 0.0, -float(lance.length)))
 
 
 # Closing speed along the lance on `target` (m/s): what the strike would be at now.
@@ -103,9 +127,9 @@ func damage_at(closing_speed: float) -> float:
 func _recoil(impulse: Vector3) -> void:
 	var mass: float = max(_agent.mass, 1.0)
 	_agent.linear_velocity -= impulse / mass
-	if mount_offset != 0.0:
+	if abs(mount_pos.x) > 0.0001 or abs(mount_pos.y) > 0.0001:
 		var radius: float = _agent.get_apparent_radius() if _agent.has_method("get_apparent_radius") else 10.0
-		var arm: Vector3 = _agent.global_transform.basis.xform(Vector3(mount_offset, 0, -_seat()))
+		var arm: Vector3 = _agent.global_transform.basis.xform(mount_pos)
 		_agent.angular_velocity += arm.cross(-impulse) / (0.4 * mass * radius * radius)
 
 
@@ -461,7 +485,7 @@ func _axis() -> Vector3:
 	return -_agent.global_transform.basis.z.normalized()
 
 
-# --- Looks: the seated lance on the axis, the spares round the stern ---
+# --- Looks: the seated lance at its dedicated hardpoint (quiver is internal) ---
 
 func _measure_nose() -> float:
 	var bounds = _agent.get("hull_bounds")
@@ -476,33 +500,13 @@ func _build_visuals() -> void:
 	var length: float = float(lance.length)
 	_seat_mesh = _lance_mesh(length)
 	add_child(_seat_mesh)
-	_seat_mesh.transform = Transform(_basis_along(Vector3.FORWARD), Vector3(mount_offset, 0, -(_seat() + length * 0.5)))
-	_quiver = Spatial.new()
-	_quiver.name = "Quiver"
-	add_child(_quiver)
-	var spares: int = int(lance.count) - 1
-	var ring: float = max(1.0, _nose * Constants.LANCE_QUIVER_RING)
-	for i in range(spares):
-		var spare := _lance_mesh(length * Constants.LANCE_QUIVER_SCALE)
-		var angle: float = TAU * i / max(1, spares)
-		spare.transform = Transform(_basis_along(Vector3.FORWARD), Vector3(mount_offset + cos(angle) * ring, sin(angle) * ring, _nose * 0.3))
-		_quiver.add_child(spare)
+	_seat_mesh.transform = Transform(_basis_along(Vector3.FORWARD), mount_pos + Vector3(0.0, 0.0, -length * 0.5))
 	_update_visuals()
 
 
 func _update_visuals() -> void:
-	if not Constants.LANCE_SHOW_ON_HULL:
-		if is_instance_valid(_seat_mesh):
-			_seat_mesh.visible = false
-		if is_instance_valid(_quiver):
-			_quiver.visible = false
-		return
 	if is_instance_valid(_seat_mesh):
-		_seat_mesh.visible = is_seated()
-	if is_instance_valid(_quiver):
-		var spares: int = nails - (1 if is_seated() else 0)
-		for i in range(_quiver.get_child_count()):
-			_quiver.get_child(i).visible = i < spares
+		_seat_mesh.visible = Constants.LANCE_SHOW_ON_HULL and is_seated()
 
 
 func _lance_mesh(length: float) -> MeshInstance:

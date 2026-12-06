@@ -325,3 +325,27 @@ func test_an_off_axis_launcher_twists_the_ship_and_a_pair_cancels():
 	right.fire(target, throw)
 	assert_almost_eq(thrower.angular_velocity.y, 0.0, 0.0001, "A volley from both sides cancels")
 	assert_almost_eq(thrower.linear_velocity.z, 2.0 * Constants.LANCE_LAUNCH_SPEED * lance.lance.nail_mass / thrower.mass, 0.01, "but the kicks add up")
+
+
+func test_seated_lance_is_visible_at_dedicated_hardpoint_without_quiver():
+	assert_true(Constants.LANCE_SHOW_ON_HULL, "Seated lance is shown on the hull")
+	var mount := Vector3(1.5, -0.4, -7.2)
+	var hardpoint_lance = LanceScript.new()
+	thrower.add_child(hardpoint_lance)
+	hardpoint_lance.setup(thrower, "hp_lance", lance.lance, -1, 0, 1, mount)
+	assert_null(hardpoint_lance.get_node_or_null("Quiver"), "Quiver is internal: no Quiver node")
+	assert_not_null(hardpoint_lance._seat_mesh)
+	assert_true(hardpoint_lance._seat_mesh.visible, "Seated lance is visible when armed/loaded")
+	var length: float = float(hardpoint_lance.lance.length)
+	assert_eq(hardpoint_lance._seat_mesh.transform.origin, mount + Vector3(0, 0, -length * 0.5))
+	assert_eq(hardpoint_lance.get_tip(), thrower.global_transform.xform(mount + Vector3(0, 0, -length)))
+	hardpoint_lance.fire(target, {"direction": Vector3.FORWARD, "velocity": Vector3(0, 0, -300)})
+	assert_false(hardpoint_lance._seat_mesh.visible, "Hidden while reloading")
+	hardpoint_lance._physics_process(hardpoint_lance.lance.reload + 0.1)
+	assert_true(hardpoint_lance._seat_mesh.visible, "Visible again once reloaded")
+	while hardpoint_lance.nails > 0:
+		hardpoint_lance.reload_left = 0.0
+		hardpoint_lance.fire(target, {"direction": Vector3.FORWARD, "velocity": Vector3(0, 0, -300)})
+	assert_false(hardpoint_lance._seat_mesh.visible, "Hidden when out of lances")
+	hardpoint_lance.restock(1)
+	assert_true(hardpoint_lance._seat_mesh.visible, "Visible again after restock")

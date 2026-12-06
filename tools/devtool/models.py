@@ -22,7 +22,7 @@ SORT_MODES = ("kind", "name", "date")
 class ModelRow:
     def __init__(self, scene, kind, users, problems, carries=None, blend=None, glb=None, name=None):
         self.scene, self.kind, self.users, self.problems = scene, kind, users, problems
-        self.carries = carries or {}  # A ship's {"nozzles": {direction: n}, "weapons": n, "modules": n} (ModelCheck.ship_summary)
+        self.carries = carries or {}  # A ship's {"nozzles": {direction: n}, "tools": n, "modules": n, "lances": n} (ModelCheck.ship_summary)
         if scene:
             self.name = name or os.path.splitext(os.path.basename(scene))[0]
             self.placeholder = "/placeholders/" in scene
@@ -80,7 +80,7 @@ class ModelRow:
             return ""
         nozzles = self.carries.get("nozzles", {})
         ways = ", ".join("%s %d" % (way, nozzles[way]) for way in NOZZLE_DIRECTIONS if nozzles.get(way))
-        return "Nozzles: %s  ·  Hardpoints: %d weapon, %d module" % (ways or "none", self.carries.get("weapons", 0), self.carries.get("modules", 0))
+        return "Nozzles: %s  ·  Hardpoints: %d tool, %d module, %d lance" % (ways or "none", self.carries.get("tools", 0), self.carries.get("modules", 0), self.carries.get("lances", 0))
 
     def import_target(self):
         """What to give tools/import_model.sh: the .blend if there is one, else the .glb."""

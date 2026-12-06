@@ -23,11 +23,14 @@ transform = Transform( 0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -1.5, 0, 2 )
 [node name="EngineRight" type="Position3D" parent="."]
 transform = Transform( 0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.5, 0, 2 )
 
-[node name="Weapon000" type="Position3D" parent="."]
+[node name="Tool000" type="Position3D" parent="."]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, -0.3, -2 )
 
-[node name="Weapon001" type="Position3D" parent="."]
+[node name="Tool001" type="Position3D" parent="."]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -0.3, -2 )
 
 [node name="Module" type="Position3D" parent="."]
 transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1 )
+
+[node name="Lance" type="Position3D" parent="."]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -7.5 )

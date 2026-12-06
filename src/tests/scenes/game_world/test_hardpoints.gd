@@ -72,6 +72,7 @@ func test_every_placeholder_has_hardpoints_for_eight_tools():
 		var points: Dictionary = ShipModel.hardpoints(_hull(family + "_superheavy"))
 		assert_gt(points.tools.size(), 7, family + ": the most tool slots a hull has")
 		assert_gt(points.modules.size(), 1, family)
+		assert_gt(points.lances.size(), 1, family + ": dedicated lance hardpoints")
 
 
 func test_nozzles_burn_the_way_the_thrust_pushes():
@@ -155,7 +156,7 @@ func test_outside_parts_take_hardpoints_and_internal_ones_none():
 	var mounts: Node = hull.get_node(ShipModel.MOUNTS)
 	assert_eq(mounts.get_child_count(), 3, "Laser, cannon and sensor; no plating")
 	var points: Dictionary = ShipModel.hardpoints(hull)
-	assert_eq(mounts.get_child(0).transform.origin, points.tools[0].origin, "The laser at the first weapon hardpoint")
+	assert_eq(mounts.get_child(0).transform.origin, points.tools[0].origin, "The laser at the first tool hardpoint")
 	assert_eq(mounts.get_child(1).transform.origin, points.tools[1].origin, "the cannon at the next free one, the empty slot taking none")
 	assert_eq(mounts.get_child(2).transform.origin, points.modules[0].origin, "the sensor at the first module hardpoint")
 	var length: float = load("res://src/scenes/game_world/models/model_looks.gd").bounds(hull).size.z

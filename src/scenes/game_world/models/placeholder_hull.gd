@@ -3,7 +3,7 @@
 # so ships can be told apart until real models land. Built when the scene sets `form`
 # ("<family>_<weight>"), as it instances, so the collision hull, made as the ship instances it,
 # already has its meshes; its engine markers (a set facing each way) get their exhausts then too,
-# and its weapon and module hardpoints take the fitted parts later (ShipModel). A tool script: the
+# and its tool, module and lance hardpoints take the fitted parts later (ShipModel). A tool script: the
 # editor shows the hull and its markers.
 
 tool
@@ -16,7 +16,7 @@ export var form: String = "" setget set_form
 func set_form(value: String) -> void:
 	form = value
 	for old in get_children():
-		if old.name in ["Model", "Engines", MOUNTS] or is_engine_marker(old) or _is_marker(old, WEAPON_PREFIX) or _is_marker(old, MODULE_PREFIX):
+		if old.name in ["Model", "Engines", MOUNTS] or is_engine_marker(old) or _is_marker(old, TOOL_PREFIX) or _is_marker(old, MODULE_PREFIX) or _is_marker(old, LANCE_PREFIX):
 			remove_child(old)
 			old.free()
 	var parts: PoolStringArray = value.split("_")
@@ -42,7 +42,7 @@ func set_form(value: String) -> void:
 			for side in sides:
 				_add_marker("%s%s%d" % [ENGINE_PREFIX, side[1].capitalize(), count], Vector3(at.x * side[0], at.y, at.z), Defaults.HULL_FORM_EXHAUST_SCALE * girth, girth, length)
 				count += 1
-	for group in [[WEAPON_PREFIX, "weapons"], [MODULE_PREFIX, "modules"]]:
+	for group in [[TOOL_PREFIX, "tools"], [MODULE_PREFIX, "modules"], [LANCE_PREFIX, "lances"]]:
 		var index := 0
 		for at in spec.get(group[1], []):
 			for side in ([1.0, -1.0] if at.x != 0.0 else [1.0]):

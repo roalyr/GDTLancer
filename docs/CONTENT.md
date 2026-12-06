@@ -275,9 +275,10 @@ A model is made in Blender and imported with one key (Models, `i`). The game bui
   - The name sets the way the exhaust points; the rotation is ignored. The scale sets the size of the exhaust.
   - A nozzle burns as the ship pushes away from it: flying sideways lights the side nozzles.
   - A stationary hull (the weapon platform) needs none.
-- **Hardpoints:** add an empty named `Weapon` where each tool shows and `Module` where each module shows. They fill in the scene's order.
-  - Parts marked `internal` (Parts tab, the Sits column; edit it in Data) sit inside the hull and take no hardpoint: plating, thrusters, power cells, dampers, afterburners, magazines, bays and lances. Weapons, the harpoon, sensors and decoy launchers show outside.
-  - An archetype's fit must have a hardpoint for each part it shows outside; the rules check it.
+- **Hardpoints:** add an empty named `Tool` where each tool shows, `Module` where each module shows, and `Lance` where each armed/seated lance shows (numbered `.001`, `.002`, etc.). They fill in the scene's order.
+  - Parts marked `internal` (Parts tab, the Sits column; edit it in Data) sit inside the hull and take no `Tool` or `Module` hardpoint: plating, thrusters, power cells, dampers, afterburners, magazines, and bays. Weapons, the harpoon, sensors and decoy launchers show outside.
+  - Lances are modules whose quiver is internal, but each lance module uses a dedicated `Lance` hardpoint on the hull so its armed/seated lance lands in an exact place.
+  - An archetype's fit must have a hardpoint for each part it shows outside (and each lance it carries); the rules check it.
   - Hardpoints are fixed and only show the fit: tools still fire from the ship's centre.
   - Models shows each ship model's nozzles by direction and its hardpoints; the placeholder sheet draws the archetypes' parts at theirs.
 - **What exports is what renders.**
@@ -294,7 +295,7 @@ A model is made in Blender and imported with one key (Models, `i`). The game bui
 **Use it:** point an archetype's `ship_scene` at the ship scene, or a haven's `model` at the station scene.
 **Look at it:** Models, `s` renders it in every faction's paint (across) at each level of detail (down).
 
-**Placeholders.** Until real models land, ships and stations are built from primitives (`Constants.gd`: `HULL_FORMS`, `STATION_FORMS`; the part fields are described in `src/scenes/game_world/models/primitive_form.gd`) Each hull form also lists its nozzles by direction and its `weapons` and `modules` hardpoints; the parts shown at hardpoints are `PART_FORMS`.
+**Placeholders.** Until real models land, ships and stations are built from primitives (`Constants.gd`: `HULL_FORMS`, `STATION_FORMS`; the part fields are described in `src/scenes/game_world/models/primitive_form.gd`) Each hull form also lists its nozzles by direction and its `tools`, `modules`, and `lances` hardpoints; the parts shown at hardpoints are `PART_FORMS`.
 - Hulls are `scenes/prefabs/ships/placeholders/<family>_<weight>.tscn`; stations are `scenes/prefabs/station/placeholders/<form>.tscn`.
 - Models, `c` edits a placeholder's shape.
 - To replace a placeholder, point its archetype or haven at a real model's scene.

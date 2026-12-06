@@ -87,13 +87,20 @@ static func hardpoint_problems(scene_path: String, ship: Resource) -> Array:
 		return problems
 	var points: Dictionary = ShipModel.hardpoints(root)
 	root.free()
-	var wanted := {"tools": 0, "modules": 0}
-	for group in [["tools", ship.equipped_tools], ["modules", ship.equipped_modules]]:
-		for part_id in group[1]:
-			var part = PartCatalog.get_part(str(part_id))
-			if part != null and not part.internal:
-				wanted[group[0]] += 1
-	for group in [["tools", "Weapon"], ["modules", "Module"]]:
+	var wanted := {"tools": 0, "modules": 0, "lances": 0}
+	for part_id in ship.equipped_tools:
+		var part = PartCatalog.get_part(str(part_id))
+		if part != null and not part.internal:
+			wanted.tools += 1
+	for part_id in ship.equipped_modules:
+		var part = PartCatalog.get_part(str(part_id))
+		if part == null:
+			continue
+		if not part.lance.empty():
+			wanted.lances += 1
+		elif not part.internal:
+			wanted.modules += 1
+	for group in [["tools", "Tool"], ["modules", "Module"], ["lances", "Lance"]]:
 		if wanted[group[0]] > points[group[0]].size():
 			problems.append("%d %s outside the hull, but its model has %d %s hardpoints (empties named %s)" % [
 				wanted[group[0]], group[0], points[group[0]].size(), group[1].to_lower(), group[1]])
@@ -101,14 +108,14 @@ static func hardpoint_problems(scene_path: String, ship: Resource) -> Array:
 		var tool_cap: int = int(ship.get("tool_slots_small")) + int(ship.get("tool_slots_medium")) + int(ship.get("tool_slots_large"))
 		var mod_cap: int = int(ship.get("module_slots"))
 		if tool_cap > points.tools.size():
-			problems.append("hull has %d tool slots, but its model only has %d Weapon hardpoints" % [tool_cap, points.tools.size()])
+			problems.append("hull has %d tool slots, but its model only has %d Tool hardpoints" % [tool_cap, points.tools.size()])
 		if mod_cap > points.modules.size():
 			problems.append("hull has %d module slots, but its model only has %d Module hardpoints" % [mod_cap, points.modules.size()])
 	return problems
 
 
 # What a ship model carries, for the dev tool's Models tab: {"nozzles": {direction: count},
-# "weapons": count, "modules": count} (ShipModel); empty when the scene does not instance.
+# "tools": count, "modules": count, "lances": count} (ShipModel); empty when the scene does not instance.
 static func ship_summary(scene_path: String) -> Dictionary:
 	var root: Spatial = _instance(scene_path, [])
 	if root == null:
@@ -123,7 +130,7 @@ static func ship_summary(scene_path: String) -> Dictionary:
 					nozzles[direction] = int(nozzles.get(direction, 0)) + 1
 	var points: Dictionary = ShipModel.hardpoints(root)
 	root.free()
-	return {"nozzles": nozzles, "weapons": points.tools.size(), "modules": points.modules.size()}
+	return {"nozzles": nozzles, "tools": points.tools.size(), "modules": points.modules.size(), "lances": points.lances.size()}
 
 
 static func station_problems(scene_path: String) -> Array:
