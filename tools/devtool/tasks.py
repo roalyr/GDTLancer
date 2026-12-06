@@ -25,12 +25,20 @@ GODOT_WANTED = "3.6"  # Godot 4 cannot open this project
 BLENDER_WANTED = "3.6"
 
 
+def _resolve_blender(value):
+    if value and os.path.isdir(value):
+        candidate = os.path.join(value, "blender")
+        if os.path.isfile(candidate):
+            return candidate
+    return value
+
+
 def _blender_default():
     local = os.path.join("tools", "blender")
     return local if os.path.exists(os.path.join(ROOT, local)) else "blender"
 
 
-BLENDER = os.environ.get("BLENDER") or _blender_default()
+BLENDER = _resolve_blender(os.environ.get("BLENDER")) or _blender_default()
 APK = os.path.expanduser(os.environ.get("GDTLANCER_APK", "~/Dropbox/Dump/GDTLancer-rev.apk"))
 TYPE_A_PATH = "(type a path)"
 

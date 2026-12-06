@@ -8,5 +8,5 @@ shader = ExtResource( 1 )
 shader_param/albedo = Color( 1, 1, 1, 1 )
 shader_param/pulse_amount = 0.0
 shader_param/pulse_frequency = 5.0
-shader_param/power = 1.0
+shader_param/power = 0.8
 shader_param/intensity = 1.0

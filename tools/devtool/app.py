@@ -22,6 +22,7 @@ Godot does the reading, writing and checking (bridge.py), so the files stay as G
 Keys are listed in the footer and on the help screen (?).
 """
 
+from datetime import datetime
 import glob
 import json
 import os
@@ -1291,12 +1292,13 @@ class ModelsPane(Vertical):
         Binding("s", "app.model('sheet')", "Review sheet"), Binding("ctrl+n", "app.new_model", "New model"),
         Binding("f", "app.toggle_field_rock", "Rock in fields"), Binding("c", "app.model('form')", "Placeholder shape"),
         Binding("e", "app.edit_model_scene", "Scene in Godot"),
+        Binding("t", "app.cycle_model_sort", "Sort"),
         Binding("ctrl+r", "app.refresh_models", "Refresh"),
     ]
 
     def compose(self) -> ComposeResult:
         table = DataTable(id="models", cursor_type="row", zebra_stripes=True)
-        table.add_columns("Model", "Kind", "Source", "LODs", "Hit", "Used by", "Status")
+        table.add_columns("Model", "Kind", "Source", "Modified", "LODs", "Hit", "Used by", "Status")
         yield table
         yield Static("", id="model-detail")
 
@@ -1658,6 +1660,8 @@ class DevApp(App):
         self.maintainer = False  # The Tools tab shows the Maintainer tasks and evolution (m)
         self.catalog = None  # What CATALOG.md lacks (catalog_stale); None: not checked yet
         self.model_rows = []
+        self.model_sort = "kind"
+        self._models_report = None
         self.problems = []
         self.open_file = None
         self.changes_source = changes  # Git, for the review screen (tests give a stand-in)
@@ -1757,11 +1761,14 @@ class DevApp(App):
     def _focus_tab(self, event):
         """Focus moves into the tab, so its keys show in the footer."""
         pane_id = event.pane.id
-        if pane_id in PARENT_SUB_TABS:
-            pane_id = self.query_one(PARENT_SUB_TABS[pane_id], TabbedContent).active
-        target = TAB_FOCUS.get(pane_id)
-        if target:
-            self.query_one(target).focus()
+        try:
+            if pane_id in PARENT_SUB_TABS:
+                pane_id = self.query_one(PARENT_SUB_TABS[pane_id], TabbedContent).active
+            target = TAB_FOCUS.get(pane_id)
+            if target:
+                self.query_one(target).focus()
+        except NoMatches:
+            return
         if pane_id == "world" and not self.world:
             self._open_first_sector()
 
@@ -2002,15 +2009,27 @@ class DevApp(App):
         except BridgeError as error:
             self.call_from_thread(self.notify, "Models: %s" % error, severity="error")
             return
-        self.call_from_thread(self._show_models, models.rows(report))
+        self._models_report = report
+        self.call_from_thread(self._show_models, models.rows(report, self.model_sort))
+
+    def action_cycle_model_sort(self):
+        modes = models.SORT_MODES
+        self.model_sort = modes[(modes.index(self.model_sort) + 1) % len(modes)]
+        if self._models_report is not None:
+            self._show_models(models.rows(self._models_report, self.model_sort))
+        elif self.model_rows:
+            self._show_models(models.sort_rows(self.model_rows, self.model_sort))
+        labels = {"kind": "kind", "name": "name (A-Z)", "date": "date (newest first)"}
+        self.notify("Models sorted by %s" % labels[self.model_sort])
 
     def _show_models(self, rows):
         self.model_rows = rows
         table = self.query_one("#models", DataTable)
         table.clear()
         for row in rows:
-            table.add_row(row.name, row.kind, row.source,
-                          str(row.lods) if row.glb else "-", "yes" if row.hit else "-", str(len(row.users)), row.status, key=row.scene)
+            modified = datetime.fromtimestamp(row.mtime).strftime("%Y-%m-%d %H:%M") if row.mtime > 0 else "-"
+            table.add_row(row.name, row.kind, row.source, modified,
+                          str(row.lods) if row.glb else "-", "yes" if row.hit else "-", str(len(row.users)), row.status, key=row.row_key)
         self._show_model_detail()
 
     def _current_model(self):
@@ -2024,9 +2043,11 @@ class DevApp(App):
         row = self._current_model()
         if row is None:
             return
-        lines = ["[b]%s[/b]  %s" % (row.name, row.scene)]
+        lines = ["[b]%s[/b]  %s" % (row.name, row.scene if row.scene else "(not imported yet)")]
         if row.glb:
             lines.append("Model: %s%s" % (row.glb, ("  (source %s)" % os.path.relpath(row.blend, tasks.ROOT)) if row.blend else ""))
+        elif row.blend:
+            lines.append("Source: %s  (press i to import, o to open in Blender)" % os.path.relpath(row.blend, tasks.ROOT))
         lines.append("Used by: " + (", ".join(user.replace("res://", "") for user in row.users) if row.users else "nothing"))
         if row.carries_line():
             lines.append(row.carries_line())
@@ -2077,6 +2098,8 @@ class DevApp(App):
     def action_model(self, what):
         row = self._current_model()
         if row is None:
+            if what == "import":
+                self._ask_task(tasks.TASKS_BY_KEY["import_model"])
             return
         if what == "form":
             self.open_placeholder_form(row)
@@ -2085,6 +2108,9 @@ class DevApp(App):
             self.notify("A rock is a .glb: f puts it in the asteroid fields or takes it out", severity="warning")
             return
         if what == "sheet":
+            if not row.scene:
+                self.notify("%s has not been imported yet: press i to import it first" % row.name, severity="warning")
+                return
             self.run_task(tasks.TASKS_BY_KEY["model_sheet"], {"scene": row.scene.replace("res://", "")})
             return
         target = row.import_target()
@@ -2119,7 +2145,10 @@ class DevApp(App):
     def action_edit_model_scene(self):
         row = self._current_model()
         if row is not None:
-            self.open_in_editor(row.scene if str(row.scene).endswith(".tscn") else None)
+            if not str(row.scene).endswith(".tscn"):
+                self.notify("%s has no scene yet: press i to import it first" % row.name, severity="warning")
+                return
+            self.open_in_editor(row.scene)
 
     def action_edit_world_scene(self):
         """The picked body's own scene, else the sector scene for its bodies, else the layout for markers."""

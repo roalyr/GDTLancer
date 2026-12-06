@@ -70,6 +70,11 @@ func test_collect_world_projected_targets_includes_scene_objects_and_npcs_but_ex
 	add_child_autofree(camera)
 	GlobalRefs.main_camera = camera
 
+	var hit_surface = StaticBody.new()
+	hit_surface.name = "HitSurface"
+	hit_surface.collision_layer = 0
+	npc.add_child(hit_surface)
+
 	var hud = MainHUDScene.instance()
 	add_child_autofree(hud)
 	yield(get_tree(), "idle_frame")
@@ -78,6 +83,7 @@ func test_collect_world_projected_targets_includes_scene_objects_and_npcs_but_ex
 	assert_has(targets, station, "Dockable stations should get projected HUD targets.")
 	assert_has(targets, star, "Static scene objects should get projected HUD targets.")
 	assert_has(targets, npc, "NPC agents should get projected HUD targets.")
+	assert_false(targets.has(hit_surface), "HitSurface StaticBodies should never get projected HUD brackets, even when disabled on layer 0.")
 	assert_false(targets.has(player), "The player agent should not get a self-targeting HUD bracket.")
 	assert_false(targets.has(jump_point), "Legacy physical jump points should not get projected HUD brackets.")
 

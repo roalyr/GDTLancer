@@ -11,6 +11,7 @@ uniform float pulse_amount : hint_range(0.0, 1.0) = 0.05;
 uniform float pulse_frequency = 50.0;
 uniform float power = 1.0;
 uniform float intensity = 1.0;
+uniform float boost = 1.4;
 
 uniform float posterization_levels = 16.0;
 uniform float dither_strength = 0.5;
@@ -63,5 +64,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = albedo.rgb * dither_posterize(clamp(pow(max(COLOR.r, 1e-4), power) * intensity, 0.0, 1.0), FRAGCOORD.xy);
+	ALBEDO = albedo.rgb * dither_posterize(clamp(pow(max(COLOR.r, 1e-4), power) * intensity, 0.0, 1.0), FRAGCOORD.xy) * boost;
 }

@@ -213,8 +213,9 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(160, 50)) as pilot:
             await self._started(pilot, app)
             self.assertEqual(app.query_one("#problems", DataTable).row_count, 1, "One problem")
-            self.assertEqual(app.query_one("#models", DataTable).row_count, 4, "Ships, stations and rocks")
-            self.assertEqual(app.model_rows[1].status, "1 problem")
+            imported = [r for r in app.model_rows if r.scene]
+            self.assertEqual(len(imported), 4, "Ships, stations and rocks")
+            self.assertEqual(imported[1].status, "1 problem")
             shown = [task for task in tasks.TASKS if not task.maintainer]
             self.assertEqual(app.query_one("#tasks", DataTable).row_count, len(shown), "The maintainer tasks hidden")
             self.assertFalse(app.check_action("new_era", ()), "Evolution's keys too")
@@ -353,7 +354,9 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(started[-1][-1], body, "A body: its own scene, else the sector scene")
             await pilot.press("2")
             await pilot.pause()
-            app.query_one("#models", DataTable).move_cursor(row=0)
+            app.query_one("#models", DataTable).move_cursor(
+                row=next(i for i, r in enumerate(app.model_rows) if str(r.scene).endswith(".tscn"))
+            )
             app.action_edit_model_scene()
             self.assertTrue(started[-1][-1].endswith(".tscn") and "-e" in started[-1], started[-1])
         self.assertEqual(len(started), 3)

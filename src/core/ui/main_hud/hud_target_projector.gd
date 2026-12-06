@@ -266,7 +266,7 @@ func is_world_projectable_target(node: Node) -> bool:
 			return false
 		return true
 	if node is StaticBody:
-		return node.collision_layer != Constants.HIT_SURFACE_LAYER  # A ship's hit surface is part of the ship
+		return node.name != "HitSurface" and node.collision_layer != Constants.HIT_SURFACE_LAYER and node.collision_layer != 0  # A ship's hit surface is part of the ship (even when disabled on layer 0)
 	return false
 
 # Brackets follow their targets every frame. Whether one shows at all (detection, overlay toggles)

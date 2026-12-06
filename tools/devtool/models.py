@@ -15,21 +15,43 @@ GLB_IN_SCENE = re.compile(r'\[ext_resource path="(res://[^"]+\.glb)"')
 
 
 NOZZLE_DIRECTIONS = ("rear", "front", "top", "bottom", "left", "right")  # ShipModel.NOZZLE_DIRECTIONS, in this order
+KIND_ORDER = {"ship": 0, "station": 1, "rock": 2}
+SORT_MODES = ("kind", "name", "date")
 
 
 class ModelRow:
-    def __init__(self, scene, kind, users, problems, carries=None):
+    def __init__(self, scene, kind, users, problems, carries=None, blend=None, glb=None, name=None):
         self.scene, self.kind, self.users, self.problems = scene, kind, users, problems
         self.carries = carries or {}  # A ship's {"nozzles": {direction: n}, "weapons": n, "modules": n} (ModelCheck.ship_summary)
-        self.name = os.path.splitext(os.path.basename(scene))[0]
-        self.placeholder = "/placeholders/" in scene
-        self.glb = scene if scene.endswith(".glb") else _glb_of(scene)  # A rock is its .glb
-        base = os.path.splitext(file_path(self.glb))[0] if self.glb else None
-        self.blend = base + ".blend" if base and os.path.exists(base + ".blend") else None
-        folder = os.path.dirname(file_path(self.glb)) if self.glb else None
-        glb_name = os.path.splitext(os.path.basename(self.glb))[0] if self.glb else self.name
-        self.lods = len(glob.glob(os.path.join(folder, "lod", glb_name + "_LOD*.glb"))) if folder else 0
-        self.hit = bool(folder) and os.path.exists(os.path.join(folder, "hit", glb_name + "_hit.res"))
+        if scene:
+            self.name = name or os.path.splitext(os.path.basename(scene))[0]
+            self.placeholder = "/placeholders/" in scene
+            self.glb = glb or (scene if scene.endswith(".glb") else _glb_of(scene))  # A rock is its .glb
+            base = os.path.splitext(file_path(self.glb))[0] if self.glb else None
+            self.blend = blend or (base + ".blend" if base and os.path.exists(base + ".blend") else None)
+            folder = os.path.dirname(file_path(self.glb)) if self.glb else None
+            glb_name = os.path.splitext(os.path.basename(self.glb))[0] if self.glb else self.name
+            self.lods = len(glob.glob(os.path.join(folder, "lod", glb_name + "_LOD*.glb"))) if folder else 0
+            self.hit = bool(folder) and os.path.exists(os.path.join(folder, "hit", glb_name + "_hit.res"))
+        else:
+            self.name = name or os.path.splitext(os.path.basename(blend or glb or ""))[0]
+            self.placeholder = False
+            self.glb = glb
+            self.blend = blend
+            self.lods = 0
+            self.hit = False
+
+    @property
+    def row_key(self):
+        return self.scene or self.blend or self.glb or self.name
+
+    @property
+    def mtime(self):
+        times = []
+        for path in (self.blend, file_path(self.glb) if self.glb else None, file_path(self.scene) if self.scene else None):
+            if path and os.path.exists(path):
+                times.append(os.path.getmtime(path))
+        return max(times) if times else 0.0
 
     @property
     def source(self):
@@ -46,6 +68,8 @@ class ModelRow:
 
     @property
     def status(self):
+        if not self.scene:
+            return "not imported"
         if self.problems:
             return "%d problem%s" % (len(self.problems), "" if len(self.problems) == 1 else "s")
         return "re-import" if self.stale else "OK"
@@ -73,11 +97,53 @@ def _glb_of(scene):
     return found.group(1) if found else None
 
 
-def rows(report):
-    """ModelRows from the bridge's `models` report, ships first, each kind by name."""
+def sort_rows(model_rows, sort_by="kind"):
+    if sort_by == "name":
+        return sorted(model_rows, key=lambda r: (r.name.lower(), KIND_ORDER.get(r.kind, 9)))
+    if sort_by == "date":
+        return sorted(model_rows, key=lambda r: (-r.mtime, r.name.lower()))
+    return sorted(model_rows, key=lambda r: (KIND_ORDER.get(r.kind, 9), r.name.lower()))
+
+
+def _unimported_rows(known_sources):
+    grouped = {}
+    for kind, folder_name in (("ship", "ships"), ("station", "stations")):
+        base_dir = os.path.join(ROOT, "assets", "models", folder_name)
+        for ext in (".blend", ".glb"):
+            for path in glob.glob(os.path.join(base_dir, "*", "*" + ext)):
+                abs_path = os.path.abspath(path)
+                if abs_path in known_sources:
+                    continue
+                folder = os.path.dirname(abs_path)
+                stem = os.path.splitext(os.path.basename(abs_path))[0]
+                key = (kind, folder, stem)
+                entry = grouped.setdefault(key, {"blend": None, "glb": None, "name": stem})
+                if ext == ".blend":
+                    entry["blend"] = abs_path
+                else:
+                    entry["glb"] = "res://" + os.path.relpath(abs_path, ROOT).replace(os.sep, "/")
     out = []
+    for (kind, _folder, _stem), entry in grouped.items():
+        blend_abs = os.path.abspath(entry["blend"]) if entry["blend"] else None
+        glb_abs = os.path.abspath(file_path(entry["glb"])) if entry["glb"] else None
+        if (blend_abs and blend_abs in known_sources) or (glb_abs and glb_abs in known_sources):
+            continue
+        out.append(ModelRow("", kind, [], [], blend=entry["blend"], glb=entry["glb"], name=entry["name"]))
+    return out
+
+
+def rows(report, sort_by="kind"):
+    """ModelRows from the bridge's `models` report plus unimported .blend/.glb sources."""
+    out = []
+    known_sources = set()
     for kind, key in (("ship", "ships"), ("station", "stations"), ("rock", "rocks")):
         for scene in sorted(report.get(key, {}), key=lambda path: os.path.basename(path)):
             entry = report[key][scene]
-            out.append(ModelRow(scene, kind, entry.get("users", []), entry.get("problems", []), entry.get("carries")))
-    return out
+            row = ModelRow(scene, kind, entry.get("users", []), entry.get("problems", []), entry.get("carries"))
+            out.append(row)
+            if row.blend:
+                known_sources.add(os.path.abspath(row.blend))
+            if row.glb:
+                known_sources.add(os.path.abspath(file_path(row.glb)))
+    out.extend(_unimported_rows(known_sources))
+    return sort_rows(out, sort_by)
