@@ -10,5 +10,3 @@ ambient_light_color = Color( 0.23, 0.24, 0.27, 1 )
 glow_intensity = 0.5
 glow_strength = 0.95
 glow_blend_mode = 1
-glow_bicubic_upscale = false
-glow_high_quality = false

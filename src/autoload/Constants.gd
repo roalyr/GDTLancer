@@ -1499,10 +1499,10 @@ const MSAA_MODES = {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x":
 const SHADOW_LEVELS = ["off", "low", "medium", "high"]  # Settings "shadows" (WorldRendering / SectorShadowLight)
 const SHADOW_STYLES = ["smooth", "dithered"]  # Settings "shadow_style" (solid_light ATTENUATION)
 const SHADOW_PRESETS = {
-	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "atlas_size": 1024, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
-	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "atlas_size": 1024, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
-	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "atlas_size": 2048, "max_distance": 480.0, "bias": 0.1, "normal_bias": 0.8},
-	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "atlas_size": 4096, "max_distance": 850.0, "bias": 0.1, "normal_bias": 0.9},
+	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
+	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
+	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "max_distance": 480.0, "bias": 0.1, "normal_bias": 0.8},
+	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_4_SPLITS, "max_distance": 850.0, "bias": 0.1, "normal_bias": 0.9},
 }
 const FRAME_CAP_STEPS = [0, 60, 30]  # Settings "frame_cap": Engine.target_fps (0: none)
 const VOLUME_STEPS = [1.0, 0.75, 0.5, 0.25, 0.0]  # The music and effects volume buttons (Options) cycle through these (0: off)

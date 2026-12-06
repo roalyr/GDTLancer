@@ -23,6 +23,7 @@ shader_param/fade_end_mul = 5.0
 shader_param/fade_power = 2.0
 shader_param/posterization_levels = 6.0
 shader_param/dither_strength = 0.9
+shader_param/shadow_dither = 0.0
 shader_param/scale_start = 100000.0
 shader_param/scale_end_mul = 100.0
 shader_param/scale_power = 1.0

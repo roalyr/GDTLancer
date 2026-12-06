@@ -54,10 +54,6 @@ func apply_quality(level: String) -> void:
 	shadow_bias = float(preset.bias)
 	directional_shadow_normal_bias = float(preset.normal_bias)
 	if _enabled:
-		var atlas_size: int = int(preset.atlas_size)
-		if OS.get_name() in ["Android", "iOS"]:
-			atlas_size = min(atlas_size, 2048)
-		VisualServer.directional_shadow_atlas_set_size(atlas_size)
 		if GlobalRefs.current_zone != _zone:
 			_scan_stars(GlobalRefs.current_zone)
 		visible = true
