@@ -199,7 +199,7 @@ static func fuel_text(player) -> String:
 static func threat_word(player, target_node) -> String:
 	if not (target_node.has_method("is_enemy_of") and not target_node.get("is_wreck") and player.has_method("get_damage_per_second")):
 		return ""
-	return Strings.word(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_node)))
+	return Strings.word(CombatAssessment.difficulty_label(CombatAssessment.duel_advantage(player, target_node)))
 
 
 # The threat word and, for a ship with a pilot level, the level: "HARD · VETERAN".

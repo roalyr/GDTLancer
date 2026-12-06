@@ -884,6 +884,23 @@ func test_friends_near_a_ship_count_on_its_side():
 	assert_eq(CombatAssessment.side_of(prey).ships, 1, "A friend too far away does not")
 
 
+func test_duel_and_team_metrics_are_independent():
+	var prey = _make_ship(Vector3(0, 0, -800), "verdant", 50.0)
+	var base_assessment: Dictionary = ai.assess_target(prey)
+	assert_almost_eq(base_assessment.duel, base_assessment.team, 0.001)
+	assert_almost_eq(base_assessment.duel_desire, base_assessment.team_desire, 0.001)
+	_make_ship(Vector3(0, 0, -1000), "verdant", 200.0)
+	var with_enemy_ally: Dictionary = ai.assess_target(prey)
+	assert_almost_eq(with_enemy_ally.duel, base_assessment.duel, 0.001, "1v1 advantage ignores target's allies")
+	assert_almost_eq(with_enemy_ally.duel_desire, base_assessment.duel_desire, 0.001, "1v1 desire ignores target's allies")
+	assert_lt(with_enemy_ally.team, base_assessment.team, "Team advantage drops when target has an ally")
+	assert_lt(with_enemy_ally.team_desire, base_assessment.team_desire, "Team desire drops when target has an ally")
+	_make_ship(Vector3(300, 0, 0), "violet", 400.0)
+	var with_own_ally: Dictionary = ai.assess_target(prey)
+	assert_almost_eq(with_own_ally.duel, base_assessment.duel, 0.001, "1v1 advantage ignores own allies too")
+	assert_gt(with_own_ally.team, with_enemy_ally.team, "Team advantage rises with own ally")
+
+
 func test_goes_to_help_a_friend_under_fire():
 	ai.initialize({"patrol_center": Vector3.ZERO})
 	var friend = _make_ship(Vector3(0, 0, -1500), "violet", 50.0)

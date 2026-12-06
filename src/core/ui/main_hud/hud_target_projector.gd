@@ -439,7 +439,7 @@ func get_projected_target_context_hint(target_ref) -> String:
 	var player = GlobalRefs.player_agent_body
 	if not (is_instance_valid(player) and player.has_method("get_damage_per_second")):
 		return ""
-	return Strings.word(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref)))
+	return Strings.word(CombatAssessment.difficulty_label(CombatAssessment.duel_advantage(player, target_ref)))
 
 
 # The player's read of a live ship, in words, for the debug overlay: what it is doing, whether it is
@@ -477,7 +477,7 @@ func get_ship_cues(target_ref, detailed: bool = true) -> Array:
 		elif rank > 0:
 			cues.append(Strings.t("hud.cue.rank", [rank, Evolution.group_of(target_ref.faction, str(record.zone)).size()]))
 	if detailed or hostile:
-		cues.append(Strings.word(CombatAssessment.difficulty_label(CombatAssessment.team_advantage(player, target_ref))))
+		cues.append(Strings.word(CombatAssessment.difficulty_label(CombatAssessment.duel_advantage(player, target_ref))))
 		cues.append(Strings.t("hud.cue.sees_you") if target_ref.detects(player) else Strings.t("hud.cue.unaware"))
 	return cues
 

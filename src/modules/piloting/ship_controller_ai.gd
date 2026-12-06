@@ -2076,17 +2076,42 @@ func scan_for_target() -> RigidBody:
 	return best
 
 
-# How much this ship wants to fight `target` (see Constants AI block and CombatAssessment): its side
-# (its friends near it) against the target's.
-func desire_against(target) -> float:
+func _desire_factors(target) -> float:
+	var factor: float = read_of(target) * (Constants.AI_ENEMY_DESIRE_FACTOR if agent_script.is_enemy_of(target) else 1.0)
+	if target.has_method("detects") and not target.detects(agent_script):
+		factor *= Constants.AI_UNSEEN_DESIRE_FACTOR  # It strikes first
+	return factor
+
+
+# 1v1 desire against `target` alone (ignoring nearby allies).
+func duel_desire_against(target) -> float:
+	var own_dps: float = agent_script.get_damage_per_second()
+	if own_dps <= 0.0:
+		return 0.0
+	return compute_desire(agent_script.hull, own_dps, target.hull, target.get_damage_per_second(), target.get_salvage_value()) * _desire_factors(target)
+
+
+# Side-vs-side desire against `target` (including nearby allies).
+func team_desire_against(target) -> float:
 	if agent_script.get_damage_per_second() <= 0.0:
 		return 0.0
 	var ours: Dictionary = CombatAssessment.side_of(agent_script)
 	var theirs: Dictionary = CombatAssessment.side_of(target)
-	var desire: float = compute_desire(ours.hull, ours.dps, theirs.hull, theirs.dps, target.get_salvage_value())
-	if target.has_method("detects") and not target.detects(agent_script):
-		desire *= Constants.AI_UNSEEN_DESIRE_FACTOR  # It strikes first
-	return desire * read_of(target) * (Constants.AI_ENEMY_DESIRE_FACTOR if agent_script.is_enemy_of(target) else 1.0)
+	return compute_desire(ours.hull, ours.dps, theirs.hull, theirs.dps, target.get_salvage_value()) * _desire_factors(target)
+
+
+# How much this ship wants to fight `target` (see Constants AI block and CombatAssessment): its side
+# (its friends near it) against the target's.
+func desire_against(target) -> float:
+	return team_desire_against(target)
+
+
+# Both independent difficulty evaluations for `target` (1v1 and with possible allies).
+func assess_target(target) -> Dictionary:
+	var result: Dictionary = CombatAssessment.assess(agent_script, target)
+	result["duel_desire"] = duel_desire_against(target)
+	result["team_desire"] = team_desire_against(target)
+	return result
 
 
 # How it reads `target` (PilotLevel.misread_factor by its judgement): 1 if right, held for

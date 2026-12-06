@@ -197,3 +197,57 @@ func test_hud_pips_overflow_and_ship_indicators_setting():
 	assert_eq(HudPips.format_count(3), "03")
 	assert_eq(HudPips.format_count(99), "99")
 	assert_eq(HudPips.format_count(120), "99+")
+
+
+func test_player_threat_word_uses_1v1_and_uk_words():
+	var ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	player.hull_max = 100.0
+	player.hull = 100.0
+	add_child_autofree(player)
+	var player_laser = UtilityToolTemplate.new()
+	player_laser.tool_type = "laser"
+	player_laser.damage = 10.0
+	player_laser.cycle_time = 1.0
+	var p_tools = ToolControllerScript.new()
+	p_tools.name = "ToolController"
+	player.add_child(p_tools)
+	p_tools.set_tools([player_laser])
+
+	var target = AgentScript.new()
+	target.faction = "raiders"
+	target.hull_max = 100.0
+	target.hull = 100.0
+	target.global_transform.origin = Vector3(0, 0, -500)
+	add_child_autofree(target)
+	var t_tools = ToolControllerScript.new()
+	t_tools.name = "ToolController"
+	target.add_child(t_tools)
+	t_tools.set_tools([player_laser])
+
+	assert_eq(Zone.threat_word(player, target), "EVEN")
+	# Adding a strong ally near the target must NOT change the player's 1v1 threat word
+	var ally = AgentScript.new()
+	ally.faction = "raiders"
+	ally.hull_max = 2000.0
+	ally.hull = 2000.0
+	ally.global_transform.origin = Vector3(0, 0, -600)
+	add_child_autofree(ally)
+	var a_laser = UtilityToolTemplate.new()
+	a_laser.tool_type = "laser"
+	a_laser.damage = 100.0
+	a_laser.cycle_time = 1.0
+	var a_tools = ToolControllerScript.new()
+	a_tools.name = "ToolController"
+	ally.add_child(a_tools)
+	a_tools.set_tools([a_laser])
+	assert_eq(Zone.threat_word(player, target), "EVEN", "Player HUD threat ignores nearby target allies (1v1)")
+
+	Strings.set_language("uk")
+	assert_eq(Strings.word("EASY"), "ЛЕГКО")
+	assert_eq(Strings.word("EVEN"), "РІВНО")
+	assert_eq(Strings.word("HARD"), "СКЛАДНО")
+	assert_eq(Strings.word("DEADLY"), "СМЕРТЕЛЬНО")
+	Strings.set_language("en")

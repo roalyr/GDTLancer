@@ -137,7 +137,7 @@ func test_the_strip_tags_the_faction_and_names_the_level():
 	assert_eq(tag, "[RA]")
 	assert_eq(Zone.name_text(raider, "Raider"), tag + " RAIDER")
 	assert_eq(Zone.threat_text(player, raider), Zone.threat_word(player, raider) + " · ACE")
-	var expected_tags := {"freeport": "FL", "scavengers": "SCV", "violet": "VAF", "verdant": "VP", "raiders": "RA", "syndicate": "SY", "xenohive": "XE"}
+	var expected_tags := {"freeport": "FL", "scavengers": "SCV", "violet": "AFV", "verdant": "VP", "raiders": "RA", "syndicate": "SY", "xenohive": "XE"}
 	for faction_id in expected_tags:
 		assert_eq(TemplateDatabase.factions.get(faction_id, {}).get("tag", ""), expected_tags[faction_id], "Faction tag for %s" % faction_id)
 	raider.pilot_level = -1

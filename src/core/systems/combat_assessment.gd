@@ -2,8 +2,8 @@
 # (as words on the HUD), so both judge by the same rule.
 #   advantage = (own time to die) / (time to kill the target), from hulls and laser damage per second.
 #   desire = advantage * gain factor (what the kill is worth); NPCs fight on desire, players judge worth themselves.
-# Fights are judged side against side (team_advantage): a ship with its friends near it (side_of)
-# against the target with its own, so a lone ship thinks twice about a pair and a pair gangs up.
+# Fights can be judged 1v1 (duel_advantage: player HUD) or side against side (team_advantage:
+# a ship with its friends near it against the target with its own, so NPCs weigh nearby allies).
 
 extends Reference
 
@@ -23,15 +23,35 @@ static func compute_desire(own_hull: float, own_dps: float, target_hull: float, 
 	return compute_advantage(own_hull, own_dps, target_hull, target_dps) * gain_factor
 
 
-static func advantage_between(own, target) -> float:
+static func duel_advantage(own, target) -> float:
 	return compute_advantage(own.hull, own.get_damage_per_second(), target.hull, target.get_damage_per_second())
 
 
-# `own`'s side against `target`'s (side_of each): the advantage NPCs fight on and the HUD shows.
+static func advantage_between(own, target) -> float:
+	return duel_advantage(own, target)
+
+
+# `own`'s side against `target`'s (side_of each): the advantage including nearby allies.
 static func team_advantage(own, target) -> float:
 	var ours: Dictionary = side_of(own)
 	var theirs: Dictionary = side_of(target)
 	return compute_advantage(ours.hull, ours.dps, theirs.hull, theirs.dps)
+
+
+# Both independent combat metrics: 1v1 ("duel") and side-vs-side ("team").
+static func assess(own, target) -> Dictionary:
+	var duel: float = duel_advantage(own, target)
+	var ours: Dictionary = side_of(own)
+	var theirs: Dictionary = side_of(target)
+	var team: float = compute_advantage(ours.hull, ours.dps, theirs.hull, theirs.dps)
+	return {
+		"duel": duel,
+		"team": team,
+		"duel_label": difficulty_label(duel),
+		"team_label": difficulty_label(team),
+		"own_side": ours,
+		"target_side": theirs,
+	}
 
 
 # A ship and its friends as one side: {"hull", "dps", "ships"} summed over `body` and the live,
