@@ -42,16 +42,19 @@ func _ready() -> void:
 		_light = null
 	_flash_material = _flash.material_override.duplicate()
 	_flash.material_override = _flash_material
+	_flash.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	for puff in _puff_root.get_children():
 		var material: ShaderMaterial = PuffMaterial.duplicate()
 		for node in [puff] + puff.get_children():
 			if node is MeshInstance:
 				node.material_override = material
+				node.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 		material.set_shader_param("seed", rand_range(0.0, 100.0))
 		puff.rotation = Vector3(rand_range(-PI, PI), rand_range(-PI, PI), rand_range(-PI, PI))
 		var drift := Vector3(rand_range(-1, 1), rand_range(-1, 1), rand_range(-1, 1)).normalized()
 		_puffs.append([puff, material, drift, rand_range(0.8, 1.2), rand_range(0.75, 1.0)])
 	_update_puffs()
+	_fragments.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	_fragments.emitting = true
 
 

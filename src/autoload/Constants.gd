@@ -1496,6 +1496,14 @@ const SOUND_ALERT_GAP = 1.0  # s: a notice with no source (hostile detected, hos
 const SOUND_HULL_CRITICAL_SHARE = 0.25  # The player's hull at or below this share of full: the hull_critical alarm, once each time it drops there
 const MSAA_LEVELS = ["off", "2x", "4x", "8x"]  # Settings "msaa" (WorldRendering)
 const MSAA_MODES = {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X, "8x": Viewport.MSAA_8X}
+const SHADOW_LEVELS = ["off", "low", "medium", "high"]  # Settings "shadows" (WorldRendering / SectorShadowLight)
+const SHADOW_STYLES = ["smooth", "dithered"]  # Settings "shadow_style" (solid_light ATTENUATION)
+const SHADOW_PRESETS = {
+	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "atlas_size": 1024, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
+	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "atlas_size": 1024, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
+	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "atlas_size": 2048, "max_distance": 480.0, "bias": 0.1, "normal_bias": 0.8},
+	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "atlas_size": 4096, "max_distance": 850.0, "bias": 0.1, "normal_bias": 0.9},
+}
 const FRAME_CAP_STEPS = [0, 60, 30]  # Settings "frame_cap": Engine.target_fps (0: none)
 const VOLUME_STEPS = [1.0, 0.75, 0.5, 0.25, 0.0]  # The music and effects volume buttons (Options) cycle through these (0: off)
 

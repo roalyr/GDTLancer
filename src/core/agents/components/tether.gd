@@ -65,6 +65,7 @@ func setup(p_holder: RigidBody, p_towed: RigidBody, p_length: float, p_min_lengt
 func _ready() -> void:
 	_cable = ImmediateGeometry.new()
 	_cable.set_as_toplevel(true)
+	_cable.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	_cable.material_override = CableMaterial
 	add_child(_cable)
 	_hook = HookScene.instance()

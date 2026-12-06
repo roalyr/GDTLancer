@@ -48,12 +48,14 @@ func _ready() -> void:
 	_glow_material = _glow.material_override.duplicate()
 	_glow_material.set_shader_param("tint", flash_color)
 	_glow.material_override = _glow_material
+	_glow.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	_glow.scale = Vector3.ONE * (0.5 + 0.5 * _intensity)
 
 	# More vapour, bigger puffs and a faster jet as the beam gets stronger.
 	var vapor_material: ShaderMaterial = _vapor.material_override.duplicate()
 	vapor_material.set_shader_param("intensity", min(_intensity, 1.0))
 	_vapor.material_override = vapor_material
+	_vapor.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	# Capped: strong hits add size and speed more than count (blended quads are overdraw).
 	_vapor.amount = int(clamp(_vapor.amount * _intensity, 3.0, _vapor.amount * Constants.HIT_FX_MAX_VAPOR_FACTOR))
 	_vapor.scale_amount *= 0.5 + 0.5 * min(_intensity, Constants.HIT_FX_MAX_VAPOR_FACTOR)

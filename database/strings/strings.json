@@ -3030,5 +3030,41 @@
   "word.wanted_by": {
     "en": "wanted by",
     "uk": "розшукує"
+  },
+  "options.shadows.name": {
+    "en": "SHADOWS",
+    "uk": "ТІНІ"
+  },
+  "options.shadows.about": {
+    "en": "Local star-tracking shadows on ships, stations, and nearby rocks. OFF disables shadows; LOW casts crisp self-shadows nearby; MEDIUM and HIGH widen the shadow range and detail.",
+    "uk": "Локальні тіні від найближчої зорі на кораблях, станціях і астероїдах поруч. ВИМК. вимикає тіні; НИЗЬКІ дають чіткі власні тіні поблизу; СЕРЕДНІ й ВИСОКІ збільшують дальність і деталізацію."
+  },
+  "options.shadow_style.name": {
+    "en": "SHADOW STYLE",
+    "uk": "СТИЛЬ ТІНЕЙ"
+  },
+  "options.shadow_style.about": {
+    "en": "How shadow edges look on hulls and rocks: SMOOTH uses hardware shadow filtering, while DITHERED matches the toon shading.",
+    "uk": "Вигляд країв тіней на корпусах і камінні: ГЛАДКІ використовують апаратне згладжування, а ЗЕРНИСТІ пасують до стилізованого освітлення."
+  },
+  "options.value.low": {
+    "en": "LOW",
+    "uk": "НИЗЬКІ"
+  },
+  "options.value.medium": {
+    "en": "MEDIUM",
+    "uk": "СЕРЕДНІ"
+  },
+  "options.value.high": {
+    "en": "HIGH",
+    "uk": "ВИСОКІ"
+  },
+  "options.value.smooth": {
+    "en": "SMOOTH",
+    "uk": "ГЛАДКІ"
+  },
+  "options.value.dithered": {
+    "en": "DITHERED",
+    "uk": "ЗЕРНИСТІ"
   }
 }

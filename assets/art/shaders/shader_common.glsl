@@ -112,6 +112,7 @@ uniform float fade_power = 2.0;
 
 uniform float posterization_levels = 6.0;  // Light bands
 uniform float dither_strength = 0.9;
+uniform float shadow_dither = 0.0;
 
 varying vec3 uv_triplanar_pos;
 varying vec3 uv_power_normal;
@@ -158,6 +159,7 @@ void light() {
 	float lit = dither_posterize(max(0.0, dot(NORMAL, LIGHT)), FRAGCOORD.xy);
 	float fresnel = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
 	float rim = pow(max(fresnel, 1e-4), rim_exponent) * rim_strength * rim_intensity;
-	DIFFUSE_LIGHT += ALBEDO * (lit + rim * lit) * ATTENUATION * LIGHT_COLOR;
+	vec3 atten = mix(ATTENUATION, dither_posterize3(clamp(ATTENUATION, 0.0, 1.0), FRAGCOORD.xy), shadow_dither);
+	DIFFUSE_LIGHT += ALBEDO * (lit + rim * lit) * atten * LIGHT_COLOR;
 }
 // @end

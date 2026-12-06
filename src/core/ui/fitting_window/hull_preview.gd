@@ -40,6 +40,9 @@ func _sync_msaa(_key = "", _value = null) -> void:
 	if viewport != null:
 		var msaa_map := {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X}
 		viewport.msaa = msaa_map.get(str(Settings.get_option("msaa")), Viewport.MSAA_DISABLED)
+	var sun = get_node_or_null("Viewport/Sun")
+	if sun != null:
+		sun.shadow_enabled = str(Settings.get_option("shadows")) != "off"
 
 
 func _notification(what: int) -> void:

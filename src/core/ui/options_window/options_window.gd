@@ -32,6 +32,8 @@ const OPTIONS = {
 	"ButtonHitEffects": ["hit_effects", null],
 	"ButtonExhausts": ["engine_exhausts", "ENGINE_EXHAUST_MODES"],
 	"ButtonDynamicLights": ["dynamic_lights", "DYNAMIC_LIGHTS_LEVELS"],
+	"ButtonShadows": ["shadows", "SHADOW_LEVELS"],
+	"ButtonShadowStyle": ["shadow_style", "SHADOW_STYLES"],
 	"ButtonTetherRope": ["tether_rope", "TETHER_ROPE_STYLES"],
 	"ButtonJumpAnimation": ["jump_animation", null],
 	"ButtonShowFps": ["show_fps", null],
@@ -52,7 +54,7 @@ const CATEGORIES = [
 	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera", "ButtonMaxWrecks"]],
 	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonExhausts",
-		"ButtonDynamicLights", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
+		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
 	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade", "ButtonShipIndicators"]],
 ]

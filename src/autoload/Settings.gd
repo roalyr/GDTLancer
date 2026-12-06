@@ -18,6 +18,9 @@
 #                          Constants.ENGINE_EXHAUST_MODES; off/other ships hide and skip thrust); missiles keep theirs
 #   "dynamic_lights" (String) LaserHitEffect, WreckExplosionEffect: how many hits and explosions
 #                          light their surroundings at once (Constants.DYNAMIC_LIGHTS_LEVELS, _CAPS)
+#   "shadows"      (String) WorldRendering / SectorShadowLight: local star-tracking directional shadows
+#                          ("off", "low", "medium", "high": Constants.SHADOW_LEVELS, _PRESETS)
+#   "shadow_style" (String) WorldRendering / solid_light: "smooth" (PCF) or "dithered" (toon-dithered)
 #   "autolevel"    (bool)  MovementSystem: the player's ship slowly rolls about its nose until its up is
 #                          as near the world's up as the heading allows
 #   "ui_scale"     (float) UiScale: lettering, buttons and the HUD this many times their size
@@ -65,6 +68,8 @@ const DEFAULTS = {
 	"engine_exhausts": "all",
 	"tether_rope": "complex",
 	"dynamic_lights": "all",
+	"shadows": "low",
+	"shadow_style": "smooth",
 	"autolevel": true,
 	"ui_scale": 1.0,
 	"language": "en",
@@ -174,6 +179,7 @@ func apply_headless_profile() -> void:
 		"hit_effects": false,
 		"engine_exhausts": "off",
 		"dynamic_lights": "off",
+		"shadows": "off",
 		"tether_rope": "simple",
 		"smooth_motion": false,
 		"render_scale": 0.25,

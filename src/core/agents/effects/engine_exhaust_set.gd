@@ -20,9 +20,13 @@
 
 extends Spatial
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const NOZZLE_GLOW_MATERIAL = preload("res://assets/art/materials_generic/mat_engine_nozzle_glow.tres")
 
 var _groups: Array = []  # [{"push": Vector3 (ship space), "exhausts": [Spatial], "materials": [ShaderMaterial], "thrust", "speed"}]
 var _agent: Node = null
+var _nozzle_glow_mat: ShaderMaterial = null
+var _nozzle_glow_base: float = 0.0
+var _nozzle_glow_last: float = -1.0
 
 
 func _ready() -> void:
@@ -40,6 +44,8 @@ func _ready() -> void:
 		group.exhausts.append(engine)
 		var plume_shapes = engine.get_node_or_null("PlumeShapes")
 		for node in _all_nodes(engine):
+			if node is MeshInstance:
+				node.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 			if node is MeshInstance and node.material_override is ShaderMaterial:
 				if not group.copies.has(node.material_override):
 					group.copies[node.material_override] = node.material_override.duplicate()
@@ -52,10 +58,52 @@ func _ready() -> void:
 	for group in _groups:
 		group.erase("copies")
 	_agent = _find_agent()
+	_bind_hull_nozzle_glow()
 	for group in _groups:
 		_apply(group, 0.0, 0.0, false)
 	Settings.connect("changed", self, "_on_settings_changed")
 	_show_setting()
+
+
+func _bind_hull_nozzle_glow() -> void:
+	var root: Node = get_parent()
+	if root == null:
+		return
+	var stack: Array = [root]
+	while not stack.empty():
+		var node: Node = stack.pop_back()
+		if node == self:
+			continue
+		if node is MeshInstance:
+			var ovr = node.material_override
+			if _is_nozzle_glow_mat(ovr):
+				node.material_override = _ensure_nozzle_glow_copy(ovr)
+			if node.mesh != null:
+				for s in range(node.mesh.get_surface_count()):
+					var smat = node.get_surface_material(s)
+					if smat == null:
+						smat = node.mesh.surface_get_material(s)
+					if _is_nozzle_glow_mat(smat):
+						node.set_surface_material(s, _ensure_nozzle_glow_copy(smat))
+		for child in node.get_children():
+			stack.append(child)
+	if _nozzle_glow_mat != null:
+		_nozzle_glow_mat.set_shader_param("emission_strength", 0.0)
+		_nozzle_glow_last = 0.0
+
+
+static func _is_nozzle_glow_mat(mat) -> bool:
+	if not (mat is ShaderMaterial):
+		return false
+	return mat == NOZZLE_GLOW_MATERIAL or mat.resource_name.to_lower() == "engine nozzle glow"
+
+
+func _ensure_nozzle_glow_copy(mat: ShaderMaterial) -> ShaderMaterial:
+	if _nozzle_glow_mat == null:
+		_nozzle_glow_mat = mat.duplicate()
+		var base_val = _nozzle_glow_mat.get_shader_param("emission_strength")
+		_nozzle_glow_base = float(base_val) if base_val != null and float(base_val) > 0.0 else 1.6
+	return _nozzle_glow_mat
 
 
 func _on_settings_changed(key: String, _value) -> void:
@@ -71,6 +119,10 @@ func _show_setting() -> void:
 	if shown:
 		for group in _groups:
 			group.thrust = -2.0  # Redrawn at the next frame, whatever changed while hidden
+		_nozzle_glow_last = -1.0
+	elif _nozzle_glow_mat != null:
+		_nozzle_glow_mat.set_shader_param("emission_strength", 0.0)
+		_nozzle_glow_last = 0.0
 
 
 # Timed as the profiler's "exhaust" section (FrameProfiler; free when none runs).
@@ -103,6 +155,15 @@ func _burn(_delta: float) -> void:
 		var speed: float = clamp(velocity.dot(group.push), 0.0, 1.0)
 		if abs(push - group.thrust) > 0.005 or abs(speed - group.speed) > Constants.ENGINE_PLUME_SPEED_STEP or boost != group.boost:
 			_apply(group, push, speed, boost)
+	if _nozzle_glow_mat != null:
+		var thrust_share: float = 0.0 if dead else clamp(thrust.length(), 0.0, 1.0)
+		var speed_share: float = clamp(velocity.length(), 0.0, 1.0)
+		var drive: float = thrust_share * speed_share
+		if boost:
+			drive *= 1.0 + Constants.ENGINE_GLOW_AFTERBURNER_BOOST * thrust_share
+		if abs(drive - _nozzle_glow_last) > 0.005:
+			_nozzle_glow_mat.set_shader_param("emission_strength", _nozzle_glow_base * drive)
+			_nozzle_glow_last = drive
 
 
 # One direction's exhausts at `thrust` (0 idle .. 1 full burn; below 0 the engines are dead, a wreck)
