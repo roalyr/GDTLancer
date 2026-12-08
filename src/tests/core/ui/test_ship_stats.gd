@@ -30,7 +30,8 @@ func test_the_numbers_and_their_looks():
 	assert_eq(items.MASS.value, "5.6 t")
 	assert_eq(items.TOOLS.value, "2 SMALL + 1 MEDIUM", "The slots, when the hull is known")
 	var brief: Dictionary = _by_caption(ShipStats.entries(STATS, 5600.0, ship, true))
-	assert_false(brief.has("SIGNATURE"), "The store's rows: what tells hulls apart")
+	assert_true(brief.has("SIGNATURE"), "The store's rows: includes signature")
+	assert_false(brief.has("SENSORS"), "The store's rows: omits detailed sensor multiplier")
 	assert_true(brief.has("TOP SPEED"))
 	var theme: Theme = load("res://assets/themes/main_theme.tres")
 	for look in ["StatCaption", "StatHull", "StatPower", "StatCargo", "StatMotion", "StatSensors", "StatWarning"]:
@@ -56,7 +57,7 @@ func test_fill_lays_out_a_caption_over_each_value():
 	assert_eq(cell.get_node("Value").text, "85")
 	assert_eq(cell.get_node("Value").theme_type_variation, "StatHull")
 	ShipStats.fill(grid, ShipStats.entries(STATS, 5600.0, null, true))
-	assert_eq(grid.get_child_count(), 6, "Refilled: the old cells gone")
+	assert_eq(grid.get_child_count(), 7, "Refilled: the old cells gone")
 
 
 func test_top_speed_includes_afterburner_thrust():

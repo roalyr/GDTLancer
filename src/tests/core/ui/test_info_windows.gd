@@ -153,3 +153,39 @@ func test_saves_on_docking_unless_switched_off():
 		if dir.file_exists(leftover):
 			dir.remove(leftover)
 	controller.free()
+
+
+func test_ship_stats_include_size_signature_turn_and_utility_stats():
+	var ShipStats = load("res://src/core/ui/helpers/ship_stats.gd")
+	var ship = ShipTemplate.new()
+	ship.apparent_radius = 12.5
+	ship.module_slots = 2
+	var stats := {
+		"hull": 100.0,
+		"power_capacity": 200.0,
+		"power_regen": 15.0,
+		"cargo_capacity": 40.0,
+		"linear_thrust": 400000.0,
+		"angular_thrust": 60000.0,
+		"signature": 1500.0,
+		"sensor_strength": 2.0,
+		"repair_rate": 5.0,
+		"fire_control": 0.25,
+		"pd_damage": 8.0,
+		"lance_accel": 0.5,
+	}
+	var full_text: String = ShipStats.text(ShipStats.entries(stats, 6000.0, ship, false))
+	assert_string_contains(full_text, "SIZE 25 m")
+	assert_string_contains(full_text, "SIGNATURE 1.5 km")
+	assert_string_contains(full_text, "TURN 60 kN")
+	assert_string_contains(full_text, "REPAIR +5.0/s")
+	assert_string_contains(full_text, "FIRE CONTROL +25%")
+	assert_string_contains(full_text, "POINT DEFENSE 8")
+	assert_string_contains(full_text, "LANCE BOOST +50%")
+
+	var brief_text: String = ShipStats.text(ShipStats.entries(stats, 6000.0, ship, true))
+	assert_string_contains(brief_text, "SIZE 25 m")
+	assert_string_contains(brief_text, "SIGNATURE 1.5 km")
+
+	var now_text: String = ShipStats.text(ShipStats.now_entries(100.0, 100.0, 200.0, 200.0, 0.0, 100.0, 6000.0, 1500.0))
+	assert_string_contains(now_text, "SIGNATURE NOW 6.0 km")

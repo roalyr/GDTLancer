@@ -28,10 +28,21 @@ static func entries(stats: Dictionary, mass: float, ship = null, brief: bool = f
 	out.append(_entry("TOP SPEED", Strings.t("unit.m_s", [int(top_speed)]), "StatMotion"))
 	if not brief:
 		out.append(_entry("THRUST", Strings.t("unit.kn", [int(thrust / 1000.0)]), "StatMotion"))
+		out.append(_entry("TURN", Strings.t("unit.kn", [int(float(stats.get("angular_thrust", 0.0)) / 1000.0)]), "StatMotion"))
 	out.append(_entry("MASS", Strings.t("unit.t", [mass / 1000.0]), "StatMotion"))
+	if ship is ShipTemplate and ship.apparent_radius > 0.0:
+		out.append(_entry("SIZE", Strings.t("unit.m", [int(round(ship.apparent_radius * 2.0))]), "StatHull"))
+	out.append(_entry("SIGNATURE", Strings.t("unit.km", [float(stats.get("signature", 0.0)) / 1000.0]), "StatSensors"))
 	if not brief:
-		out.append(_entry("SIGNATURE", Strings.t("unit.km", [float(stats.get("signature", 0.0)) / 1000.0]), "StatSensors"))
 		out.append(_entry("SENSORS", "x%.1f" % float(stats.get("sensor_strength", 1.0)), "StatSensors"))
+		if float(stats.get("repair_rate", 0.0)) > 0.0:
+			out.append(_entry("REPAIR", Strings.t("unit.per_s_plus", [float(stats.get("repair_rate", 0.0))]), "StatHull"))
+		if float(stats.get("fire_control", 0.0)) > 0.0:
+			out.append(_entry("FIRE CONTROL", "+%d%%" % int(round(float(stats.get("fire_control", 0.0)) * 100.0)), "StatSensors"))
+		if float(stats.get("pd_damage", 0.0)) > 0.0:
+			out.append(_entry("POINT DEFENSE", "%d" % int(round(float(stats.get("pd_damage", 0.0)))), "StatHull"))
+		if float(stats.get("lance_accel", 0.0)) > 0.0:
+			out.append(_entry("LANCE BOOST", "+%d%%" % int(round(float(stats.get("lance_accel", 0.0)) * 100.0)), "StatMotion"))
 	if ship is ShipTemplate:
 		var tools: Array = []
 		for size in SLOT_SIZES:
@@ -45,11 +56,15 @@ static func entries(stats: Dictionary, mass: float, ship = null, brief: bool = f
 
 # How the ship stands now (the HUD's SHIP window): hull, power and speed against their most;
 # StatWarning when the hull is as low as the HUD's bar flags it.
-static func now_entries(hull: float, hull_max: float, power: float, power_max: float, speed: float, top_speed: float) -> Array:
+static func now_entries(hull: float, hull_max: float, power: float, power_max: float, speed: float, top_speed: float, signature: float = -1.0, base_signature: float = 0.0) -> Array:
 	var low: bool = hull_max > 0.0 and hull / hull_max < HULL_LOW_SHARE
-	return [_entry("HULL NOW", "%d / %d" % [ceil(hull), hull_max], "StatWarning" if low else "StatHull"),
+	var out := [_entry("HULL NOW", "%d / %d" % [ceil(hull), hull_max], "StatWarning" if low else "StatHull"),
 		_entry("POWER NOW", "%d / %d" % [floor(power), power_max], "StatPower"),
 		_entry("SPEED NOW", "%d / %s" % [speed, Strings.t("unit.m_s", [top_speed])], "StatMotion")]
+	if signature >= 0.0:
+		var hot: bool = base_signature > 0.0 and signature > base_signature * 1.5
+		out.append(_entry("SIGNATURE NOW", Strings.t("unit.km", [signature / 1000.0]), "StatWarning" if hot else "StatSensors"))
+	return out
 
 
 # Where the power goes (FittingWindow.power_flow's numbers): the reactor's charge, a shroud's draw,

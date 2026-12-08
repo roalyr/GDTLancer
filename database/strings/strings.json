@@ -2795,6 +2795,10 @@
     "en": "CHARGE",
     "uk": "ЗАРЯД"
   },
+  "stat.fire_control": {
+    "en": "FIRE CONTROL",
+    "uk": "КЕРУВАННЯ ВОГНЕМ"
+  },
   "stat.full_to_empty": {
     "en": "FULL TO EMPTY",
     "uk": "ДО НУЛЯ"
@@ -2806,6 +2810,10 @@
   "stat.hull_now": {
     "en": "HULL NOW",
     "uk": "КОРПУС ЗАРАЗ"
+  },
+  "stat.lance_boost": {
+    "en": "LANCE BOOST",
+    "uk": "ПІДСИЛЕННЯ СПИСА"
   },
   "stat.mass": {
     "en": "MASS",
@@ -2823,6 +2831,10 @@
     "en": "NONE",
     "uk": "НЕМАЄ"
   },
+  "stat.point_defense": {
+    "en": "POINT DEFENSE",
+    "uk": "ТОЧКОВА ОБОРОНА"
+  },
   "stat.power": {
     "en": "POWER",
     "uk": "ЕНЕРГІЯ"
@@ -2835,6 +2847,10 @@
     "en": "REACTOR",
     "uk": "РЕАКТОР"
   },
+  "stat.repair": {
+    "en": "REPAIR",
+    "uk": "РЕМОНТ"
+  },
   "stat.sensors": {
     "en": "SENSORS",
     "uk": "СЕНСОРИ"
@@ -2846,6 +2862,14 @@
   "stat.signature": {
     "en": "SIGNATURE",
     "uk": "СИГНАТУРА"
+  },
+  "stat.signature_now": {
+    "en": "SIGNATURE NOW",
+    "uk": "СИГНАТУРА ЗАРАЗ"
+  },
+  "stat.size": {
+    "en": "SIZE",
+    "uk": "РОЗМІР"
   },
   "stat.speed_now": {
     "en": "SPEED NOW",
@@ -2866,6 +2890,10 @@
   "stat.top_speed": {
     "en": "TOP SPEED",
     "uk": "МАКС. ШВИДКІСТЬ"
+  },
+  "stat.turn": {
+    "en": "TURN",
+    "uk": "ПОВОРОТ"
   },
   "target.asteroid": {
     "en": "Asteroid",
