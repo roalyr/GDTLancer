@@ -14,7 +14,7 @@ behavior = {
 "caution": 1.0,
 "disengage": 0.868282,
 "engage": 3.89529,
-"haul": 0.617111,
+"haul": 0.8,
 "mercy": 0.394461,
 "prospect": 0.621394,
 "pursuit": 2.14786,
@@ -33,7 +33,7 @@ weight_class = "light"
 default_role = "mine"
 archetype = "prospector light"
 temperament = "cautious"
-traits = [ "picks its fights", "skittish", "loner", "wary", "sneaky" ]
+traits = [ "picks its fights", "skittish", "loner", "wary", "hoards", "sneaky" ]
 lives = 6
 fitness = 0.127004
 origin = "basalt_mine_light_532i2 (era 73), tuned by hand"
@@ -43,7 +43,7 @@ genome = {
 "caution": 1.0,
 "disengage": 0.868282,
 "engage": 3.89529,
-"haul": 0.617111,
+"haul": 0.8,
 "mercy": 0.394461,
 "prospect": 0.621394,
 "pursuit": 2.14786,
