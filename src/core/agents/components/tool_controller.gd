@@ -847,6 +847,9 @@ func _process_harpoon(index: int, target: Node) -> void:
 	if (not target.has_method("get_salvage_units") or target.get_salvage_units() <= 0) and not (target.has_method("recoverable_lances_for") and target.recoverable_lances_for(_agent_body) > 0) \
 			and not (wreck_tools != null and wreck_tools.recoverable_ammo_for(self) > 0):
 		deactivate(index, "stripped")
+		if is_instance_valid(target) and target.get("is_wreck") and (not target.has_method("is_player") or not target.is_player()) \
+				and (not target.has_method("get_salvage_units") or target.get_salvage_units() <= 0) and target.has_method("despawn"):
+			target.call_deferred("despawn")
 
 
 func _launch_harpoon(index: int, target: Node, tool_template) -> void:

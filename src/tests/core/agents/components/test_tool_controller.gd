@@ -342,12 +342,16 @@ func test_reeled_in_wreck_is_stripped_into_cargo_then_released():
 	tether._physics_process(100.0)
 	target.global_transform.origin = Vector3(0, 0, -tether.min_length)
 	watch_signals(controller)
+	watch_signals(EventBus)
 	for _i in range(5):
 		controller._physics_process(1.0)
 	assert_eq(shooter.cargo.get("commodity_scrap", 0), 3, "One unit per strip interval until the wreck is empty.")
 	assert_eq(target.get_salvage_units(), 0)
 	assert_false(controller.is_active(0), "Harpoon releases once the wreck is stripped.")
 	assert_signal_emitted_with_parameters(controller, "tool_deactivated", [0, "stripped"])
+	yield(get_tree(), "idle_frame")
+	assert_signal_emitted_with_parameters(EventBus, "agent_despawning", [target])
+	assert_true(not is_instance_valid(target) or target.is_queued_for_deletion(), "Fully stripped wreck disappears.")
 
 
 func test_full_hold_keeps_towing_without_stripping():

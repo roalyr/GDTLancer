@@ -76,6 +76,7 @@ var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when
 var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
 var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
 var _pd_timer: float = 0.0  # Cooldown for Point Defense autocannon modules
+var _despawning: bool = false
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
 var repairer_active: bool = false  # Field repairer actively patching the hull
 var _decoy_watch := 0.0  # s to the next look for missiles coming in
@@ -1422,6 +1423,8 @@ func take_salvage(units: int) -> Dictionary:
 		salvage[commodity_id] = int(salvage[commodity_id]) - amount
 		if salvage[commodity_id] <= 0:
 			salvage.erase(commodity_id)
+	if is_wreck and not is_player() and salvage.empty() and not taken.empty():
+		call_deferred("despawn")
 	return taken
 
 
@@ -1689,6 +1692,9 @@ func get_interaction_radius() -> float:
 
 # --- Despawn ---
 func despawn():
+	if _despawning:
+		return
+	_despawning = true
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("AgentBody '", self.name, "' despawning...")
 	EventBus.emit_signal("agent_despawning", self)
