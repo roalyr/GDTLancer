@@ -156,25 +156,11 @@ func test_magazines_lighten_the_ship_refill_and_salvage():
 	assert_eq(controller.get_ammo(0), 60)
 
 
-func test_extended_magazine_and_rack_share_their_load_between_the_guns():
-	var magazine: Dictionary = ShipLaws.module_stats("magazine", PartCatalog.genes("magazine", 2))
-	var rack: Dictionary = ShipLaws.module_stats("rack", PartCatalog.genes("rack", 2))
-	shooter.fit_stats = {"sensor_strength": 10.0, "shell_load": magazine.stat_modifiers.shell_load, "missile_load": rack.stat_modifiers.missile_load}
-	controller = ToolControllerScript.new()
-	controller.name = "ToolController"
-	shooter.add_child(controller)
-	var gun = ShipLaws.build_weapon_template("cannon", PartCatalog.genes("cannon", 2), 2, "test_cannon")
-	var launcher = ShipLaws.build_weapon_template("missile", PartCatalog.genes("missile", 2), 2, "test_missile")
-	controller.set_tools([gun, gun, launcher])
-	assert_eq(controller.get_capacity(0), 60 + 17, "170 kg of 5 kg rounds, half each")
-	assert_eq(controller.get_ammo(1), 77, "and loaded")
-	assert_eq(controller.get_capacity(2), 4 + 2, "255 kg of 100 kg missiles")
-	controller._set_ammo(0, 0)
-	assert_almost_eq(controller.spent_ammo_mass(), 77 * 5.0, 0.01, "The bay's rounds weigh too")
-	assert_eq_deep(controller.restock_ammo(), {0: 77})
-	shooter.fit_stats = {"sensor_strength": 10.0}
-	controller.set_tools([gun])
-	assert_eq(controller.get_capacity(0), 60, "No bay: the gun's own")
+func test_fire_control_extends_cannon_reach():
+	controller = _arm(shooter, "cannon", PartCatalog.genes("cannon", 2))
+	var base_reach: float = controller.reach_on(0, target)
+	shooter.fit_stats["fire_control"] = 0.25
+	assert_almost_eq(controller.reach_on(0, target), base_reach * 1.25, 0.01, "Fire Control extends cannon reach")
 
 
 func test_aim_command_points_the_nose_at_the_lead():
@@ -267,15 +253,16 @@ func test_a_decoy_takes_a_missile_off():
 	assert_eq(target.hull, 300.0, "which took it, and burst on it")
 
 
-func test_afterburner_on_the_signature_and_a_damper_off_it():
+func test_afterburner_and_repairer_on_the_signature():
 	var body = _make_body(Vector3(0, 0, 500))
-	body.fit_stats = {"sensor_strength": 1.0, "signature": 1000.0, "linear_thrust": 300000.0}
+	body.fit_stats = {"sensor_strength": 2.5, "signature": 1000.0, "linear_thrust": 300000.0}
 	assert_false(body.set_afterburner(true), "None fitted: nothing to light")
 	body.fit_stats["afterburner_thrust"] = 500000.0
 	assert_true(body.set_afterburner(true), "Lit")
 	var quiet: float = body.get_signature()
-	body.fit_stats["jamming"] = 0.3
-	assert_almost_eq(body.get_signature(), quiet, 0.01, "A sensor damper jams locks, not sight: still seen")
+	body.repairer_active = true
+	body._signature_frame = -1
+	assert_almost_eq(body.get_signature(), quiet + Constants.SIG_REPAIRER, 0.01, "Active field repairer spikes signature")
 	body.power = 0.0
 	body.set_afterburner(false)
 	assert_false(body.set_afterburner(true), "No power: it will not light")

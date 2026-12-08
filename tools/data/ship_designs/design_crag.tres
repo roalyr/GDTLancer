@@ -48,8 +48,8 @@ base_genome = {
 "model": "crag",
 "modules": [ {
 "genes": {
-"count": 2.781,
-"nail_mass": 300.238
+"count": 4.0,
+"nail_mass": 250.0
 },
 "kind": "lance",
 "type": 2
@@ -72,11 +72,28 @@ base_genome = {
 "kind": "sensor",
 "type": 2
 }, {
-}, {
 "genes": {
 "mass": 400.0
 },
 "kind": "decoy",
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "winch",
+"type": 3
+}, {
+"genes": {
+"mass": 1200.0
+},
+"kind": "cargo_pod",
+"type": 3
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
 "type": 3
 } ],
 "mutated_layer": "loadout",
@@ -104,13 +121,6 @@ base_genome = {
 },
 "kind": "harpoon",
 "type": 0
-}, {
-"genes": {
-"count": 3.0,
-"round_mass": 260.0
-},
-"kind": "missile",
-"type": 3
 } ],
 "weight_class": "superheavy"
 }

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_module_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_cargo_pod_light"
+module_name = "Cargo Pod Mk I-light"
+description = "300 kg."
+base_value = 600
+mass = 300.0
+internal = true
+stat_modifiers = {
+"cargo_capacity": 10
+}
+lance = {
+}
+module_kind = "cargo_pod"
+variant_type = 1
+law_genes = {
+"mass": 300.0
+}

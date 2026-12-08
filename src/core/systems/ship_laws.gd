@@ -10,9 +10,9 @@ extends Reference
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 const SHARE_KEYS = ["structure", "engine", "reactor", "capacitor", "hold"]
 # The hull's own capacitor stores power; there is no capacitor module (power cells only, era 46).
-const MODULE_KINDS = ["plating", "thruster", "power_cell", "lance", "sensor", "damper", "decoy", "afterburner", "magazine", "rack"]
-const MODULE_LAWS = {"plating": "hull", "thruster": "linear_thrust", "power_cell": "power_regen"}
-const RETIRED_MODULE_KINDS = {"capacitor": "power_cell"}  # A retired kind -> what a saved genome's one becomes
+const MODULE_KINDS = ["plating", "thruster", "power_cell", "lance", "sensor", "thermal_shroud", "decoy", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch"]
+const MODULE_LAWS = {"plating": "hull", "thruster": "linear_thrust", "power_cell": "power_regen", "cargo_pod": "cargo_capacity"}
+const RETIRED_MODULE_KINDS = {"capacitor": "power_cell", "damper": "thermal_shroud", "magazine": "cargo_pod", "rack": "cargo_pod"}  # A retired kind -> what a saved genome's one becomes
 
 
 # amount = law[1] * (mass / law[0]) ^ law[2]; nothing for no mass.
@@ -62,22 +62,25 @@ static func tool_slot_count(size: float) -> int:
 
 
 static func module_slot_count(size: float) -> int:
-	return int(clamp(round(Constants.LAW_MODULE_SLOTS * sqrt(clamp_size(size))), 0, Constants.LAW_MAX_MODULE_SLOTS))
+	return int(clamp(round(Constants.LAW_MODULE_SLOTS * sqrt(clamp_size(size))), Constants.LAW_MIN_MODULE_SLOTS, Constants.LAW_MAX_MODULE_SLOTS))
 
 
-# [tool hardpoints, module bays]. The size sets how many slots in all (the two counts above); the
-# `tool_share` gene (0..1, an evolved hull's; below 0: none) splits them otherwise, keeping at least
-# one of each and never exceeding LAW_MAX_TOOL_SLOTS / LAW_MAX_MODULE_SLOTS.
+# [tool hardpoints, module bays]. The size sets the weighted slot budget (1 weapon = LAW_TOOL_SLOT_COST
+# module bays); the `tool_share` gene (0..1, an evolved hull's; below 0: none) splits them,
+# keeping at least 1 tool slot and LAW_MIN_MODULE_SLOTS module bays, within LAW_MAX_*_SLOTS.
 static func slot_counts(size: float, tool_share: float = -1.0) -> Array:
 	var tools: int = tool_slot_count(size)
 	var modules: int = module_slot_count(size)
-	var total: int = tools + modules
-	if tool_share < 0.0 or total < 2:
+	if tool_share < 0.0:
 		return [tools, modules]
-	var min_tools: int = int(max(1, total - Constants.LAW_MAX_MODULE_SLOTS))
-	var max_tools: int = int(min(total - 1, Constants.LAW_MAX_TOOL_SLOTS))
-	tools = int(clamp(round(total * tool_share), min_tools, max_tools))
-	return [tools, total - tools]
+	var cost: float = Constants.LAW_TOOL_SLOT_COST
+	var budget: float = tools * cost + modules
+	var min_tools: int = int(max(1, ceil((budget - Constants.LAW_MAX_MODULE_SLOTS) / cost)))
+	var max_tools: int = int(min(Constants.LAW_MAX_TOOL_SLOTS, floor((budget - Constants.LAW_MIN_MODULE_SLOTS) / cost)))
+	max_tools = int(max(min_tools, max_tools))
+	tools = int(clamp(round((budget / cost) * tool_share), min_tools, max_tools))
+	modules = int(clamp(round(budget - tools * cost), Constants.LAW_MIN_MODULE_SLOTS, Constants.LAW_MAX_MODULE_SLOTS))
+	return [tools, modules]
 
 
 # A hull's size class: half-octaves of its size gene (Genome.niche names niches by it).
@@ -119,6 +122,7 @@ static func ship_stats(genes: Dictionary) -> Dictionary:
 		"power_capacity": apply_law(Constants.LAW_CAPACITY, mass * shares.capacitor),
 		"cargo_capacity": int(round(apply_law(Constants.LAW_HOLD, mass * shares.hold))),
 		"signature": Constants.LAW_SHIP_SIGNATURE * length,
+		"sensor_strength": Constants.LAW_BASE_SENSOR_STRENGTH,
 		"apparent_radius": Constants.LAW_SHIP_RADIUS * length,
 		"interaction_radius": Constants.LAW_SHIP_INTERACTION_RADIUS * length,
 		"model_scale": length,
@@ -174,7 +178,7 @@ static func build_ship_template(genes: Dictionary, template_id: String, model_na
 	ship.law_genes = genes.duplicate(true)
 	var scene_path: String = str(TemplateDatabase.factions.get(faction, {}).get("ship_scene", ""))
 	ship.ship_scene = load(scene_path if scene_path != "" else Constants.SHIP_DEFAULT_SCENE)
-	ship.sensor_strength = 1.0
+	ship.sensor_strength = Constants.LAW_BASE_SENSOR_STRENGTH
 	var salvage_as: String = str(TemplateDatabase.factions.get(faction, {}).get("salvage_as", ""))
 	if salvage_as != "":  # Aliens: their carcasses hold that instead (as many units)
 		var units := 0
@@ -390,23 +394,28 @@ static func module_stats(kind: String, genes: Dictionary) -> Dictionary:
 	match kind:
 		"sensor":
 			special = {"sensor_strength": apply_law(Constants.LAW_SENSOR, mass)}
-		"damper":
-			special = {"damper_mass": mass}  # ShipFit turns it into a jamming share against the hull's mass, and a power draw
+		"thermal_shroud":
+			special = {"shroud_mass": mass}  # ShipFit turns it into a signature reduction against the hull's mass, and a power draw
 		"decoy":
 			special = {"decoy_charges": int(max(1, round(mass / Constants.LAW_DECOY_CHARGE_MASS)))}
 		"afterburner":
 			special = {"afterburner_thrust": Constants.LAW_AFTERBURNER_FACTOR * apply_law(Constants.LAW_THRUST, mass)}
-		"magazine":
-			special = {"shell_load": Constants.LAW_BAY_LOAD_SHARE * mass}  # kg of cannon rounds (ToolController)
-		"rack":
-			special = {"missile_load": Constants.LAW_BAY_LOAD_SHARE * mass}  # kg of missiles
+		"rcs":
+			special = {"angular_thrust": apply_law(Constants.LAW_RCS, mass)}
+		"fire_control":
+			special = {"fire_control": apply_law(Constants.LAW_FIRE_CONTROL, mass)}
+		"repairer":
+			special = {"repair_rate": apply_law(Constants.LAW_REPAIRER, mass)}
+		"winch":
+			special = {"winch_bonus": apply_law(Constants.LAW_WINCH, mass)}
 	if not special.empty():
 		return {"mass": mass, "stat_modifiers": special, "base_value": int(round(Constants.LAW_PART_VALUE_PER_KG * mass))}
 	var stat: String = MODULE_LAWS.get(kind, "hull")
 	var amount: float = apply_law(_law_for_stat(stat), mass)
+	var int_stat: bool = stat in ["hull", "cargo_capacity"]
 	return {
 		"mass": mass,
-		"stat_modifiers": {stat: int(round(amount)) if stat == "hull" else amount},
+		"stat_modifiers": {stat: int(round(amount)) if int_stat else amount},
 		"base_value": int(round(Constants.LAW_PART_VALUE_PER_KG * mass)),
 	}
 

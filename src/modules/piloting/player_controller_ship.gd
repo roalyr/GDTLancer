@@ -1128,19 +1128,18 @@ func _on_player_docked(location_id):
 		_tool_controller.deactivate_all("docked")
 	if is_instance_valid(agent_body) and not agent_body.get("is_wreck") and agent_body.has_method("dock_at"):
 		agent_body.dock_at(_find_station(location_id))
-	if HomePort.is_home(location_id):
-		var result: Dictionary = HomePort.service(agent_body)
-		if result.repaired > 0.0 or result.lances > 0 or result.rounds > 0 or result.decoys > 0:
-			var parts: Array = []
-			if result.repaired > 0.0:
-				parts.append(Strings.t("msg.home.repaired", [result.repaired]))
-			if result.lances > 0:
-				parts.append(Strings.t("msg.home.lances", [result.lances, result.lance_cost]))
-			if result.rounds > 0:
-				parts.append(Strings.t("msg.home.rounds", [result.rounds, result.ammo_cost]))
-			if result.decoys > 0:
-				parts.append(Strings.t("msg.home.decoys", [result.decoys, result.decoy_cost]))
-			EventBus.emit_signal("dock_action_feedback", true, PoolStringArray(parts).join(", "))
+	var result: Dictionary = HomePort.service(agent_body, location_id)
+	if result.repaired > 0.0 or result.lances > 0 or result.rounds > 0 or result.decoys > 0:
+		var parts: Array = []
+		if result.repaired > 0.0:
+			parts.append(Strings.t("msg.home.repaired", [result.repaired]))
+		if result.lances > 0:
+			parts.append(Strings.t("msg.home.lances", [result.lances, result.lance_cost]))
+		if result.rounds > 0:
+			parts.append(Strings.t("msg.home.rounds", [result.rounds, result.ammo_cost]))
+		if result.decoys > 0:
+			parts.append(Strings.t("msg.home.decoys", [result.decoys, result.decoy_cost]))
+		EventBus.emit_signal("dock_action_feedback", true, PoolStringArray(parts).join(", "))
 	_collect_patrol_wage(_find_station(location_id))
 	set_process_unhandled_input(false)
 	set_physics_process(false)
@@ -1162,6 +1161,8 @@ func _on_player_undocked():
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("Player undocked")
 	_clear_queued_jump()
+	if GameState.player_docked_at != "":
+		HomePort.service(agent_body, GameState.player_docked_at)
 	GameState.player_docked_at = ""
 	if agent_body.has_method("undock"):
 		agent_body.undock()

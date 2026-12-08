@@ -23,7 +23,7 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 		return result
 	var loc: String = location_id if location_id != "" else (GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id)
 	var loc_faction: String = Havens.faction_of(loc)
-	if Havens.offers(loc, "repair"):
+	if Havens.offers(loc, "repair") and ship.has_method("repair_hull"):
 		result.repaired = ship.repair_hull()
 	if Havens.offers(loc, "rearm_utility"):
 		for lance in (ship.get_lances() if ship.has_method("get_lances") else []):
@@ -38,6 +38,8 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 			var afford: int = int(min(want, max(0, GameState.player_bank / decoy_price)))
 			if afford > 0:
 				ship.decoys += afford
+				if ship.has_method("is_player") and ship.is_player():
+					GameState.player_decoys = ship.decoys
 				result.decoys = afford
 				result.decoy_cost = afford * decoy_price
 				GameState.player_bank -= result.decoy_cost

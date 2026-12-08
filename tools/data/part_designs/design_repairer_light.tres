@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "design_damper_light"
-kind = "damper"
+template_id = "design_repairer_light"
+kind = "repairer"
 variant_type = 1
 law_genes = {
-"mass": 147.716
+"mass": 150.0
 }
 overrides = {
 }

@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "design_rack_heavy"
-kind = "rack"
-variant_type = 3
+template_id = "design_winch_medium"
+kind = "winch"
+variant_type = 2
 law_genes = {
-"mass": 600.0
+"mass": 250.0
 }
 overrides = {
 }

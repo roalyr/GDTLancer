@@ -123,16 +123,18 @@ func test_built_ship_scales_its_model_on_its_factions_hull():
 	assert_eq(xeno.ship_scene.resource_path, TemplateDatabase.factions.xenohive.ship_scene, "Its own hull")
 
 
-func test_tool_share_splits_the_slots_keeping_one_of_each():
+func test_tool_share_splits_the_slots_with_weighted_budget():
 	var natural: Array = ShipLaws.slot_counts(4.0)
-	var total: int = natural[0] + natural[1]
 	assert_eq(ShipLaws.slot_counts(4.0, -1.0), natural, "No gene: the natural split")
-	assert_eq(ShipLaws.slot_counts(4.0, 0.0), [1, total - 1], "All bays but one hardpoint")
-	assert_eq(ShipLaws.slot_counts(4.0, 1.0), [total - 1, 1], "All hardpoints but one bay")
-	assert_eq(ShipLaws.slot_counts(Constants.LAW_SHIP_SIZE_MIN, 1.0), [1, 1], "The smallest hull: one of each")
+	var low: Array = ShipLaws.slot_counts(4.0, 0.0)
+	var high: Array = ShipLaws.slot_counts(4.0, 1.0)
+	assert_lt(low[0], high[0], "Lower tool_share gives fewer tools")
+	assert_gt(low[1], high[1], "and more module bays (1 weapon = 2 module bays)")
+	assert_eq(ShipLaws.slot_counts(Constants.LAW_SHIP_SIZE_MIN, 1.0), [1, Constants.LAW_MIN_MODULE_SLOTS], "Smallest hull keeps minimum module bays")
 	var stats: Dictionary = ShipLaws.ship_stats({"size": 4.0, "tool_share": 0.0})
-	assert_eq(stats.module_slots, total - 1)
-	assert_eq(stats.tool_slots_small + stats.tool_slots_medium + stats.tool_slots_large, 1)
+	assert_eq(stats.module_slots, low[1])
+	assert_eq(stats.tool_slots_small + stats.tool_slots_medium + stats.tool_slots_large, low[0])
+	assert_almost_eq(stats.sensor_strength, Constants.LAW_BASE_SENSOR_STRENGTH, 0.001)
 
 
 func test_special_modules():
@@ -142,10 +144,16 @@ func test_special_modules():
 	var burner: Dictionary = ShipLaws.module_stats("afterburner", {"mass": 400.0})
 	var thruster: Dictionary = ShipLaws.module_stats("thruster", {"mass": 400.0})
 	assert_almost_eq(burner.stat_modifiers.afterburner_thrust, thruster.stat_modifiers.linear_thrust * Constants.LAW_AFTERBURNER_FACTOR, 1.0, "Three thrusters' worth, while lit")
-	assert_eq(ShipLaws.module_stats("damper", {"mass": 300.0}).stat_modifiers.damper_mass, 300.0)
-	assert_almost_eq(ShipLaws.module_stats("magazine", {"mass": 200.0}).stat_modifiers.shell_load, 200.0 * Constants.LAW_BAY_LOAD_SHARE, 0.01, "Rounds are most of a bay")
-	assert_almost_eq(ShipLaws.module_stats("rack", {"mass": 300.0}).stat_modifiers.missile_load, 300.0 * Constants.LAW_BAY_LOAD_SHARE, 0.01)
+	assert_eq(ShipLaws.module_stats("thermal_shroud", {"mass": 300.0}).stat_modifiers.shroud_mass, 300.0)
+	assert_eq(ShipLaws.module_stats("cargo_pod", {"mass": 600.0}).stat_modifiers.cargo_capacity, int(Constants.LAW_HOLD[1]))
+	assert_almost_eq(ShipLaws.module_stats("rcs", {"mass": 200.0}).stat_modifiers.angular_thrust, Constants.LAW_RCS[1], 1.0)
+	assert_almost_eq(ShipLaws.module_stats("fire_control", {"mass": 250.0}).stat_modifiers.fire_control, Constants.LAW_FIRE_CONTROL[1], 0.001)
+	assert_almost_eq(ShipLaws.module_stats("repairer", {"mass": 300.0}).stat_modifiers.repair_rate, Constants.LAW_REPAIRER[1], 0.001)
+	assert_almost_eq(ShipLaws.module_stats("winch", {"mass": 250.0}).stat_modifiers.winch_bonus, Constants.LAW_WINCH[1], 0.001)
 	assert_false("capacitor" in ShipLaws.MODULE_KINDS, "Power cells only: no capacitor modules")
+	assert_false("damper" in ShipLaws.MODULE_KINDS, "Retired: thermal shroud replaces damper")
+	assert_false("magazine" in ShipLaws.MODULE_KINDS, "Retired: no shell bays")
+	assert_false("rack" in ShipLaws.MODULE_KINDS, "Retired: no missile bays")
 
 
 func test_slots_are_capped_at_ten_each():

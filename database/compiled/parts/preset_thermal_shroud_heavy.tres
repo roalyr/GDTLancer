@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_rack_light"
-module_name = "Missile Bay Mk I-light"
-description = "150 kg."
-base_value = 300
-mass = 150.0
+template_id = "preset_thermal_shroud_heavy"
+module_name = "Thermal Shroud Mk I-heavy"
+description = "600 kg."
+base_value = 1200
+mass = 600.0
 internal = true
 stat_modifiers = {
-"missile_load": 127.5
+"shroud_mass": 600.0
 }
 lance = {
 }
-module_kind = "rack"
-variant_type = 1
+module_kind = "thermal_shroud"
+variant_type = 3
 law_genes = {
-"mass": 150.0
+"mass": 600.0
 }

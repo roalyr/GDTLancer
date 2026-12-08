@@ -416,19 +416,22 @@ func test_a_small_reactor_runs_quieter():
 	assert_eq(ShipFit.reactor_signature_factor(6000.0, 0.0, 0.0), 1.0, "No reactor law: as it is")
 
 
-func test_a_damper_jams_and_draws_power():
-	TemplateDatabase.assets_modules["m_damper"] = _module("m_damper", 75, 300.0, {"damper_mass": 300.0})
+func test_a_thermal_shroud_cuts_signature_and_draws_power():
+	TemplateDatabase.assets_modules["m_shroud"] = _module("m_shroud", 75, 300.0, {"shroud_mass": 300.0})
 	ship.power_regen = 10.0
-	var stats: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_damper"]})
-	assert_almost_eq(stats.jamming, ShipFit.damper_share(300.0, 6000.0), 0.0001)
-	assert_almost_eq(stats.power_regen, 10.0 - 300.0 * Constants.LAW_DAMPER_POWER_PER_KG, 0.0001, "Active: it runs off the reactor")
+	var base_stats: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": []})
+	var stats: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_shroud"]})
+	var expected_cut: float = ShipFit.shroud_share(300.0, 6000.0)
+	assert_almost_eq(stats.shroud_reduction, expected_cut, 0.0001)
+	assert_almost_eq(stats.signature, base_stats.signature * (1.0 - expected_cut), 0.1)
+	assert_almost_eq(stats.power_regen, 10.0 - 300.0 * Constants.LAW_SHROUD_POWER_PER_KG, 0.0001, "Active: it runs off the reactor")
 
 
-func test_a_damper_jams_more_for_a_small_hull():
-	assert_almost_eq(ShipFit.damper_share(300.0, 6000.0), Constants.LAW_DAMPER_SHARE, 0.001, "5% of the hull's mass: the reference share")
-	assert_lt(ShipFit.damper_share(300.0, 24000.0), ShipFit.damper_share(300.0, 6000.0), "The same damper hides less of a bigger ship")
-	assert_eq(ShipFit.damper_share(5000.0, 6000.0), Constants.LAW_DAMPER_MAX, "and never all of it")
-	assert_eq(ShipFit.damper_share(0.0, 6000.0), 0.0)
+func test_a_thermal_shroud_hides_more_of_a_small_hull():
+	assert_almost_eq(ShipFit.shroud_share(300.0, 6000.0), Constants.LAW_SHROUD_SHARE, 0.001, "5% of the hull's mass: the reference share")
+	assert_lt(ShipFit.shroud_share(300.0, 24000.0), ShipFit.shroud_share(300.0, 6000.0), "The same shroud hides less of a bigger ship")
+	assert_eq(ShipFit.shroud_share(5000.0, 6000.0), Constants.LAW_SHROUD_MAX, "and never all of it")
+	assert_eq(ShipFit.shroud_share(0.0, 6000.0), 0.0)
 
 
 func test_the_home_port_sells_its_goods_and_fuel_not_ore():
@@ -444,19 +447,54 @@ func test_the_home_port_sells_its_goods_and_fuel_not_ore():
 		"Elace's free port: sells fuel for jumps (as travellers buy it); no ore, which comes from the rocks")
 
 
-func test_stacked_sensors_and_dampers_have_diminishing_returns():
+func test_stacked_sensors_and_shrouds_have_diminishing_returns():
 	assert_almost_eq(ShipFit.stacked_sum([1.0, 0.5], 0.6), 1.0 + 0.5 * 0.6, 0.0001)
-	TemplateDatabase.assets_modules["m_sensor"] = _module("m_sensor", 50, 250.0, {"sensor_strength": 0.5})
-	TemplateDatabase.assets_modules["m_damper"] = _module("m_damper", 75, 300.0, {"damper_mass": 300.0})
+	TemplateDatabase.assets_modules["m_sensor"] = _module("m_sensor", 50, 250.0, {"sensor_strength": 1.25})
+	TemplateDatabase.assets_modules["m_shroud"] = _module("m_shroud", 75, 300.0, {"shroud_mass": 300.0})
 	var one_sensor: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_sensor"]})
 	var two_sensors: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_sensor", "m_sensor"]})
-	assert_almost_eq(one_sensor.sensor_strength, 1.5, 0.0001, "Single sensor unchanged")
-	assert_almost_eq(two_sensors.sensor_strength, 1.0 + 0.5 * (1.0 + Constants.MODULE_STACK_DECAY), 0.0001, "Second sensor scaled by MODULE_STACK_DECAY")
-	var one_damper: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_damper"]})
-	var two_dampers: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_damper", "m_damper"]})
-	assert_almost_eq(two_dampers.jamming, ShipFit.damper_share(300.0 * (1.0 + Constants.MODULE_STACK_DECAY), 6000.0), 0.0001, "Second damper mass scaled by MODULE_STACK_DECAY")
-	assert_gt(two_dampers.jamming, one_damper.jamming)
-	assert_lt(two_dampers.jamming, ShipFit.damper_share(600.0, 6000.0), "Stacked dampers jam less than linear sum")
+	assert_almost_eq(one_sensor.sensor_strength, ship.sensor_strength + 1.25, 0.0001, "Single sensor unchanged")
+	assert_almost_eq(two_sensors.sensor_strength, ship.sensor_strength + 1.25 * (1.0 + Constants.MODULE_STACK_DECAY), 0.0001, "Second sensor scaled by MODULE_STACK_DECAY")
+	var one_shroud: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_shroud"]})
+	var two_shrouds: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_shroud", "m_shroud"]})
+	assert_almost_eq(two_shrouds.shroud_reduction, ShipFit.shroud_share(300.0 * (1.0 + Constants.MODULE_STACK_DECAY), 6000.0), 0.0001, "Second shroud mass scaled by MODULE_STACK_DECAY")
+	assert_gt(two_shrouds.shroud_reduction, one_shroud.shroud_reduction)
+	assert_lt(two_shrouds.shroud_reduction, ShipFit.shroud_share(600.0, 6000.0), "Stacked shrouds hide less than linear sum")
+
+
+func test_home_port_restocks_all_ammo_and_decoys_in_one_dock():
+	_with_ships_and_cargo()
+	var gun = ShipLaws.build_weapon_template("cannon", PartCatalog.genes("cannon", 1), 1, "t_cannon")
+	var launcher = ShipLaws.build_weapon_template("missile", PartCatalog.genes("missile", 1), 1, "t_missile")
+	TemplateDatabase.utility_tools["t_cannon"] = gun
+	TemplateDatabase.utility_tools["t_missile"] = launcher
+	TemplateDatabase.assets_modules["m_decoy"] = _module("m_decoy", 50, 100.0, {"decoy_charges": 2})
+	ship.tool_slots_small = 2
+	ship.module_slots = 2
+	var body = load("res://src/core/agents/agent.gd").new()
+	body.ship_template = ship
+	body.agent_type = "player"
+	add_child_autofree(body)
+	var tools = body.get_node_or_null("ToolController")
+	if tools == null:
+		tools = load("res://src/core/agents/components/tool_controller.gd").new()
+		tools.name = "ToolController"
+		body.add_child(tools)
+	body.apply_fit({"tools": ["t_cannon", "t_missile"], "modules": ["m_decoy"]})
+	tools._set_ammo(0, 10)
+	tools._set_ammo(1, 0)
+	body.decoys = 0
+	GameState.player_decoys = 0
+	GameState.player_bank = 100000
+	var loc := "test_full_haven"
+	var HomePort = load("res://src/core/systems/home_port.gd")
+	var res: Dictionary = HomePort.service(body, loc)
+	assert_eq(tools.get_ammo(0), tools.get_capacity(0), "Cannon refilled in one dock")
+	assert_eq(tools.get_ammo(1), tools.get_capacity(1), "Missile rack refilled in one dock")
+	assert_eq(body.decoys, body.get_decoy_capacity(), "Decoys refilled in one dock")
+	assert_eq(GameState.player_decoys, body.decoys, "GameState.player_decoys synced")
+	assert_gt(res.rounds, 0)
+	assert_eq(res.decoys, 2)
 
 
 func test_store_tabs_match_hull_slots_tools_and_modules():

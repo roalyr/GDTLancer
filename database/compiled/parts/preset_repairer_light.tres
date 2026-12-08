@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_module_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_repairer_light"
+module_name = "Field Repairer Mk I-light"
+description = "150 kg."
+base_value = 300
+mass = 150.0
+internal = true
+stat_modifiers = {
+"repair_rate": 1.72305
+}
+lance = {
+}
+module_kind = "repairer"
+variant_type = 1
+law_genes = {
+"mass": 150.0
+}

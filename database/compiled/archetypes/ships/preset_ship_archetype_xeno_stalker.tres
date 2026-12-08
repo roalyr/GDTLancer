@@ -19,14 +19,14 @@ cargo_capacity = 29
 interaction_radius = 15.1622
 apparent_radius = 12.1298
 signature = 1516.22
-sensor_strength = 1.0
+sensor_strength = 2.5
 tool_slots_small = 0
-tool_slots_medium = 3
+tool_slots_medium = 2
 tool_slots_large = 0
-module_slots = 1
+module_slots = 2
 module_slot_size = "medium"
-equipped_tools = [ "preset_missile_medium", "preset_cannon_light", "preset_cannon_medium" ]
-equipped_modules = [ "preset_power_cell_light" ]
+equipped_tools = [ "preset_missile_medium", "preset_cannon_light" ]
+equipped_modules = [ "preset_power_cell_medium", "preset_thermal_shroud_medium" ]
 salvage_yield = {
 "commodity_salvaged_parts": 7,
 "commodity_scrap": 27

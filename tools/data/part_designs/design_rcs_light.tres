@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "design_magazine_medium"
-kind = "magazine"
-variant_type = 2
+template_id = "design_rcs_light"
+kind = "rcs"
+variant_type = 1
 law_genes = {
-"mass": 200.0
+"mass": 100.0
 }
 overrides = {
 }

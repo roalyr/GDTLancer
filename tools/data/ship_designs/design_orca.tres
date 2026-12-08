@@ -62,9 +62,29 @@ base_genome = {
 "kind": "sensor",
 "type": 3
 }, {
+"genes": {
+"mass": 500.0
+},
+"kind": "fire_control",
+"type": 3
 }, {
+"genes": {
+"mass": 400.0
+},
+"kind": "rcs",
+"type": 3
 }, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
+"type": 3
 }, {
+"genes": {
+"mass": 400.0
+},
+"kind": "decoy",
+"type": 3
 } ],
 "mutated_layer": "seed",
 "ship": {

@@ -59,11 +59,17 @@ genome = {
 "model": "quartz",
 "modules": [ {
 "genes": {
-"count": 3.092,
-"nail_mass": 109.356
+"count": 2.781,
+"nail_mass": 300.238
 },
 "kind": "lance",
-"type": 1
+"type": 2
+}, {
+"genes": {
+"mass": 250.0
+},
+"kind": "winch",
+"type": 2
 } ],
 "mutated_layer": "loadout",
 "ship": {
@@ -92,13 +98,6 @@ genome = {
 "mass": 450.0
 },
 "kind": "laser",
-"type": 2
-}, {
-"genes": {
-"count": 4.0,
-"round_mass": 100.034
-},
-"kind": "missile",
 "type": 2
 }, {
 "genes": {

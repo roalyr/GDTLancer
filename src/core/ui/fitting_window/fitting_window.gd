@@ -99,7 +99,7 @@ func refresh() -> void:
 	_title.text = Strings.t("fit.title", [_station_name(GameState.player_docked_at).to_upper(), GameState.player_bank])
 	ShipStats.fill(_stats.get_node("Ship"), ShipStats.entries(ship_body.fit_stats, ship_body.mass, ship_body.get("ship_template")))
 	var flow: Dictionary = power_numbers(ship_body)
-	ShipStats.fill(_stats.get_node("Power"), ShipStats.power_entries(flow.regen, flow.damper, flow.tools_draw, flow.power_max, flow.afterburner))
+	ShipStats.fill(_stats.get_node("Power"), ShipStats.power_entries(flow.regen, flow.shroud, flow.tools_draw, flow.power_max, flow.afterburner))
 	var home: bool = Fitting.is_available()
 	if not home and view == FITTING:
 		view = MARKET
@@ -136,15 +136,15 @@ func _station_name(location_id: String) -> String:
 	return location_id
 
 
-# Where the power goes, from the fit: the reactor's charge (less what sensor dampers run off it),
+# Where the power goes, from the fit: the reactor's charge (less what thermal shrouds run off it),
 # the draw of every tool working at once (harpoons draw per launch, not counted), the afterburner's
 # at full thrust, and the net with the tools on: what a long fight costs or leaves. One entry per
 # line of the HUD's ship info; the docking view runs them together.
 static func power_flow(ship_body) -> Array:
 	var flow: Dictionary = power_numbers(ship_body)
-	var reactor: String = Strings.t("power.reactor", [flow.regen + flow.damper])
-	if flow.damper > 0.0:
-		reactor += "  " + Strings.t("power.damper", [flow.damper])
+	var reactor: String = Strings.t("power.reactor", [flow.regen + flow.shroud])
+	if flow.shroud > 0.0:
+		reactor += "  " + Strings.t("power.shroud", [flow.shroud])
 	var lines: Array = [reactor]
 	if flow.tools_draw > 0.0:
 		var net: float = flow.regen - flow.tools_draw
@@ -155,7 +155,7 @@ static func power_flow(ship_body) -> Array:
 	return lines
 
 
-# power_flow's numbers: {regen (the reactor's, less the damper's), damper, tools_draw (all on),
+# power_flow's numbers: {regen (the reactor's, less the shroud's), shroud, tools_draw (all on),
 # power_max, afterburner (at full thrust)}, per second.
 static func power_numbers(ship_body) -> Dictionary:
 	var stats: Dictionary = ship_body.get("fit_stats") if ship_body.get("fit_stats") != null else {}
@@ -166,7 +166,7 @@ static func power_numbers(ship_body) -> Dictionary:
 			var tool_template = tools.get_tool(index)
 			if tool_template != null and tool_template.tool_type != "harpoon" and tool_template.cycle_time > 0.0:
 				tools_draw += tool_template.power_per_cycle / tool_template.cycle_time
-	return {"regen": float(ship_body.power_regen), "damper": Constants.LAW_DAMPER_POWER_PER_KG * float(stats.get("damper_mass", 0.0)),
+	return {"regen": float(ship_body.power_regen), "shroud": Constants.LAW_SHROUD_POWER_PER_KG * float(stats.get("shroud_mass", 0.0)),
 		"tools_draw": tools_draw, "power_max": float(ship_body.power_max),
 		"afterburner": float(stats.get("afterburner_thrust", 0.0)) / 1000.0 * Constants.LAW_AFTERBURNER_POWER_PER_KN}
 
@@ -186,8 +186,9 @@ const STAT_LABELS = {
 	"sensor_strength": ["part.stat.sensor_strength", 1.0],
 	"decoy_charges": ["part.stat.decoy_charges", 1.0],
 	"afterburner_thrust": ["part.stat.afterburner_thrust", 0.001],
-	"shell_load": ["part.stat.shell_load", 1.0],
-	"missile_load": ["part.stat.missile_load", 1.0],
+	"fire_control": ["part.stat.fire_control", 100.0],
+	"repair_rate": ["part.stat.repair_rate", 1.0],
+	"winch_bonus": ["part.stat.winch_bonus", 100.0],
 }
 
 
@@ -222,9 +223,9 @@ static func part_detail(part_id: String) -> String:
 		if not part.lance.empty():
 			effects.append(Strings.t("part.stat.lance", [int(part.lance.get("count", 0)), int(round(float(part.lance.get("damage", 0.0))))]))
 		for stat in part.stat_modifiers:
-			if stat == "damper_mass":  # Its share depends on the hull: the reference hull's
-				effects.append(Strings.t("part.stat.damper", [
-					int(round(100.0 * ShipFit.damper_share(part.stat_modifiers[stat], Constants.LAW_SHIP_REF_MASS))), Constants.LAW_DAMPER_POWER_PER_KG * part.stat_modifiers[stat]]))
+			if stat == "shroud_mass":  # Its share depends on the hull: the reference hull's
+				effects.append(Strings.t("part.stat.shroud", [
+					int(round(100.0 * ShipFit.shroud_share(part.stat_modifiers[stat], Constants.LAW_SHIP_REF_MASS))), Constants.LAW_SHROUD_POWER_PER_KG * part.stat_modifiers[stat]]))
 				continue
 			var label: Array = STAT_LABELS.get(stat, ["", 1.0])
 			effects.append(Strings.t(label[0], [part.stat_modifiers[stat] * label[1]]) if label[0] != "" else "%+d %s" % [part.stat_modifiers[stat], stat])

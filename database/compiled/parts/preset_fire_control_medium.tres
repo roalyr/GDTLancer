@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_module_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_fire_control_medium"
+module_name = "Fire Control Mk I-medium"
+description = "250 kg."
+base_value = 500
+mass = 250.0
+internal = true
+stat_modifiers = {
+"fire_control": 0.25
+}
+lance = {
+}
+module_kind = "fire_control"
+variant_type = 2
+law_genes = {
+"mass": 250.0
+}

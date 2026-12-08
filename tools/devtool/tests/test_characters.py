@@ -11,9 +11,9 @@ from devtool import characters
 
 BASE = {"behavior": {"quiet": 0.08, "caution": 0.74},
         "ship": {"type": 2, "size": 1.0, "shares": {"structure": 0.4, "engine": 0.2, "reactor": 0.05, "capacitor": 0.05, "hold": 0.3}},
-        "tools": [{"kind": "laser", "type": 2, "genes": {}}], "modules": [{"kind": "damper", "type": 1, "genes": {}}]}
+        "tools": [{"kind": "laser", "type": 2, "genes": {}}], "modules": [{"kind": "thermal_shroud", "type": 1, "genes": {}}]}
 SHEET = {"display_name": "Smuggler", "base_genome": BASE, "base_origin": "trader_medium_21949i2 (era 68)",
-         "genes": {"quiet": 0.8}, "shares": {"engine": 0.3}, "add_parts": ["preset_damper_medium", "preset_harpoon"],
+         "genes": {"quiet": 0.8}, "shares": {"engine": 0.3}, "add_parts": ["preset_thermal_shroud_medium", "preset_harpoon"],
          "remove_parts": ["preset_laser_medium"]}
 
 
@@ -23,7 +23,7 @@ class GenomeTest(unittest.TestCase):
         self.assertEqual(genome["behavior"], {"quiet": 0.8, "caution": 0.74})
         self.assertEqual(genome["ship"]["shares"]["engine"], 0.3)
         self.assertEqual(genome["tools"], [{}, {"kind": "harpoon", "type": 0, "genes": {}}], "removed: an empty slot; the harpoon a tool")
-        self.assertEqual(genome["modules"][-1], {"kind": "damper", "type": 2, "genes": {}})
+        self.assertEqual(genome["modules"][-1], {"kind": "thermal_shroud", "type": 2, "genes": {}})
         self.assertEqual(BASE["behavior"]["quiet"], 0.08, "the base is left as it was")
         self.assertTrue(characters.tweaked(SHEET))
         self.assertFalse(characters.tweaked({"base_genome": BASE, "genes": {}, "shares": {}}))

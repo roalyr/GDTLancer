@@ -47,9 +47,15 @@ base_genome = {
 "model": "frontier",
 "modules": [ {
 "genes": {
-"mass": 400.0
+"mass": 1200.0
 },
-"kind": "magazine",
+"kind": "cargo_pod",
+"type": 3
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
 "type": 3
 } ],
 "mutated_layer": "loadout",

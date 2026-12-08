@@ -52,12 +52,12 @@ static func now_entries(hull: float, hull_max: float, power: float, power_max: f
 		_entry("SPEED NOW", "%d / %s" % [speed, Strings.t("unit.m_s", [top_speed])], "StatMotion")]
 
 
-# Where the power goes (FittingWindow.power_flow's numbers): the reactor's charge, a damper's draw,
+# Where the power goes (FittingWindow.power_flow's numbers): the reactor's charge, a shroud's draw,
 # the tools' draw all on, the net (StatWarning when it drains), the afterburner's.
-static func power_entries(regen: float, damper: float, tools_draw: float, power_max: float, afterburner: float) -> Array:
-	var out: Array = [_entry("REACTOR", Strings.t("unit.per_s_plus", [regen + damper]), "StatPower")]
-	if damper > 0.0:
-		out.append(_entry("DAMPER", Strings.t("unit.per_s_minus", [damper]), "StatWarning"))
+static func power_entries(regen: float, shroud: float, tools_draw: float, power_max: float, afterburner: float) -> Array:
+	var out: Array = [_entry("REACTOR", Strings.t("unit.per_s_plus", [regen + shroud]), "StatPower")]
+	if shroud > 0.0:
+		out.append(_entry("SHROUD", Strings.t("unit.per_s_minus", [shroud]), "StatWarning"))
 	if tools_draw > 0.0:
 		var net: float = regen - tools_draw
 		out.append(_entry("TOOLS ON", Strings.t("unit.per_s_minus", [tools_draw]), "StatPower"))

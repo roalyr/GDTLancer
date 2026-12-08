@@ -1042,22 +1042,6 @@ func test_stalks_a_target_that_has_not_seen_it_by_its_quiet_gene():
 	assert_false(ai._stalking or ai._quiet_now, "Seen: full thrust again")
 
 
-func test_a_jamming_ship_fights_from_beyond_the_targets_lock():
-	var prey = _make_ship(Vector3(0, 0, -300), "verdant", 50.0)
-	var reach: float = hostile.get_node("ToolController").get_tool(0).get_max_range()
-	ai.initialize({"patrol_center": Vector3.ZERO})
-	ai._start_combat(prey, false)
-	var plain: float = ai.get_engagement_range()
-	assert_almost_eq(ai.lock_range_of(prey), reach, 0.001, "No dampers: its lock reaches as far as its weapons")
-	hostile.fit_stats = {"jamming": 0.6}
-	hostile.ship_template.apparent_radius = 2.0  # Small: not seen by eye from where the jamming leaves the target's lock
-	var their_lock: float = ai.lock_range_of(prey)
-	assert_lt(their_lock, reach, "Jammed: the target locks on it from nearer")
-	assert_almost_eq(ai.get_engagement_range(), clamp(plain, their_lock * Constants.AI_LOCK_WINDOW_MARGIN, reach * Constants.AI_LOCK_WINDOW_INNER), 0.001,
-		"It keeps in the window where it locks on and the target does not")
-	assert_gt(ai.get_engagement_range(), their_lock)
-
-
 func test_runs_dark_out_of_its_pursuers_reach_and_holds_fire():
 	hostile.fit_stats = {"sensor_strength": 5.0}
 	hostile.power_max = 100.0

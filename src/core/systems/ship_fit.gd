@@ -170,9 +170,10 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 		"mass": float(ship.mass),
 		"decoy_charges": 0.0,
 		"afterburner_thrust": 0.0,
-		"damper_mass": 0.0,
-		"shell_load": 0.0,
-		"missile_load": 0.0,
+		"shroud_mass": 0.0,
+		"fire_control": 0.0,
+		"repair_rate": 0.0,
+		"winch_bonus": 0.0,
 	}
 	for tool_id in fit.get("tools", []):
 		var tool_template = TemplateDatabase.get_template(str(tool_id))
@@ -194,19 +195,21 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 				else:
 					stats[stat] += value
 	for stat in stacked:
-		if stat == "damper_mass":
+		if stat == "shroud_mass":
 			continue
 		var vals: Array = stacked[stat]
 		stats[stat] += float(vals[0]) if vals.size() == 1 else stacked_sum(vals)
-	var damper_vals: Array = stacked.get("damper_mass", [])
-	var raw_damper_mass: float = 0.0
-	for value in damper_vals:
-		raw_damper_mass += float(value)
-	stats["damper_mass"] = raw_damper_mass
+	var shroud_vals: Array = stacked.get("shroud_mass", [])
+	var raw_shroud_mass: float = 0.0
+	for value in shroud_vals:
+		raw_shroud_mass += float(value)
+	stats["shroud_mass"] = raw_shroud_mass
+	var effective_shroud: float = float(shroud_vals[0]) if shroud_vals.size() == 1 else (stacked_sum(shroud_vals) if shroud_vals.size() > 1 else 0.0)
+	var shroud_reduction: float = shroud_share(effective_shroud, float(ship.mass))
+	stats["shroud_reduction"] = shroud_reduction
 	stats.signature *= reactor_signature_factor(float(ship.mass), float(ship.power_regen), stats.power_regen)
-	var effective_damper: float = float(damper_vals[0]) if damper_vals.size() == 1 else (stacked_sum(damper_vals) if damper_vals.size() > 1 else 0.0)
-	stats["jamming"] = damper_share(effective_damper, float(ship.mass))
-	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_DAMPER_POWER_PER_KG * raw_damper_mass)  # A damper runs off the reactor
+	stats.signature *= (1.0 - shroud_reduction)
+	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_SHROUD_POWER_PER_KG * raw_shroud_mass)  # A thermal shroud runs off the reactor
 	return stats
 
 
@@ -225,12 +228,11 @@ static func stacked_sum(values: Array, decay: float = Constants.MODULE_STACK_DEC
 	return total
 
 
-# Share of enemy weapons' reach a ship's sensor dampers jam (Constants LAW_DAMPER_*), before the
-# attacker's sensor strength.
-static func damper_share(damper_mass: float, ship_mass: float) -> float:
-	if damper_mass <= 0.0 or ship_mass <= 0.0:
+# Share of signature a ship's thermal shrouds cut (Constants LAW_SHROUD_*).
+static func shroud_share(shroud_mass: float, ship_mass: float) -> float:
+	if shroud_mass <= 0.0 or ship_mass <= 0.0:
 		return 0.0
-	return min(Constants.LAW_DAMPER_MAX, Constants.LAW_DAMPER_SHARE * sqrt(damper_mass / (ship_mass * Constants.LAW_DAMPER_REF_SHARE)))
+	return min(Constants.LAW_SHROUD_MAX, Constants.LAW_SHROUD_SHARE * sqrt(shroud_mass / (ship_mass * Constants.LAW_SHROUD_REF_SHARE)))
 
 
 # A reactor runs hot: SIG_REACTOR_SHARE of a hull's signature scales with its power output (power

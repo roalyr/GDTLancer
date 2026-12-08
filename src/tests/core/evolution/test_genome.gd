@@ -157,6 +157,7 @@ func test_mutation_can_shift_slots_between_hardpoints_and_bays():
 	var genome: Dictionary = Genome.random_genome()
 	genome.ship["size"] = 4.0
 	genome.ship["tool_share"] = 0.0
+	Genome._fit_slots(genome)
 	var child: Dictionary = Genome.mutate(genome, false)
 	var counts: Array = ShipLaws.slot_counts(float(child.ship["size"]), float(child.ship.tool_share))
 	assert_eq(child.tools.size(), counts[0], "Hardpoints follow the gene")

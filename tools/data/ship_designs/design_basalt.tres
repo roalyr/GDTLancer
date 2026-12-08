@@ -47,10 +47,16 @@ base_genome = {
 "model": "basalt",
 "modules": [ {
 "genes": {
-"count": 3.092,
-"nail_mass": 109.356
+"count": 2.0,
+"nail_mass": 120.0
 },
 "kind": "lance",
+"type": 1
+}, {
+"genes": {
+"mass": 120.0
+},
+"kind": "winch",
 "type": 1
 } ],
 "mutated_layer": "hull",
@@ -62,7 +68,7 @@ base_genome = {
 "reactor": 0.0853251,
 "structure": 0.292066
 },
-"size": 0.639491,
+"size": 0.66,
 "tool_share": 0.884011,
 "type": 1
 },

@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_magazine_medium"
-module_name = "Shell Bay Mk I-medium"
-description = "200 kg."
-base_value = 400
-mass = 200.0
+template_id = "preset_thermal_shroud_light"
+module_name = "Thermal Shroud Mk I-light"
+description = "150 kg."
+base_value = 300
+mass = 150.0
 internal = true
 stat_modifiers = {
-"shell_load": 170.0
+"shroud_mass": 150.0
 }
 lance = {
 }
-module_kind = "magazine"
-variant_type = 2
+module_kind = "thermal_shroud"
+variant_type = 1
 law_genes = {
-"mass": 200.0
+"mass": 150.0
 }

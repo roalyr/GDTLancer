@@ -270,7 +270,7 @@ func test_every_tool_gets_a_button_in_rows_of_eight() -> void:
 func test_ship_info_shows_the_power_flow() -> void:
 	var player := Spatial.new()
 	var script := GDScript.new()
-	script.source_code = "extends Spatial\nvar power_regen = 10.0\nvar power_max = 100.0\nvar fit_stats = {\"damper_mass\": 100.0, \"afterburner_thrust\": 100000.0}\n"
+	script.source_code = "extends Spatial\nvar power_regen = 10.0\nvar power_max = 100.0\nvar fit_stats = {\"shroud_mass\": 100.0, \"afterburner_thrust\": 100000.0}\n"
 	script.reload()
 	player.set_script(script)
 	add_child_autofree(player)
@@ -281,8 +281,8 @@ func test_ship_info_shows_the_power_flow() -> void:
 	var text: String = load("res://src/core/ui/main_hud/main_hud.gd").describe_power_flow(player)
 	var laser = UtilityToolTemplate.new()
 	var draw: float = 2.0 * laser.power_per_cycle / laser.cycle_time
-	assert_string_contains(text, "REACTOR +%.1f/s" % (10.0 + Constants.LAW_DAMPER_POWER_PER_KG * 100.0))
-	assert_string_contains(text, "DAMPER -%.1f/s" % (Constants.LAW_DAMPER_POWER_PER_KG * 100.0))
+	assert_string_contains(text, "REACTOR +%.1f/s" % (10.0 + Constants.LAW_SHROUD_POWER_PER_KG * 100.0))
+	assert_string_contains(text, "SHROUD -%.1f/s" % (Constants.LAW_SHROUD_POWER_PER_KG * 100.0))
 	assert_string_contains(text, "TOOLS ON -%.1f/s" % draw)
 	assert_string_contains(text, "NET -%.1f/s" % (draw - 10.0))
 	assert_string_contains(text, "AFTERBURNER -%.1f/s" % (100.0 * Constants.LAW_AFTERBURNER_POWER_PER_KN))

@@ -12,11 +12,14 @@ const GENES = {
 	"missile": {1: {"round_mass": 40.0, "count": 4.0}, 2: {"round_mass": 100.0, "count": 4.0}, 3: {"round_mass": 250.0, "count": 4.0}},
 	"cannon": {1: {"mass": 150.0, "round_mass": 2.0, "count": 80.0}, 2: {"mass": 300.0, "round_mass": 5.0, "count": 60.0}, 3: {"mass": 700.0, "round_mass": 15.0, "count": 40.0}},
 	"sensor": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
-	"damper": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
+	"thermal_shroud": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
 	"decoy": {1: {"mass": 100.0}, 2: {"mass": 200.0}, 3: {"mass": 400.0}},
 	"afterburner": {1: {"mass": 200.0}, 2: {"mass": 400.0}, 3: {"mass": 800.0}},
-	"magazine": {1: {"mass": 100.0}, 2: {"mass": 200.0}, 3: {"mass": 400.0}},
-	"rack": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
+	"cargo_pod": {1: {"mass": 300.0}, 2: {"mass": 600.0}, 3: {"mass": 1200.0}},
+	"rcs": {1: {"mass": 100.0}, 2: {"mass": 200.0}, 3: {"mass": 400.0}},
+	"fire_control": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
+	"repairer": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
+	"winch": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
 }
 
 

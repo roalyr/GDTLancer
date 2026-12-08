@@ -287,7 +287,8 @@ const SIG_WRECK_FACTOR = 0.6  # A wreck's signature is this share of its hull's 
 const SIG_MIN = 200.0  # m; nothing is quieter than this
 const SIG_REACTOR_SHARE = 0.4  # Share of a hull's signature that is its reactor's heat (ShipFit.reactor_signature_factor)
 const SIG_REACTOR_MIN_FACTOR = 0.6
-const SIG_PER_METRE_OF_SIZE = 100.0  # m of signature per metre of a celestial's or station's radius
+const SIG_PER_METRE_OF_SIZE = 50.0  # m of signature per metre of a celestial's or station's radius
+const SIG_REPAIRER = 1500.0  # m added while a Field Repairer is actively patching the hull
 
 # The player reads these as cues, not numbers (NPCs use the numbers directly).
 # Own signature meter: signature / hull base.
@@ -552,11 +553,6 @@ const AI_AFTERBURNER_CLOSE_FACTOR = 2.0  # Burns to close in from beyond this ma
 # Tactics the parts open up; every ship follows them, its fit decides how often they apply.
 # Stalking: closing on a target that cannot see it, a ship throttles down by its quiet gene (no
 # afterburner) until it is within its fighting range, so the first shot is its own.
-# Lock window: where its weapons lock on the target from further than the target's lock on it
-# (its sensor dampers jam them), it fights from AI_LOCK_WINDOW_MARGIN times beyond their lock, inside
-# AI_LOCK_WINDOW_INNER of its own.
-const AI_LOCK_WINDOW_MARGIN = 1.15
-const AI_LOCK_WINDOW_INNER = 0.95
 # Running dark: a runner out of its pursuer's reach (AI_DARK_REACH_MARGIN times it) that would drop
 # off the pursuer's sensors coasting quiet holds fire and throttles down by its quiet gene, the
 # afterburner out; back in reach, it burns again. A pursuer that loses sight of a ship that shot it
@@ -758,9 +754,12 @@ const LAW_SHIP_INTERACTION_RADIUS = 15.0  # m at s = 1, times length
 const LAW_SHIP_SIGNATURE = 1500.0  # m at s = 1, times length (cross-section seen edge-on)
 const LAW_TORQUE_PER_THRUST = 1.11  # N*m of turning torque per N of engine thrust at s = 1, times length (lever)
 const LAW_TOOL_SLOTS = 2.0  # Hardpoints at s = 1, times surface (rounded, at least 1)
-const LAW_MODULE_SLOTS = 2.0  # Module bays at s = 1, times s^(1/2) (rounded)
+const LAW_MODULE_SLOTS = 2.0  # Module bays at s = 1, times s^(1/2) (rounded, at least LAW_MIN_MODULE_SLOTS)
+const LAW_TOOL_SLOT_COST = 2.0  # Slot budget cost of one weapon hardpoint in module-slot units (1 weapon = 2 module bays)
+const LAW_MIN_MODULE_SLOTS = 2  # Minimum module bays on any hull
 const LAW_MAX_TOOL_SLOTS = 10  # Hardpoints per ship, at most
 const LAW_MAX_MODULE_SLOTS = 10  # Module bays per ship, at most
+const LAW_BASE_SENSOR_STRENGTH = 2.5  # Baseline sensor strength multiplier for all bare hulls
 # A hull's hardpoints and module bays are all of one size, its weight class's (ShipLaws.weight_class):
 # a part fits a slot of its size or larger. Parts are small, medium or large as they are light, medium
 # or heavy (PartCatalog; a tool's mount size follows its mass, LAW_MOUNT_*_MASS, and the catalogue's
@@ -794,22 +793,27 @@ const LAW_LASER_MASS_RANGE = [50.0, 4000.0]
 const LAW_LASER_ENERGY_RANGE = [0.5, 60.0]
 const LAW_MODULE_MASS_RANGE = [50.0, 5000.0]
 # Modules that do more than add a stat (ShipLaws.module_stats, ShipFit, Agent):
-# Sensor booster: sees farther (sensor strength, 1 for a bare hull, multiplies every detection range).
-# It also steadies the ship's targeting against sensor dampers (below): their jamming is divided by it.
-const LAW_SENSOR = [250.0, 0.5, 0.5]  # Module mass -> sensor strength added (0.3 lagged: -0.10 fitness over rounds 34-37)
-# Sensor damper (electronic warfare): the ship is still seen, but enemy weapons fail to lock on it
-# from afar. It jams a share of their reach (lasers, missiles, cannons), more the bigger it is
-# against the hull: LAW_DAMPER_SHARE at LAW_DAMPER_REF_SHARE of the hull's mass, as the square root,
-# at most LAW_DAMPER_MAX; divided by the attacker's sensor strength. Never below the range at which
-# the ship is seen well by eye, EWAR_SIGHT_PER_METRE times its apparent radius (a reference ship,
-# 12 m: 960 m). Active: it draws LAW_DAMPER_POWER_PER_KG power a second per kg off the reactor.
-const LAW_DAMPER_SHARE = 0.5
-const LAW_DAMPER_REF_SHARE = 0.05
-const LAW_DAMPER_MAX = 0.75
-const LAW_DAMPER_POWER_PER_KG = 0.007  # The reference 300 kg damper: 2.1 a second (a reference ship makes 10)
-const EWAR_SIGHT_PER_METRE = 80.0
+# Sensor booster: sees farther (sensor strength, LAW_BASE_SENSOR_STRENGTH for a bare hull, multiplies every detection range).
+const LAW_SENSOR = [250.0, 1.25, 0.5]  # Module mass -> sensor strength added (+50% at 250 kg against 2.5 baseline)
+# Thermal shroud (stealth): cuts the ship's signature by a share that scales with shroud mass
+# against the hull's mass: LAW_SHROUD_SHARE at LAW_SHROUD_REF_SHARE of the hull's mass, as the
+# square root, at most LAW_SHROUD_MAX. Active: draws LAW_SHROUD_POWER_PER_KG power/s per kg.
+const LAW_SHROUD_SHARE = 0.35
+const LAW_SHROUD_REF_SHARE = 0.05
+const LAW_SHROUD_MAX = 0.60
+const LAW_SHROUD_POWER_PER_KG = 0.004
+# RCS Thrusters: boosts angular thrust (turning torque).
+const LAW_RCS = [200.0, 250000.0, 0.9]  # Module mass -> angular thrust N*m
+# Fire Control: boosts laser & cannon optimal/max range, laser tracking, and cannon aim window.
+const LAW_FIRE_CONTROL = [250.0, 0.25, 0.5]  # Module mass -> fire control bonus share (+25% at 250 kg)
+# Field Repairer: slowly patches hull in flight using reactor power (spiking signature by SIG_REPAIRER).
+const LAW_REPAIRER = [300.0, 3.0, 0.8]  # Module mass -> HP/s repaired
+const LAW_REPAIRER_POWER_PER_HP = 2.0  # Power spent per HP repaired
+const REPAIRER_MIN_POWER_SHARE = 0.25  # Only repairs while capacitor is above this share of power_max
+# Salvage Winch: boosts harpoon range, reel speed, and strip speed.
+const LAW_WINCH = [250.0, 0.35, 0.5]  # Module mass -> winch bonus share (+35% at 250 kg)
 const MODULE_STACK_DECAY = 0.6  # Each additional stacked utility module contributes this share of the previous one (1.0, 0.6, 0.36...)
-const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "damper_mass"]
+const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "shroud_mass", "fire_control", "winch_bonus"]
 # Decoy launcher: a charge per LAW_DECOY_CHARGE_MASS kg. A missile coming at the ship within
 # DECOY_TRIGGER_TIME s of impact draws a decoy (one each); DECOY_SEDUCE_CHANCE of them take the missile
 # off after the flare, which drifts off at DECOY_EJECT_SPEED and burns DECOY_LIFETIME s. Refilled at a
@@ -829,10 +833,6 @@ const DECOY_MODEL_RADIUS = 1.5  # m
 const LAW_AFTERBURNER_FACTOR = 3.0
 const LAW_AFTERBURNER_POWER_PER_KN = 0.03
 const SIG_AFTERBURNER = 3000.0
-# Extended magazine and extended rack (modules "magazine", "rack"): more cannon rounds, more missiles.
-# LAW_BAY_LOAD_SHARE of the bay's mass is rounds, shared evenly between the cannons (racks) fitted:
-# each takes as many of its own rounds as its share weighs. Refilled at a base like the tool's own.
-const LAW_BAY_LOAD_SHARE = 0.85
 
 # Kinetic lance (module "lance"): a seat that strikes like a hammer, and a quiver of lances (nails)
 # fixed on the hull. An armed lance strikes a ship its tip meets at a closing speed along the lance
@@ -1036,7 +1036,7 @@ const PART_FORMS = {
 # Part kinds built internal (ShipLaws: the catalogue's templates carry it as `internal`, which the
 # dev tool edits): inside the hull, they take no hardpoint. Lances draw their own seated lance at
 # dedicated Lance hardpoints (their quiver is internal).
-const PART_INTERNAL_KINDS = ["plating", "thruster", "power_cell", "lance", "damper", "afterburner", "magazine", "rack"]
+const PART_INTERNAL_KINDS = ["plating", "thruster", "power_cell", "lance", "thermal_shroud", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch"]
 const HULL_FORMS = {
 	"fighter": {"engines": {
 		"rear": [Vector3(0.07, 0, 0.47)], "front": [Vector3(0.08, 0, -0.03)], "top": [Vector3(0, 0.045, 0.1)],
@@ -1146,7 +1146,7 @@ const STATION_DEFAULT_MODEL = "res://scenes/prefabs/station/placeholders/haven.t
 # Parts (PartCatalog): three of every kind, light, medium and heavy (type 1, 2, 3), one harpoon; each
 # a preset in PARTS_DIR, its law_genes the part's genes. Names are plain: "<name> <PART_MARK>-<weight>".
 const PARTS_DIR = "res://database/compiled/parts/"
-const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "damper": "Damper", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "magazine": "Shell Bay", "rack": "Missile Bay"}
+const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "thermal_shroud": "Thermal Shroud", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "cargo_pod": "Cargo Pod", "rcs": "RCS Thrusters", "fire_control": "Fire Control", "repairer": "Field Repairer", "winch": "Salvage Winch"}
 const PART_MARK = "Mk I"  # The generation every part and archetype hull is (a later balance pass: Mk II)
 const HARPOON_TEMPLATE_ID = "preset_harpoon"  # Not evolved: the same harpoon for everyone
 
@@ -1231,9 +1231,9 @@ const HAVEN_RESPAWN_DELAY = 8.0  # s between a loss and its replacement undockin
 # (ShipControllerAI.scan_for_target), and none carries or pays a bounty (Bounty).
 const PLATFORM_SCENE_PATH = "res://scenes/prefabs/agents/platform_agent.tscn"
 const PLATFORM_HULL_SCENE = "res://scenes/prefabs/ships/platform.tscn"
-const PLATFORM_SEED = {"type": 3, "size": 2.5, "tool_share": 0.43,
+const PLATFORM_SEED = {"type": 3, "size": 2.5, "tool_share": 0.55,
 	"shares": {"structure": 0.62, "engine": 0.05, "reactor": 0.2, "capacitor": 0.13, "hold": 0.0},
-	"tools": [["laser", 3], ["missile", 3], ["cannon", 3]], "modules": [["plating", 3], ["plating", 3], ["magazine", 3], ["rack", 3]]}
+	"tools": [["laser", 3], ["missile", 3], ["cannon", 3]], "modules": [["plating", 3], ["plating", 3], ["power_cell", 3], ["fire_control", 3]]}
 const PLATFORM_RING_RADIUS = 700.0  # m from its station's centre, spread evenly round it
 const PLATFORM_GUARD_RADIUS = 4000.0  # m from the platform: a ship opening fire on another within it is fired upon
 const PLATFORM_CLEAR_SHOT = 80.0  # m (plus the ship's size) from its line of fire a ship not its foe holds its fire

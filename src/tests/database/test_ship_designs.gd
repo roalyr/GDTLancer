@@ -10,7 +10,7 @@ const PartDesignScript = preload("res://schema/part_design.gd")
 
 const BASE = {"behavior": {"quiet": 0.1, "mercy": 0.5},
 	"ship": {"type": 2, "size": 1.0, "shares": {"structure": 0.4, "engine": 0.2, "reactor": 0.1, "capacitor": 0.05, "hold": 0.25}},
-	"tools": [{"kind": "laser", "type": 2, "genes": {}}], "modules": [{"kind": "damper", "type": 1, "genes": {}}]}
+	"tools": [{"kind": "laser", "type": 2, "genes": {}}], "modules": [{"kind": "thermal_shroud", "type": 1, "genes": {}}]}
 
 
 func _design() -> Resource:
@@ -55,8 +55,8 @@ func test_parts_are_added_and_taken_off():
 	assert_eq(genome.modules[1].kind, "afterburner", "Anything else a module")
 	assert_eq(genome.modules[1].type, 2)
 	assert_eq_deep(genome.tools[1].genes, load("res://src/core/systems/part_catalog.gd").genes("cannon", 1))
-	assert_true(design.base_has("preset_damper_light"))
-	assert_false(design.base_has("preset_damper_heavy"))
+	assert_true(design.base_has("preset_thermal_shroud_light"))
+	assert_false(design.base_has("preset_thermal_shroud_heavy"))
 
 
 func test_a_broken_ship_design_is_caught():

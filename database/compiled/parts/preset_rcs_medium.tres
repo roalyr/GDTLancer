@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_damper_light"
-module_name = "Damper Mk I-light"
-description = "148 kg."
-base_value = 295
-mass = 147.716
+template_id = "preset_rcs_medium"
+module_name = "RCS Thrusters Mk I-medium"
+description = "200 kg."
+base_value = 400
+mass = 200.0
 internal = true
 stat_modifiers = {
-"damper_mass": 147.716
+"angular_thrust": 250000.0
 }
 lance = {
 }
-module_kind = "damper"
-variant_type = 1
+module_kind = "rcs"
+variant_type = 2
 law_genes = {
-"mass": 147.716
+"mass": 200.0
 }

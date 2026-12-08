@@ -19,14 +19,14 @@ cargo_capacity = 102
 interaction_radius = 15.2349
 apparent_radius = 12.1879
 signature = 1523.49
-sensor_strength = 1.0
+sensor_strength = 2.5
 tool_slots_small = 0
 tool_slots_medium = 2
 tool_slots_large = 0
 module_slots = 2
 module_slot_size = "medium"
 equipped_tools = [  ]
-equipped_modules = [ "preset_damper_light" ]
+equipped_modules = [ "preset_thermal_shroud_medium", "preset_cargo_pod_medium" ]
 salvage_yield = {
 "commodity_salvaged_parts": 6,
 "commodity_scrap": 22

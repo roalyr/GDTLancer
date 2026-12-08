@@ -11,7 +11,7 @@ base_value = 1000
 mass = 500.0
 internal = false
 stat_modifiers = {
-"sensor_strength": 0.707107
+"sensor_strength": 1.76777
 }
 lance = {
 }

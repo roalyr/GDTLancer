@@ -336,8 +336,8 @@
     "uk": "ДОВІДКА"
   },
   "help.topic.combat.body": {
-    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys can spoof incoming missiles, while Sensors and Sensor Dampers affect lock range and signature. Distress beacons draw nearby friendlies and scavengers.",
-    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі збивають наведення ракет, а сенсори та глушники впливають на дальність виявлення. Сигнали лиха приваблюють союзників і збирачів."
+    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys can spoof incoming missiles, Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, and Fire Control boosts weapon range and tracking. Distress beacons draw nearby friendlies and scavengers.",
+    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі збивають наведення ракет, Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, а СУВ підвищує дальність і наведення зброї. Сигнали лиха приваблюють союзників і збирачів."
   },
   "help.topic.combat.title": {
     "en": "Combat & Weapons",
@@ -352,8 +352,8 @@
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked at a home port or a faction Shipyard, use FITTING, MARKET, and TRADES. Faction Shipyards sell their own faction’s hulls alongside parts and cargo; other stations offer Cargo Market, TRADES, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances and decoys), while full hubs, Shipyards, and dens also restock weapon ammunition.\n\nMarket categories match ship slots: SHIPS, TOOLS (weapons, harpoons, utility tools), MODULES (hull, engine, reactor, sensor, and defense upgrades), and CARGO.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility/EW modules (such as Sensors and Dampers) applies diminishing returns across slots.",
-    "uk": "На домашній станції або фракційній верфі доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. Фракційні верфі продають корпуси своєї фракції разом із запчастинами та вантажами; інші станції пропонують ринок вантажів, ТОРГІВЛЮ та ремонт.\n\nАванпости й переробні заводи поповнюють лише спецзасоби (кінетичні списи та пастки), тоді як великі вузли, верфі й лігва також поповнюють боєзапас зброї.\n\nКатегорії ринку відповідають слотам корабля: КОРАБЛІ, ІНСТРУМЕНТИ (зброя, гарпуни, спецзасоби), МОДУЛІ (корпус, двигун, реактор, сенсори та захист) і ВАНТАЖ.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних утилітарних/РЕБ модулів (сенсори, глушники) дає спадну віддачу."
+    "en": "When docked at a home port or a faction Shipyard, use FITTING, MARKET, and TRADES. Faction Shipyards sell their own faction’s hulls alongside parts and cargo; other stations offer Cargo Market, TRADES, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances and decoys), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, and Kinetic Lances.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, and Salvage Winches) applies diminishing returns across slots.",
+    "uk": "На домашній станції або фракційній верфі доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. Фракційні верфі продають корпуси своєї фракції разом із запчастинами та вантажами; інші станції пропонують ринок вантажів, ТОРГІВЛЮ та ремонт.\n\nАванпости й переробні заводи поповнюють лише спецзасоби (кінетичні списи та пастки), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки та кінетичні списи.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів (сенсори, теплоекрани, СУВ, лебідки) дає спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
@@ -384,8 +384,8 @@
     "uk": "Мапа, радіо й торгівля"
   },
   "help.topic.mining.body": {
-    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons. Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
-    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами. Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nScavengers розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0) та максимальну кількість уламків у секторі."
+    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nScavengers harvest wrecks and gravitate toward distress beacons when no wrecks are nearby. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
+    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nScavengers розбирають уламки та прямують до сигналів лиха, якщо поблизу немає уламків. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0) та максимальну кількість уламків у секторі."
   },
   "help.topic.mining.title": {
     "en": "Mining, Salvage & Settings",
@@ -719,13 +719,17 @@
     "en": "CANNON",
     "uk": "ГАРМАТА"
   },
-  "kind.damper": {
-    "en": "DAMPER",
-    "uk": "ГЛУШНИК"
+  "kind.cargo_pod": {
+    "en": "CARGO POD",
+    "uk": "ВАНТАЖНИЙ ВІДСІК"
   },
   "kind.decoy": {
     "en": "DECOY",
     "uk": "ПАСТКИ"
+  },
+  "kind.fire_control": {
+    "en": "FIRE CTRL",
+    "uk": "СУВ"
   },
   "kind.harpoon": {
     "en": "HARPOON",
@@ -738,10 +742,6 @@
   "kind.laser": {
     "en": "LASER",
     "uk": "ЛАЗЕР"
-  },
-  "kind.magazine": {
-    "en": "MAGAZINE",
-    "uk": "СНАРЯДНИЙ ВІДСІК"
   },
   "kind.missile": {
     "en": "MISSILE",
@@ -759,17 +759,29 @@
     "en": "POWER CELL",
     "uk": "ЕНЕРГОЕЛЕМЕНТ"
   },
-  "kind.rack": {
-    "en": "RACK",
-    "uk": "РАКЕТНИЙ ВІДСІК"
+  "kind.rcs": {
+    "en": "RCS",
+    "uk": "ОРІЄНТАЦІЯ"
+  },
+  "kind.repairer": {
+    "en": "REPAIRER",
+    "uk": "РЕМБЛОК"
   },
   "kind.sensor": {
     "en": "SENSOR",
     "uk": "СЕНСОР"
   },
+  "kind.thermal_shroud": {
+    "en": "SHROUD",
+    "uk": "ТЕПЛОЕКРАН"
+  },
   "kind.thruster": {
     "en": "THRUSTER",
     "uk": "ДВИГУН"
+  },
+  "kind.winch": {
+    "en": "WINCH",
+    "uk": "ЛЕБІДКА"
   },
   "map.across": {
     "en": "%s ACROSS",
@@ -1451,6 +1463,18 @@
     "en": "Cannon Mk I-medium",
     "uk": "Гармата Мк I-середня"
   },
+  "name.cargo_pod_mk_i_heavy": {
+    "en": "Cargo Pod Mk I-heavy",
+    "uk": "Вантажний відсік Mk I-важкий"
+  },
+  "name.cargo_pod_mk_i_light": {
+    "en": "Cargo Pod Mk I-light",
+    "uk": "Вантажний відсік Mk I-легкий"
+  },
+  "name.cargo_pod_mk_i_medium": {
+    "en": "Cargo Pod Mk I-medium",
+    "uk": "Вантажний відсік Mk I-середній"
+  },
   "name.cobalt_tug": {
     "en": "Cobalt (Tug)",
     "uk": "Cobalt (Tug)"
@@ -1483,18 +1507,6 @@
     "en": "Cruiser",
     "uk": "Крейсер"
   },
-  "name.damper_mk_i_heavy": {
-    "en": "Damper Mk I-heavy",
-    "uk": "Глушник Мк I-важкий"
-  },
-  "name.damper_mk_i_light": {
-    "en": "Damper Mk I-light",
-    "uk": "Глушник Мк I-легкий"
-  },
-  "name.damper_mk_i_medium": {
-    "en": "Damper Mk I-medium",
-    "uk": "Глушник Мк I-середній"
-  },
   "name.decoy_launcher_mk_i_heavy": {
     "en": "Decoy Launcher Mk I-heavy",
     "uk": "Пускова пасток Мк I-важка"
@@ -1518,6 +1530,18 @@
   "name.escort": {
     "en": "Escort",
     "uk": "Супровідник"
+  },
+  "name.fire_control_mk_i_heavy": {
+    "en": "Fire Control Mk I-heavy",
+    "uk": "СУВ Mk I-важка"
+  },
+  "name.fire_control_mk_i_light": {
+    "en": "Fire Control Mk I-light",
+    "uk": "СУВ Mk I-легка"
+  },
+  "name.fire_control_mk_i_medium": {
+    "en": "Fire Control Mk I-medium",
+    "uk": "СУВ Mk I-середня"
   },
   "name.freelancers": {
     "en": "Freelancers",
@@ -1719,6 +1743,18 @@
     "en": "Rations & Meds",
     "uk": "Пайки та медикаменти"
   },
+  "name.rcs_mk_i_heavy": {
+    "en": "RCS Thrusters Mk I-heavy",
+    "uk": "Двигуни орієнтації Mk I-важкі"
+  },
+  "name.rcs_mk_i_light": {
+    "en": "RCS Thrusters Mk I-light",
+    "uk": "Двигуни орієнтації Mk I-легкі"
+  },
+  "name.rcs_mk_i_medium": {
+    "en": "RCS Thrusters Mk I-medium",
+    "uk": "Двигуни орієнтації Mk I-середні"
+  },
   "name.relic": {
     "en": "Relic",
     "uk": "Реліквія"
@@ -1726,6 +1762,18 @@
   "name.relic_alloys": {
     "en": "Relic Alloys",
     "uk": "Реліктові сплави"
+  },
+  "name.repairer_mk_i_heavy": {
+    "en": "Field Repairer Mk I-heavy",
+    "uk": "Польовий ремблок Mk I-важкий"
+  },
+  "name.repairer_mk_i_light": {
+    "en": "Field Repairer Mk I-light",
+    "uk": "Польовий ремблок Mk I-легкий"
+  },
+  "name.repairer_mk_i_medium": {
+    "en": "Field Repairer Mk I-medium",
+    "uk": "Польовий ремблок Mk I-середній"
   },
   "name.rock_hopper": {
     "en": "Rock-hopper",
@@ -1799,6 +1847,18 @@
     "en": "Tech & Electronics",
     "uk": "Техніка та електроніка"
   },
+  "name.thermal_shroud_mk_i_heavy": {
+    "en": "Thermal Shroud Mk I-heavy",
+    "uk": "Теплоекран Mk I-важкий"
+  },
+  "name.thermal_shroud_mk_i_light": {
+    "en": "Thermal Shroud Mk I-light",
+    "uk": "Теплоекран Mk I-легкий"
+  },
+  "name.thermal_shroud_mk_i_medium": {
+    "en": "Thermal Shroud Mk I-medium",
+    "uk": "Теплоекран Mk I-середній"
+  },
   "name.thief": {
     "en": "Thief",
     "uk": "Злодій"
@@ -1834,6 +1894,18 @@
   "name.weapon_platform": {
     "en": "Weapon Platform",
     "uk": "Збройова платформа"
+  },
+  "name.winch_mk_i_heavy": {
+    "en": "Salvage Winch Mk I-heavy",
+    "uk": "Трофейна лебідка Mk I-важка"
+  },
+  "name.winch_mk_i_light": {
+    "en": "Salvage Winch Mk I-light",
+    "uk": "Трофейна лебідка Mk I-легка"
+  },
+  "name.winch_mk_i_medium": {
+    "en": "Salvage Winch Mk I-medium",
+    "uk": "Трофейна лебідка Mk I-середня"
   },
   "name.xeno_biotech": {
     "en": "Xeno-Biotech",
@@ -2231,13 +2303,13 @@
     "en": "%+d cargo",
     "uk": "%+d вантажу"
   },
-  "part.stat.damper": {
-    "en": "jams ~%d%% enemy lock range, -%.1f power/s",
-    "uk": "глушить ~%d%% дальності наведення ворога, -%.1f енергії/с"
-  },
   "part.stat.decoy_charges": {
     "en": "%d missile decoys",
     "uk": "протиракетні пастки: %d"
+  },
+  "part.stat.fire_control": {
+    "en": "+%d%% weapon range & tracking",
+    "uk": "+%d%% дальності й наведення зброї"
   },
   "part.stat.hull": {
     "en": "%+d hull",
@@ -2251,10 +2323,6 @@
     "en": "%+d kN thrust",
     "uk": "%+d кН тяги"
   },
-  "part.stat.missile_load": {
-    "en": "+%d kg missile ammo",
-    "uk": "+%d кг ракет"
-  },
   "part.stat.power_capacity": {
     "en": "%+d power",
     "uk": "%+d енергії"
@@ -2263,17 +2331,25 @@
     "en": "%+d power/s",
     "uk": "%+d енергії/с"
   },
+  "part.stat.repair_rate": {
+    "en": "+%.1f hull/s in flight",
+    "uk": "+%.1f корпусу/с у польоті"
+  },
   "part.stat.sensor_strength": {
     "en": "%+.1f sensors",
     "uk": "%+.1f сенсорів"
   },
-  "part.stat.shell_load": {
-    "en": "+%d kg cannon ammo",
-    "uk": "+%d кг снарядів"
+  "part.stat.shroud": {
+    "en": "-%d%% signature, -%.1f power/s",
+    "uk": "-%d%% сигнатури, -%.1f енергії/с"
   },
   "part.stat.signature": {
     "en": "%+d m signature",
     "uk": "%+d м сигнатури"
+  },
+  "part.stat.winch_bonus": {
+    "en": "+%d%% harpoon range & speed",
+    "uk": "+%d%% дальності й швидкості гарпуна"
   },
   "part.tool_cannon": {
     "en": "%s, %.1f dps, %d/%d m, %d rounds, %.1f t — fixed forward, ship aims",
@@ -2387,10 +2463,6 @@
     "en": "AFTERBURNER -%.1f/s at full thrust",
     "uk": "ФОРСАЖ -%.1f/с на повній тязі"
   },
-  "power.damper": {
-    "en": "DAMPER -%.1f/s",
-    "uk": "ГЛУШНИК -%.1f/с"
-  },
   "power.flow": {
     "en": "POWER FLOW",
     "uk": "ЕНЕРГОБАЛАНС"
@@ -2402,6 +2474,10 @@
   "power.reactor": {
     "en": "REACTOR +%.1f/s",
     "uk": "РЕАКТОР +%.1f/с"
+  },
+  "power.shroud": {
+    "en": "SHROUD -%.1f/s",
+    "uk": "ТЕПЛОЕКРАН -%.1f/с"
   },
   "power.tools_on": {
     "en": "TOOLS ON -%.1f/s  NET %s%.1f/s%s",
@@ -2671,10 +2747,6 @@
     "en": "CHARGE",
     "uk": "ЗАРЯД"
   },
-  "stat.damper": {
-    "en": "DAMPER",
-    "uk": "ГЛУШНИК"
-  },
   "stat.full_to_empty": {
     "en": "FULL TO EMPTY",
     "uk": "ДО НУЛЯ"
@@ -2718,6 +2790,10 @@
   "stat.sensors": {
     "en": "SENSORS",
     "uk": "СЕНСОРИ"
+  },
+  "stat.shroud": {
+    "en": "SHROUD",
+    "uk": "ТЕПЛОЕКРАН"
   },
   "stat.signature": {
     "en": "SIGNATURE",

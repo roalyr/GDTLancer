@@ -4,18 +4,18 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_damper_medium"
-module_name = "Damper Mk I-medium"
+template_id = "preset_thermal_shroud_medium"
+module_name = "Thermal Shroud Mk I-medium"
 description = "300 kg."
 base_value = 600
 mass = 300.0
 internal = true
 stat_modifiers = {
-"damper_mass": 300.0
+"shroud_mass": 300.0
 }
 lance = {
 }
-module_kind = "damper"
+module_kind = "thermal_shroud"
 variant_type = 2
 law_genes = {
 "mass": 300.0

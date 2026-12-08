@@ -19,14 +19,14 @@ cargo_capacity = 23
 interaction_radius = 11.3456
 apparent_radius = 9.0765
 signature = 1134.56
-sensor_strength = 1.0
+sensor_strength = 2.5
 tool_slots_small = 1
 tool_slots_medium = 0
 tool_slots_large = 0
-module_slots = 1
+module_slots = 2
 module_slot_size = "small"
 equipped_tools = [  ]
-equipped_modules = [  ]
+equipped_modules = [ "preset_thermal_shroud_light", "preset_cargo_pod_light" ]
 salvage_yield = {
 "commodity_salvaged_parts": 3,
 "commodity_scrap": 10

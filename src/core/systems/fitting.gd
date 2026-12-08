@@ -274,8 +274,7 @@ static func unfit(ship_body: Node, kind: String, slot: int) -> String:
 static func _apply(ship_body: Node, fit: Dictionary) -> void:
 	ship_body.apply_fit(fit)
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
-	if Havens.offers(loc, "repair"):
-		ship_body.repair_hull()
+	HomePort.service(ship_body, loc)
 
 
 static func _add_to_storage(part_id: String, units: int) -> void:

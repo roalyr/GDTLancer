@@ -674,10 +674,7 @@ func get_focus() -> Node:
 # Distance the AI tries to fight at: a cannon's optimal range if it has one with rounds (a gunner
 # keeps out of laser reach, its lasers firing when they reach), otherwise the shortest optimal range
 # among the weapons that work on the target (and have rounds left), so all of them reach; times its
-# range gene. Never beyond where its weapons lock through the target's jamming. Covering a friend it
-# presses in (AI_COVER_RANGE_SHARE); otherwise it keeps to its lock window if it has one.
-# Combat and the afterburner both ask in one think, and nothing it reads (weapons, ammo, the
-# target's jamming) changes within a think: worked out once a think (a fresh answer outside one).
+# range gene. Covering a friend it presses in (AI_COVER_RANGE_SHARE).
 func get_engagement_range() -> float:
 	if _thinking and not _range_memo.empty() and _range_memo[0] == _target_agent and _range_memo[1] == _covering:
 		return _range_memo[2]
@@ -690,44 +687,13 @@ func get_engagement_range() -> float:
 func _engagement_range() -> float:
 	if not is_instance_valid(_tool_controller) or not is_instance_valid(_target_agent):
 		return 0.0
-	var seen: bool = _tool_controller.sees(_target_agent)  # Once for all three below
+	var seen: bool = _tool_controller.sees(_target_agent)
 	var engagement: float = _base_engagement_range(seen)
 	if engagement <= 0.0:
 		return engagement
 	if _covering != null:
 		return engagement * Constants.AI_COVER_RANGE_SHARE
-	var own_lock: float = _own_lock_on(_target_agent, seen)
-	var floor_range: float = lock_range_of(_target_agent) * Constants.AI_LOCK_WINDOW_MARGIN
-	if floor_range > 0.0 and own_lock * Constants.AI_LOCK_WINDOW_INNER > floor_range:
-		return clamp(engagement, floor_range, own_lock * Constants.AI_LOCK_WINDOW_INNER)
 	return engagement
-
-
-# How far `body`'s weapons lock on this ship (its dampers jam them: Agent.lock_range_for); 0 if
-# it has no weapon that works on this ship, or does not see it.
-func lock_range_of(body) -> float:
-	var tools = body.get_node_or_null("ToolController") if is_instance_valid(body) else null
-	if tools == null or not tools.has_method("get_tool_count") or not tools.sees(agent_script):
-		return 0.0
-	var lock := 0.0
-	for index in range(tools.get_tool_count()):
-		var tool_template = tools.get_tool(index)
-		if tool_template.tool_type != "harpoon" and tools.fits(tool_template, agent_script):
-			lock = max(lock, agent_script.lock_range_for(body, tool_template.get_max_range()))
-	return lock
-
-
-# The furthest any of its weapons that work on `target` lock on it.
-# `seen`: _tool_controller.sees(target), when the caller has it already.
-func _own_lock_on(target, seen = null) -> float:
-	var lock := 0.0
-	if not (_tool_controller.sees(target) if seen == null else seen):
-		return lock
-	for index in range(_tool_controller.get_tool_count()):
-		var tool_template = _tool_controller.get_tool(index)
-		if tool_template.tool_type != "harpoon" and _tool_controller.fits(tool_template, target):
-			lock = max(lock, _tool_controller.reach_on(index, target))
-	return lock
 
 
 func _base_engagement_range(seen = null) -> float:

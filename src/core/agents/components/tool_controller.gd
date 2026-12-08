@@ -133,25 +133,23 @@ func _fill_magazines(ammo: Array) -> void:
 		_ammo[index] = int(clamp(left, 0, int(_capacity[index])))
 
 
-# Each magazine's size: the tool's own rounds, and its even share of the ship's bays (fit_stats
-# shell_load, missile_load: kg; Constants LAW_BAY_LOAD_SHARE) in rounds of its own mass.
+# Each magazine's size: the tool's own rounds.
 func _size_magazines() -> void:
 	_capacity.clear()
-	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
-	var loads := {"cannon": 0.0, "missile": 0.0}
-	if stats is Dictionary:
-		loads.cannon = float(stats.get("shell_load", 0.0))
-		loads.missile = float(stats.get("missile_load", 0.0))
-	var sharing := {}
-	for tool_template in _tools:
-		if _has_rounds(tool_template):
-			sharing[tool_template.tool_type] = int(sharing.get(tool_template.tool_type, 0)) + 1
 	for index in range(_tools.size()):
 		var tool_template = _tools[index]
-		if not _has_rounds(tool_template):
-			continue
-		var share: float = float(loads.get(tool_template.tool_type, 0.0)) / int(sharing[tool_template.tool_type])
-		_capacity[index] = int(tool_template.ammo) + int(floor(share / max(float(tool_template.round_mass), 0.001)))
+		if _has_rounds(tool_template):
+			_capacity[index] = int(tool_template.ammo)
+
+
+func _fire_control_bonus() -> float:
+	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
+	return float(stats.get("fire_control", 0.0)) if stats is Dictionary else 0.0
+
+
+func _winch_bonus() -> float:
+	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
+	return float(stats.get("winch_bonus", 0.0)) if stats is Dictionary else 0.0
 
 
 # Missile racks and cannons have magazines; no other tool reads `ammo` (UtilityToolTemplate.SHOWN_WHEN).
@@ -305,10 +303,14 @@ func fits(tool_template, target) -> bool:
 	return false
 
 
-# How far the tool at `index` reaches `target`: its max range, less what the target's sensor dampers
-# jam (Agent.lock_range_for).
+# How far the tool at `index` reaches `target`, including Fire Control / Salvage Winch bonuses.
 func reach_on(index: int, target) -> float:
-	var reach: float = _tools[index].get_max_range()
+	var tool_template = _tools[index]
+	var reach: float = tool_template.get_max_range()
+	if tool_template.tool_type in ["laser", "cannon"]:
+		reach *= (1.0 + _fire_control_bonus())
+	elif tool_template.tool_type == "harpoon":
+		reach *= (1.0 + _winch_bonus())
 	if is_instance_valid(target) and target.has_method("lock_range_for"):
 		return target.lock_range_for(_agent_body, reach)
 	return reach
@@ -557,8 +559,9 @@ func _point_defence() -> void:
 		var tool_template = _tools[index]
 		if tool_template.tool_type != "laser" or _cycle_timers.get(index, 0.0) > 0.0:
 			continue
+		var fc: float = 1.0 + _fire_control_bonus()
 		var best = null
-		var best_distance: float = tool_template.optimal_range * Constants.POINT_DEFENCE_RANGE_SHARE
+		var best_distance: float = tool_template.optimal_range * fc * Constants.POINT_DEFENCE_RANGE_SHARE
 		for missile in missiles:
 			if not is_instance_valid(missile) or missile.done or missile.target != _agent_body:
 				continue
@@ -569,7 +572,7 @@ func _point_defence() -> void:
 		if best == null or not _agent_body.try_spend_power(tool_template.power_per_cycle):
 			continue
 		var angular: float = compute_angular_velocity(from_pos, _agent_body.linear_velocity, best.global_transform.origin, best.velocity)
-		var damage: float = tool_template.damage * tool_template.get_hit_quality(best_distance, angular)
+		var damage: float = tool_template.damage * tool_template.get_hit_quality(best_distance / fc, angular / fc)
 		_cycle_timers[index] = tool_template.cycle_time
 		_last_cycle_ms = OS.get_ticks_msec()
 		_spawn_beam(best, best.global_transform.origin, damage)
@@ -634,7 +637,7 @@ func cannon_aim(index: int, target: Node) -> String:
 	var nose: Vector3 = -_agent_body.global_transform.basis.z.normalized()
 	var aim: Vector3 = cannon_aim_direction(index, target)
 	var miss: float = distance * sin(min(nose.angle_to(aim), PI * 0.5))
-	if nose.dot(aim) <= 0.0 or miss > _apparent_radius(target) * Constants.CANNON_AIM_SHARE:
+	if nose.dot(aim) <= 0.0 or miss > _apparent_radius(target) * Constants.CANNON_AIM_SHARE * (1.0 + _fire_control_bonus()):
 		return "turning"
 	return ""
 
@@ -701,11 +704,12 @@ func _process_laser(index: int, target: Node) -> void:
 	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
 		return  # Stays switched on: fires again once the capacitor has the charge
 
+	var fc: float = 1.0 + _fire_control_bonus()
 	var target_velocity = target.get("linear_velocity")  # Rocks are static
 	var angular: float = compute_angular_velocity(
 		from_pos, _agent_body.linear_velocity, to_pos, target_velocity if target_velocity is Vector3 else Vector3.ZERO
 	)
-	var quality: float = tool_template.get_hit_quality(distance, angular)
+	var quality: float = tool_template.get_hit_quality(distance / fc, angular / fc)
 	var damage: float = tool_template.damage * quality
 	_cycle_timers[index] = tool_template.cycle_time
 	_last_cycle_ms = OS.get_ticks_msec()
@@ -801,7 +805,7 @@ func _process_harpoon(index: int, target: Node) -> void:
 		return  # Hook still in flight
 	if not tether.is_reeled_in() or _cycle_timers.get(index, 0.0) > 0.0:
 		return
-	_cycle_timers[index] = tool_template.strip_interval
+	_cycle_timers[index] = tool_template.strip_interval / (1.0 + _winch_bonus())
 	var wreck_tools = target.get_node_or_null("ToolController")
 	if wreck_tools != null and not wreck_tools.has_method("recover_ammo_into"):
 		wreck_tools = null
@@ -829,21 +833,23 @@ func _process_harpoon(index: int, target: Node) -> void:
 func _launch_harpoon(index: int, target: Node, tool_template) -> void:
 	if _cycle_timers.get(index, 0.0) > 0.0:
 		return
+	var winch: float = 1.0 + _winch_bonus()
+	var max_range: float = tool_template.get_max_range() * winch
 	var distance: float = _agent_body.global_transform.origin.distance_to(target.global_transform.origin)
-	if distance > tool_template.get_max_range():
+	if distance > max_range:
 		return  # Stays armed; launches once in reach.
 	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
 		deactivate(index, "no_power")
 		return
 	var tether = Tether.new()
 	tether.setup(
-		_agent_body, target, distance, get_tether_min_length(_agent_body, target), tool_template.reel_speed,
-		tool_template.launch_speed, tool_template.get_max_range() * Constants.TETHER_LAUNCH_REACH_FACTOR
+		_agent_body, target, distance, get_tether_min_length(_agent_body, target), tool_template.reel_speed * winch,
+		tool_template.launch_speed, max_range * Constants.TETHER_LAUNCH_REACH_FACTOR
 	)
 	add_child(tether)
 	_tethers[index] = tether
 	_stripped[index] = 0
-	_cycle_timers[index] = tool_template.strip_interval
+	_cycle_timers[index] = tool_template.strip_interval / winch
 	emit_signal("tool_cycled", index, target, 1.0, 0.0)
 
 

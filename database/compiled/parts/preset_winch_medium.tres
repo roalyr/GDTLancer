@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_rack_heavy"
-module_name = "Missile Bay Mk I-heavy"
-description = "600 kg."
-base_value = 1200
-mass = 600.0
+template_id = "preset_winch_medium"
+module_name = "Salvage Winch Mk I-medium"
+description = "250 kg."
+base_value = 500
+mass = 250.0
 internal = true
 stat_modifiers = {
-"missile_load": 510.0
+"winch_bonus": 0.35
 }
 lance = {
 }
-module_kind = "rack"
-variant_type = 3
+module_kind = "winch"
+variant_type = 2
 law_genes = {
-"mass": 600.0
+"mass": 250.0
 }

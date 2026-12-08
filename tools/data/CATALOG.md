@@ -14,25 +14,25 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Archetype | Ship design | Role | Temperament | Equipment | Modules | Lives | Fitness | Hull WP | Origin |
 |---|---|---|---|---|---|---|---|---|---|
-| pulse | Pulse | drifter | cautious |  |  | 13 | +0.37 | 3462 | pulse_trade_light_531i2 (era 73), tuned by hand |
-| courier | Courier | drifter | cautious |  | Damper Mk I-light | 10 | +0.11 | 8382 | courier_trade_medium_449i2 (era 73), tuned by hand |
-| hornet | Hornet | cannon-fighter | measured | Laser Mk I-light, Cannon Mk I-light x2 | Power Cell Mk I-light | 12 | -0.14 | 5670 | hornet_patrol_light_53 (era 73), tuned by hand |
-| xeno_drone | Hive Drone | cannon-fighter | measured | Laser Mk I-light, Cannon Mk I-light x2 | Power Cell Mk I-light | 9 | -0.15 | 5670 | xeno_drone_patrol_light_68i2 (era 73), tuned by hand |
-| xeno_stalker | Hive Stalker | missile-cannon-fighter | cautious | Missile Rack Mk I-medium, Cannon Mk I-light, Cannon Mk I-medium | Power Cell Mk I-light | 13 | -0.06 | 8262 | xeno_stalker_patrol_medium_401i1 (era 73), tuned by hand |
-| boar | Boar | missile-cannon-fighter | cautious | Cannon Mk I-medium, Laser Mk I-medium x2 | Power Cell Mk I-light | 11 | +0.02 | 7855 | boar_escort_medium_553i1 (era 73), tuned by hand |
-| xeno_ravager | Hive Ravager | missile-cannon-fighter | measured | Cannon Mk I-light, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light | 13 | -0.12 | 15499 | xeno_ravager_patrol_heavy_393i1 (era 73), tuned by hand |
-| transit | Transit | missile-fighter | cautious | Missile Rack Mk I-light x2, Laser Mk I-light, Laser Mk I-medium, Missile Rack Mk I-heavy | Power Cell Mk I-medium | 8 | +0.02 | 26240 | transit_trade_heavy_665i1 (era 73), tuned by hand |
-| tiger | Tiger | missile-cannon-fighter | measured | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light | 11 | +0.12 | 15499 | tiger_patrol_heavy_86i2 (era 73), tuned by hand |
-| condor | Condor | missile-cannon-fighter | cautious | Missile Rack Mk I-heavy, Cannon Mk I-heavy x3, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium | Sensor Mk I-medium | 11 | -0.02 | 28349 | condor_patrol_superheavy_644i2 (era 73), tuned by hand |
-| frontier | Frontier | missile-fighter | cautious | Missile Rack Mk I-light x2, Missile Rack Mk I-heavy, Laser Mk I-light, Missile Rack Mk I-medium |  | 9 | -0.48 | 30409 | frontier_trade_superheavy_497i1 (era 73), tuned by hand |
-| orca | Orca | missile-cannon-fighter | measured | Laser Mk I-heavy x2, Cannon Mk I-heavy, Missile Rack Mk I-heavy x2 | Plating Mk I-heavy, Power Cell Mk I-heavy, Sensor Mk I-heavy | 6 | -0.39 | 112000 | orca_patrol_subcapital_431 (era 73) |
-| epoch | Epoch | missile-fighter | cautious | Laser Mk I-heavy x2, Missile Rack Mk I-heavy | Plating Mk I-heavy, Thruster Mk I-heavy | 14 | +0.04 | 112000 | epoch_trade_subcapital_428 (era 73) |
-| basalt | Basalt | prospector | cautious | Laser Mk I-light, Harpoon Mk I | Lance Mk I-light | 6 | +0.13 | 5116 | basalt_mine_light_532i2 (era 73), tuned by hand |
-| xeno_harvester | Hive Harvester | prospector | cautious | Missile Rack Mk I-medium, Missile Rack Mk I-light, Harpoon Mk I, Laser Mk I-light | Lance Mk I-medium | 14 | -0.03 | 13306 | xeno_harvester_mine_medium_494i1 (era 73), tuned by hand |
-| quartz | Quartz | prospector | cautious | Cannon Mk I-light, Laser Mk I-medium, Missile Rack Mk I-medium, Harpoon Mk I | Lance Mk I-light | 12 | -0.10 | 11201 | quartz_mine_medium_499i1 (era 73), tuned by hand |
-| cobalt | Cobalt | prospector | cautious | Laser Mk I-medium, Harpoon Mk I, Laser Mk I-heavy | Lance Mk I-light, Sensor Mk I-heavy, Lance Mk I-heavy | 10 | -0.13 | 22532 | cobalt_mine_heavy_18 (era 73), tuned by hand |
-| crag | Crag | prospector | cautious | Laser Mk I-heavy, Harpoon Mk I, Missile Rack Mk I-heavy | Lance Mk I-medium, Thruster Mk I-medium, Plating Mk I-heavy, Sensor Mk I-medium, Decoy Launcher Mk I-heavy | 9 | -0.04 | 29116 | crag_mine_superheavy_155i2 (era 73), tuned by hand |
-| dune | Dune | prospector | cautious | Laser Mk I-medium x2, Harpoon Mk I, Laser Mk I-light, Missile Rack Mk I-medium | Lance Mk I-heavy x2, Plating Mk I-heavy, Thruster Mk I-heavy, Decoy Launcher Mk I-medium | 6 | -0.10 | 96000 | dune_mine_subcapital_601i2 (era 73) |
+| pulse | Pulse | drifter | cautious |  | Thermal Shroud Mk I-light, Cargo Pod Mk I-light | 13 | +0.37 | 3462 | pulse_trade_light_531i2 (era 73), tuned by hand |
+| courier | Courier | drifter | cautious |  | Thermal Shroud Mk I-medium, Cargo Pod Mk I-medium | 10 | +0.11 | 8382 | courier_trade_medium_449i2 (era 73), tuned by hand |
+| hornet | Hornet | cannon-fighter | measured | Laser Mk I-light, Cannon Mk I-light | Power Cell Mk I-light, RCS Thrusters Mk I-light | 12 | -0.14 | 5670 | hornet_patrol_light_53 (era 73), tuned by hand |
+| xeno_drone | Hive Drone | cannon-fighter | measured | Laser Mk I-light, Cannon Mk I-light | Power Cell Mk I-light, Afterburner Mk I-light | 9 | -0.15 | 5670 | xeno_drone_patrol_light_68i2 (era 73), tuned by hand |
+| xeno_stalker | Hive Stalker | missile-cannon-fighter | cautious | Missile Rack Mk I-medium, Cannon Mk I-light | Power Cell Mk I-medium, Thermal Shroud Mk I-medium | 13 | -0.06 | 8262 | xeno_stalker_patrol_medium_401i1 (era 73), tuned by hand |
+| boar | Boar | missile-cannon-fighter | cautious | Cannon Mk I-medium, Laser Mk I-medium | Power Cell Mk I-medium, Fire Control Mk I-medium | 11 | +0.02 | 7855 | boar_escort_medium_553i1 (era 73), tuned by hand |
+| xeno_ravager | Hive Ravager | missile-cannon-fighter | measured | Cannon Mk I-light, Missile Rack Mk I-light x2 | Power Cell Mk I-heavy, Plating Mk I-heavy, RCS Thrusters Mk I-heavy | 13 | -0.12 | 15499 | xeno_ravager_patrol_heavy_393i1 (era 73), tuned by hand |
+| transit | Transit | missile-fighter | cautious | Missile Rack Mk I-light x2, Laser Mk I-light, Laser Mk I-medium, Missile Rack Mk I-heavy | Cargo Pod Mk I-heavy, Decoy Launcher Mk I-heavy | 8 | +0.02 | 26240 | transit_trade_heavy_665i1 (era 73), tuned by hand |
+| tiger | Tiger | missile-cannon-fighter | measured | Cannon Mk I-medium, Missile Rack Mk I-light x2 | Power Cell Mk I-heavy, Fire Control Mk I-heavy, Field Repairer Mk I-heavy | 11 | +0.12 | 15499 | tiger_patrol_heavy_86i2 (era 73), tuned by hand |
+| condor | Condor | missile-cannon-fighter | cautious | Missile Rack Mk I-heavy, Cannon Mk I-heavy x2, Missile Rack Mk I-medium, Laser Mk I-heavy, Laser Mk I-medium | Sensor Mk I-heavy, Fire Control Mk I-heavy | 11 | -0.02 | 28349 | condor_patrol_superheavy_644i2 (era 73), tuned by hand |
+| frontier | Frontier | missile-fighter | cautious | Missile Rack Mk I-light x2, Missile Rack Mk I-heavy, Laser Mk I-light, Missile Rack Mk I-medium | Cargo Pod Mk I-heavy, Plating Mk I-heavy | 9 | -0.48 | 30409 | frontier_trade_superheavy_497i1 (era 73), tuned by hand |
+| orca | Orca | missile-cannon-fighter | measured | Laser Mk I-heavy x2, Cannon Mk I-heavy, Missile Rack Mk I-heavy x2 | Plating Mk I-heavy, Power Cell Mk I-heavy, Sensor Mk I-heavy, Fire Control Mk I-heavy, RCS Thrusters Mk I-heavy, Field Repairer Mk I-heavy, Decoy Launcher Mk I-heavy | 6 | -0.39 | 112000 | orca_patrol_subcapital_431 (era 73) |
+| epoch | Epoch | missile-fighter | cautious | Laser Mk I-heavy x2, Missile Rack Mk I-heavy | Plating Mk I-heavy, Thruster Mk I-heavy, Cargo Pod Mk I-heavy x2, Decoy Launcher Mk I-heavy, Field Repairer Mk I-heavy | 14 | +0.04 | 112000 | epoch_trade_subcapital_428 (era 73) |
+| basalt | Basalt | prospector | cautious | Laser Mk I-light, Harpoon Mk I | Lance Mk I-light, Salvage Winch Mk I-light | 6 | +0.13 | 5280 | basalt_mine_light_532i2 (era 73), tuned by hand |
+| xeno_harvester | Hive Harvester | prospector | cautious | Missile Rack Mk I-medium, Harpoon Mk I | Lance Mk I-medium, Salvage Winch Mk I-medium, Cargo Pod Mk I-medium | 14 | -0.03 | 13306 | xeno_harvester_mine_medium_494i1 (era 73), tuned by hand |
+| quartz | Quartz | prospector | cautious | Cannon Mk I-light, Laser Mk I-medium, Harpoon Mk I | Lance Mk I-medium, Salvage Winch Mk I-medium | 12 | -0.10 | 11201 | quartz_mine_medium_499i1 (era 73), tuned by hand |
+| cobalt | Cobalt | prospector | cautious | Laser Mk I-medium, Harpoon Mk I, Laser Mk I-heavy | Lance Mk I-heavy x2, Sensor Mk I-heavy, Salvage Winch Mk I-heavy, Cargo Pod Mk I-heavy | 10 | -0.13 | 22532 | cobalt_mine_heavy_18 (era 73), tuned by hand |
+| crag | Crag | prospector | cautious | Laser Mk I-heavy, Harpoon Mk I | Lance Mk I-medium, Thruster Mk I-medium, Plating Mk I-heavy, Sensor Mk I-medium, Decoy Launcher Mk I-heavy, Salvage Winch Mk I-heavy, Cargo Pod Mk I-heavy, Field Repairer Mk I-heavy | 9 | -0.04 | 29116 | crag_mine_superheavy_155i2 (era 73), tuned by hand |
+| dune | Dune | prospector | cautious | Laser Mk I-medium x2, Harpoon Mk I, Laser Mk I-light, Missile Rack Mk I-medium | Lance Mk I-heavy x2, Plating Mk I-heavy, Thruster Mk I-heavy, Decoy Launcher Mk I-medium, Salvage Winch Mk I-heavy, Field Repairer Mk I-heavy | 6 | -0.10 | 96000 | dune_mine_subcapital_601i2 (era 73) |
 
 ## Escort
 
@@ -73,8 +73,8 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fighter_heavy_22297i4 | fighter | cautious | stubborn, runs silent, wary, sells often, loud | Missile Rack Mk I-heavy, Laser Mk I-medium, Laser Mk I-heavy, Laser Mk I-light | Damper Mk I-heavy | yes | 14 | +0.33 | 2105 | era67_min10 |
-| fighter_heavy_22801i1 | fighter | cautious | picks its fights, skittish, relentless, merciful, runs silent, bold | Missile Rack Mk I-heavy, Cannon Mk I-heavy, Laser Mk I-medium | Shell Bay Mk I-heavy, Afterburner Mk I-light | yes | 27 | -0.12 | 16340 | era68_min10 |
+| fighter_heavy_22297i4 | fighter | cautious | stubborn, runs silent, wary, sells often, loud | Missile Rack Mk I-heavy, Laser Mk I-medium, Laser Mk I-heavy, Laser Mk I-light | preset_damper_heavy | yes | 14 | +0.33 | 2105 | era67_min10 |
+| fighter_heavy_22801i1 | fighter | cautious | picks its fights, skittish, relentless, merciful, runs silent, bold | Missile Rack Mk I-heavy, Cannon Mk I-heavy, Laser Mk I-medium | preset_magazine_heavy, Afterburner Mk I-light | yes | 27 | -0.12 | 16340 | era68_min10 |
 | fighter_heavy_23774i2 | fighter | aggressive | stubborn | Cannon Mk I-medium, Missile Rack Mk I-light x2, Missile Rack Mk I-heavy | Power Cell Mk I-light |  | 8 | +0.44 | 15499 | era68_min5 |
 
 ### Superheavy
@@ -277,7 +277,7 @@ The designs the game flies, one per family and weight class (`database/compiled/
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
 | raider_superheavy_21811i3 | raider | measured | quick to fight, stubborn, lets runners go, merciful, team player, hoards, sneaky | Missile Rack Mk I-heavy, Missile Rack Mk I-light, Cannon Mk I-heavy, Laser Mk I-heavy, Laser Mk I-medium x2, Harpoon Mk I | Decoy Launcher Mk I-heavy | yes | 21 | +0.60 | 38416 | era68_min10 |
-| raider_superheavy_22118i3 | raider | cautious | quick to fight, stubborn, standoff, skittish, wary, loud | Laser Mk I-heavy, Harpoon Mk I | Damper Mk I-medium x2, Thruster Mk I-heavy, Sensor Mk I-heavy | yes | 20 | +0.27 | 3912 | era67_min10 |
+| raider_superheavy_22118i3 | raider | cautious | quick to fight, stubborn, standoff, skittish, wary, loud | Laser Mk I-heavy, Harpoon Mk I | preset_damper_medium x2, Thruster Mk I-heavy, Sensor Mk I-heavy | yes | 20 | +0.27 | 3912 | era67_min10 |
 | raider_superheavy_23469i2 | raider | measured | quick to fight, stubborn, relentless, merciful, bold, sells often | Missile Rack Mk I-heavy, Cannon Mk I-heavy, Cannon Mk I-medium, Harpoon Mk I, Laser Mk I-heavy | Sensor Mk I-medium, Sensor Mk I-heavy, Power Cell Mk I-heavy |  | 9 | +0.63 | 41605 | era68_min5 |
 
 ## Scavenge
@@ -355,10 +355,10 @@ The designs the game flies, one per family and weight class (`database/compiled/
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
-| courier_trade_medium_125i1 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-light | yes | 19 | +0.14 | 11201 | era71_min10 |
-| courier_trade_medium_449i2 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-light | yes | 10 | +0.11 | 8382 | era73_min5 |
-| courier_trade_medium_67i1 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-medium |  | 6 | +0.38 | 8382 | era70_min5 |
-| courier_trade_medium_37 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | Damper Mk I-medium |  | 6 | -0.01 | 7832 | era69_min5 |
+| courier_trade_medium_125i1 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | preset_damper_light | yes | 19 | +0.14 | 11201 | era71_min10 |
+| courier_trade_medium_449i2 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | preset_damper_light | yes | 10 | +0.11 | 8382 | era73_min5 |
+| courier_trade_medium_67i1 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | preset_damper_medium |  | 6 | +0.38 | 8382 | era70_min5 |
+| courier_trade_medium_37 | courier:trade | cautious | picks its fights, skittish, merciful, wary, sneaky |  | preset_damper_medium |  | 6 | -0.01 | 7832 | era69_min5 |
 
 ### Heavy
 
@@ -397,14 +397,14 @@ The designs the game flies, one per family and weight class (`database/compiled/
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
 | trader_medium_21988i2 | trader | cautious | picks its fights, lets runners go, shoots back, loud | Laser Mk I-medium |  | yes | 29 | +0.17 | 9450 | era68_min5 |
-| trader_medium_21949i2 | trader | cautious | picks its fights, skittish, merciful, loud |  | Damper Mk I-medium | yes | 21 | +0.15 | 979 | era67_min10 |
+| trader_medium_21949i2 | trader | cautious | picks its fights, skittish, merciful, loud |  | preset_damper_medium | yes | 21 | +0.15 | 979 | era67_min10 |
 
 ### Heavy
 
 | Design | Role | Temperament | Traits | Equipment | Modules | Proven | Lives | Fitness | Hull WP | Folder |
 |---|---|---|---|---|---|---|---|---|---|---|
 | trader_heavy_22629i3 | trader | cautious | picks its fights, skittish, runs silent, team player, loud | Missile Rack Mk I-light x2, Laser Mk I-medium x2 |  | yes | 17 | +0.08 | 26240 | era68_min5 |
-| trader_heavy_22438i2 | trader | cautious | picks its fights, standoff, skittish | Cannon Mk I-medium | Shell Bay Mk I-heavy, Damper Mk I-light, Damper Mk I-medium | yes | 20 | -0.02 | 3233 | era67_min10 |
+| trader_heavy_22438i2 | trader | cautious | picks its fights, standoff, skittish | Cannon Mk I-medium | preset_magazine_heavy, preset_damper_light, preset_damper_medium | yes | 20 | -0.02 | 3233 | era67_min10 |
 
 ### Superheavy
 

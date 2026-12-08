@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "design_rack_medium"
-kind = "rack"
+template_id = "design_thermal_shroud_medium"
+kind = "thermal_shroud"
 variant_type = 2
 law_genes = {
 "mass": 300.0

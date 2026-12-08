@@ -59,10 +59,16 @@ genome = {
 "model": "transit",
 "modules": [ {
 "genes": {
-"mass": 300.0
+"mass": 1200.0
 },
-"kind": "power_cell",
-"type": 2
+"kind": "cargo_pod",
+"type": 3
+}, {
+"genes": {
+"mass": 400.0
+},
+"kind": "decoy",
+"type": 3
 } ],
 "mutated_layer": "behavior",
 "ship": {

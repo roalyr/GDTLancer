@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_magazine_heavy"
-module_name = "Shell Bay Mk I-heavy"
-description = "400 kg."
-base_value = 800
-mass = 400.0
+template_id = "preset_fire_control_heavy"
+module_name = "Fire Control Mk I-heavy"
+description = "500 kg."
+base_value = 1000
+mass = 500.0
 internal = true
 stat_modifiers = {
-"shell_load": 340.0
+"fire_control": 0.353553
 }
 lance = {
 }
-module_kind = "magazine"
+module_kind = "fire_control"
 variant_type = 3
 law_genes = {
-"mass": 400.0
+"mass": 500.0
 }

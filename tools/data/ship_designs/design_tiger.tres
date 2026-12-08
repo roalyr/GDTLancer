@@ -49,10 +49,22 @@ base_genome = {
 "model": "tiger",
 "modules": [ {
 "genes": {
-"mass": 124.313
+"mass": 600.0
 },
 "kind": "power_cell",
-"type": 1
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "fire_control",
+"type": 3
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
+"type": 3
 } ],
 "mutated_layer": "loadout",
 "ship": {
@@ -89,14 +101,6 @@ base_genome = {
 },
 "kind": "missile",
 "type": 1
-}, {
-}, {
-"genes": {
-"count": 3.0,
-"round_mass": 260.0
-},
-"kind": "missile",
-"type": 3
 } ],
 "weight_class": "heavy"
 }

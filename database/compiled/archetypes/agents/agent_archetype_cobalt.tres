@@ -59,11 +59,18 @@ genome = {
 "model": "cobalt",
 "modules": [ {
 "genes": {
-"count": 3.092,
-"nail_mass": 109.356
+"count": 4.0,
+"nail_mass": 350.0
 },
 "kind": "lance",
-"type": 1
+"type": 3
+}, {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
 }, {
 "genes": {
 "mass": 500.0
@@ -72,10 +79,15 @@ genome = {
 "type": 3
 }, {
 "genes": {
-"count": 4.0,
-"nail_mass": 350.0
+"mass": 500.0
 },
-"kind": "lance",
+"kind": "winch",
+"type": 3
+}, {
+"genes": {
+"mass": 1200.0
+},
+"kind": "cargo_pod",
 "type": 3
 } ],
 "mutated_layer": "seed",

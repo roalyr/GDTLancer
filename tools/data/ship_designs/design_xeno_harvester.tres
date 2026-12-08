@@ -46,10 +46,22 @@ base_genome = {
 "model": "xeno_harvester",
 "modules": [ {
 "genes": {
-"count": 2.781,
-"nail_mass": 300.238
+"count": 4.0,
+"nail_mass": 250.0
 },
 "kind": "lance",
+"type": 2
+}, {
+"genes": {
+"mass": 250.0
+},
+"kind": "winch",
+"type": 2
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "cargo_pod",
 "type": 2
 } ],
 "mutated_layer": "hull",
@@ -75,23 +87,9 @@ base_genome = {
 }, {
 }, {
 "genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
-}, {
-"genes": {
 },
 "kind": "harpoon",
 "type": 0
-}, {
-"genes": {
-"energy": 2.511,
-"mass": 150.0
-},
-"kind": "laser",
-"type": 1
 } ],
 "weight_class": "medium"
 }

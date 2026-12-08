@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_module_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_winch_heavy"
+module_name = "Salvage Winch Mk I-heavy"
+description = "500 kg."
+base_value = 1000
+mass = 500.0
+internal = true
+stat_modifiers = {
+"winch_bonus": 0.494975
+}
+lance = {
+}
+module_kind = "winch"
+variant_type = 3
+law_genes = {
+"mass": 500.0
+}

@@ -56,10 +56,29 @@ base_genome = {
 "kind": "thruster",
 "type": 3
 }, {
+"genes": {
+"mass": 1200.0
+},
+"kind": "cargo_pod",
+"type": 3
 }, {
+"genes": {
+"mass": 1200.0
+},
+"kind": "cargo_pod",
+"type": 3
 }, {
+"genes": {
+"mass": 400.0
+},
+"kind": "decoy",
+"type": 3
 }, {
-}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
+"type": 3
 } ],
 "mutated_layer": "seed",
 "ship": {

@@ -4,19 +4,19 @@
 
 [resource]
 script = ExtResource( 1 )
-template_id = "preset_magazine_light"
-module_name = "Shell Bay Mk I-light"
-description = "100 kg."
-base_value = 200
-mass = 100.0
+template_id = "preset_repairer_heavy"
+module_name = "Field Repairer Mk I-heavy"
+description = "600 kg."
+base_value = 1200
+mass = 600.0
 internal = true
 stat_modifiers = {
-"shell_load": 85.0
+"repair_rate": 5.2233
 }
 lance = {
 }
-module_kind = "magazine"
-variant_type = 1
+module_kind = "repairer"
+variant_type = 3
 law_genes = {
-"mass": 100.0
+"mass": 600.0
 }

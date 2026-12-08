@@ -6,12 +6,11 @@ const PresetExporter = preload("res://src/core/evolution/preset_exporter.gd")
 const Genome = preload("res://src/core/evolution/genome.gd")
 
 
-func test_bays_without_their_weapon_are_junk():
+func test_winch_without_harpoon_is_junk():
 	var genome := {"tools": [{"kind": "laser", "type": 1, "genes": {}}], "modules": []}
-	assert_true(PresetExporter.is_junk({"kind": "magazine"}, genome), "A shell bay with no cannon")
-	assert_true(PresetExporter.is_junk({"kind": "rack"}, genome), "A missile bay with no rack")
-	genome.tools.append({"kind": "cannon", "type": 1, "genes": {}})
-	assert_false(PresetExporter.is_junk({"kind": "magazine"}, genome), "Fed: kept")
+	assert_true(PresetExporter.is_junk({"kind": "winch"}, genome), "A salvage winch with no harpoon")
+	genome.tools.append({"kind": "harpoon", "type": 0, "genes": {}})
+	assert_false(PresetExporter.is_junk({"kind": "winch"}, genome), "With harpoon: kept")
 	assert_false(PresetExporter.is_junk({"kind": "plating"}, genome))
 
 

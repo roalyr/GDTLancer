@@ -11,7 +11,7 @@ starting_bank = 30000
 starting_storage = {
 "preset_afterburner_medium": 1,
 "preset_decoy_medium": 1,
-"preset_magazine_medium": 1,
+"preset_cargo_pod_medium": 1,
 "preset_plating_medium": 1,
 "preset_sensor_medium": 1,
 "preset_laser_medium": 1,

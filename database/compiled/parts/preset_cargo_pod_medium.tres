@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/asset_module_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_cargo_pod_medium"
+module_name = "Cargo Pod Mk I-medium"
+description = "600 kg."
+base_value = 1200
+mass = 600.0
+internal = true
+stat_modifiers = {
+"cargo_capacity": 20
+}
+lance = {
+}
+module_kind = "cargo_pod"
+variant_type = 2
+law_genes = {
+"mass": 600.0
+}

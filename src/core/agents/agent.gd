@@ -74,6 +74,7 @@ const DecoyScript = preload("res://src/core/agents/components/decoy.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when full)
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
+var repairer_active: bool = false  # Field repairer actively patching the hull
 var _decoy_watch := 0.0  # s to the next look for missiles coming in
 var _leaks: Array = []
 var _smoulders: Array = []  # HullSmoulder spots, oldest first
@@ -1101,6 +1102,8 @@ func _compute_signature() -> float:
 			signature += Constants.SIG_PER_LEAK * leak.get_pressure()
 	if afterburner_lit:
 		signature += Constants.SIG_AFTERBURNER * _engine_loudness
+	if repairer_active:
+		signature += Constants.SIG_REPAIRER
 	return max(Constants.SIG_MIN, signature)
 
 
@@ -1197,21 +1200,9 @@ func get_sensor_strength() -> float:
 	return float(fit_stats.get("sensor_strength", ship_template.sensor_strength if is_instance_valid(ship_template) else 1.0))
 
 
-# Share of enemy weapons' reach this ship's sensor dampers jam, before the attacker's sensors.
-func get_jamming() -> float:
-	return 0.0 if is_wreck else float(fit_stats.get("jamming", 0.0))
-
-
-# How far `attacker`'s weapon reaching `reach` m locks on this ship (Constants LAW_DAMPER_*): its
-# dampers jam a share of that, less against strong sensors, but never below the range at which the
-# ship is seen well by eye.
-func lock_range_for(attacker, reach: float) -> float:
-	var jamming: float = get_jamming()
-	if jamming <= 0.0:
-		return reach
-	var sensors: float = attacker.get_sensor_strength() if is_instance_valid(attacker) and attacker.has_method("get_sensor_strength") else 1.0
-	var sight: float = Constants.EWAR_SIGHT_PER_METRE * get_apparent_radius()
-	return min(reach, max(sight, reach * (1.0 - jamming / max(sensors, 1.0))))
+# Lock range on this ship (kept as a helper for callers; sensors no longer suffer damper jamming).
+func lock_range_for(_attacker, reach: float) -> float:
+	return reach
 
 
 # Whether this ship's sensors see `other`: ships, wrecks, celestials and stations all have a
@@ -1445,6 +1436,15 @@ func _step(delta: float) -> void:
 		var drain: float = float(fit_stats.get("afterburner_thrust", 0.0)) / 1000.0 * Constants.LAW_AFTERBURNER_POWER_PER_KN * float(used if used != null else 0.0) * delta
 		if is_wreck or is_docked or not try_spend_power(drain):
 			set_afterburner(false)  # Out of power: it goes out
+	repairer_active = false
+	var repair_rate: float = float(fit_stats.get("repair_rate", 0.0))
+	if repair_rate > 0.0 and not is_wreck and not is_docked and hull < hull_max and power > power_max * Constants.REPAIRER_MIN_POWER_SHARE:
+		var heal: float = min(hull_max - hull, repair_rate * delta)
+		if heal > 0.0 and try_spend_power(heal * Constants.LAW_REPAIRER_POWER_PER_HP):
+			hull = min(hull_max, hull + heal)
+			if is_player():
+				GameState.player_hull = hull
+			repairer_active = true
 	if decoys > 0 and not is_wreck and not is_docked:
 		_decoy_watch -= delta
 		if _decoy_watch <= 0.0:

@@ -76,7 +76,17 @@ base_genome = {
 "kind": "decoy",
 "type": 2
 }, {
+"genes": {
+"mass": 500.0
+},
+"kind": "winch",
+"type": 3
 }, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
+"type": 3
 } ],
 "mutated_layer": "loadout",
 "ship": {

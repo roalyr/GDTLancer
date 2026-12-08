@@ -47,11 +47,16 @@ base_genome = {
 "model": "courier",
 "modules": [ {
 "genes": {
-"mass": 147.716
+"mass": 300.0
 },
-"kind": "damper",
-"type": 1
+"kind": "thermal_shroud",
+"type": 2
 }, {
+"genes": {
+"mass": 600.0
+},
+"kind": "cargo_pod",
+"type": 2
 } ],
 "mutated_layer": "loadout",
 "ship": {

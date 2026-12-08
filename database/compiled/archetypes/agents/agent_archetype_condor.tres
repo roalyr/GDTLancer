@@ -59,10 +59,16 @@ genome = {
 "model": "condor",
 "modules": [ {
 "genes": {
-"mass": 250.0
+"mass": 500.0
 },
 "kind": "sensor",
-"type": 2
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "fire_control",
+"type": 3
 } ],
 "mutated_layer": "hull",
 "ship": {
@@ -121,15 +127,6 @@ genome = {
 },
 "kind": "cannon",
 "type": 3
-}, {
-"genes": {
-"count": 38.5,
-"mass": 701.101,
-"round_mass": 16.606
-},
-"kind": "cannon",
-"type": 3
-}, {
 } ],
 "weight_class": "superheavy"
 }

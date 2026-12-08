@@ -116,14 +116,13 @@ static func baselines(genomes: Dictionary) -> Dictionary:
 	return result
 
 
-# Parts that do nothing on this design: a shell bay without a cannon, a missile bay without a
-# missile rack (the exporter leaves them off; a spare harpoon likewise).
+# Parts that do nothing on this design: a salvage winch without a harpoon
+# (the exporter leaves them off; a spare harpoon likewise).
 static func is_junk(part: Dictionary, genome: Dictionary) -> bool:
-	if part.empty() or not part.get("kind", "") in ["magazine", "rack"]:
+	if part.empty() or part.get("kind", "") != "winch":
 		return false
-	var feeds: String = "cannon" if part.kind == "magazine" else "missile"
-	for weapon in genome.tools:
-		if not weapon.empty() and weapon.get("kind", "") == feeds:
+	for tool_part in genome.tools:
+		if not tool_part.empty() and tool_part.get("kind", "") == "harpoon":
 			return false
 	return true
 

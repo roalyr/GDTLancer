@@ -27,7 +27,7 @@ func fill() -> void:
 		ship.linear_velocity.length(), ship.get_top_speed()))
 	ShipStats.fill(stats.get_node("Ship"), ShipStats.entries(ship.fit_stats, ship.mass, ship.get("ship_template")))
 	var flow: Dictionary = FittingWindow.power_numbers(ship)
-	ShipStats.fill(stats.get_node("Power"), ShipStats.power_entries(flow.regen, flow.damper, flow.tools_draw, flow.power_max, flow.afterburner))
+	ShipStats.fill(stats.get_node("Power"), ShipStats.power_entries(flow.regen, flow.shroud, flow.tools_draw, flow.power_max, flow.afterburner))
 	_fill_tools(ship)
 	_fill_modules(ship)
 	_fill_hold(ship)

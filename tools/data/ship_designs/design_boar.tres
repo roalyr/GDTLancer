@@ -48,10 +48,16 @@ base_genome = {
 "model": "boar",
 "modules": [ {
 "genes": {
-"mass": 124.313
+"mass": 300.0
 },
 "kind": "power_cell",
-"type": 1
+"type": 2
+}, {
+"genes": {
+"mass": 250.0
+},
+"kind": "fire_control",
+"type": 2
 } ],
 "mutated_layer": "behavior",
 "ship": {
@@ -73,13 +79,6 @@ base_genome = {
 "round_mass": 5.172
 },
 "kind": "cannon",
-"type": 2
-}, {
-"genes": {
-"energy": 6.5,
-"mass": 450.0
-},
-"kind": "laser",
 "type": 2
 }, {
 "genes": {

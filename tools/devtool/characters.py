@@ -38,7 +38,7 @@ FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader"]
 TYPES = {1: "light", 2: "medium", 3: "heavy"}
 TYPE_OF = {name: number for number, name in TYPES.items()}
 TOOL_KINDS = ("laser", "cannon", "missile", "harpoon")
-RETIRED = {"capacitor": "power_cell"}  # Old genomes' part kinds -> the catalogue's
+RETIRED = {"capacitor": "power_cell", "damper": "thermal_shroud", "magazine": "cargo_pod", "rack": "cargo_pod"}  # Old genomes' part kinds -> the catalogue's
 UPKEEP = 0.4  # Evolution's upkeep: this share of a ship's cost an hour (Evolution.fitness_of)
 PRIOR, PRIOR_SD = 2.0, 1.1  # PresetExporter.ranked's shrinkage
 BOOTSTRAP = 200
@@ -129,8 +129,8 @@ def stats(genome, consts, parts):
     mass = consts["LAW_SHIP_REF_MASS"] * size
     s = {"hull": law(consts["LAW_HULL"], mass * shares["structure"]), "thrust": law(consts["LAW_THRUST"], mass * shares["engine"]),
          "regen": law(consts["LAW_REGEN"], mass * shares["reactor"]), "capacity": law(consts["LAW_CAPACITY"], mass * shares["capacitor"]),
-         "cargo": law(consts["LAW_HOLD"], mass * shares["hold"]), "mass": mass, "sensor": 1.0, "afterburner": 0.0, "decoys": 0.0,
-         "damper": 0.0, "lance": 0.0, "harpoon": 0.0, "dps_laser": 0.0, "dps_cannon": 0.0, "dps_missile": 0.0, "range": 0.0, "junk": 0.0}
+         "cargo": law(consts["LAW_HOLD"], mass * shares["hold"]), "mass": mass, "sensor": consts.get("LAW_BASE_SENSOR_STRENGTH", 1.0), "afterburner": 0.0, "decoys": 0.0,
+         "shroud": 0.0, "fire_control": 0.0, "repairer": 0.0, "winch": 0.0, "lance": 0.0, "harpoon": 0.0, "dps_laser": 0.0, "dps_cannon": 0.0, "dps_missile": 0.0, "range": 0.0}
     kinds = collections.Counter()
     for part in genome.get("tools", []) + genome.get("modules", []):
         p = parts.get(part_id(part)) if part else None
@@ -148,10 +148,10 @@ def stats(genome, consts, parts):
             s["lance"] += float(p.get("mass", 0.0))
         mods = p.get("stat_modifiers") if isinstance(p.get("stat_modifiers"), dict) else {}
         for key, field in (("hull", "hull"), ("thrust", "linear_thrust"), ("regen", "power_regen"), ("capacity", "power_capacity"),
-                           ("sensor", "sensor_strength"), ("afterburner", "afterburner_thrust"), ("decoys", "decoy_charges"),
-                           ("damper", "damper_mass")):
+                           ("cargo", "cargo_capacity"), ("sensor", "sensor_strength"), ("afterburner", "afterburner_thrust"),
+                           ("decoys", "decoy_charges"), ("shroud", "shroud_mass"), ("fire_control", "fire_control"),
+                           ("repairer", "repair_rate"), ("winch", "winch_bonus")):
             s[key] += mods.get(field, 0.0)
-    s["junk"] = float(kinds["magazine"] > 0 and kinds["cannon"] == 0) + float(kinds["rack"] > 0 and kinds["missile"] == 0)
     s["accel"] = s["thrust"] / s["mass"]
     s["boost"] = s["afterburner"] / s["mass"]
     s["dps"] = s["dps_laser"] + s["dps_cannon"] + s["dps_missile"]
@@ -174,11 +174,13 @@ TRAITS = collections.OrderedDict([
     ("power regen", lambda d: math.log(d["s"]["regen"] + 1e-3)),
     ("cargo", lambda d: math.log1p(d["s"]["cargo"])),
     ("sensor", lambda d: d["s"]["sensor"]),
-    ("damper", lambda d: math.log1p(d["s"]["damper"])),
+    ("thermal shroud", lambda d: math.log1p(d["s"]["shroud"])),
+    ("fire control", lambda d: d["s"]["fire_control"]),
+    ("repairer", lambda d: d["s"]["repairer"]),
+    ("winch", lambda d: d["s"]["winch"]),
     ("decoys", lambda d: d["s"]["decoys"]),
     ("lance", lambda d: math.log1p(d["s"]["lance"])),
     ("harpoon", lambda d: d["s"]["harpoon"]),
-    ("dead-weight bays", lambda d: d["s"]["junk"]),
     ("price", lambda d: math.log(max(d["cost"], 1.0))),
 ])
 for _gene in GENES:
