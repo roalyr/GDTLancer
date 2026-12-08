@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_dune_mine_subcapital_12"
+ship_model_name = "Dune Mine Subcapital 12 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 96000
+ship_scene = ExtResource( 2 )
+hull_integrity = 939
+cargo_capacity = 192
+interaction_radius = 34.3414
+apparent_radius = 27.4731
+signature = 3434.14
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 10
+module_slots = 7
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_medium", "preset_laser_medium", "preset_harpoon", "preset_laser_light", "preset_missile_medium" ]
+equipped_modules = [ "preset_lance_heavy", "preset_lance_heavy", "preset_plating_heavy", "preset_thruster_heavy", "preset_decoy_medium", "preset_winch_heavy", "preset_repairer_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 67,
+"commodity_salvaged_parts": 118,
+"commodity_scrap": 152
+}
+power_capacity = 1200.0
+power_regen = 110.287
+mass = 72000.0
+linear_thrust = 3.2511e+06
+angular_thrust = 8.26192e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 2.28943
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.05,
+"engine": 0.15,
+"hold": 0.08,
+"reactor": 0.12,
+"structure": 0.6
+},
+"size": 12.0,
+"type": 4
+}

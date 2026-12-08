@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_condor_hunt_heavy_147i2"
+ship_model_name = "Condor Hunt Heavy 147 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 25224
+ship_scene = ExtResource( 2 )
+hull_integrity = 332
+cargo_capacity = 73
+interaction_radius = 21.9954
+apparent_radius = 17.5963
+signature = 2199.54
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 5
+module_slots = 2
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_medium", "preset_cannon_heavy", "preset_missile_heavy", "preset_laser_heavy", "preset_laser_medium" ]
+equipped_modules = [ "preset_sensor_heavy", "preset_fire_control_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 26,
+"commodity_scrap": 50
+}
+power_capacity = 174.636
+power_regen = 34.1792
+mass = 18917.8
+linear_thrust = 735265.0
+angular_thrust = 1.19676e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.46636
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.027694,
+"engine": 0.109455,
+"hold": 0.115513,
+"reactor": 0.124265,
+"structure": 0.623073
+},
+"size": 3.15297,
+"tool_share": 0.970332,
+"type": 3
+}
