@@ -30,7 +30,7 @@ base_genome = {
 "caution": 0.983796,
 "disengage": 0.1,
 "engage": 1.58253,
-"haul": 0.186358,
+"haul": 0.7,
 "mercy": 0.455189,
 "prospect": 0.534799,
 "pursuit": 0.0,

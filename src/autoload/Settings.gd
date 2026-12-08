@@ -202,9 +202,12 @@ func apply_headless_profile() -> void:
 		"glow": false,
 		"bracket_fade": false,
 		"jump_animation": false,
+		"dynamic_camera": false,
+		"show_fps": false,
+		"ship_indicators": "numbers",
 		"music": 0.0,
 		"effects": 0.0,
-		"wreck_lod": 2,
+		"wreck_lod": Constants.WRECK_LOD_LEVELS.back(),
 		"max_wrecks": Constants.WRECK_MAX,
 		"max_hull_marks": Constants.HULL_SLAG_MAX_STEPS.back(),
 	}

@@ -14,7 +14,7 @@ behavior = {
 "caution": 0.5,
 "disengage": 0.8,
 "engage": 2.0,
-"haul": 0.25,
+"haul": 0.75,
 "mercy": 0.5,
 "prospect": 1.0,
 "pursuit": 1.0,
@@ -33,7 +33,7 @@ weight_class = "subcapital"
 default_role = "mine"
 archetype = "prospector subcapital"
 temperament = "cautious"
-traits = [  ]
+traits = [ "hoards" ]
 lives = 6
 fitness = -0.098899
 origin = "dune_mine_subcapital_601i2 (era 73)"
@@ -43,7 +43,7 @@ genome = {
 "caution": 0.5,
 "disengage": 0.8,
 "engage": 2.0,
-"haul": 0.25,
+"haul": 0.75,
 "mercy": 0.5,
 "prospect": 1.0,
 "pursuit": 1.0,
