@@ -1,0 +1,130 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_condor_hunt_superheavy_169i2"
+agent_type = "npc"
+ship_template_id = "preset_ship_condor_hunt_superheavy_169i2"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.008562,
+"caution": 0.869514,
+"disengage": 0.6,
+"engage": 2.91242,
+"haul": 0.155414,
+"mercy": 0.540812,
+"prospect": 0.0,
+"pursuit": 0.770058,
+"quiet": 0.313993,
+"range": 1.39901,
+"retreat_hull": 0.0,
+"return_fire": 0.056945,
+"teamwork": 1.2,
+"trade": 0.0
+}
+role = "condor:hunt"
+family = "hunt"
+hull_line = ""
+hull_class = ""
+weight_class = "superheavy"
+default_role = ""
+archetype = "condor:hunt superheavy"
+temperament = "cautious"
+traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
+lives = 8
+fitness = 0.447412
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.008562,
+"caution": 0.869514,
+"disengage": 0.6,
+"engage": 2.91242,
+"haul": 0.155414,
+"mercy": 0.540812,
+"prospect": 0.0,
+"pursuit": 0.770058,
+"quiet": 0.313993,
+"range": 1.39901,
+"retreat_hull": 0.0,
+"return_fire": 0.056945,
+"teamwork": 1.2,
+"trade": 0.0
+},
+"hull_line": "combat",
+"job": "hunt",
+"model": "condor",
+"modules": [ {
+"genes": {
+"mass": 500.0
+},
+"kind": "sensor",
+"type": 3
+}, {
+"genes": {
+"mass": 120.0
+},
+"kind": "fire_control",
+"type": 1
+} ],
+"mutated_layer": "loadout",
+"ship": {
+"shares": {
+"capacitor": 0.0262477,
+"engine": 0.103739,
+"hold": 0.109481,
+"reactor": 0.116687,
+"structure": 0.643846
+},
+"size": 3.53617,
+"tool_share": 0.970332,
+"type": 3
+},
+"tools": [ {
+"genes": {
+"count": 60.0,
+"mass": 310.645,
+"round_mass": 5.172
+},
+"kind": "cannon",
+"type": 2
+}, {
+"genes": {
+"count": 38.5,
+"mass": 701.101,
+"round_mass": 16.606
+},
+"kind": "cannon",
+"type": 3
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+} ],
+"weight_class": "superheavy"
+}

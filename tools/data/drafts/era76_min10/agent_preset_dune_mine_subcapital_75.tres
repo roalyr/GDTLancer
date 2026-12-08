@@ -1,0 +1,167 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_dune_mine_subcapital_75"
+agent_type = "npc"
+ship_template_id = "preset_ship_dune_mine_subcapital_75"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.3,
+"caution": 0.5,
+"disengage": 0.8,
+"engage": 2.0,
+"haul": 0.75,
+"mercy": 0.5,
+"prospect": 1.0,
+"pursuit": 1.0,
+"quiet": 0.3,
+"range": 1.0,
+"retreat_hull": 0.4,
+"return_fire": 0.5,
+"teamwork": 1.0,
+"trade": 0.0
+}
+role = "dune:mine"
+family = "mine"
+hull_line = ""
+hull_class = ""
+weight_class = "subcapital"
+default_role = ""
+archetype = "dune:mine subcapital"
+temperament = "cautious"
+traits = [ "hoards" ]
+lives = 11
+fitness = -0.322155
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.3,
+"caution": 0.5,
+"disengage": 0.8,
+"engage": 2.0,
+"haul": 0.75,
+"mercy": 0.5,
+"prospect": 1.0,
+"pursuit": 1.0,
+"quiet": 0.3,
+"range": 1.0,
+"retreat_hull": 0.4,
+"return_fire": 0.5,
+"teamwork": 1.0,
+"trade": 0.0
+},
+"hull_line": "industrial",
+"job": "mine",
+"model": "dune",
+"modules": [ {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
+}, {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
+"type": 3
+}, {
+"genes": {
+"mass": 800.0
+},
+"kind": "thruster",
+"type": 3
+}, {
+"genes": {
+"mass": 200.0
+},
+"kind": "decoy",
+"type": 2
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "winch",
+"type": 3
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "repairer",
+"type": 3
+} ],
+"mutated_layer": "loadout",
+"ship": {
+"shares": {
+"capacitor": 0.05,
+"engine": 0.15,
+"hold": 0.08,
+"reactor": 0.12,
+"structure": 0.6
+},
+"size": 12.0,
+"type": 4
+},
+"tools": [ {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+}, {
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+}, {
+}, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+} ],
+"weight_class": "subcapital"
+}
