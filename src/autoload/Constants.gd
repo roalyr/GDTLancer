@@ -1244,8 +1244,13 @@ const DISTRESS_MERGE = 3000.0  # m
 const DISTRESS_COOLDOWN = 60.0  # s between one ship's calls
 const CHOICE_DISTRESS = 3.0
 const CHOICE_SCAVENGE_DISTRESS = 2.0  # Fresh distress beacon draw for scavengers (potential wrecks)
-const DISCOVERY_BEACON_TIME = 600.0  # s a scanner-discovered POI beacon lasts
-const DISCOVERY_BEACON_MERGE = 2500.0  # m within which a new discovery renews an existing beacon
+const DISCOVERY_BEACON_TIME = 300.0  # s a scanner-discovered POI beacon lasts
+const DISCOVERY_BEACON_MERGE = 4000.0  # m within which a new discovery renews an existing beacon
+const DISCOVERY_BEACON_MAX = 4  # Maximum concurrent discovery beacons per sector
+const DISCOVERY_BEACON_COOLDOWN = 60.0  # s sector-wide cooldown between new NPC discovery beacons
+const AI_SCANNER_PULSE_DURATION = 4.5  # s an NPC pulses its Active Scanner per ping
+const AI_SCANNER_COOLDOWN_MIN = 45.0  # s minimum wait between NPC scanner pings
+const AI_SCANNER_COOLDOWN_MAX = 90.0  # s maximum wait between NPC scanner pings
 const CHOICE_DISCOVERY = 2.5  # Scavenger draw toward scanner-discovered wreck beacons
 const HAVEN_RESPAWN_DELAY = 8.0  # s between a loss and its replacement undocking
 # Weapon platforms (PlatformController; HavenMarker.platforms): stationary ships round a station that

@@ -158,6 +158,43 @@ func test_fuel_processor_refines_ore_into_fuel():
 	assert_eq(int(shooter.cargo.get(Constants.FUEL_COMMODITY, 0)), Constants.FUEL_PROC_FUEL_PER_CYCLE, "Produced fuel")
 
 
+func test_discovery_beacons_enforce_cooldown_cap_and_skip_empty_wrecks():
+	var network = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").new()
+	network.add_to_group("beacon_network")
+	add_child_autofree(network)
+	network.time = 100.0
+	var b1 = network.mark_discovery(Vector3(0, 0, 0), "Wreck 1", false)
+	assert_not_null(b1, "First NPC discovery beacon placed")
+	assert_null(network.mark_discovery(Vector3(10000, 0, 0), "Wreck 2", false), "NPC blocked by sector cooldown")
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	var b2 = network.mark_discovery(Vector3(10000, 0, 0), "Wreck 2", false)
+	assert_not_null(b2, "NPC allowed after sector cooldown")
+	assert_eq(network.mark_discovery(Vector3(10500, 0, 0), "Wreck 2b", false), b2, "Nearby discovery merges")
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	assert_not_null(network.mark_discovery(Vector3(20000, 0, 0), "Wreck 3", false))
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	assert_not_null(network.mark_discovery(Vector3(30000, 0, 0), "Wreck 4", false))
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	assert_null(network.mark_discovery(Vector3(40000, 0, 0), "Wreck 5", false), "NPC blocked at DISCOVERY_BEACON_MAX")
+	var player_beacon = network.mark_discovery(Vector3(40000, 0, 0), "Player Wreck", true)
+	assert_not_null(player_beacon, "Player bypasses cooldown and evicts oldest at cap")
+
+	var scanner = load("res://database/compiled/parts/preset_scanner.tres")
+	controller.set_tools([scanner])
+	shooter.fit_stats = {"sensor_strength": 5.0, "signature": 1000.0, "linear_thrust": 300000.0}
+	target.become_wreck()
+	target.salvage = {}
+	target.global_transform.origin = Vector3(50000, 0, 0)
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	controller.activate(0, null)
+	controller._physics_process(0.016)
+	var found_empty := false
+	for b in network.beacons:
+		if b.kind == "discovery" and b.global_transform.origin.distance_to(target.global_transform.origin) < 100.0:
+			found_empty = true
+	assert_false(found_empty, "Empty-salvage wrecks do not get discovery beacons")
+
+
 func test_zero_hull_makes_wreck_and_stops_tool():
 	watch_signals(EventBus)
 	target.hull = 5.0

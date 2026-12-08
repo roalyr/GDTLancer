@@ -20,6 +20,6 @@ overrides = {
 "optimal_range": 0.0,
 "falloff": 0.0,
 "tracking": 0.0,
-"cycle_time": 1.0,
-"power_per_cycle": 4.0
+"cycle_time": 4.0,
+"power_per_cycle": 14.0
 }

@@ -145,6 +145,8 @@ var _given_up: Dictionary = {}  # Rocks, wrecks, chunks and loose lances it gave
 var _salvage_time: float = 0.0  # s on its salvage target since it last got something off it
 var _salvage_repositioning: bool = false  # Orbiting to clear an asteroid between ship and target
 var _last_chunk_crust: float = -1.0  # Last observed crust HP on the chunk being worked
+var _scanner_pulse_left: float = 0.0  # s remaining in the current Active Scanner ping
+var _scanner_cooldown: float = 0.0  # s until the AI may start its next Active Scanner ping
 
 
 func _ready() -> void:
@@ -156,6 +158,7 @@ func _ready() -> void:
 	agent_script = parent
 	_tool_controller = parent.get_node_or_null("ToolController")
 	_home_position = parent.global_transform.origin
+	_scanner_cooldown = rand_range(15.0, Constants.AI_SCANNER_COOLDOWN_MAX)
 	EventBus.connect("agent_disabled", self, "_on_agent_disabled")
 	EventBus.connect("agent_damaged", self, "_on_agent_damaged")
 	EventBus.connect("agent_charged", self, "_on_agent_charged")
@@ -739,6 +742,8 @@ func _physics_process(delta: float) -> void:
 func _think(delta: float) -> void:
 	_repath_timer = max(0.0, _repath_timer - delta)
 	_scan_timer = max(0.0, _scan_timer - delta)
+	_scanner_pulse_left = max(0.0, _scanner_pulse_left - delta)
+	_scanner_cooldown = max(0.0, _scanner_cooldown - delta)
 	_since_hit += delta
 	_muster_left = max(0.0, _muster_left - delta)
 	_outran_left = max(0.0, _outran_left - delta)
@@ -797,6 +802,7 @@ func _change_state(new_state: int) -> void:
 	_orbiting = false
 	_salvage_repositioning = false
 	_last_chunk_crust = -1.0
+	_scanner_pulse_left = 0.0
 	if _quiet_now:
 		_set_quiet(false)
 	_stalking = false
@@ -985,8 +991,19 @@ func _pulse_scanner() -> void:
 	if not is_instance_valid(_tool_controller):
 		return
 	var power_share: float = agent_script.power / max(agent_script.power_max, 0.001)
-	var want_on: bool = not _quiet_now and not is_instance_valid(_threat) and power_share > (0.30 if _tool_controller.is_scanner_active() else 0.45)
-	_set_scanner_active(want_on)
+	if _quiet_now or is_instance_valid(_threat) or power_share <= 0.35:
+		_scanner_pulse_left = 0.0
+		_set_scanner_active(false)
+		return
+	if _scanner_pulse_left > 0.0:
+		_set_scanner_active(true)
+		return
+	if _scanner_cooldown <= 0.0 and power_share > 0.55:
+		_scanner_pulse_left = Constants.AI_SCANNER_PULSE_DURATION
+		_scanner_cooldown = Constants.AI_SCANNER_PULSE_DURATION + rand_range(Constants.AI_SCANNER_COOLDOWN_MIN, Constants.AI_SCANNER_COOLDOWN_MAX)
+		_set_scanner_active(true)
+		return
+	_set_scanner_active(false)
 
 
 func _set_scanner_active(on: bool) -> void:

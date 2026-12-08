@@ -33,6 +33,7 @@ var _since_values: float = INF
 var _at: Dictionary = {}  # Ship instance id -> the beacon it was last counted at
 var _links: Dictionary = {}  # "i,j" -> [length, hazard exposure] between beacons (fixed: beacons do not move)
 var distress_serial: int = 0  # Counts maydays called: a patrol that has not seen the latest chooses again
+var _last_discovery_time: float = -INF  # Sector time of the last new NPC discovery beacon
 
 
 func _ready() -> void:
@@ -200,12 +201,26 @@ func call_distress(faction: String, at: Vector3, caller_name: String) -> Node:
 
 
 # Temporary POI beacon dropped by an Active Scanner when it detects a cold wreck.
-func mark_discovery(at: Vector3, label: String = "Wreck Signal") -> Node:
+func mark_discovery(at: Vector3, label: String = "Wreck Signal", by_player: bool = false) -> Node:
 	distress_serial += 1
+	var discovery_count := 0
+	var oldest_discovery: Node = null
 	for beacon in beacons:
-		if beacon.kind == "discovery" and beacon.global_transform.origin.distance_to(at) <= Constants.DISCOVERY_BEACON_MERGE:
+		if beacon.kind != "discovery":
+			continue
+		if beacon.global_transform.origin.distance_to(at) <= Constants.DISCOVERY_BEACON_MERGE:
 			beacon.expires = time + Constants.DISCOVERY_BEACON_TIME
 			return beacon
+		discovery_count += 1
+		if oldest_discovery == null or beacon.expires < oldest_discovery.expires:
+			oldest_discovery = beacon
+	if not by_player and time - _last_discovery_time < Constants.DISCOVERY_BEACON_COOLDOWN:
+		return null
+	if discovery_count >= Constants.DISCOVERY_BEACON_MAX:
+		if not by_player or oldest_discovery == null:
+			return null
+		_remove(oldest_discovery)
+	_last_discovery_time = time
 	var beacon = BeaconScript.new()
 	beacon.name = "Beacon_Discovery_%d" % distress_serial
 	beacon.kind = "discovery"
