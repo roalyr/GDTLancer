@@ -62,6 +62,14 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 		if niche.find(":mine|") >= 0:
 			prospectors += 1
 	assert_eq(prospectors, 7, "Seven industrial miner seeds: basalt, quartz, quartz-scout, cobalt, cobalt-lancer, crag, dune")
+	var ShipDesignScript = load("res://schema/ship_design.gd")
+	assert_eq(ShipDesignScript.part_of(Constants.SCANNER_TEMPLATE_ID).get("kind", ""), "scanner", "ShipDesign recognizes special tools")
+	var found_scanner := false
+	for gid in Evolution.pools.verdant.cells.values():
+		for t in Evolution.genomes[gid].genome.get("tools", []):
+			if not t.empty() and str(t.get("kind", "")) == "scanner":
+				found_scanner = true
+	assert_true(found_scanner, "Verdant quartz-scout seed equips Active Scanner")
 	assert_eq(Evolution.plant_seeds(), 0, "Planted once")
 	var life: Dictionary = Evolution.begin_life("xenohive", "frontier")
 	assert_true(TemplateDatabase.get_template(life.ship_template_id) is ShipTemplate)

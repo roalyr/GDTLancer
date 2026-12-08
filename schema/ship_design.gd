@@ -62,7 +62,7 @@ func genome() -> Dictionary:
 	for template_id in add_parts:
 		var part: Dictionary = part_of(str(template_id))
 		if not part.empty():
-			var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalog.TOOL_KINDS else "modules"
+			var group: String = "tools" if PartCatalog.SPECIAL_TOOLS.has(part.kind) or part.kind in PartCatalog.TOOL_KINDS else "modules"
 			if not out.has(group):
 				out[group] = []
 			out[group].append(part)
@@ -80,8 +80,9 @@ func built_genome() -> Dictionary:
 
 # A catalogue part as a genome holds it ({kind, type, genes}); {} if `template_id` is not one.
 static func part_of(template_id: String) -> Dictionary:
-	if template_id == Constants.HARPOON_TEMPLATE_ID:
-		return {"kind": "harpoon", "type": 0, "genes": {}}
+	for kind in PartCatalog.SPECIAL_TOOLS:
+		if PartCatalog.SPECIAL_TOOLS[kind] == template_id:
+			return {"kind": kind, "type": 0, "genes": {}}
 	for kind in PartCatalog.weighted_kinds():
 		for part_type in PartCatalog.WEIGHTS:
 			if PartCatalog.id(kind, part_type) == template_id:

@@ -14,7 +14,7 @@ extends Reference
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 
-const TOOL_KINDS = ["laser", "missile", "cannon", "harpoon"]
+const TOOL_KINDS = ["laser", "missile", "cannon", "harpoon", "scanner", "fuel_processor"]
 const WEAPON_KINDS = ["laser", "missile", "cannon"]
 const SLOT_SIZES = ["small", "medium", "large"]
 
@@ -68,8 +68,8 @@ static func seed_genome(spec: Dictionary) -> Dictionary:
 			var part_type: int = int(item[1]) if item is Array else 1
 			if kind == "":
 				parts[i] = {}
-			elif kind == "harpoon":
-				parts[i] = {"kind": "harpoon", "type": 0, "genes": {}}
+			elif PartCatalog.SPECIAL_TOOLS.has(kind):
+				parts[i] = {"kind": kind, "type": 0, "genes": {}}
 			else:
 				parts[i] = _fitted({"kind": kind, "type": part_type, "genes": {}}, slot)
 	return genome
@@ -140,8 +140,8 @@ static func retire_parts(genome: Dictionary) -> bool:
 static func random_part(kind: String, slot: String = "large") -> Dictionary:
 	if kind == "":
 		return {}
-	if kind == "harpoon":
-		return {"kind": "harpoon", "type": 0, "genes": {}}
+	if PartCatalog.SPECIAL_TOOLS.has(kind):
+		return {"kind": kind, "type": 0, "genes": {}}
 	return _fitted({"kind": kind, "type": 1 + randi() % 3, "genes": {}}, slot)
 
 
@@ -151,8 +151,8 @@ static func random_part(kind: String, slot: String = "large") -> Dictionary:
 static func _fitted(part: Dictionary, slot: String = "large") -> Dictionary:
 	if part.empty():
 		return {}
-	if part.kind == "harpoon":
-		return {"kind": "harpoon", "type": 0, "genes": {}}
+	if PartCatalog.SPECIAL_TOOLS.has(part.kind):
+		return {"kind": part.kind, "type": 0, "genes": {}}
 	var part_type: int = int(clamp(int(part.get("type", 1)), 1, 3))
 	while part_type >= 1:
 		var genes: Dictionary = PartCatalog.genes(part.kind, part_type)
@@ -165,7 +165,7 @@ static func _fitted(part: Dictionary, slot: String = "large") -> Dictionary:
 # A heavier or lighter part of the same kind, now and then (EVO_GENE_MUTATION_CHANCE): the part's
 # own genes never vary, its weight does.
 static func _mutate_weight(part: Dictionary, scale: float, slot: String) -> Dictionary:
-	if part.empty() or part.kind == "harpoon" or randf() >= Constants.EVO_GENE_MUTATION_CHANCE * scale:
+	if part.empty() or PartCatalog.SPECIAL_TOOLS.has(part.kind) or randf() >= Constants.EVO_GENE_MUTATION_CHANCE * scale:
 		return _fitted(part, slot)
 	var part_type: int = int(clamp(int(part.type) + (1 if randf() < 0.5 else -1), 1, 3))
 	return _fitted({"kind": part.kind, "type": part_type, "genes": {}}, slot)
@@ -354,9 +354,9 @@ static func cost(genome: Dictionary) -> float:
 			total += ShipLaws.missile_stats(part.genes).base_value
 		elif part.kind == "cannon":
 			total += ShipLaws.cannon_stats(part.genes).base_value
-		elif part.kind == "harpoon":
-			var harpoon = TemplateDatabase.get_template(Constants.HARPOON_TEMPLATE_ID)
-			total += harpoon.base_value if harpoon != null else 80
+		elif PartCatalog.SPECIAL_TOOLS.has(part.kind):
+			var special = TemplateDatabase.get_template(PartCatalog.SPECIAL_TOOLS[part.kind])
+			total += special.base_value if special != null else 80
 		else:
 			total += ShipLaws.module_stats(part.kind, part.genes).base_value
 	return max(total, 1.0)
@@ -513,8 +513,8 @@ static func niche(genome: Dictionary) -> String:
 static func describe_part(part: Dictionary) -> String:
 	if part.empty():
 		return "-"
-	if part.kind == "harpoon":
-		return "HARPOON"
+	if PartCatalog.SPECIAL_TOOLS.has(part.kind):
+		return part.kind.to_upper()
 	var label: String = "%s-%s" % [part.kind.to_upper(), PartCatalog.weight_name(int(part.type)).to_upper()]
 	if part.kind == "laser":
 		var stats: Dictionary = ShipLaws.laser_stats(part.genes)
