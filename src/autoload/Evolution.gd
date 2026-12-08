@@ -397,10 +397,13 @@ func _deserialize_play(data: Dictionary) -> bool:
 		pools[faction]["delivered"] = float(saved_delivered[faction])
 	for record in data.get("lives", []):
 		var faction: String = str(record.get("faction", ""))
-		var name: String = str(record.get("genome_id", "")).trim_prefix(faction + "-")
-		if not FactionRoster.flies(TemplateDatabase.factions.get(faction, {}), name):
+		var rest: String = str(record.get("genome_id", "")).trim_prefix(faction + "-")
+		var dash: int = rest.find("-")
+		var arch: String = rest.substr(0, dash) if dash >= 0 else rest
+		var variant: String = rest.substr(dash + 1) if dash >= 0 else ""
+		if not FactionRoster.flies(TemplateDatabase.factions.get(faction, {}), arch):
 			continue
-		if archetype_genome(faction, name) == record.genome_id:
+		if archetype_genome(faction, arch, variant) == record.genome_id:
 			var resolved_zone: String = _haven_for(faction, str(record.get("zone", "")))
 			if resolved_zone == "":
 				continue

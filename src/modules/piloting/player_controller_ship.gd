@@ -229,11 +229,6 @@ func toggle_tool_for_selected() -> void:
 	var result: Dictionary = _tool_controller.activate(index, target)
 	if not result.get("success", false):
 		EventBus.emit_signal("attack_action_feedback", false, _describe_tool_failure(result.get("reason", "")))
-	elif _tool_controller.get_tool(index).tool_type == "laser" and is_instance_valid(target) and target.is_in_group("mineable"):
-		EventBus.emit_signal("attack_action_feedback", true, Strings.t(LASER_ON_ROCK))  # It fires, but a whole rock gives no ore
-
-
-const LASER_ON_ROCK = "msg.laser_on_rock"  # A Strings key
 
 
 # HUD interact button: the interaction window on the selected ship (Interactions, InteractionWindow:
@@ -411,8 +406,6 @@ func _on_tool_button_pressed(index: int) -> void:
 	var result: Dictionary = _tool_controller.activate(index, target)
 	if not result.get("success", false):
 		EventBus.emit_signal("attack_action_feedback", false, _describe_tool_failure(result.get("reason", "")))
-	elif tool_template.tool_type == "laser" and is_instance_valid(target) and target.is_in_group("mineable"):
-		EventBus.emit_signal("attack_action_feedback", true, Strings.t(LASER_ON_ROCK))  # It fires, but a whole rock gives no ore
 
 
 # The player's missiles go one per press (their stock is limited): a launch switches the rack off.
@@ -474,7 +467,7 @@ func _empty_message(tool_template) -> String:
 
 
 func _is_tool_target(target) -> bool:
-	return is_instance_valid(target) and target != agent_body and (target.has_method("apply_damage") or target.is_in_group("asteroid"))
+	return is_instance_valid(target) and target != agent_body and target.has_method("apply_damage")
 
 
 func _describe_tool_failure(reason: String) -> String:

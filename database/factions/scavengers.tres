@@ -59,15 +59,17 @@ roster = [ {
 "job": "trade",
 "share": 0.25
 }, {
-"add_parts": [ "preset_scanner", "preset_winch_light", "preset_cargo_pod_light" ],
+"add_parts": [ "preset_scanner", "preset_cargo_pod_light" ],
 "archetype": "basalt",
 "job": "scavenge",
+"remove_parts": [ "preset_laser_light", "preset_lance_light" ],
 "share": 0.35,
 "variant": "scout"
 }, {
-"add_parts": [ "preset_pd_turret_heavy", "preset_repairer_heavy", "preset_winch_heavy" ],
+"add_parts": [ "preset_pd_turret_heavy", "preset_winch_heavy" ],
 "archetype": "crag",
 "job": "scavenge",
+"remove_parts": [ "preset_decoy_heavy", "preset_sensor_medium" ],
 "share": 0.35,
 "variant": "salvager"
 } ]

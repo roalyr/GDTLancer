@@ -171,7 +171,7 @@ func test_ships_seen_counts_four_buckets_including_hostile_vs_peaceful_xenohive(
 	assert_eq(seen, [5, 2, 1, 1, 1], "Total, hostile (incl. hostile xenohive), peaceful xenohive, allied, neutral")
 
 
-func test_hud_pips_overflow_and_ship_indicators_setting():
+func test_hud_pips_always_uses_numbers_and_formats_counts():
 	var HudPips = load("res://src/core/ui/main_hud/hud_pips.gd")
 	var pips = HudPips.new()
 	add_child_autofree(pips)
@@ -183,17 +183,7 @@ func test_hud_pips_overflow_and_ship_indicators_setting():
 		Constants.COLOR_UI_TARGET_SIDE_NEUTRAL,
 	]
 	pips.set_counts([1, 2, 1, 2], colors)
-	assert_false(pips.uses_numbers(), "6 ships fit in 200 px as pips")
-	pips.set_counts([4, 3, 3, 3], colors)
-	assert_true(pips.uses_numbers(), "13 ships exceed most (12) and switch to numbers")
-	pips.set_counts([3, 3, 2, 0], colors)
-	pips.rect_size = Vector2(100, 26)
-	assert_true(pips.uses_numbers(), "8 ships overflow a narrower 100 px width")
-	pips.rect_size = Vector2(200, 26)
-	pips.set_counts([1, 1, 0, 0], colors)
-	assert_false(pips.uses_numbers())
-	Settings.set_option("ship_indicators", "numbers")
-	assert_true(pips.uses_numbers(), "Setting forces numeric mode")
+	assert_true(pips.uses_numbers(), "Radar ship indicators always use numbers")
 	assert_eq(HudPips.format_count(3), "03")
 	assert_eq(HudPips.format_count(99), "99")
 	assert_eq(HudPips.format_count(120), "99+")

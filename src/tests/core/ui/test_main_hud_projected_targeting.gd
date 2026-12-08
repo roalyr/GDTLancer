@@ -918,3 +918,24 @@ func test_player_visible_beacons_are_projectable_despite_zero_collision_layer() 
 	hidden_beacon.player_visible = false
 	add_child_autofree(hidden_beacon)
 	assert_false(projector.is_world_projectable_target(hidden_beacon), "NPC-only beacons are not projectable")
+
+
+func test_discovery_beacon_has_distinct_color_and_ping_animates_bracket():
+	var BeaconScript = load("res://src/scenes/game_world/sector_layout/beacon.gd")
+	var TargetKinds = load("res://src/core/ui/main_hud/target_kinds.gd")
+	var discovery = BeaconScript.new()
+	discovery.kind = "discovery"
+	add_child_autofree(discovery)
+	assert_eq(TargetKinds.color_of(discovery, null), TargetKinds.graded(Constants.COLOR_UI_DISCOVERY), "Discovery beacons use distinct cyan color")
+
+	var ship = AgentScript.new()
+	add_child_autofree(ship)
+	var bracket = ProjectedTargetBracketScene.instance()
+	add_child_autofree(bracket)
+	bracket.configure_target(ship, "Pinger")
+	bracket.visible = true
+	EventBus.emit_signal("scanner_pinged", ship)
+	bracket._process(bracket.PING_PULSE_DURATION * 0.5)
+	assert_gt(bracket._normal_bracket.rect_scale.x, 1.2, "Bracket grows on scanner ping")
+	bracket._process(bracket.PING_PULSE_DURATION)
+	assert_almost_eq(bracket._normal_bracket.rect_scale.x, 1.0, 0.001, "Bracket returns to nominal scale")

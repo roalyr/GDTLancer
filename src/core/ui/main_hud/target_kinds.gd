@@ -92,6 +92,8 @@ static func color_of(target, player) -> Color:
 		"wreck":
 			return graded(Constants.COLOR_UI_WRECK)
 		"beacon":
+			if target.get("kind") == "discovery":
+				return graded(Constants.COLOR_UI_DISCOVERY)
 			if target.get("kind") == "patrol" and str(target.get("faction")) != "":
 				return side_color(side_of(target, player))  # A faction's picket: green, white-grey or red by standing
 			return graded(Constants.COLOR_UI_BEACON)

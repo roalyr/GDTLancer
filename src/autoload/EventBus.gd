@@ -47,6 +47,7 @@ signal zone_loaded(zone_node, zone_path, agent_container_node)
 signal agent_damaged(agent_body, damage_amount, source_agent)
 signal agent_charged(agent_body, charger)  # A ship with an armed lance is charging agent_body (LanceController)
 signal agent_disabled(agent_body)  # When hull <= 0
+signal scanner_pinged(agent_body)  # Emitted when an Active Scanner completes a ping cycle
 
 # --- Docking ---
 signal dock_available(location_id)  # Player near dockable station

@@ -146,7 +146,7 @@ func test_a_worked_out_rock_glances_a_lance_off_to_drift():
 # Chunks are capped (ORE_CHUNK_MAX): a strike past it breaks fewer, bigger pieces, and with no room
 # the oldest chunk no ship holds goes; a held one stays.
 func test_chunks_adrift_are_capped():
-	rock.deposit = 1000
+	rock.deposit = 10000
 	var held = null
 	for strike in range(Constants.ORE_CHUNK_MAX * 2):
 		var before: int = rock.get_deposit()

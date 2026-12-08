@@ -1,13 +1,9 @@
-# HudPips: ships the sensors see as color-coded squares [hostile, xenohive, allied, neutral],
-# filled for hostile/xenohive/allied and outlined for neutral. Switches to spaced 2-digit counts on
-# overflow or when Settings "ship_indicators" is "numbers". Drawn; it takes no input.
+# HudPips: ships the sensors see as spaced 2-digit counts [hostile, xenohive, allied, neutral].
+# Drawn; it takes no input.
 
 extends Control
 
-export var size_px: float = 10.0
-export var gap: float = 5.0
 export var number_gap: float = 12.0
-export var most: int = 12
 
 var bucket_counts: Array = [0, 0, 0, 0]  # [hostile, xenohive, allied, neutral]
 var bucket_colors: Array = [
@@ -27,7 +23,7 @@ func _ready() -> void:
 
 
 func _on_settings_changed(key: String, _value) -> void:
-	if key == "ship_indicators" or key == "hud_preset":
+	if key == "hud_preset":
 		update()
 
 
@@ -50,18 +46,8 @@ func total_count() -> int:
 	return total
 
 
-func max_pips_fitting() -> int:
-	if rect_size.x <= 0.0:
-		return most
-	var scale: float = UiScale.layout_factor
-	var step: float = (size_px + gap) * scale
-	return int(min(most, floor((rect_size.x + gap * scale) / max(step, 1.0))))
-
-
 func uses_numbers() -> bool:
-	if str(Settings.get_option("ship_indicators")) == "numbers":
-		return true
-	return total_count() > max_pips_fitting()
+	return true
 
 
 static func format_count(count: int) -> String:
@@ -70,33 +56,15 @@ static func format_count(count: int) -> String:
 
 func _draw() -> void:
 	var scale: float = UiScale.layout_factor  # Sizes are at UI scale 1.0: the HUD's
-	if uses_numbers():
-		var font: Font = get_font("font", "Label")
-		if font == null:
-			return
-		var x := 0.0
-		var y: float = (rect_size.y + font.get_ascent() - font.get_descent()) * 0.5
-		for i in range(min(bucket_counts.size(), bucket_colors.size())):
-			var count: int = int(bucket_counts[i])
-			if count <= 0:
-				continue
-			var text: String = format_count(count)
-			draw_string(font, Vector2(x, y), text, bucket_colors[i])
-			x += font.get_string_size(text).x + number_gap * scale
+	var font: Font = get_font("font", "Label")
+	if font == null:
 		return
-
-	var size: float = size_px * scale
-	var step: float = (size_px + gap) * scale
-	var top: float = (rect_size.y - size) * 0.5
-	var index := 0
+	var x := 0.0
+	var y: float = (rect_size.y + font.get_ascent() - font.get_descent()) * 0.5
 	for i in range(min(bucket_counts.size(), bucket_colors.size())):
 		var count: int = int(bucket_counts[i])
-		var colour: Color = bucket_colors[i]
-		var filled: bool = i < 3  # Hostile, xenohive, allied filled; neutral outlined
-		for _n in range(count):
-			var box := Rect2(index * step, top, size, size)
-			if filled:
-				draw_rect(box, colour)
-			else:
-				draw_rect(box, colour, false, 1.5 * scale)
-			index += 1
+		if count <= 0:
+			continue
+		var text: String = format_count(count)
+		draw_string(font, Vector2(x, y), text, bucket_colors[i])
+		x += font.get_string_size(text).x + number_gap * scale

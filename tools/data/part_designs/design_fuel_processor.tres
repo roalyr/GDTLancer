@@ -11,7 +11,7 @@ law_genes = {
 }
 overrides = {
 "tool_name": "Fuel Processor Mk I",
-"hud_label": "FUEL PROC",
+"hud_label": "PROCESSOR",
 "description": "Refines raw Ore in your cargo hold into Starship Fuel in flight.",
 "mount_size": "small",
 "base_value": 500,

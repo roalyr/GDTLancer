@@ -550,3 +550,31 @@ func test_repair_kits_and_lance_accel_and_variant_niche():
 	var GenomeScript = load("res://src/core/evolution/genome.gd")
 	var g := {"model": "tiger", "variant": "recon", "job": "patrol", "ship": {"size": 2.0}, "tools": [], "modules": []}
 	assert_string_contains(GenomeScript.niche(g), "tiger-recon:patrol")
+
+
+func test_home_shipyard_only_sells_its_factions_hulls_and_excludes_xenohive():
+	_saved["presets"] = TemplateDatabase.presets
+	var xeno = ShipTemplate.new()
+	xeno.template_id = "preset_ship_archetype_xeno_drone"
+	var condor = ShipTemplate.new()
+	condor.template_id = "preset_ship_archetype_condor"
+	var hornet = ShipTemplate.new()
+	hornet.template_id = "preset_ship_archetype_hornet"
+	var tiger = ShipTemplate.new()
+	tiger.template_id = "preset_ship_archetype_tiger"
+	TemplateDatabase.presets = {
+		"preset_ship_archetype_xeno_drone": xeno,
+		"preset_ship_archetype_condor": condor,
+		"preset_ship_archetype_hornet": hornet,
+		"preset_ship_archetype_tiger": tiger,
+	}
+	assert_does_not_have(Fitting.ship_catalog(), "preset_ship_archetype_xeno_drone", "Xenohive hulls excluded even at synthetic home")
+	assert_has(Fitting.ship_catalog(), "preset_ship_archetype_condor")
+
+	GameState.home_location_id = "station_elace_home"
+	GameState.player_docked_at = "station_elace_home"
+	var home_ships: Array = Fitting.ship_catalog()
+	assert_has(home_ships, "preset_ship_archetype_hornet", "Home shipyard sells Freeport's Hornet")
+	assert_has(home_ships, "preset_ship_archetype_tiger", "Home shipyard sells Freeport's Tiger")
+	assert_does_not_have(home_ships, "preset_ship_archetype_condor", "Home shipyard does not sell non-Freeport Condor")
+	assert_does_not_have(home_ships, "preset_ship_archetype_xeno_drone", "Home shipyard excludes Xenohive hulls")

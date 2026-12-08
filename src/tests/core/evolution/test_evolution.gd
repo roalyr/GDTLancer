@@ -61,7 +61,7 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	for niche in Evolution.pools.verdant.cells:
 		if niche.find(":mine|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 6, "Six industrial miner seeds: basalt, basalt-scout, quartz, cobalt, crag, dune")
+	assert_eq(prospectors, 7, "Seven industrial miner seeds: basalt, quartz, quartz-scout, cobalt, cobalt-lancer, crag, dune")
 	assert_eq(Evolution.plant_seeds(), 0, "Planted once")
 	var life: Dictionary = Evolution.begin_life("xenohive", "frontier")
 	assert_true(TemplateDatabase.get_template(life.ship_template_id) is ShipTemplate)
@@ -354,7 +354,8 @@ func test_a_frozen_world_flies_its_factions_archetypes_on_their_hulls():
 	var name: String = record.genome_id.split("-")[1]
 	assert_true(FactionRoster.flies(TemplateDatabase.factions.verdant, name), "One it flies")
 	var ship = TemplateDatabase.get_template(record.ship_template_id)
-	assert_eq(ship.ship_scene.resource_path, Constants.PLACEHOLDER_HULLS_DIR.plus_file(Genome.placeholder_model(ship.hull_line, ship.weight_class) + ".tscn"), "On its placeholder hull")
+	var preset_ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_%s.tres" % name))
+	assert_eq(ship.ship_scene.resource_path, preset_ship.ship_scene.resource_path, "On its archetype hull")
 	var agent = load(Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name))
 	assert_eq_deep(record.behavior, agent.genome.behavior)
 	Evolution._end_life(record.uid, true, "")

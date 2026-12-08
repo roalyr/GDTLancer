@@ -376,7 +376,7 @@ func test_the_safety_keeps_the_lance_from_arming_at_anything_but_an_asteroid_or_
 # for a rock.
 func test_each_tool_names_the_targets_it_takes():
 	var controller = autofree(PlayerControllerScript.new())
-	var needs := {"cannon": "a ship", "missile": "a ship", "laser": "a ship or rock", "harpoon": "a wreck or bared ore"}
+	var needs := {"cannon": "a ship", "missile": "a ship", "laser": "a ship or crusted ore", "harpoon": "a wreck or bared ore"}
 	for kind in needs:
 		var tool_template = {"tool_type": kind, "tool_name": "Tool"}
 		assert_eq(controller._cannot_target_message(tool_template, null), "Tool needs %s selected" % needs[kind], kind)

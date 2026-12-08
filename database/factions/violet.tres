@@ -74,13 +74,21 @@ roster = [ {
 "archetype": "condor",
 "share": 0.25
 }, {
-"add_parts": [ "preset_pd_turret_heavy", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"add_parts": [ "preset_pd_turret_heavy" ],
 "archetype": "tiger",
+"remove_parts": [ "preset_fire_control_heavy" ],
 "share": 0.15,
-"variant": "pd"
+"variant": "defender"
 }, {
-"add_parts": [ "preset_afterburner_light", "preset_rcs_light" ],
+"add_parts": [ "preset_afterburner_light" ],
 "archetype": "hornet",
+"remove_parts": [ "preset_rcs_light" ],
 "share": 0.15,
 "variant": "burner"
+}, {
+"add_parts": [ "preset_lance_medium", "preset_lance_accel_medium" ],
+"archetype": "boar",
+"remove_parts": [ "preset_power_cell_medium", "preset_fire_control_medium" ],
+"share": 0.15,
+"variant": "lancer"
 } ]

@@ -43,7 +43,6 @@
 #                          flight through the tunnel; off, a jump is a cut
 #   "bracket_fade" (bool)  MainHUD (WorldRendering.projected_target_center_fade_enabled): brackets
 #                          fade toward the screen's edges, so the eye stays near its centre
-#   "ship_indicators" (String) HudPips: local ship squares ("pips") or 2-digit counts ("numbers") (Constants.SHIP_INDICATOR_MODES)
 #   "tether_rope"  (String) Tether: "complex" simulates near cables, "simple" draws a straight line
 #                          (Constants.TETHER_ROPE_STYLES)
 # The file is read only by load_file() (the main scene's start), and written only after it: tests
@@ -85,9 +84,7 @@ const DEFAULTS = {
 	"smooth_motion": true,
 	"jump_animation": true,
 	"bracket_fade": true,
-	"ship_indicators": "pips",
 	"wreck_lod": 0,
-	"max_wrecks": Constants.WRECK_MAX,
 	"max_hull_marks": Constants.HULL_SLAG_MAX,
 }
 
@@ -204,11 +201,9 @@ func apply_headless_profile() -> void:
 		"jump_animation": false,
 		"dynamic_camera": false,
 		"show_fps": false,
-		"ship_indicators": "numbers",
 		"music": 0.0,
 		"effects": 0.0,
 		"wreck_lod": Constants.WRECK_LOD_LEVELS.back(),
-		"max_wrecks": Constants.WRECK_MAX,
 		"max_hull_marks": Constants.HULL_SLAG_MAX_STEPS.back(),
 	}
 	for key in overrides:

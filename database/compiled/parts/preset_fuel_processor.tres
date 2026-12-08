@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 template_id = "preset_fuel_processor"
 tool_name = "Fuel Processor Mk I"
-hud_label = "FUEL PROC"
+hud_label = "PROCESSOR"
 description = "Refines raw Ore in your cargo hold into Starship Fuel in flight."
 tool_type = "fuel_processor"
 mount_size = "small"

@@ -50,19 +50,45 @@ static func catalog() -> Array:
 	return ids
 
 
-# Ships the station sells: at a faction shipyard, the hulls flown by that faction; at HomePort,
-# all archetypes' hulls. Drafts are evolution's, not for sale.
+static func _is_xenohive_ship(preset_id: String) -> bool:
+	if preset_id.begins_with("preset_ship_archetype_xeno_"):
+		return true
+	var model: String = preset_id.trim_prefix("preset_ship_archetype_")
+	for faction in TemplateDatabase.factions:
+		var spec = TemplateDatabase.factions[faction]
+		if not (spec is Dictionary):
+			continue
+		if bool(spec.get("alien_hud_color", false)) or str(faction) == Constants.XENOHIVE_FACTION:
+			if model in FactionRoster.flown(spec) + FactionRoster.subcapital_archetypes(spec):
+				return true
+	return false
+
+
+# Ships the station sells: at any shipyard (including HomePort), only the hulls flown by that
+# station's faction. Xenohive hulls are never sold. Drafts are evolution's, not for sale.
 static func ship_catalog() -> Array:
 	var ids: Array = []
+	var loc: String = GameState.player_docked_at
 	var allowed := {}
-	if not HomePort.is_home(GameState.player_docked_at) and Havens.offers(GameState.player_docked_at, "shipyard"):
-		var faction: String = Havens.faction_of(GameState.player_docked_at)
+	var unrestricted := false
+	if Havens.offers(loc, "shipyard"):
+		var faction: String = Havens.faction_of(loc)
+		if faction == "" or faction == Constants.XENOHIVE_FACTION:
+			return ids
 		var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
 		for name in FactionRoster.flown(spec) + FactionRoster.subcapital_archetypes(spec):
 			allowed["preset_ship_archetype_" + str(name)] = true
+		if allowed.empty():
+			return ids
+	elif loc == "" or (HomePort.is_home(loc) and Havens.spec(loc).empty()):
+		unrestricted = true
+	else:
+		return ids
 	for preset_id in TemplateDatabase.presets:
 		if TemplateDatabase.presets[preset_id] is ShipTemplate and str(preset_id).begins_with("preset_ship_archetype_"):
-			if allowed.empty() or allowed.has(preset_id):
+			if _is_xenohive_ship(str(preset_id)):
+				continue
+			if unrestricted or allowed.has(preset_id):
 				ids.append(preset_id)
 	ids.sort()
 	return ids

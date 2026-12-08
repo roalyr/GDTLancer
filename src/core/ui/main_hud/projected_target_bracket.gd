@@ -21,6 +21,8 @@ const DISTANCE_SINGLE_DECIMAL_K_THRESHOLD = 100000.0
 const DISTANCE_FAR_THRESHOLD = 1000000.0
 const DISTANCE_RECT_SELECTED = Rect2(12, -62, 130, 50)  # The distance's box, from the bracket's centre
 const DISTANCE_RECT_MARK = Rect2(10, -38, 90, 30)  # Beside an unselected mark
+const PING_PULSE_DURATION = 0.65  # s a bracket gently grows and returns when its ship pings
+const PING_PULSE_EXTRA_SCALE = 0.65
 
 var target_ref = null
 var world_shown: bool = false  # HUDTargetProjector's slow re-check: shows at all (detected, its overlay on)
@@ -42,6 +44,7 @@ var _distance_fade_alpha: float = 1.0
 var _shows_mark_distance: bool = false  # Unselected, a live hostile ship: its distance shown
 var mark_distance_allowed: bool = true setget set_mark_distance_allowed  # The projector: one of the nearest HUD_MARK_DISTANCES hostiles
 var _distance_style = null  # [selected, colour] the distance label was last styled with
+var _ping_pulse_left: float = 0.0
 
 
 func _ready() -> void:
@@ -56,13 +59,39 @@ func _ready() -> void:
 	_sync_label()
 	_sync_distance_label()
 	_refresh_distance_process_state()
+	if not EventBus.is_connected("scanner_pinged", self, "_on_scanner_pinged"):
+		EventBus.connect("scanner_pinged", self, "_on_scanner_pinged")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _is_selected:
 		_apply_selected_color()  # A hostile can become a wreck while selected
 	if _is_selected or _shows_mark_distance:
 		_sync_distance_label()
+	if _ping_pulse_left > 0.0:
+		_ping_pulse_left = max(0.0, _ping_pulse_left - delta)
+		var t: float = 1.0 - (_ping_pulse_left / PING_PULSE_DURATION)
+		var s: float = 1.0 + PING_PULSE_EXTRA_SCALE * sin(PI * t) if _ping_pulse_left > 0.0 else 1.0
+		_set_bracket_pulse_scale(s)
+		if _ping_pulse_left <= 0.0:
+			_refresh_distance_process_state()
+
+
+func _on_scanner_pinged(agent_body) -> void:
+	if visible and is_instance_valid(target_ref) and agent_body == target_ref:
+		trigger_ping_pulse()
+
+
+func trigger_ping_pulse() -> void:
+	_ping_pulse_left = PING_PULSE_DURATION
+	_refresh_distance_process_state()
+
+
+func _set_bracket_pulse_scale(s: float) -> void:
+	for node in [_normal_bracket, _selected_bracket]:
+		if is_instance_valid(node):
+			node.rect_pivot_offset = node.rect_size * 0.5
+			node.rect_scale = Vector2(s, s)
 
 
 var _cached_mark_scale: float = 1.0
@@ -362,7 +391,7 @@ static func trim_trailing_decimal_zeros(value_text: String) -> String:
 # Its per-frame work (the selected colour, a distance label) only while it has some: of a crowd of
 # brackets most are idle marks, and each processing one is a script call a frame.
 func _refresh_distance_process_state() -> void:
-	set_process(_is_selected or _shows_mark_distance)
+	set_process(_is_selected or _shows_mark_distance or _ping_pulse_left > 0.0)
 
 
 func _build_label_text() -> String:

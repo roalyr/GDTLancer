@@ -305,7 +305,7 @@ func fits(tool_template, target) -> bool:
 	var is_ship: bool = target.has_method("apply_damage")
 	match tool_template.tool_type:
 		"laser":
-			return (is_ship and not target.get("is_wreck")) or target.is_in_group("asteroid") or (target.has_method("has_crust") and target.has_crust())
+			return (is_ship and not target.get("is_wreck")) or (target.has_method("has_crust") and target.has_crust())
 		"missile", "cannon":
 			return is_ship and not target.get("is_wreck")
 		"harpoon":
@@ -895,6 +895,7 @@ func _process_scanner(index: int) -> void:
 				if origin.distance_to(wreck.global_transform.origin) <= wreck.get_signature() * sensors:
 					network.mark_discovery(wreck.global_transform.origin, "Wreck Signal", by_player)
 	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
+	EventBus.emit_signal("scanner_pinged", _agent_body)
 
 
 func _process_fuel_processor(index: int) -> void:
@@ -912,6 +913,7 @@ func _process_fuel_processor(index: int) -> void:
 	_agent_body.remove_cargo(Constants.MINING_DEPOSIT, Constants.FUEL_PROC_ORE_PER_CYCLE)
 	_agent_body.add_cargo(Constants.FUEL_COMMODITY, Constants.FUEL_PROC_FUEL_PER_CYCLE)
 	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
+	EventBus.emit_signal("scanner_pinged", _agent_body)
 
 
 # Lasers are invisible in vacuum: the hit shows as a flash and vaporized hull material (and a faint

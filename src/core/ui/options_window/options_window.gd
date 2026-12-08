@@ -44,20 +44,18 @@ const OPTIONS = {
 	"ButtonUiScale": ["ui_scale", "UI_SCALE_STEPS"],
 	"ButtonHudLook": ["hud_preset", "HUD_PRESET_ORDER"],
 	"ButtonBracketFade": ["bracket_fade", null],
-	"ButtonShipIndicators": ["ship_indicators", "SHIP_INDICATOR_MODES"],
 	"ButtonWreckLod": ["wreck_lod", "WRECK_LOD_LEVELS"],
-	"ButtonMaxWrecks": ["max_wrecks", "WRECK_MAX_STEPS"],
 }
 
 # Tabs, in order: [id, rows (OPTIONS keys) in order]. Every option is in one. Graphics runs from
 # the picture (resolution, smoothing, frame rate) to the effects that cost the most.
 const CATEGORIES = [
-	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera", "ButtonMaxWrecks"]],
+	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera"]],
 	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
-	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade", "ButtonShipIndicators"]],
+	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade"]],
 ]
 const TAB_HEIGHT = 64.0
 const ROW_HEIGHT = 72.0
@@ -258,7 +256,7 @@ static func shown_value(key: String, value) -> String:
 			return Strings.t("options.value.no_cap") if int(value) == 0 else Strings.t("options.value.fps", [int(value)])
 		"wreck_lod":
 			return Strings.t("options.wreck_lod.level", [int(value)])
-		"max_wrecks", "max_hull_marks":
+		"max_hull_marks":
 			return str(int(value))
 	if key in PERCENT:
 		return percent_text(value)

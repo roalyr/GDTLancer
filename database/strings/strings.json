@@ -368,8 +368,8 @@
     "uk": "Політ і керування"
   },
   "help.topic.hud.body": {
-    "en": "The HUD shows your hull, power, speed, target bracket, edge pips/directional arrows for off-screen targets, directional damage flashes, and bottom tool buttons (up to 10 tools and 10 modules per ship).\n\nShip diamond markers scale with hull weight class (1.0x for light ships up to 2.0x for sub-capitals), while weapon platforms use smaller rectangles. You can toggle Ship Indicators in Options.\n\nWhen a target is locked, weapon tool buttons display a range pip whenever the target is within that weapon’s maximum range.\n\nNPC pilot rank pips under a target bracket indicate rookie-to-ace skill and judgement. Sub-capital ships are flown by unranked crews with 100% judgement and show no rank pips.",
-    "uk": "HUD показує міцність корпусу, енергію, швидкість, маркер цілі, крайові мітки й стрілки напрямку для позаекранних цілей, спалахи напрямку влучань та нижні кнопки інструментів (до 10 інструментів і 10 модулів на корабель).\n\nРомбоподібні маркери кораблів масштабуються залежно від класу ваги корпусу (від 1.0x для легких до 2.0x для субкапітальних), а збройові платформи позначаються меншими прямокутниками. Показ індикаторів кораблів можна перемкнути в Налаштуваннях.\n\nКоли ціль захоплена, на кнопках зброї з’являється індикатор дальності, щойно ціль потрапляє в межі максимальної дальності цієї зброї.\n\nПозначки рангу під маркером NPC показують рівень пілота від новачка до аса. Субкапітальні кораблі керуються безранговими екіпажами зі 100% точністю оцінки та не мають позначок рангу."
+    "en": "The HUD shows your hull, power, speed, target bracket, edge pips/directional arrows for off-screen targets, directional damage flashes, and bottom tool buttons (up to 10 tools and 10 modules per ship).\n\nShip diamond markers scale with hull weight class (1.0x for light ships up to 2.0x for sub-capitals), while weapon platforms use smaller rectangles.\n\nWhen a target is locked, weapon tool buttons display a range pip whenever the target is within that weapon’s maximum range.\n\nNPC pilot rank pips under a target bracket indicate rookie-to-ace skill and judgement. Sub-capital ships are flown by unranked crews with 100% judgement and show no rank pips.",
+    "uk": "HUD показує міцність корпусу, енергію, швидкість, маркер цілі, крайові мітки й стрілки напрямку для позаекранних цілей, спалахи напрямку влучань та нижні кнопки інструментів (до 10 інструментів і 10 модулів на корабель).\n\nРомбоподібні маркери кораблів масштабуються залежно від класу ваги корпусу (від 1.0x для легких до 2.0x для субкапітальних), а збройові платформи позначаються меншими прямокутниками.\n\nКоли ціль захоплена, на кнопках зброї з’являється індикатор дальності, щойно ціль потрапляє в межі максимальної дальності цієї зброї.\n\nПозначки рангу під маркером NPC показують рівень пілота від новачка до аса. Субкапітальні кораблі керуються безранговими екіпажами зі 100% точністю оцінки та не мають позначок рангу."
   },
   "help.topic.hud.title": {
     "en": "HUD & Targeting",
@@ -384,8 +384,8 @@
     "uk": "Мапа, радіо й торгівля"
   },
   "help.topic.mining.body": {
-    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets, or you can fit a Fuel Processor tool to refine Ore into Fuel in flight.\n\nActive Scanners boost sensor range at high power and signature cost, dropping temporary Discovery Beacons on cold wrecks for Scavengers. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance) and the maximum number of wrecks kept in the local sector.",
-    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки, або ж Паливний процесор може переробляти руду на пальне в польоті.\n\nАктивні сканери посилюють сенсори ціною енергії та високої сигнатури, залишаючи тимчасові маяки знахідок на холодних уламках для Scavengers. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0) та максимальну кількість уламків у секторі."
+    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets, or you can fit a Fuel Processor tool to refine Ore into Fuel in flight.\n\nActive Scanners boost sensor range at high power and signature cost, dropping temporary Discovery Beacons on cold wrecks for Scavengers. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance).",
+    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки, або ж Паливний процесор може переробляти руду на пальне в польоті.\n\nАктивні сканери посилюють сенсори ціною енергії та високої сигнатури, залишаючи тимчасові маяки знахідок на холодних уламках для Scavengers. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0)."
   },
   "help.topic.mining.title": {
     "en": "Mining, Salvage & Settings",
@@ -1283,10 +1283,6 @@
     "en": "A ship charging you with a lance!",
     "uk": "Корабель таранить вас списом!"
   },
-  "msg.laser_on_rock": {
-    "en": "Laser on a rock: no ore from it. Break chunks off with the lance, burn their crust off with the laser, then harpoon them",
-    "uk": "Лазер по скелі: руди з цього не буде. Відколіть шматки списом, випаліть кірку лазером, потім візьміть гарпуном"
-  },
   "msg.missile_down": {
     "en": "Missile shot down",
     "uk": "Ракету збито"
@@ -1364,8 +1360,8 @@
     "uk": "%s: оберіть уламок чи очищену руду"
   },
   "msg.tool.needs_laser": {
-    "en": "%s needs a ship or rock selected",
-    "uk": "%s: оберіть корабель чи скелю"
+    "en": "%s needs a ship or crusted ore selected",
+    "uk": "%s: оберіть корабель чи руду в кірці"
   },
   "msg.tool.needs_ship": {
     "en": "%s needs a ship selected",
@@ -2091,14 +2087,6 @@
     "en": "MAX HULL MARKS",
     "uk": "МАКС. СЛІДІВ"
   },
-  "options.max_wrecks.about": {
-    "en": "Maximum number of ship wrecks kept in the local sector at once. Oldest unheld wrecks are cleared past this limit.",
-    "uk": "Максимальна кількість уламків кораблів у поточному секторі одночасно. Найстаріші незахоплені уламки прибираються понад цю межу."
-  },
-  "options.max_wrecks.name": {
-    "en": "MAX WRECKS",
-    "uk": "МАКС. УЛАМКІВ"
-  },
   "options.msaa.about": {
     "en": "Multisample anti-aliasing: smooths the jagged edges of ships and planets. Each step costs more on the graphics card; some old and mobile chips do not support it.",
     "uk": "Мультисемплінгове згладжування: прибирає зубчасті краї кораблів і планет. Кожен крок дорожчий для відеокарти; деякі старі та мобільні чипи його не підтримують."
@@ -2158,14 +2146,6 @@
   "options.shadows.name": {
     "en": "SHADOWS",
     "uk": "ТІНІ"
-  },
-  "options.ship_indicators.about": {
-    "en": "Shows nearby detected ships as color-coded squares (switching to numbers when crowded) or always as 2-digit counts.",
-    "uk": "Показує виявлені кораблі поблизу кольоровими квадратами (або числами, коли їх багато) чи завжди двозначними числами."
-  },
-  "options.ship_indicators.name": {
-    "en": "SHIP INDICATORS",
-    "uk": "ІНДИКАТОРИ КОРАБЛІВ"
   },
   "options.show_fps.about": {
     "en": "Frames a second in the top left corner.",
@@ -2279,10 +2259,6 @@
     "en": "NO CAP",
     "uk": "БЕЗ ОБМЕЖЕННЯ"
   },
-  "options.value.numbers": {
-    "en": "NUMBERS",
-    "uk": "ЧИСЛА"
-  },
   "options.value.off": {
     "en": "OFF",
     "uk": "ВИМК"
@@ -2290,10 +2266,6 @@
   "options.value.on": {
     "en": "ON",
     "uk": "УВІМК"
-  },
-  "options.value.pips": {
-    "en": "PIPS",
-    "uk": "КВАДРАТИ"
   },
   "options.value.player": {
     "en": "PLAYER ONLY",
@@ -2380,8 +2352,8 @@
     "uk": "%+d кН тяги"
   },
   "part.stat.pd_damage": {
-    "en": "%.0f PD dmg vs missiles",
-    "uk": "%.0f шкоди ПРО по ракетах"
+    "en": "%.0f point-defense damage vs missiles",
+    "uk": "%.0f шкоди точкової оборони по ракетах"
   },
   "part.stat.power_capacity": {
     "en": "%+d power",

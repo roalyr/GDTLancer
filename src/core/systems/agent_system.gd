@@ -21,17 +21,12 @@ var offscreen: Node = null  # Far ships resolved by rule (Offscreen)
 var _haven_slots: Array = []  # [{"haven", "faction", "body", "ready_at", "extra"}], reset per sector
 var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon platforms round havens (HavenMarker.platforms), reset per sector
 var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
-var _max_wrecks: int = Constants.WRECK_MAX
 var _active_sector_id: String = ""
 
 
 func _ready():
 	pause_mode = Node.PAUSE_MODE_STOP
 	GlobalRefs.set_agent_spawner(self)
-	if is_instance_valid(Settings):
-		_max_wrecks = int(Settings.get_option("max_wrecks"))
-		if Settings.has_signal("changed"):
-			Settings.connect("changed", self, "_on_setting_changed")
 
 	# Listen for the zone_loaded / zone_unloading signals for sector spawning and snapshots.
 	EventBus.connect("zone_loaded", self, "_on_Zone_Loaded")
@@ -436,7 +431,7 @@ func clear_old_wrecks() -> void:
 			if not held.has(lance):
 				lance.despawn()
 				spare -= 1
-	var max_wrecks: int = _max_wrecks
+	var max_wrecks: int = Constants.WRECK_MAX
 	var looted_cap: int = int(min(Constants.WRECK_LOOTED_CAP, max_wrecks))
 	var excess: int = wrecks.size() - looted_cap
 	if excess > 0:
@@ -457,11 +452,6 @@ func clear_old_wrecks() -> void:
 			if not held.has(wreck):
 				wreck.despawn()
 				excess -= 1
-
-
-func _on_setting_changed(key: String, value) -> void:
-	if key == "max_wrecks":
-		_max_wrecks = int(value)
 
 
 func _older_wreck_first(a, b) -> bool:

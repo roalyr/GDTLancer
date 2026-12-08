@@ -64,9 +64,6 @@ func test_buttons_step_their_options():
 	assert_eq(window.row_text("ButtonHitEffects"), "HIT EFFECTS: OFF")
 	assert_eq(Settings.migrate_value("hit_effects", true), "all")
 	assert_eq(Settings.migrate_value("hit_effects", false), "off")
-	window.step("ship_indicators")
-	assert_eq(Settings.get_option("ship_indicators"), "numbers")
-	assert_eq(window.row_text("ButtonShipIndicators"), "SHIP INDICATORS: NUMBERS")
 
 
 func test_every_option_is_in_one_tab_and_tabs_show_their_own():
@@ -194,17 +191,13 @@ func test_the_open_tab_is_bracketed_and_amber():
 	assert_eq([button.text, button.theme_type_variation], ["MAP", "TabButton"])
 
 
-func test_wreck_lod_and_max_wrecks_step_and_format():
+func test_wreck_lod_and_max_hull_marks_step_and_format():
 	var window = OptionsScene.instance()
 	add_child_autofree(window)
 	assert_eq(window.row_text("ButtonWreckLod"), "WRECK LOD: LOD0")
-	assert_eq(window.row_text("ButtonMaxWrecks"), "MAX WRECKS: 16")
 	window.step("wreck_lod")
 	assert_eq(Settings.get_option("wreck_lod"), 1)
 	assert_eq(window.row_text("ButtonWreckLod"), "WRECK LOD: LOD1")
-	window.step("max_wrecks")
-	assert_eq(Settings.get_option("max_wrecks"), 24)
-	assert_eq(window.row_text("ButtonMaxWrecks"), "MAX WRECKS: 24")
 	assert_eq(window.row_text("ButtonMaxHullMarks"), "MAX HULL MARKS: 512")
 	window.step("max_hull_marks")
 	assert_eq(Settings.get_option("max_hull_marks"), 256)

@@ -643,7 +643,7 @@ const MINING_CHUNK_MODELS = [  # Low-poly rocks: the lightest rock models' last 
 	"res://assets/models/rocks/lod/rock_02_3k_LOD3.glb", "res://assets/models/rocks/lod/rock_04_3k_LOD3.glb",
 ]
 const MINING_CHUNK_TRIANGLES_MAX = 400
-const ORE_CHUNK_MAX = 8  # Chunks adrift at once (each a body, a bracket and a draw call). A strike past it breaks fewer, bigger pieces; with none left to give, the oldest chunk no one holds goes (OreChunk.make_room)
+const ORE_CHUNK_MAX = 128  # Chunks adrift at once (each a body, a bracket and a draw call). A strike past it breaks fewer, bigger pieces; with none left to give, the oldest chunk no one holds goes (OreChunk.make_room)
 const MINING_SLAG_COLOR = Color(1.0, 0.45, 0.15, 1.0)  # Hot slag's glow, fading as it cools
 const MINING_DEPOSIT = "commodity_ore"  # What rocks hold
 
@@ -721,9 +721,8 @@ const PRICE_PART_SELL_SHARE = 0.5  # and for parts and a traded-in hull
 
 # Wrecks pile up in a long fight: past this many, the oldest stripped ones are removed.
 const WRECK_LOOTED_CAP: int = 6
-const WRECK_MAX: int = 16  # Past this, the oldest are removed even with salvage left
+const WRECK_MAX: int = 64  # Past this, the oldest are removed even with salvage left
 const WRECK_LOD_LEVELS = [0, 1, 2, 3]
-const WRECK_MAX_STEPS = [4, 8, 16, 24, 32]
 
 
 # ==================================================================================================
@@ -1580,6 +1579,7 @@ const COLOR_UI_TARGET_SIDE_NEUTRAL = Color(0.88, 0.9, 0.92, 1.0)  # White-grey
 const COLOR_UI_XENOHIVE = Color(0.72, 0.38, 1.0, 1.0)  # Purple: the xenohive (XENOHIVE_FACTION)
 const XENOHIVE_FACTION = "xenohive"
 const COLOR_UI_BEACON = Color(1.0, 0.75, 0.3, 1.0)  # Amber: beacons (SectorLayout); a faction's patrol beacon takes its side's colour instead
+const COLOR_UI_DISCOVERY = Color(0.25, 0.92, 0.95, 1.0)  # Cyan: temporary Active Scanner discovery beacons
 const COLOR_UI_DISTRESS = Color(1.0, 0.12, 0.08, 1.0)  # Red: a mayday's beacon, its mark filled
 const UI_DISTRESS_FILL_ALPHA = 1.0
 const HUD_SHIP_MARK_SCALE_BY_WEIGHT = {"light": 1.0, "medium": 1.25, "heavy": 1.5, "superheavy": 1.75, "subcapital": 2.0}
@@ -1601,7 +1601,6 @@ const HUD_PRESETS = {
 	"dim": {"tint": Color(0.36, 0.36, 0.38), "saturation": 0.3, "alpha": 0.6},  # Barely there: for watching the scene
 }
 const HUD_PRESET_ORDER = ["standard", "soft", "dim"]
-const SHIP_INDICATOR_MODES = ["pips", "numbers"]  # Settings "ship_indicators": pips (auto-switches to numbers on overflow) or numbers
 # Groups a piece of scenery under a sector's AmbientVisuals leaves: what the HUD targets, the
 # autopilot avoids, sensors and tools look for.
 const AMBIENT_STRIPPED_GROUPS = ["agent_body", "Agents", "asteroid", "beacon", "celestial", "dockable_station", "faction_station",

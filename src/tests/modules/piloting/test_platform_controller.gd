@@ -207,7 +207,7 @@ func test_mining_by_a_platform_does_not_set_it_off():
 		yield(get_tree(), "physics_frame")
 	assert_false(chunks[0].has_crust(), "Burnt bare: the mining happened")
 	tools.deactivate_all()
-	assert_true(tools.activate(0, rock).success, "and on the rock itself")
+	assert_false(tools.activate(0, rock).success, "lasers no longer target bare asteroids")
 	for i in range(10):
 		yield(get_tree(), "physics_frame")
 	EventBus.disconnect("agent_damaged", self, "_count_damage")

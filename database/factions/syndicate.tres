@@ -75,4 +75,22 @@ roster = [ {
 "job": "patrol",
 "remove_parts": [ "preset_cannon_medium" ],
 "share": 0.15
+}, {
+"add_parts": [ "preset_harpoon", "preset_thermal_shroud_heavy", "preset_pd_turret_heavy" ],
+"archetype": "tiger",
+"job": "patrol",
+"remove_parts": [ "preset_missile_light", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"share": 0.15,
+"variant": "stealth"
+}, {
+"add_parts": [ "preset_harpoon", "preset_afterburner_medium" ],
+"archetype": "courier",
+"behavior": {
+"caution": 0.85,
+"quiet": 0.8
+},
+"job": "trade",
+"remove_parts": [ "preset_cargo_pod_medium" ],
+"share": 0.2,
+"variant": "runner"
 } ]
