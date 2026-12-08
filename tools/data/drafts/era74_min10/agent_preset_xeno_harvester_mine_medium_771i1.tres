@@ -1,0 +1,103 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_xeno_harvester_mine_medium_771i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_xeno_harvester_mine_medium_771i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.192634,
+"caution": 0.983796,
+"disengage": 0.389026,
+"engage": 1.58253,
+"haul": 0.134447,
+"mercy": 0.455189,
+"prospect": 0.534799,
+"pursuit": 0.0,
+"quiet": 0.373868,
+"range": 0.811416,
+"retreat_hull": 0.268437,
+"return_fire": 0.9,
+"teamwork": 1.57327,
+"trade": 0.0
+}
+role = "xeno_harvester:mine"
+family = "mine"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "xeno_harvester:mine medium"
+temperament = "cautious"
+traits = [ "lets runners go", "shoots back", "wary" ]
+lives = 10
+fitness = -0.069462
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.192634,
+"caution": 0.983796,
+"disengage": 0.389026,
+"engage": 1.58253,
+"haul": 0.134447,
+"mercy": 0.455189,
+"prospect": 0.534799,
+"pursuit": 0.0,
+"quiet": 0.373868,
+"range": 0.811416,
+"retreat_hull": 0.268437,
+"return_fire": 0.9,
+"teamwork": 1.57327,
+"trade": 0.0
+},
+"hull_line": "xeno",
+"job": "mine",
+"model": "xeno_harvester",
+"modules": [ {
+"genes": {
+"count": 2.781,
+"nail_mass": 300.238
+},
+"kind": "lance",
+"type": 2
+} ],
+"mutated_layer": "loadout",
+"ship": {
+"shares": {
+"capacitor": 0.141842,
+"engine": 0.194827,
+"hold": 0.184481,
+"reactor": 0.14729,
+"structure": 0.331559
+},
+"size": 1.40007,
+"tool_share": 0.88828,
+"type": 2
+},
+"tools": [ {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+} ],
+"weight_class": "medium"
+}

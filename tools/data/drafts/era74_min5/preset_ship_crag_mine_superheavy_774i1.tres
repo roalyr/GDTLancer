@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_crag_mine_superheavy_774i1"
+ship_model_name = "Crag Mine Superheavy 774 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 29116
+ship_scene = ExtResource( 2 )
+hull_integrity = 313
+cargo_capacity = 103
+interaction_radius = 23.073
+apparent_radius = 18.4584
+signature = 2307.3
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 2
+module_slots = 10
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_medium", "preset_harpoon", "preset_missile_heavy" ]
+equipped_modules = [ "preset_lance_medium", "preset_thruster_medium", "preset_plating_heavy", "preset_sensor_heavy", "preset_decoy_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 21,
+"commodity_salvaged_parts": 37,
+"commodity_scrap": 48
+}
+power_capacity = 368.734
+power_regen = 39.3744
+mass = 21836.8
+linear_thrust = 1.31273e+06
+angular_thrust = 2.24136e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.5382
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.050501,
+"engine": 0.18,
+"hold": 0.14081,
+"reactor": 0.125593,
+"structure": 0.5
+},
+"size": 3.63946,
+"tool_share": 0.351123,
+"type": 4
+}

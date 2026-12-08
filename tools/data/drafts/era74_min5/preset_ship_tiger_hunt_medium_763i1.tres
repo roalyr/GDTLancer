@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_hunt_medium_763i1"
+ship_model_name = "Tiger Hunt Medium 763 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 11427
+ship_scene = ExtResource( 2 )
+hull_integrity = 148
+cargo_capacity = 27
+interaction_radius = 16.8929
+apparent_radius = 13.5143
+signature = 1689.29
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 1
+tool_slots_large = 0
+module_slots = 6
+module_slot_size = "medium"
+equipped_tools = [ "preset_missile_medium" ]
+equipped_modules = [ "preset_afterburner_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 9,
+"commodity_scrap": 36
+}
+power_capacity = 39.9726
+power_regen = 3.58769
+mass = 8570.13
+linear_thrust = 1.07716e+06
+angular_thrust = 1.34653e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.12619
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0139925,
+"engine": 0.369302,
+"hold": 0.0929588,
+"reactor": 0.0224137,
+"structure": 0.501333
+},
+"size": 1.42836,
+"tool_share": 0.13169,
+"type": 3
+}

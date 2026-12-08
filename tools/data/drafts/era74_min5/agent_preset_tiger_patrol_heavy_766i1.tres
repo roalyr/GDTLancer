@@ -1,0 +1,110 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_tiger_patrol_heavy_766i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_tiger_patrol_heavy_766i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.0373754,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.611733,
+"prospect": 0.0278012,
+"pursuit": 1.93555,
+"quiet": 0.878527,
+"range": 1.5,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 0.866994,
+"trade": 0.061759
+}
+role = "tiger:patrol"
+family = "patrol"
+hull_line = ""
+hull_class = ""
+weight_class = "heavy"
+default_role = ""
+archetype = "tiger:patrol heavy"
+temperament = "measured"
+traits = [ "stubborn", "standoff", "wary", "sneaky" ]
+lives = 12
+fitness = 0.138325
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.0373754,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.611733,
+"prospect": 0.0278012,
+"pursuit": 1.93555,
+"quiet": 0.878527,
+"range": 1.5,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 0.866994,
+"trade": 0.061759
+},
+"hull_line": "combat",
+"job": "patrol",
+"model": "tiger",
+"modules": [ {
+"genes": {
+"mass": 124.313
+},
+"kind": "power_cell",
+"type": 1
+} ],
+"mutated_layer": "loadout",
+"ship": {
+"shares": {
+"capacitor": 0.027201,
+"engine": 0.253398,
+"hold": 0.052143,
+"reactor": 0.08097,
+"structure": 0.586288
+},
+"size": 1.93736,
+"tool_share": 0.959848,
+"type": 3
+},
+"tools": [ {
+"genes": {
+"count": 60.0,
+"mass": 310.645,
+"round_mass": 5.172
+},
+"kind": "cannon",
+"type": 2
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+}, {
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+} ],
+"weight_class": "heavy"
+}

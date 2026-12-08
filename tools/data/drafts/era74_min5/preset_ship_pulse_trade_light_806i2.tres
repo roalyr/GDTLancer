@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=1]
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=2]
+
+[resource]
+script = ExtResource( 2 )
+template_id = "preset_ship_pulse_trade_light_806i2"
+ship_model_name = "Pulse Trade Light 806 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 3056
+ship_scene = ExtResource( 1 )
+hull_integrity = 37
+cargo_capacity = 19
+interaction_radius = 10.884
+apparent_radius = 8.70723
+signature = 1088.4
+sensor_strength = 2.5
+tool_slots_small = 1
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "small"
+equipped_tools = [  ]
+equipped_modules = [ "preset_cargo_pod_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 2,
+"commodity_scrap": 10
+}
+power_capacity = 33.4941
+power_regen = 1.07446
+mass = 2292.17
+linear_thrust = 321673.0
+angular_thrust = 259082.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.725602
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0438371,
+"engine": 0.360526,
+"hold": 0.244152,
+"reactor": 0.0219508,
+"structure": 0.329534
+},
+"size": 0.382028,
+"tool_share": 0.379286,
+"type": 1
+}

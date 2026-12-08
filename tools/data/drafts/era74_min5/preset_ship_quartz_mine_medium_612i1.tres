@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_quartz_mine_medium_612i1"
+ship_model_name = "Quartz Mine Medium 612 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 11201
+ship_scene = ExtResource( 2 )
+hull_integrity = 100
+cargo_capacity = 53
+interaction_radius = 16.7806
+apparent_radius = 13.4245
+signature = 1678.06
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 3
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [ "preset_missile_light", "preset_missile_light", "preset_harpoon" ]
+equipped_modules = [ "preset_lance_medium" ]
+salvage_yield = {
+"commodity_salvaged_parts": 9,
+"commodity_scrap": 35
+}
+power_capacity = 356.727
+power_regen = 18.1937
+mass = 8400.43
+linear_thrust = 696770.0
+angular_thrust = 865225.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.11871
+variant_type = 2
+law_genes = {
+"shares": {
+"capacitor": 0.127396,
+"engine": 0.232196,
+"hold": 0.188889,
+"reactor": 0.138883,
+"structure": 0.312636
+},
+"size": 1.40007,
+"tool_share": 0.742656,
+"type": 2
+}

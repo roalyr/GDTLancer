@@ -1,0 +1,83 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_pulse_trade_light_806i2"
+agent_type = "npc"
+ship_template_id = "preset_ship_pulse_trade_light_806i2"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.717411,
+"caution": 0.798315,
+"disengage": 2.94337,
+"engage": 4.0,
+"haul": 0.232286,
+"mercy": 0.0,
+"prospect": 0.0,
+"pursuit": 1.52819,
+"quiet": 0.330541,
+"range": 1.1779,
+"retreat_hull": 0.326138,
+"return_fire": 0.746089,
+"teamwork": 1.80255,
+"trade": 0.942049
+}
+role = "pulse:trade"
+family = "trade"
+hull_line = ""
+hull_class = ""
+weight_class = "light"
+default_role = ""
+archetype = "pulse:trade light"
+temperament = "cautious"
+traits = [ "picks its fights", "quick to break off", "ruthless", "team player" ]
+lives = 14
+fitness = 0.0303974
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.717411,
+"caution": 0.798315,
+"disengage": 2.94337,
+"engage": 4.0,
+"haul": 0.232286,
+"mercy": 0.0,
+"prospect": 0.0,
+"pursuit": 1.52819,
+"quiet": 0.330541,
+"range": 1.1779,
+"retreat_hull": 0.326138,
+"return_fire": 0.746089,
+"teamwork": 1.80255,
+"trade": 0.942049
+},
+"hull_line": "logistics",
+"job": "trade",
+"model": "pulse",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "cargo_pod",
+"type": 1
+} ],
+"mutated_layer": "behavior",
+"ship": {
+"shares": {
+"capacitor": 0.0438371,
+"engine": 0.360526,
+"hold": 0.244152,
+"reactor": 0.0219508,
+"structure": 0.329534
+},
+"size": 0.382028,
+"tool_share": 0.379286,
+"type": 1
+},
+"tools": [ {
+} ],
+"weight_class": "light"
+}

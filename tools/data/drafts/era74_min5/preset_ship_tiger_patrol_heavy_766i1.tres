@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_patrol_heavy_766i1"
+ship_model_name = "Tiger Patrol Heavy 766 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 15499
+ship_scene = ExtResource( 2 )
+hull_integrity = 214
+cargo_capacity = 20
+interaction_radius = 18.6994
+apparent_radius = 14.9595
+signature = 1869.94
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 3
+module_slot_size = "large"
+equipped_tools = [ "preset_cannon_medium", "preset_laser_heavy", "preset_missile_medium", "preset_harpoon" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_intact_components": 6,
+"commodity_salvaged_parts": 17,
+"commodity_scrap": 35
+}
+power_capacity = 105.396
+power_regen = 14.9962
+mass = 11624.2
+linear_thrust = 1.00971e+06
+angular_thrust = 1.3972e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.24663
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.027201,
+"engine": 0.253398,
+"hold": 0.052143,
+"reactor": 0.08097,
+"structure": 0.586288
+},
+"size": 1.93736,
+"tool_share": 0.959848,
+"type": 3
+}

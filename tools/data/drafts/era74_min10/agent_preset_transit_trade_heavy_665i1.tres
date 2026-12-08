@@ -1,0 +1,119 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_transit_trade_heavy_665i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_transit_trade_heavy_665i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.115492,
+"caution": 0.746342,
+"disengage": 1.45506,
+"engage": 3.88276,
+"haul": 0.180753,
+"mercy": 0.425204,
+"prospect": 0.0521675,
+"pursuit": 0.863887,
+"quiet": 0.0,
+"range": 1.18254,
+"retreat_hull": 0.420022,
+"return_fire": 0.977084,
+"teamwork": 1.64486,
+"trade": 1.0
+}
+role = "transit:trade"
+family = "trade"
+hull_line = ""
+hull_class = ""
+weight_class = "heavy"
+default_role = ""
+archetype = "transit:trade heavy"
+temperament = "cautious"
+traits = [ "picks its fights", "shoots back", "team player", "loud" ]
+lives = 10
+fitness = -0.307819
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.115492,
+"caution": 0.746342,
+"disengage": 1.45506,
+"engage": 3.88276,
+"haul": 0.180753,
+"mercy": 0.425204,
+"prospect": 0.0521675,
+"pursuit": 0.863887,
+"quiet": 0.0,
+"range": 1.18254,
+"retreat_hull": 0.420022,
+"return_fire": 0.977084,
+"teamwork": 1.64486,
+"trade": 1.0
+},
+"hull_line": "logistics",
+"job": "trade",
+"model": "transit",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "power_cell",
+"type": 2
+} ],
+"mutated_layer": "behavior",
+"ship": {
+"shares": {
+"capacitor": 0.073944,
+"engine": 0.131572,
+"hold": 0.441216,
+"reactor": 0.03087,
+"structure": 0.322398
+},
+"size": 3.27998,
+"tool_share": 0.996939,
+"type": 4
+},
+"tools": [ {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+}, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+"count": 3.0,
+"round_mass": 260.0
+},
+"kind": "missile",
+"type": 3
+}, {
+} ],
+"weight_class": "heavy"
+}

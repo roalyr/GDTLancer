@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_cobalt_scavenge_heavy_56"
+ship_model_name = "Cobalt Scavenge Heavy 56 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 22532
+ship_scene = ExtResource( 2 )
+hull_integrity = 222
+cargo_capacity = 103
+interaction_radius = 21.1832
+apparent_radius = 16.9466
+signature = 2118.32
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 5
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_medium", "preset_harpoon" ]
+equipped_modules = [ "preset_lance_light", "preset_sensor_heavy", "preset_lance_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 26,
+"commodity_scrap": 50
+}
+power_capacity = 341.57
+power_regen = 29.7756
+mass = 16898.6
+linear_thrust = 1.22402e+06
+angular_thrust = 1.91872e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.41221
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0606387,
+"engine": 0.21587,
+"hold": 0.183697,
+"reactor": 0.119347,
+"structure": 0.420448
+},
+"size": 2.81644,
+"tool_share": 0.461011,
+"type": 4
+}

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_tiger_hunt_medium_763i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_tiger_hunt_medium_763i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.0,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.543018,
+"prospect": 0.0,
+"pursuit": 1.86373,
+"quiet": 0.86989,
+"range": 1.45868,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 1.02303,
+"trade": 0.0
+}
+role = "tiger:hunt"
+family = "hunt"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "tiger:hunt medium"
+temperament = "measured"
+traits = [ "stubborn", "standoff", "wary", "sneaky" ]
+lives = 11
+fitness = -0.320947
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.0,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.543018,
+"prospect": 0.0,
+"pursuit": 1.86373,
+"quiet": 0.86989,
+"range": 1.45868,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 1.02303,
+"trade": 0.0
+},
+"hull_line": "combat",
+"job": "hunt",
+"model": "tiger",
+"modules": [ {
+"genes": {
+"mass": 167.938
+},
+"kind": "afterburner",
+"type": 1
+}, {
+}, {
+}, {
+} ],
+"mutated_layer": "hull",
+"ship": {
+"shares": {
+"capacitor": 0.0139925,
+"engine": 0.369302,
+"hold": 0.0929588,
+"reactor": 0.0224137,
+"structure": 0.501333
+},
+"size": 1.42836,
+"tool_share": 0.13169,
+"type": 3
+},
+"tools": [ {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+} ],
+"weight_class": "heavy"
+}

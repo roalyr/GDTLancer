@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_boar_escort_light_844i1"
+ship_model_name = "Boar Escort Light 844 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 6557
+ship_scene = ExtResource( 2 )
+hull_integrity = 59
+cargo_capacity = 34
+interaction_radius = 14.0379
+apparent_radius = 11.2303
+signature = 1403.79
+sensor_strength = 2.5
+tool_slots_small = 2
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "small"
+equipped_tools = [ "preset_laser_medium", "preset_cannon_medium" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 6,
+"commodity_scrap": 22
+}
+power_capacity = 102.143
+power_regen = 6.99892
+mass = 4917.95
+linear_thrust = 663429.0
+angular_thrust = 689174.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.93586
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.062308,
+"engine": 0.375587,
+"hold": 0.206479,
+"reactor": 0.082069,
+"structure": 0.273557
+},
+"size": 0.819659,
+"tool_share": 1.0,
+"type": 1
+}

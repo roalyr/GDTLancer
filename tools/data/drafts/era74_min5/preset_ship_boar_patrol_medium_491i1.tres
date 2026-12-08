@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_boar_patrol_medium_491i1"
+ship_model_name = "Boar Patrol Medium 491 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 8397
+ship_scene = ExtResource( 2 )
+hull_integrity = 70
+cargo_capacity = 42
+interaction_radius = 15.2442
+apparent_radius = 12.1954
+signature = 1524.42
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [ "preset_missile_medium", "preset_cannon_medium", "preset_cannon_medium" ]
+equipped_modules = [ "preset_power_cell_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 7,
+"commodity_scrap": 29
+}
+power_capacity = 135.775
+power_regen = 8.87027
+mass = 6297.9
+linear_thrust = 840816.0
+angular_thrust = 948503.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.01628
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0646766,
+"engine": 0.381627,
+"hold": 0.202145,
+"reactor": 0.0833888,
+"structure": 0.268162
+},
+"size": 1.04965,
+"tool_share": 1.0,
+"type": 1
+}
