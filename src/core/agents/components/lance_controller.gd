@@ -112,9 +112,14 @@ func closing_speed_on(target: Spatial) -> float:
 	return (_agent.linear_velocity - target_velocity).dot(_axis())
 
 
+func _accel_factor() -> float:
+	var stats = _agent.get("fit_stats") if is_instance_valid(_agent) else null
+	return 1.0 + (float(stats.get("lance_accel", 0.0)) if stats is Dictionary else 0.0)
+
+
 # The closing speed a lance thrown now would meet `target` at (the ship's own plus the launch).
 func strike_speed_on(target: Spatial) -> float:
-	return closing_speed_on(target) + Constants.LANCE_LAUNCH_SPEED
+	return closing_speed_on(target) + Constants.LANCE_LAUNCH_SPEED * _accel_factor()
 
 
 # Damage at `closing_speed` square-on (0 if too slow).
@@ -268,7 +273,7 @@ func firing_solution(target: Spatial) -> Dictionary:
 	var relative: Vector3 = _agent.linear_velocity - target_velocity
 	var along: float = relative.dot(line)
 	var drift: Vector3 = relative - line * along
-	var launch_speed: float = Constants.LANCE_LAUNCH_SPEED
+	var launch_speed: float = Constants.LANCE_LAUNCH_SPEED * _accel_factor()
 	if drift.length() >= launch_speed:
 		return {}  # Slipping by too fast to throw it straight at the target
 	var forward: float = sqrt(launch_speed * launch_speed - drift.length_squared())
@@ -285,7 +290,7 @@ func firing_solution(target: Spatial) -> Dictionary:
 func fire(target: Spatial, solution: Dictionary) -> void:
 	var direction: Vector3 = solution.direction
 	var velocity: Vector3 = solution.velocity
-	_recoil(direction * Constants.LANCE_LAUNCH_SPEED * float(lance.nail_mass))
+	_recoil(direction * Constants.LANCE_LAUNCH_SPEED * _accel_factor() * float(lance.nail_mass))
 	var shot = LanceShot.new()
 	var world = _agent.get_parent()
 	world.add_child(shot)
@@ -293,7 +298,7 @@ func fire(target: Spatial, solution: Dictionary) -> void:
 	throws += 1
 	if not (_agent.has_method("is_player") and _agent.is_player() and GameState.cheat("infinite_ammo")):
 		nails -= 1
-	reload_left = float(lance.reload) if nails > 0 else 0.0
+	reload_left = (float(lance.reload) / _accel_factor()) if nails > 0 else 0.0
 	_update_visuals()
 	emit_signal("nails_changed", nails)
 	emit_signal("launched", target)
@@ -328,7 +333,7 @@ func is_charging(target) -> bool:
 	var direction: Vector3 = offset / distance
 	var relative: Vector3 = _agent.linear_velocity - target.linear_velocity
 	var closing: float = relative.dot(direction)
-	if closing < max(1.0, Constants.LAW_LANCE_MIN_SPEED - Constants.LANCE_LAUNCH_SPEED) or _axis().dot(direction) < Constants.CHARGE_ALERT_ALIGNMENT:
+	if closing < max(1.0, Constants.LAW_LANCE_MIN_SPEED - Constants.LANCE_LAUNCH_SPEED * _accel_factor()) or _axis().dot(direction) < Constants.CHARGE_ALERT_ALIGNMENT:
 		return false
 	var radius: float = target.get_apparent_radius() if target.has_method("get_apparent_radius") else 10.0
 	var miss: float = (relative - direction * closing).length() * distance / closing  # Sideways by the time it gets there

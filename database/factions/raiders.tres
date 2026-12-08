@@ -72,4 +72,17 @@ roster = [ {
 "job": "hunt",
 "remove_parts": [ "preset_cannon_medium" ],
 "share": 0.25
+}, {
+"add_parts": [ "preset_harpoon", "preset_lance_light", "preset_lance_accel_light", "preset_afterburner_light" ],
+"archetype": "hornet",
+"job": "hunt",
+"remove_parts": [ "preset_cannon_light" ],
+"share": 0.25,
+"variant": "lancer"
+}, {
+"add_parts": [ "preset_harpoon", "preset_afterburner_heavy", "preset_fire_control_heavy", "preset_thermal_shroud_heavy" ],
+"archetype": "tiger",
+"job": "hunt",
+"share": 0.25,
+"variant": "raider"
 } ]

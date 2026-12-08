@@ -73,6 +73,9 @@ var _engine_thrust := Vector3.ZERO  # Smoothed engine thrust in ship space (nose
 const DecoyScript = preload("res://src/core/agents/components/decoy.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when full)
+var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
+var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
+var _pd_timer: float = 0.0  # Cooldown for Point Defense autocannon modules
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
 var repairer_active: bool = false  # Field repairer actively patching the hull
 var _decoy_watch := 0.0  # s to the next look for missiles coming in
@@ -330,6 +333,13 @@ func _init_fit() -> void:
 		decoys = get_decoy_capacity()
 	if is_player():
 		GameState.player_decoys = decoys
+	if is_player() and GameState.player_repair_kits >= 0:
+		repair_kits = int(min(GameState.player_repair_kits, get_repair_kit_capacity()))
+	else:
+		repair_kits = get_repair_kit_capacity()
+	if is_player():
+		GameState.player_repair_kits = repair_kits
+	_repair_buffer = 0.0
 	_refresh_lance()
 
 
@@ -365,11 +375,18 @@ func apply_fit(new_fit: Dictionary) -> void:
 	if is_player():
 		GameState.player_fit = fit.duplicate(true)
 	var prev_cap: int = get_decoy_capacity()
+	var prev_kit_cap: int = get_repair_kit_capacity()
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
 	var new_cap: int = get_decoy_capacity()
 	decoys = int(min(decoys, new_cap)) if prev_cap > 0 else new_cap  # Refit preserves remaining charges (no free refill)
 	if is_player():
 		GameState.player_decoys = decoys
+	var new_kit_cap: int = get_repair_kit_capacity()
+	repair_kits = int(min(repair_kits, new_kit_cap)) if prev_kit_cap > 0 else new_kit_cap
+	if is_player():
+		GameState.player_repair_kits = repair_kits
+	if new_kit_cap <= 0:
+		_repair_buffer = 0.0
 	if afterburner_lit and not has_afterburner():
 		afterburner_lit = false
 	_apply_fit_stats()
@@ -1093,10 +1110,13 @@ func _compute_signature() -> float:
 	var base: float = float(fit_stats.get("signature", ship_template.signature if is_instance_valid(ship_template) else 1500.0))
 	if is_wreck:
 		return max(Constants.SIG_MIN, base * Constants.SIG_WRECK_FACTOR)
-	var signature: float = base + Constants.SIG_ENGINE_FULL * _engine_loudness
+	var quiet_share: float = 1.0 - min(Constants.LAW_THRUSTER_QUIET_MAX, float(fit_stats.get("engine_quiet", 0.0)))
+	var signature: float = base + Constants.SIG_ENGINE_FULL * quiet_share * _engine_loudness
 	var tools = get_node_or_null("ToolController")
 	if is_instance_valid(tools) and tools.has_method("get_firing_activity"):
 		signature += Constants.SIG_TOOL_FIRING * tools.get_firing_activity()
+	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
+		signature += Constants.SIG_SCANNER
 	for leak in _leaks:
 		if is_instance_valid(leak):
 			signature += Constants.SIG_PER_LEAK * leak.get_pressure()
@@ -1136,6 +1156,20 @@ func get_burst_top_speed() -> float:
 	if not has_afterburner() or not is_instance_valid(movement_system):
 		return get_top_speed()
 	return (float(fit_stats.get("linear_thrust", 0.0)) + float(fit_stats.afterburner_thrust)) / max(mass * Constants.LINEAR_DRAG, 0.001)
+
+
+func get_repair_kit_capacity() -> int:
+	return int(fit_stats.get("repair_kits", 0))
+
+
+# Refills repair kits (at a base); the charges added.
+func restock_repair_kits() -> int:
+	var added: int = get_repair_kit_capacity() - repair_kits
+	repair_kits = get_repair_kit_capacity()
+	_repair_buffer = 0.0
+	if is_player():
+		GameState.player_repair_kits = repair_kits
+	return int(max(0, added))
 
 
 func get_decoy_capacity() -> int:
@@ -1189,7 +1223,8 @@ func _launch_decoys() -> void:
 # and its tools cold (what a ship running dark counts on; leaks still show).
 func get_signature_coasting(engine_share: float) -> float:
 	var base: float = float(fit_stats.get("signature", ship_template.signature if is_instance_valid(ship_template) else 1500.0))
-	var signature: float = base + Constants.SIG_ENGINE_FULL * clamp(engine_share, 0.0, 1.0)
+	var quiet_share: float = 1.0 - min(Constants.LAW_THRUSTER_QUIET_MAX, float(fit_stats.get("engine_quiet", 0.0)))
+	var signature: float = base + Constants.SIG_ENGINE_FULL * quiet_share * clamp(engine_share, 0.0, 1.0)
 	for leak in _leaks:
 		if is_instance_valid(leak):
 			signature += Constants.SIG_PER_LEAK * leak.get_pressure()
@@ -1197,7 +1232,11 @@ func get_signature_coasting(engine_share: float) -> float:
 
 
 func get_sensor_strength() -> float:
-	return float(fit_stats.get("sensor_strength", ship_template.sensor_strength if is_instance_valid(ship_template) else 1.0))
+	var base: float = float(fit_stats.get("sensor_strength", ship_template.sensor_strength if is_instance_valid(ship_template) else Constants.LAW_BASE_SENSOR_STRENGTH))
+	var tools = get_node_or_null("ToolController")
+	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
+		base *= Constants.SCANNER_SENSOR_MULT
+	return base
 
 
 # Lock range on this ship (kept as a helper for callers; sensors no longer suffer damper jamming).
@@ -1439,12 +1478,30 @@ func _step(delta: float) -> void:
 	repairer_active = false
 	var repair_rate: float = float(fit_stats.get("repair_rate", 0.0))
 	if repair_rate > 0.0 and not is_wreck and not is_docked and hull < hull_max and power > power_max * Constants.REPAIRER_MIN_POWER_SHARE:
-		var heal: float = min(hull_max - hull, repair_rate * delta)
-		if heal > 0.0 and try_spend_power(heal * Constants.LAW_REPAIRER_POWER_PER_HP):
-			hull = min(hull_max, hull + heal)
-			if is_player():
-				GameState.player_hull = hull
-			repairer_active = true
+		if _repair_buffer <= 0.0 and repair_kits > 0:
+			if not (is_player() and GameState.cheat("infinite_ammo")):
+				repair_kits -= 1
+				if is_player():
+					GameState.player_repair_kits = repair_kits
+			_repair_buffer = Constants.LAW_REPAIRER_HP_PER_KIT
+			if not _leaks.empty():
+				var leak = _leaks.pop_front()
+				if is_instance_valid(leak):
+					leak.queue_free()
+		if _repair_buffer > 0.0:
+			var heal: float = min(hull_max - hull, min(_repair_buffer, repair_rate * delta))
+			if heal > 0.0 and try_spend_power(heal * Constants.LAW_REPAIRER_POWER_PER_HP):
+				hull = min(hull_max, hull + heal)
+				_repair_buffer = max(0.0, _repair_buffer - heal)
+				if is_player():
+					GameState.player_hull = hull
+				repairer_active = true
+	var pd_damage: float = float(fit_stats.get("pd_damage", 0.0))
+	if pd_damage > 0.0 and not is_wreck and not is_docked and is_inside_tree():
+		_pd_timer -= delta
+		if _pd_timer <= 0.0:
+			_pd_timer = Constants.PD_TURRET_CYCLE
+			_fire_point_defense(pd_damage)
 	if decoys > 0 and not is_wreck and not is_docked:
 		_decoy_watch -= delta
 		if _decoy_watch <= 0.0:
@@ -1468,6 +1525,24 @@ func _step(delta: float) -> void:
 	if thrust > 0.0:
 		pushed = global_transform.basis.orthonormalized().xform_inv(movement_system.last_thrust_vector)
 	_engine_thrust = _engine_thrust.linear_interpolate(pushed, smoothing)
+
+
+func _fire_point_defense(pd_damage: float) -> void:
+	var best = null
+	var best_dist: float = Constants.PD_TURRET_RANGE
+	var from_pos: Vector3 = global_transform.origin
+	for missile in StepCache.group(get_tree(), "missile"):
+		if not is_instance_valid(missile) or missile.done or missile.target != self:
+			continue
+		var dist: float = from_pos.distance_to(missile.global_transform.origin)
+		if dist < best_dist:
+			best = missile
+			best_dist = dist
+	if best == null or not try_spend_power(Constants.PD_TURRET_POWER):
+		return
+	var destroyed: bool = best.take_hit(pd_damage)
+	if destroyed and is_player():
+		EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
 
 
 # Venting gas pushes back on the hull where it leaks; off-centre leaks turn the ship. Not on wrecks:

@@ -18,7 +18,7 @@ static func is_home(location_id: String) -> bool:
 # "lance_cost": WP paid, "rounds": missiles and rounds bought, "ammo_cost": WP paid, "decoys": decoys
 # bought, at LAW_DECOY_VALUE each before the markup, "decoy_cost"}.
 static func service(ship: Node, location_id: String = "") -> Dictionary:
-	var result := {"repaired": 0.0, "lances": 0, "lance_cost": 0, "rounds": 0, "ammo_cost": 0, "decoys": 0, "decoy_cost": 0}
+	var result := {"repaired": 0.0, "lances": 0, "lance_cost": 0, "rounds": 0, "ammo_cost": 0, "decoys": 0, "decoy_cost": 0, "repair_kits": 0, "kit_cost": 0}
 	if not is_instance_valid(ship):
 		return result
 	var loc: String = location_id if location_id != "" else (GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id)
@@ -43,6 +43,17 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 				result.decoys = afford
 				result.decoy_cost = afford * decoy_price
 				GameState.player_bank -= result.decoy_cost
+		if ship.has_method("get_repair_kit_capacity"):
+			var want_kits: int = ship.get_repair_kit_capacity() - int(ship.get("repair_kits"))
+			var kit_price: int = int(max(1, Market.price(float(Constants.LAW_REPAIRER_KIT_VALUE), loc, loc_faction)))
+			var afford_kits: int = int(min(want_kits, max(0, GameState.player_bank / kit_price)))
+			if afford_kits > 0:
+				ship.repair_kits += afford_kits
+				if ship.has_method("is_player") and ship.is_player():
+					GameState.player_repair_kits = ship.repair_kits
+				result.repair_kits = afford_kits
+				result.kit_cost = afford_kits * kit_price
+				GameState.player_bank -= result.kit_cost
 	if Havens.offers(loc, "rearm_weapons"):
 		var tools = ship.get_node_or_null("ToolController")
 		if tools != null and tools.has_method("restock_ammo"):

@@ -173,7 +173,12 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 		"shroud_mass": 0.0,
 		"fire_control": 0.0,
 		"repair_rate": 0.0,
+		"repair_kits": 0.0,
 		"winch_bonus": 0.0,
+		"lance_accel": 0.0,
+		"lance_accel_mass": 0.0,
+		"engine_quiet": 0.0,
+		"pd_damage": 0.0,
 	}
 	for tool_id in fit.get("tools", []):
 		var tool_template = TemplateDatabase.get_template(str(tool_id))
@@ -199,6 +204,7 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 			continue
 		var vals: Array = stacked[stat]
 		stats[stat] += float(vals[0]) if vals.size() == 1 else stacked_sum(vals)
+	stats["engine_quiet"] = min(Constants.LAW_THRUSTER_QUIET_MAX, float(stats.get("engine_quiet", 0.0)))
 	var shroud_vals: Array = stacked.get("shroud_mass", [])
 	var raw_shroud_mass: float = 0.0
 	for value in shroud_vals:
@@ -209,7 +215,8 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 	stats["shroud_reduction"] = shroud_reduction
 	stats.signature *= reactor_signature_factor(float(ship.mass), float(ship.power_regen), stats.power_regen)
 	stats.signature *= (1.0 - shroud_reduction)
-	stats.power_regen = max(0.0, stats.power_regen - Constants.LAW_SHROUD_POWER_PER_KG * raw_shroud_mass)  # A thermal shroud runs off the reactor
+	var passive_draw: float = Constants.LAW_SHROUD_POWER_PER_KG * raw_shroud_mass + Constants.LAW_LANCE_ACCEL_POWER_PER_KG * float(stats.get("lance_accel_mass", 0.0))
+	stats.power_regen = max(0.0, stats.power_regen - passive_draw)  # Shrouds & lance accelerators run off the reactor
 	return stats
 
 

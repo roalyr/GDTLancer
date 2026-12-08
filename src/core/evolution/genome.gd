@@ -465,7 +465,9 @@ static func niche(genome: Dictionary) -> String:
 			var mean_range: float = range_sum / lasers
 			range_class = "short" if mean_range < 800.0 else ("mid" if mean_range < 1400.0 else "long")
 		var wclass: String = ShipLaws.weight_class(float(genome.ship["size"]))
-		return "s%+.1f|%s:%s|%s" % [WEIGHT_SIZE_CLASS[wclass], model, role_tag, range_class]
+		var variant: String = str(genome.get("variant", ""))
+		var model_tag: String = ("%s-%s" % [model, variant]) if variant != "" else model
+		return "s%+.1f|%s:%s|%s" % [WEIGHT_SIZE_CLASS[wclass], model_tag, role_tag, range_class]
 	var lasers := 0
 	var harpoons := 0
 	var kinds := {}

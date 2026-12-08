@@ -34,6 +34,7 @@ const StepCache = preload("res://src/core/utils/step_cache.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 const AMMO_TYPES = ["missile", "cannon"]
 const WEAPON_TYPES = ["laser", "missile", "cannon"]
+const SELF_TOOLS = ["scanner", "fuel_processor"]
 
 signal tool_activated(tool_index, target)
 signal tool_deactivated(tool_index, reason)
@@ -279,7 +280,16 @@ func find_tool_for(target) -> int:
 # sees() and fits(): a loop over the tools for one target asks sees() once (Agent.detects is the
 # costly part, and the same for every tool), then fits() per tool.
 func can_target(tool_template, target) -> bool:
+	if tool_template.tool_type in SELF_TOOLS:
+		return true
 	return sees(target) and fits(tool_template, target)
+
+
+func is_scanner_active() -> bool:
+	for index in _targets:
+		if index < _tools.size() and _tools[index].tool_type == "scanner":
+			return true
+	return false
 
 
 # Something its tools could act on (in space, not itself) that the ship's sensors see: tools act
@@ -355,13 +365,15 @@ func activate(index: int, target: Node) -> Dictionary:
 	var tool_template = get_tool(index)
 	if tool_template == null:
 		return {"success": false, "reason": "no_tool"}
-	if not tool_template.tool_type in WEAPON_TYPES + ["harpoon"]:
+	if not tool_template.tool_type in WEAPON_TYPES + ["harpoon"] + SELF_TOOLS:
 		return {"success": false, "reason": "not_implemented"}
 	if _agent_body.get("is_wreck"):
 		return {"success": false, "reason": "wrecked"}
 	if is_retracting(index):
 		return {"success": false, "reason": "retracting"}
-	if not can_target(tool_template, target):
+	if tool_template.tool_type in SELF_TOOLS:
+		target = _agent_body
+	elif not can_target(tool_template, target):
 		return {"success": false, "reason": "invalid_target"}
 	if is_active(index):
 		deactivate(index, "retarget")
@@ -519,6 +531,13 @@ func _cycle(delta: float) -> void:
 	var seen := {}  # Target id -> sees(target): asked once per target, not per tool on it
 	for index in _targets.keys():
 		var target = _targets[index]
+		if _tools[index].tool_type in SELF_TOOLS:
+			match _tools[index].tool_type:
+				"scanner":
+					_process_scanner(index)
+				"fuel_processor":
+					_process_fuel_processor(index)
+			continue
 		var usable := false  # can_target(tool, target)
 		if is_instance_valid(target):
 			var id: int = target.get_instance_id()
@@ -851,6 +870,44 @@ func _launch_harpoon(index: int, target: Node, tool_template) -> void:
 	_stripped[index] = 0
 	_cycle_timers[index] = tool_template.strip_interval / winch
 	emit_signal("tool_cycled", index, target, 1.0, 0.0)
+
+
+func _process_scanner(index: int) -> void:
+	if _cycle_timers.get(index, 0.0) > 0.0:
+		return
+	var tool_template = _tools[index]
+	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
+		deactivate(index, "no_power")
+		return
+	_cycle_timers[index] = tool_template.cycle_time
+	if _agent_body.is_inside_tree():
+		var network = load("res://src/scenes/game_world/sector_layout/beacon_network.gd").of(_agent_body)
+		if network != null and network.has_method("mark_discovery"):
+			var sensors: float = _agent_body.get_sensor_strength() if _agent_body.has_method("get_sensor_strength") else Constants.LAW_BASE_SENSOR_STRENGTH
+			var origin: Vector3 = _agent_body.global_transform.origin
+			for wreck in StepCache.group(get_tree(), "wreck"):
+				if not is_instance_valid(wreck) or not wreck.has_method("get_signature"):
+					continue
+				if origin.distance_to(wreck.global_transform.origin) <= wreck.get_signature() * sensors:
+					network.mark_discovery(wreck.global_transform.origin, "Wreck Signal")
+	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
+
+
+func _process_fuel_processor(index: int) -> void:
+	if _cycle_timers.get(index, 0.0) > 0.0:
+		return
+	var tool_template = _tools[index]
+	var ore: int = int(_agent_body.cargo.get(Constants.MINING_DEPOSIT, 0)) if _agent_body.get("cargo") is Dictionary else 0
+	if ore < Constants.FUEL_PROC_ORE_PER_CYCLE:
+		deactivate(index, "no_ore")
+		return
+	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
+		deactivate(index, "no_power")
+		return
+	_cycle_timers[index] = tool_template.cycle_time
+	_agent_body.remove_cargo(Constants.MINING_DEPOSIT, Constants.FUEL_PROC_ORE_PER_CYCLE)
+	_agent_body.add_cargo(Constants.FUEL_COMMODITY, Constants.FUEL_PROC_FUEL_PER_CYCLE)
+	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
 
 
 # Lasers are invisible in vacuum: the hit shows as a flash and vaporized hull material (and a faint

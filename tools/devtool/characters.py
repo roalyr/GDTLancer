@@ -37,7 +37,7 @@ PRICES_JSON = "character_prices.json"  # In .dev/out/: archetype -> its price li
 FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader"]
 TYPES = {1: "light", 2: "medium", 3: "heavy"}
 TYPE_OF = {name: number for number, name in TYPES.items()}
-TOOL_KINDS = ("laser", "cannon", "missile", "harpoon")
+TOOL_KINDS = ("laser", "cannon", "missile", "harpoon", "scanner", "fuel_processor")
 RETIRED = {"capacitor": "power_cell", "damper": "thermal_shroud", "magazine": "cargo_pod", "rack": "cargo_pod"}  # Old genomes' part kinds -> the catalogue's
 UPKEEP = 0.4  # Evolution's upkeep: this share of a ship's cost an hour (Evolution.fitness_of)
 PRIOR, PRIOR_SD = 2.0, 1.1  # PresetExporter.ranked's shrinkage
@@ -130,7 +130,7 @@ def stats(genome, consts, parts):
     s = {"hull": law(consts["LAW_HULL"], mass * shares["structure"]), "thrust": law(consts["LAW_THRUST"], mass * shares["engine"]),
          "regen": law(consts["LAW_REGEN"], mass * shares["reactor"]), "capacity": law(consts["LAW_CAPACITY"], mass * shares["capacitor"]),
          "cargo": law(consts["LAW_HOLD"], mass * shares["hold"]), "mass": mass, "sensor": consts.get("LAW_BASE_SENSOR_STRENGTH", 1.0), "afterburner": 0.0, "decoys": 0.0,
-         "shroud": 0.0, "fire_control": 0.0, "repairer": 0.0, "winch": 0.0, "lance": 0.0, "harpoon": 0.0, "dps_laser": 0.0, "dps_cannon": 0.0, "dps_missile": 0.0, "range": 0.0}
+         "shroud": 0.0, "fire_control": 0.0, "repairer": 0.0, "winch": 0.0, "lance_accel": 0.0, "pd_damage": 0.0, "lance": 0.0, "harpoon": 0.0, "dps_laser": 0.0, "dps_cannon": 0.0, "dps_missile": 0.0, "range": 0.0}
     kinds = collections.Counter()
     for part in genome.get("tools", []) + genome.get("modules", []):
         p = parts.get(part_id(part)) if part else None
@@ -150,7 +150,7 @@ def stats(genome, consts, parts):
         for key, field in (("hull", "hull"), ("thrust", "linear_thrust"), ("regen", "power_regen"), ("capacity", "power_capacity"),
                            ("cargo", "cargo_capacity"), ("sensor", "sensor_strength"), ("afterburner", "afterburner_thrust"),
                            ("decoys", "decoy_charges"), ("shroud", "shroud_mass"), ("fire_control", "fire_control"),
-                           ("repairer", "repair_rate"), ("winch", "winch_bonus")):
+                           ("repairer", "repair_rate"), ("winch", "winch_bonus"), ("lance_accel", "lance_accel"), ("pd_damage", "pd_damage")):
             s[key] += mods.get(field, 0.0)
     s["accel"] = s["thrust"] / s["mass"]
     s["boost"] = s["afterburner"] / s["mass"]

@@ -393,6 +393,11 @@ func _on_tool_button_pressed(index: int) -> void:
 	if _tool_controller.is_active(index):
 		_tool_controller.deactivate(index)
 		return
+	if tool_template.tool_type in _tool_controller.SELF_TOOLS:
+		var self_res: Dictionary = _tool_controller.activate(index, agent_body)
+		if not self_res.get("success", false):
+			EventBus.emit_signal("attack_action_feedback", false, _describe_tool_failure(self_res.get("reason", "")))
+		return
 	var target = _get_current_target()
 	if is_safe_from(target, tool_template):
 		EventBus.emit_signal("attack_action_feedback", false, Strings.t(SAFETY_MESSAGE))

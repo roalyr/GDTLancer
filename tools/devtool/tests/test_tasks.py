@@ -225,7 +225,7 @@ class DataKindsTest(unittest.TestCase):
 
     def test_archetype_kinds_do_not_overlap(self):
         parts = set(data.KINDS_BY_KEY["part_designs"].files())
-        self.assertEqual(len(parts), 49, "Three of every kind, and the harpoon")
+        self.assertEqual(len(parts), 57, "Three of every kind, and the special tools")
         ships = set(data.KINDS_BY_KEY["ship_designs"].files())
         self.assertFalse(parts & ships)
         self.assertEqual(len(ships), 19, "A ship design for every archetype")

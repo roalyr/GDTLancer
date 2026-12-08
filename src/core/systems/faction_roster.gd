@@ -46,6 +46,7 @@ static func entries(spec: Dictionary) -> Array:
 				out.append({
 					"archetype": name,
 					"share": share,
+					"variant": str(item.get("variant", "")),
 					"job": str(item.get("job", "")),
 					"behavior": behavior_val.duplicate(true) if behavior_val is Dictionary else {},
 					"add_parts": add_val.duplicate() if add_val is Array else [],
@@ -317,6 +318,7 @@ static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float
 		var chosen: Dictionary = pool[_pick_index(raw_odds)]
 		return {
 			"name": chosen.archetype,
+			"variant": str(chosen.get("variant", "")),
 			"level": -1,
 			"job": str(chosen.get("job", "")),
 			"behavior": chosen.get("behavior", {}).duplicate(true),
@@ -333,6 +335,7 @@ static func pick(spec: Dictionary, prefer_role: String = "", prefer_share: float
 	var chosen: Dictionary = pool[_pick_index(entry_odds)]
 	return {
 		"name": chosen.archetype,
+		"variant": str(chosen.get("variant", "")),
 		"level": int(max(level, weight_index(_meta(chosen.archetype).weight_class))),
 		"job": str(chosen.get("job", "")),
 		"behavior": chosen.get("behavior", {}).duplicate(true),

@@ -10,8 +10,8 @@ extends Reference
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 const SHARE_KEYS = ["structure", "engine", "reactor", "capacitor", "hold"]
 # The hull's own capacitor stores power; there is no capacitor module (power cells only, era 46).
-const MODULE_KINDS = ["plating", "thruster", "power_cell", "lance", "sensor", "thermal_shroud", "decoy", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch"]
-const MODULE_LAWS = {"plating": "hull", "thruster": "linear_thrust", "power_cell": "power_regen", "cargo_pod": "cargo_capacity"}
+const MODULE_KINDS = ["plating", "thruster", "power_cell", "lance", "sensor", "thermal_shroud", "decoy", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch", "lance_accel", "pd_turret"]
+const MODULE_LAWS = {"plating": "hull", "power_cell": "power_regen", "cargo_pod": "cargo_capacity"}
 const RETIRED_MODULE_KINDS = {"capacitor": "power_cell", "damper": "thermal_shroud", "magazine": "cargo_pod", "rack": "cargo_pod"}  # A retired kind -> what a saved genome's one becomes
 
 
@@ -392,6 +392,11 @@ static func module_stats(kind: String, genes: Dictionary) -> Dictionary:
 	var mass: float = clamp_module_genes(genes).mass
 	var special := {}
 	match kind:
+		"thruster":
+			special = {
+				"linear_thrust": Constants.LAW_THRUSTER_MODULE_FACTOR * apply_law(Constants.LAW_THRUST, mass),
+				"engine_quiet": apply_law(Constants.LAW_THRUSTER_QUIET, mass),
+			}
 		"sensor":
 			special = {"sensor_strength": apply_law(Constants.LAW_SENSOR, mass)}
 		"thermal_shroud":
@@ -405,9 +410,19 @@ static func module_stats(kind: String, genes: Dictionary) -> Dictionary:
 		"fire_control":
 			special = {"fire_control": apply_law(Constants.LAW_FIRE_CONTROL, mass)}
 		"repairer":
-			special = {"repair_rate": apply_law(Constants.LAW_REPAIRER, mass)}
+			special = {
+				"repair_rate": apply_law(Constants.LAW_REPAIRER, mass),
+				"repair_kits": int(max(1, round(mass / Constants.LAW_REPAIRER_KIT_MASS))),
+			}
 		"winch":
 			special = {"winch_bonus": apply_law(Constants.LAW_WINCH, mass)}
+		"lance_accel":
+			special = {
+				"lance_accel": apply_law(Constants.LAW_LANCE_ACCEL, mass),
+				"lance_accel_mass": mass,
+			}
+		"pd_turret":
+			special = {"pd_damage": apply_law(Constants.LAW_PD_DAMAGE, mass)}
 	if not special.empty():
 		return {"mass": mass, "stat_modifiers": special, "base_value": int(round(Constants.LAW_PART_VALUE_PER_KG * mass))}
 	var stat: String = MODULE_LAWS.get(kind, "hull")

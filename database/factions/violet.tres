@@ -73,4 +73,14 @@ roster = [ {
 }, {
 "archetype": "condor",
 "share": 0.25
+}, {
+"add_parts": [ "preset_pd_turret_heavy", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"archetype": "tiger",
+"share": 0.15,
+"variant": "pd"
+}, {
+"add_parts": [ "preset_afterburner_light", "preset_rcs_light" ],
+"archetype": "hornet",
+"share": 0.15,
+"variant": "burner"
 } ]

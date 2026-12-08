@@ -537,3 +537,16 @@ func test_the_hull_preview_renders_only_while_seen():
 	assert_eq(viewport.render_target_update_mode, Viewport.UPDATE_ALWAYS, "Ships tab: rendered")
 	window.visible = false
 	assert_eq(viewport.render_target_update_mode, Viewport.UPDATE_DISABLED, "and not once the window closes.")
+
+
+func test_repair_kits_and_lance_accel_and_variant_niche():
+	TemplateDatabase.assets_modules["m_rep"] = _module("m_rep", 100, 300.0, {"repair_rate": 5.0, "repair_kits": 4})
+	TemplateDatabase.assets_modules["m_acc"] = _module("m_acc", 100, 300.0, {"lance_accel": 0.5, "lance_accel_mass": 300.0})
+	ship.power_regen = 10.0
+	var stats: Dictionary = ShipFit.compute_stats(ship, {"tools": [], "modules": ["m_rep", "m_acc"]})
+	assert_eq(int(stats.repair_kits), 4)
+	assert_almost_eq(stats.lance_accel, 0.5, 0.001)
+	assert_almost_eq(stats.power_regen, 10.0 - 300.0 * Constants.LAW_LANCE_ACCEL_POWER_PER_KG, 0.001)
+	var GenomeScript = load("res://src/core/evolution/genome.gd")
+	var g := {"model": "tiger", "variant": "recon", "job": "patrol", "ship": {"size": 2.0}, "tools": [], "modules": []}
+	assert_string_contains(GenomeScript.niche(g), "tiger-recon:patrol")

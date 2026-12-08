@@ -276,7 +276,7 @@ A model is made in Blender and imported with one key (Models, `i`). The game bui
   - A nozzle burns as the ship pushes away from it: flying sideways lights the side nozzles.
   - A stationary hull (the weapon platform) needs none.
 - **Hardpoints:** add an empty named `Tool` where each tool shows, `Module` where each module shows, and `Lance` where each armed/seated lance shows (numbered `.001`, `.002`, etc.). They fill in the scene's order.
-  - Parts marked `internal` (Parts tab, the Sits column; edit it in Data) sit inside the hull and take no `Tool` or `Module` hardpoint: plating, thrusters, RCS thrusters, power cells, cargo pods, thermal shrouds, afterburners, fire control, field repairers, and salvage winches. Weapons, the harpoon, sensors and decoy launchers show outside.
+  - Parts marked `internal` (Parts tab, the Sits column; edit it in Data) sit inside the hull and take no `Tool` or `Module` hardpoint: plating, thrusters, RCS thrusters, power cells, cargo pods, thermal shrouds, afterburners, fire control, field repairers, salvage winches, lance accelerators, and point defense. Weapons, the harpoon, active scanners, fuel processors, sensors and decoy launchers show outside.
   - Lances are modules whose quiver is internal, but each lance module uses a dedicated `Lance` hardpoint on the hull so its armed/seated lance lands in an exact place.
   - An archetype's fit must have a hardpoint for each part it shows outside (and each lance it carries); the rules check it.
   - Hardpoints are fixed and only show the fit: tools still fire from the ship's centre.

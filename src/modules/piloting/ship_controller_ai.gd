@@ -937,6 +937,7 @@ func _process_patrol() -> void:
 		if _heard_distress():
 			return
 		if is_instance_valid(target):
+			_set_scanner_active(false)
 			_consider("engage", target, desire_against(target), _engage_level())
 			return
 		elif _join_player_fight() or _join_leader():
@@ -972,11 +973,32 @@ func _process_patrol() -> void:
 			_orbiting_ward = true
 			agent_script.command_orbit(_ward, Constants.ESCORT_RADIUS)
 		return
+	_pulse_scanner()
 	var arrival: float = Constants.ROUTE_WAYPOINT_REACHED if not _route.empty() else Constants.AI_PATROL_ARRIVAL_DISTANCE
 	if not _has_patrol_destination or _reached(_patrol_destination, arrival):
 		_patrol_destination = _pick_patrol_destination()
 		_has_patrol_destination = true
 		agent_script.command_move_to(_patrol_destination)
+
+
+func _pulse_scanner() -> void:
+	if not is_instance_valid(_tool_controller):
+		return
+	var power_share: float = agent_script.power / max(agent_script.power_max, 0.001)
+	var want_on: bool = not _quiet_now and not is_instance_valid(_threat) and power_share > (0.30 if _tool_controller.is_scanner_active() else 0.45)
+	_set_scanner_active(want_on)
+
+
+func _set_scanner_active(on: bool) -> void:
+	if not is_instance_valid(_tool_controller):
+		return
+	for i in range(_tool_controller.get_tool_count()):
+		var t = _tool_controller.get_tool(i)
+		if t != null and t.tool_type == "scanner":
+			if on and not _tool_controller.is_active(i):
+				_tool_controller.activate(i, agent_script)
+			elif not on and _tool_controller.is_active(i):
+				_tool_controller.deactivate(i, "ai")
 
 
 func _process_combat() -> void:

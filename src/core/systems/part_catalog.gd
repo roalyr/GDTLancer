@@ -10,25 +10,30 @@
 extends Reference
 
 const WEIGHTS = {1: "light", 2: "medium", 3: "heavy"}
-const TOOL_KINDS = ["laser", "missile", "cannon"]  # Evolved tools; the harpoon is one of its own
+const TOOL_KINDS = ["laser", "missile", "cannon"]  # Evolved tools; SPECIAL_TOOLS are one-of-a-kind small tools
+const SPECIAL_TOOLS = {
+	"harpoon": Constants.HARPOON_TEMPLATE_ID,
+	"scanner": Constants.SCANNER_TEMPLATE_ID,
+	"fuel_processor": Constants.FUEL_PROC_TEMPLATE_ID,
+}
 
 
 static func kinds() -> Array:
 	return Constants.PART_NAMES.keys()
 
 
-# Every kind but the harpoon comes in the three weights.
+# Every kind but the special tools comes in the three weights.
 static func weighted_kinds() -> Array:
 	var out: Array = []
 	for kind in Constants.PART_NAMES:
-		if kind != "harpoon":
+		if not SPECIAL_TOOLS.has(kind):
 			out.append(kind)
 	return out
 
 
 static func id(kind: String, part_type: int) -> String:
-	if kind == "harpoon":
-		return Constants.HARPOON_TEMPLATE_ID
+	if SPECIAL_TOOLS.has(kind):
+		return SPECIAL_TOOLS[kind]
 	return "preset_%s_%s" % [kind, WEIGHTS.get(part_type, "?")]
 
 
@@ -36,13 +41,14 @@ static func path(kind: String, part_type: int) -> String:
 	return Constants.PARTS_DIR.plus_file(id(kind, part_type) + ".tres")
 
 
-# Every catalogue id, the harpoon's last.
+# Every catalogue id, the special tools last.
 static func ids() -> Array:
 	var out: Array = []
 	for kind in weighted_kinds():
 		for part_type in WEIGHTS:
 			out.append(id(kind, part_type))
-	out.append(Constants.HARPOON_TEMPLATE_ID)
+	for kind in SPECIAL_TOOLS:
+		out.append(SPECIAL_TOOLS[kind])
 	return out
 
 
@@ -50,13 +56,14 @@ static func has(template_id: String) -> bool:
 	return template_id in ids()
 
 
-# The catalogue's tools (weapons and the harpoon) and modules, by id.
+# The catalogue's tools (weapons and special tools) and modules, by id.
 static func tool_ids() -> Array:
 	var out: Array = []
 	for kind in TOOL_KINDS:
 		for part_type in WEIGHTS:
 			out.append(id(kind, part_type))
-	out.append(Constants.HARPOON_TEMPLATE_ID)
+	for kind in SPECIAL_TOOLS:
+		out.append(SPECIAL_TOOLS[kind])
 	return out
 
 
@@ -81,15 +88,15 @@ static func weight_name(part_type: int) -> String:
 
 
 static func name(kind: String, part_type: int) -> String:
-	if kind == "harpoon":
-		return "%s %s" % [Constants.PART_NAMES.harpoon, Constants.PART_MARK]
+	if SPECIAL_TOOLS.has(kind):
+		return "%s %s" % [Constants.PART_NAMES[kind], Constants.PART_MARK]
 	return "%s %s-%s" % [Constants.PART_NAMES.get(kind, kind.capitalize()), Constants.PART_MARK, weight_name(part_type)]
 
 
 # Short, for the HUD's tool buttons: "LASER I-L".
 static func hud_label(kind: String, part_type: int) -> String:
 	var word: String = Constants.PART_NAMES.get(kind, kind).to_upper()
-	if kind == "harpoon":
+	if SPECIAL_TOOLS.has(kind):
 		return word
 	return "%s %s-%s" % [word, Constants.PART_MARK.trim_prefix("Mk "), weight_name(part_type).substr(0, 1).to_upper()]
 
@@ -110,16 +117,16 @@ static func template(kind: String, part_type: int) -> Resource:
 
 # The part's genes, as the catalogue has them ({} for the harpoon, or none there).
 static func genes(kind: String, part_type: int) -> Dictionary:
-	if kind == "harpoon":
+	if SPECIAL_TOOLS.has(kind):
 		return {}
 	var found = template(kind, part_type)
 	return found.law_genes.duplicate() if found != null and found.get("law_genes") != null else {}
 
 
 # The slot size a part needs: a tool's follows the mass it puts on its hardpoint (ShipLaws.laser_mount_size
-# of mount_mass), a module's its weight (light small, medium medium, heavy large); the harpoon is small.
+# of mount_mass), a module's its weight (light small, medium medium, heavy large); special tools are small.
 static func mount_size(kind: String, part_type: int, part_genes: Dictionary) -> String:
-	if kind == "harpoon":
+	if SPECIAL_TOOLS.has(kind):
 		return "small"
 	if kind in TOOL_KINDS:
 		return load("res://src/core/systems/ship_laws.gd").laser_mount_size(mount_mass(kind, part_genes))

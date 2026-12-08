@@ -166,7 +166,8 @@ static func power_numbers(ship_body) -> Dictionary:
 			var tool_template = tools.get_tool(index)
 			if tool_template != null and tool_template.tool_type != "harpoon" and tool_template.cycle_time > 0.0:
 				tools_draw += tool_template.power_per_cycle / tool_template.cycle_time
-	return {"regen": float(ship_body.power_regen), "shroud": Constants.LAW_SHROUD_POWER_PER_KG * float(stats.get("shroud_mass", 0.0)),
+	return {"regen": float(ship_body.power_regen),
+		"shroud": Constants.LAW_SHROUD_POWER_PER_KG * float(stats.get("shroud_mass", 0.0)) + Constants.LAW_LANCE_ACCEL_POWER_PER_KG * float(stats.get("lance_accel_mass", 0.0)),
 		"tools_draw": tools_draw, "power_max": float(ship_body.power_max),
 		"afterburner": float(stats.get("afterburner_thrust", 0.0)) / 1000.0 * Constants.LAW_AFTERBURNER_POWER_PER_KN}
 
@@ -188,7 +189,11 @@ const STAT_LABELS = {
 	"afterburner_thrust": ["part.stat.afterburner_thrust", 0.001],
 	"fire_control": ["part.stat.fire_control", 100.0],
 	"repair_rate": ["part.stat.repair_rate", 1.0],
+	"repair_kits": ["part.stat.repair_kits", 1.0],
 	"winch_bonus": ["part.stat.winch_bonus", 100.0],
+	"lance_accel": ["part.stat.lance_accel", 100.0],
+	"engine_quiet": ["part.stat.engine_quiet", 100.0],
+	"pd_damage": ["part.stat.pd_damage", 1.0],
 }
 
 
@@ -216,6 +221,10 @@ static func part_detail(part_id: String) -> String:
 				return Strings.t("part.tool_missile", [size, part.damage, part.ammo, part.get_max_range(), mass_t])
 			"harpoon":
 				return Strings.t("part.tool_harpoon", [size, part.get_max_range(), mass_t])
+			"scanner":
+				return Strings.t("part.tool_scanner", [size, Constants.SCANNER_SENSOR_MULT, part.power_per_cycle / max(part.cycle_time, 0.001), mass_t])
+			"fuel_processor":
+				return Strings.t("part.tool_fuel_processor", [size, Constants.FUEL_PROC_ORE_PER_CYCLE, Constants.FUEL_PROC_FUEL_PER_CYCLE, part.power_per_cycle, mass_t])
 			_:
 				return Strings.t("part.tool_detail", [size, part.optimal_range, mass_t]) + "  " + Strings.t("part.no_use_yet")
 	if part is ModuleTemplate:
@@ -223,6 +232,8 @@ static func part_detail(part_id: String) -> String:
 		if not part.lance.empty():
 			effects.append(Strings.t("part.stat.lance", [int(part.lance.get("count", 0)), int(round(float(part.lance.get("damage", 0.0))))]))
 		for stat in part.stat_modifiers:
+			if stat == "lance_accel_mass":
+				continue
 			if stat == "shroud_mass":  # Its share depends on the hull: the reference hull's
 				effects.append(Strings.t("part.stat.shroud", [
 					int(round(100.0 * ShipFit.shroud_share(part.stat_modifiers[stat], Constants.LAW_SHIP_REF_MASS))), Constants.LAW_SHROUD_POWER_PER_KG * part.stat_modifiers[stat]]))

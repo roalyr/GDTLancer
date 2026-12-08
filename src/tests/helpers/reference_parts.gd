@@ -20,6 +20,8 @@ const GENES = {
 	"fire_control": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
 	"repairer": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
 	"winch": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
+	"lance_accel": {1: {"mass": 150.0}, 2: {"mass": 300.0}, 3: {"mass": 600.0}},
+	"pd_turret": {1: {"mass": 120.0}, 2: {"mass": 250.0}, 3: {"mass": 500.0}},
 }
 
 

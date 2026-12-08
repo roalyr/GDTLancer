@@ -190,6 +190,7 @@ func lose_ship() -> void:
 	GameState.player_hull = -1.0
 	GameState.player_lance_nails = -1
 	GameState.player_decoys = -1
+	GameState.player_repair_kits = -1
 	GameState.player_tool_ammo = []
 	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
 	GameState.player_hull_scars = []
@@ -327,6 +328,7 @@ func _serialize_game_state() -> Dictionary:
 		"player_hull": GameState.player_hull,
 		"player_lance_nails": GameState.player_lance_nails,
 		"player_decoys": GameState.player_decoys,
+		"player_repair_kits": GameState.player_repair_kits,
 		"player_tool_ammo": GameState.player_tool_ammo.duplicate(true),
 		"player_cargo": GameState.player_cargo.duplicate(),
 		"home_location_id": GameState.home_location_id,
@@ -383,6 +385,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	GameState.player_hull = float(save_data.get("player_hull", -1.0))
 	GameState.player_lance_nails = int(save_data.get("player_lance_nails", -1))
 	GameState.player_decoys = int(save_data.get("player_decoys", -1))
+	GameState.player_repair_kits = int(save_data.get("player_repair_kits", -1))
 	var saved_ammo = save_data.get("player_tool_ammo", [])
 	GameState.player_tool_ammo = saved_ammo.duplicate(true) if saved_ammo is Array else []
 	GameState.home_location_id = str(save_data.get("home_location_id", ""))

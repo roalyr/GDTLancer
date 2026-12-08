@@ -27,6 +27,7 @@ func before_each():
 	shooter = _make_body(Vector3.ZERO)
 	target = _make_body(Vector3(0, 0, -400))
 	controller = ToolControllerScript.new()
+	controller.name = "ToolController"
 	shooter.add_child(controller)
 	controller.set_tools([laser])
 
@@ -131,6 +132,30 @@ func test_winch_extends_harpoon_range_and_strip_speed():
 	var base_reach: float = controller.reach_on(0, target)
 	shooter.fit_stats = {"sensor_strength": 10.0, "winch_bonus": 0.35}
 	assert_almost_eq(controller.reach_on(0, target), base_reach * 1.35, 0.01, "Salvage Winch extends harpoon reach")
+
+
+func test_active_scanner_boosts_sensors_and_spikes_signature():
+	var scanner = load("res://database/compiled/parts/preset_scanner.tres")
+	controller.set_tools([scanner])
+	shooter.fit_stats = {"sensor_strength": 2.5, "signature": 1000.0, "linear_thrust": 300000.0}
+	var base_sensors: float = shooter.get_sensor_strength()
+	var base_sig: float = shooter.get_signature()
+	assert_true(controller.activate(0, null).success, "Scanner activates without a target")
+	assert_true(controller.is_scanner_active())
+	shooter._signature_frame = -1
+	assert_almost_eq(shooter.get_sensor_strength(), base_sensors * Constants.SCANNER_SENSOR_MULT, 0.01)
+	assert_almost_eq(shooter.get_signature(), base_sig + Constants.SIG_SCANNER, 0.01)
+
+
+func test_fuel_processor_refines_ore_into_fuel():
+	var proc = load("res://database/compiled/parts/preset_fuel_processor.tres")
+	controller.set_tools([proc])
+	shooter.cargo_capacity = 20
+	shooter.add_cargo(Constants.MINING_DEPOSIT, Constants.FUEL_PROC_ORE_PER_CYCLE)
+	assert_true(controller.activate(0, null).success)
+	controller._physics_process(0.016)
+	assert_eq(int(shooter.cargo.get(Constants.MINING_DEPOSIT, 0)), 0, "Consumed ore")
+	assert_eq(int(shooter.cargo.get(Constants.FUEL_COMMODITY, 0)), Constants.FUEL_PROC_FUEL_PER_CYCLE, "Produced fuel")
 
 
 func test_zero_hull_makes_wreck_and_stops_tool():

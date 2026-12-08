@@ -199,6 +199,28 @@ func call_distress(faction: String, at: Vector3, caller_name: String) -> Node:
 	return beacon
 
 
+# Temporary POI beacon dropped by an Active Scanner when it detects a cold wreck.
+func mark_discovery(at: Vector3, label: String = "Wreck Signal") -> Node:
+	distress_serial += 1
+	for beacon in beacons:
+		if beacon.kind == "discovery" and beacon.global_transform.origin.distance_to(at) <= Constants.DISCOVERY_BEACON_MERGE:
+			beacon.expires = time + Constants.DISCOVERY_BEACON_TIME
+			return beacon
+	var beacon = BeaconScript.new()
+	beacon.name = "Beacon_Discovery_%d" % distress_serial
+	beacon.kind = "discovery"
+	beacon.beacon_name = label
+	beacon.player_visible = true
+	beacon.expires = time + Constants.DISCOVERY_BEACON_TIME
+	var holder: Node = get_parent() if get_parent() is Spatial else self
+	holder.add_child(beacon)
+	beacon.global_transform.origin = at
+	Interp.placed(beacon)
+	register(beacon)
+	EventBus.emit_signal("debris_spawned", beacon)
+	return beacon
+
+
 func _remove(beacon: Node) -> void:
 	beacons.erase(beacon)
 	_links.clear()  # Keyed by index
@@ -330,6 +352,11 @@ func choose(ship: Dictionary) -> Dictionary:
 func interest(beacon: Node, ship: Dictionary) -> float:
 	var faction: String = ship.faction
 	var stale: float = 1.0 + (time - float(beacon.last_visit.get(faction, 0.0))) / Constants.CHOICE_STALE_TIME
+	if beacon.kind == "discovery":
+		if ship.job == "scavenge":
+			var fresh: float = clamp((beacon.expires - time) / Constants.DISCOVERY_BEACON_TIME, 0.0, 1.0)
+			return Constants.CHOICE_DISCOVERY * fresh
+		return 0.0
 	if beacon.kind == "distress":  # Fresh trouble, fading as it ages: patrols and scavengers
 		var fresh: float = clamp((beacon.expires - time) / Constants.DISTRESS_TIME, 0.0, 1.0) * float(ship.get("keen", 1.0)) * (1.0 + beacon.heat)
 		if ship.job == "scavenge":

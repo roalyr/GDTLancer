@@ -123,6 +123,9 @@ func _seed_archetype(faction: String, arch: String, job_override: String, entry:
 		return 0
 	var genome: Dictionary = agent.genome.duplicate(true)
 	genome["model"] = arch
+	var variant: String = str(entry.get("variant", ""))
+	if variant != "":
+		genome["variant"] = variant
 	genome["hull_line"] = str(agent.get("hull_line")) if agent.get("hull_line") != null else ""
 	genome["weight_class"] = str(agent.get("weight_class")) if agent.get("weight_class") != null else ""
 	var job: String = job_override
@@ -145,7 +148,7 @@ func _seed_archetype(faction: String, arch: String, job_override: String, entry:
 	for add_id in entry.get("add_parts", []):
 		var part: Dictionary = ShipDesignScript.part_of(str(add_id))
 		if not part.empty():
-			var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
+			var group: String = "tools" if PartCatalogScript.SPECIAL_TOOLS.has(part.kind) or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
 			if not genome.has(group):
 				genome[group] = []
 			_place_genome_part(genome[group], part)
@@ -519,6 +522,8 @@ func _rearm(uid: String, body: Node, utility: bool = true, weapons: bool = true)
 			note(uid, "rearmed")
 		if body.has_method("restock_decoys"):
 			cost += body.restock_decoys() * Constants.LAW_DECOY_VALUE
+		if body.has_method("restock_repair_kits"):
+			cost += body.restock_repair_kits() * Constants.LAW_REPAIRER_KIT_VALUE
 	if weapons:
 		var tools = body.get_node_or_null("ToolController")
 		if tools != null and tools.has_method("restock_ammo"):
@@ -851,7 +856,7 @@ func _pick_archetype(faction: String, zone_id: String) -> Dictionary:
 	var picked: Dictionary = FactionRoster.pick(TemplateDatabase.factions.get(faction, {}), str(haven.get("prefer_role", "")), float(haven.get("prefer_share", 0.0)))
 	if picked.empty():
 		return {}
-	var genome_id: String = archetype_genome(faction, picked.name)
+	var genome_id: String = archetype_genome(faction, picked.name, str(picked.get("variant", "")))
 	if genome_id == "":
 		return {}
 	return {
@@ -903,7 +908,7 @@ static func _apply_fit_overrides(record: Dictionary) -> void:
 	for part_id in record.get("add_parts", []):
 		var pid: String = str(part_id)
 		var tmpl = TemplateDatabase.get_template(pid)
-		if pid == Constants.HARPOON_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
+		if pid == Constants.HARPOON_TEMPLATE_ID or pid == Constants.SCANNER_TEMPLATE_ID or pid == Constants.FUEL_PROC_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
 			_place_fit_part(tools, pid, max_tools)
 		elif tmpl != null:
 			_place_fit_part(modules, pid, max_modules)
@@ -923,8 +928,8 @@ static func _place_fit_part(slots: Array, part_id: String, max_slots: int) -> vo
 
 # The genome id an archetype flies as for `faction` ("verdant-fighter_light"), registered from its
 # template's genome (AgentTemplate.genome) the first time; "" if there is none.
-func archetype_genome(faction: String, name: String) -> String:
-	var genome_id: String = "%s-%s" % [faction, name]
+func archetype_genome(faction: String, name: String, variant: String = "") -> String:
+	var genome_id: String = "%s-%s-%s" % [faction, name, variant] if variant != "" else "%s-%s" % [faction, name]
 	if genomes.has(genome_id):
 		return genome_id
 	var path: String = Constants.ARCHETYPE_AGENTS_DIR.plus_file("agent_archetype_%s.tres" % name)
@@ -934,6 +939,8 @@ func archetype_genome(faction: String, name: String) -> String:
 		return ""
 	var genome: Dictionary = agent.genome.duplicate(true)
 	genome["model"] = name  # Its placeholder hull (Genome.build)
+	if variant != "":
+		genome["variant"] = variant
 	genomes[genome_id] = {"genome": genome, "faction": faction, "parent": "", "born": game_time, "lives": 0, "fitness_sum": 0.0, "kills": 0, "deaths": 0, "earned": 0, "archetype": true}
 	return genome_id
 

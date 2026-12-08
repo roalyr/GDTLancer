@@ -6,12 +6,12 @@
 script = ExtResource( 1 )
 template_id = "preset_lance_medium"
 module_name = "Lance Mk I-medium"
-description = "1501 kg: 3 lances of 300 kg, 149 damage at 300 m/s (none under 60 m/s); an armoured prow, +64 hull."
+description = "1501 kg: 3 lances of 300 kg, 149 damage at 300 m/s (none under 60 m/s); an armoured prow, +37 hull."
 base_value = 3002
 mass = 1501.19
 internal = true
 stat_modifiers = {
-"hull": 64
+"hull": 37
 }
 lance = {
 "count": 3,

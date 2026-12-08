@@ -32,6 +32,7 @@ static func repair(game_start: Resource) -> Array:
 		GameState.player_hull_scars = []
 		GameState.player_lance_nails = -1
 		GameState.player_decoys = -1
+		GameState.player_repair_kits = -1
 		GameState.player_tool_ammo = []
 	if not haven_known(GameState.home_location_id) and haven_known(start_home):
 		notes.append(Strings.t("save.repair.home", [

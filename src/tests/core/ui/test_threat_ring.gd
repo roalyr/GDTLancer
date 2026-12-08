@@ -29,7 +29,7 @@ func test_it_shows_hostile_ships_in_range_only():
 	var player = _ship("player", Vector3.ZERO, "player")
 	var raider = _ship("raiders", Vector3(0, 0, 1000))  # Bare hulls: 1500 m signature, sensors 1
 	var friend = _ship("verdant", Vector3(0, 0, 800))
-	var unseen = _ship("raiders", Vector3(0, 0, 3000))
+	var unseen = _ship("raiders", Vector3(0, 0, 5000))
 	var docked = _ship("raiders", Vector3(0, 0, 500))
 	docked.is_docked = true
 	var shown: Array = ThreatRing.threats(player, [player, raider, friend, unseen, docked])

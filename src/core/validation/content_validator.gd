@@ -405,13 +405,13 @@ static func parts(dir_path: String = Constants.PARTS_DIR) -> Array:
 			out.append(_problem(path, "Its template_id should be '%s'" % template_id))
 			continue
 		var kind: String = str(part.get("tool_type")) if part is UtilityToolTemplate else str(part.get("module_kind"))
-		var part_type: int = 0 if kind == "harpoon" else int(part.variant_type)
+		var part_type: int = 0 if PartCatalog.SPECIAL_TOOLS.has(kind) else int(part.variant_type)
 		if PartCatalog.id(kind, part_type) != template_id:
 			out.append(_problem(path, "It is a %s %s, so its id is '%s'" % [PartCatalog.weight_name(part_type), kind, PartCatalog.id(kind, part_type)]))
 		var name: String = str(part.get("tool_name")) if part is UtilityToolTemplate else str(part.get("module_name"))
 		if name != PartCatalog.name(kind, part_type):
 			out.append(_problem(path, "Its name is '%s', not '%s'" % [name, PartCatalog.name(kind, part_type)]))
-		if kind != "harpoon" and (part.get("law_genes") == null or part.law_genes.empty()):
+		if not PartCatalog.SPECIAL_TOOLS.has(kind) and (part.get("law_genes") == null or part.law_genes.empty()):
 			out.append(_problem(path, "No law_genes: the part's genes, which evolution and apply_laws read"))
 		var stale: Array = ShipLaws.stale_fields(part)
 		if not stale.empty():

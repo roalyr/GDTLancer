@@ -288,7 +288,8 @@ const SIG_MIN = 200.0  # m; nothing is quieter than this
 const SIG_REACTOR_SHARE = 0.4  # Share of a hull's signature that is its reactor's heat (ShipFit.reactor_signature_factor)
 const SIG_REACTOR_MIN_FACTOR = 0.6
 const SIG_PER_METRE_OF_SIZE = 50.0  # m of signature per metre of a celestial's or station's radius
-const SIG_REPAIRER = 1500.0  # m added while a Field Repairer is actively patching the hull
+const SIG_REPAIRER = 600.0  # m added while a Field Repairer is actively patching the hull
+const SIG_SCANNER = 4500.0  # m added while an Active Scanner is pulsing
 
 # The player reads these as cues, not numbers (NPCs use the numbers directly).
 # Own signature meter: signature / hull base.
@@ -806,14 +807,33 @@ const LAW_SHROUD_POWER_PER_KG = 0.004
 const LAW_RCS = [200.0, 250000.0, 0.9]  # Module mass -> angular thrust N*m
 # Fire Control: boosts laser & cannon optimal/max range, laser tracking, and cannon aim window.
 const LAW_FIRE_CONTROL = [250.0, 0.25, 0.5]  # Module mass -> fire control bonus share (+25% at 250 kg)
-# Field Repairer: slowly patches hull in flight using reactor power (spiking signature by SIG_REPAIRER).
-const LAW_REPAIRER = [300.0, 3.0, 0.8]  # Module mass -> HP/s repaired
-const LAW_REPAIRER_POWER_PER_HP = 2.0  # Power spent per HP repaired
+# Field Repairer: consumes repair kits (rearm_utility) to patch hull and seal fuel leaks in flight.
+const LAW_REPAIRER = [300.0, 5.0, 0.8]  # Module mass -> HP/s repaired
+const LAW_REPAIRER_POWER_PER_HP = 0.8  # Power spent per HP repaired
+const LAW_REPAIRER_KIT_MASS = 75.0  # kg per repair kit
+const LAW_REPAIRER_HP_PER_KIT = 40.0  # Hull points repaired per kit
+const LAW_REPAIRER_KIT_VALUE = 100  # WP per repair kit at a station
 const REPAIRER_MIN_POWER_SHARE = 0.25  # Only repairs while capacitor is above this share of power_max
+# Lance Accelerator (passive-powered): boosts lance throw speed and reload rate at continuous reactor draw.
+const LAW_LANCE_ACCEL = [300.0, 0.5, 0.5]  # Module mass -> lance speed & reload bonus share
+const LAW_LANCE_ACCEL_POWER_PER_KG = 0.005  # Continuous reactor draw per kg
+# Passive Thruster module: stronger than hull engines and quieter burn.
+const LAW_THRUSTER_MODULE_FACTOR = 1.35  # Linear thrust bonus over hull engine law
+const LAW_THRUSTER_QUIET = [400.0, 0.25, 0.5]  # Module mass -> engine signature reduction share
+const LAW_THRUSTER_QUIET_MAX = 0.45
+# Point Defense Autocannon: automatically intercepts incoming missiles at short range.
+const LAW_PD_DAMAGE = [250.0, 8.0, 0.8]  # Module mass -> damage per shot against missiles
+const PD_TURRET_RANGE = 900.0  # m
+const PD_TURRET_CYCLE = 0.35  # s
+const PD_TURRET_POWER = 1.0  # Power per shot
+# Active Scanner & Fuel Processor (universal small tools).
+const SCANNER_SENSOR_MULT = 2.5  # Sensor multiplier while Active Scanner is on
+const FUEL_PROC_ORE_PER_CYCLE = 4  # Raw ore consumed per cycle
+const FUEL_PROC_FUEL_PER_CYCLE = 1  # Starship fuel produced per cycle
 # Salvage Winch: boosts harpoon range, reel speed, and strip speed.
 const LAW_WINCH = [250.0, 0.35, 0.5]  # Module mass -> winch bonus share (+35% at 250 kg)
 const MODULE_STACK_DECAY = 0.6  # Each additional stacked utility module contributes this share of the previous one (1.0, 0.6, 0.36...)
-const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "shroud_mass", "fire_control", "winch_bonus"]
+const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "shroud_mass", "fire_control", "winch_bonus", "lance_accel", "engine_quiet"]
 # Decoy launcher: a charge per LAW_DECOY_CHARGE_MASS kg. A missile coming at the ship within
 # DECOY_TRIGGER_TIME s of impact draws a decoy (one each); DECOY_SEDUCE_CHANCE of them take the missile
 # off after the flare, which drifts off at DECOY_EJECT_SPEED and burns DECOY_LIFETIME s. Refilled at a
@@ -852,7 +872,7 @@ const LAW_LANCE_GLANCE_EXP = 2.0  # The hit chance falls as (angle / GLANCE_ANGL
 const LAW_LANCE_SLIP_CHANCE = 0.15  # Past the glance angle, the chance a 12 m lance slips between parts and goes in (times length / 12 m, fading to 0 side-on)
 const LAW_LANCE_SLIP_MAX = 0.4
 const LAW_LANCE_SEAT_NAILS = 2.0
-const LAW_LANCE_PROW_SHARE = 1.0  # The module armours the bow: hull as plating of this share of its mass (a lancer must live through its approach)
+const LAW_LANCE_PROW_SHARE = 0.5  # The module armours the bow: hull as plating of this share of its mass (a lancer must live through its approach)
 const LAW_LANCE_NAIL_MASS_RANGE = [30.0, 1500.0]
 const LAW_LANCE_COUNT_RANGE = [1.0, 12.0]
 
@@ -1036,7 +1056,7 @@ const PART_FORMS = {
 # Part kinds built internal (ShipLaws: the catalogue's templates carry it as `internal`, which the
 # dev tool edits): inside the hull, they take no hardpoint. Lances draw their own seated lance at
 # dedicated Lance hardpoints (their quiver is internal).
-const PART_INTERNAL_KINDS = ["plating", "thruster", "power_cell", "lance", "thermal_shroud", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch"]
+const PART_INTERNAL_KINDS = ["plating", "thruster", "power_cell", "lance", "thermal_shroud", "afterburner", "cargo_pod", "rcs", "fire_control", "repairer", "winch", "lance_accel", "pd_turret"]
 const HULL_FORMS = {
 	"fighter": {"engines": {
 		"rear": [Vector3(0.07, 0, 0.47)], "front": [Vector3(0.08, 0, -0.03)], "top": [Vector3(0, 0.045, 0.1)],
@@ -1146,9 +1166,11 @@ const STATION_DEFAULT_MODEL = "res://scenes/prefabs/station/placeholders/haven.t
 # Parts (PartCatalog): three of every kind, light, medium and heavy (type 1, 2, 3), one harpoon; each
 # a preset in PARTS_DIR, its law_genes the part's genes. Names are plain: "<name> <PART_MARK>-<weight>".
 const PARTS_DIR = "res://database/compiled/parts/"
-const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "thermal_shroud": "Thermal Shroud", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "cargo_pod": "Cargo Pod", "rcs": "RCS Thrusters", "fire_control": "Fire Control", "repairer": "Field Repairer", "winch": "Salvage Winch"}
+const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "scanner": "Active Scanner", "fuel_processor": "Fuel Processor", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "thermal_shroud": "Thermal Shroud", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "cargo_pod": "Cargo Pod", "rcs": "RCS Thrusters", "fire_control": "Fire Control", "repairer": "Field Repairer", "winch": "Salvage Winch", "lance_accel": "Lance Accelerator", "pd_turret": "Point Defense"}
 const PART_MARK = "Mk I"  # The generation every part and archetype hull is (a later balance pass: Mk II)
 const HARPOON_TEMPLATE_ID = "preset_harpoon"  # Not evolved: the same harpoon for everyone
+const SCANNER_TEMPLATE_ID = "preset_scanner"
+const FUEL_PROC_TEMPLATE_ID = "preset_fuel_processor"
 
 
 # ==================================================================================================
@@ -1222,6 +1244,9 @@ const DISTRESS_MERGE = 3000.0  # m
 const DISTRESS_COOLDOWN = 60.0  # s between one ship's calls
 const CHOICE_DISTRESS = 3.0
 const CHOICE_SCAVENGE_DISTRESS = 2.0  # Fresh distress beacon draw for scavengers (potential wrecks)
+const DISCOVERY_BEACON_TIME = 600.0  # s a scanner-discovered POI beacon lasts
+const DISCOVERY_BEACON_MERGE = 2500.0  # m within which a new discovery renews an existing beacon
+const CHOICE_DISCOVERY = 2.5  # Scavenger draw toward scanner-discovered wreck beacons
 const HAVEN_RESPAWN_DELAY = 8.0  # s between a loss and its replacement undocking
 # Weapon platforms (PlatformController; HavenMarker.platforms): stationary ships round a station that
 # turn to aim, built by the ship laws from PLATFORM_SEED (a heavy hull: its engine share turns it,

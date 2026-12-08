@@ -11,7 +11,8 @@ base_value = 300
 mass = 150.0
 internal = true
 stat_modifiers = {
-"repair_rate": 1.72305
+"repair_kits": 2,
+"repair_rate": 2.87175
 }
 lance = {
 }

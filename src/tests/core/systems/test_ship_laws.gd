@@ -92,14 +92,14 @@ func test_a_parts_weight_is_its_mount_size():
 
 func test_module_laws_match_the_ship_subsystems():
 	assert_eq(ShipLaws.module_stats("plating", {"mass": 3300.0}).stat_modifiers.hull, int(Constants.LAW_HULL[1]))
-	assert_almost_eq(ShipLaws.module_stats("thruster", {"mass": 1200.0}).stat_modifiers.linear_thrust, 450000.0, 1.0)
+	assert_almost_eq(ShipLaws.module_stats("thruster", {"mass": 1200.0}).stat_modifiers.linear_thrust, 450000.0 * Constants.LAW_THRUSTER_MODULE_FACTOR, 1.0)
 	assert_almost_eq(ShipLaws.module_stats("power_cell", {"mass": 600.0}).stat_modifiers.power_regen, 10.0, 0.001)
 
 
 func test_the_catalogue_and_stock_hulls_follow_their_genes():
 	var paths: Array = []
 	for template_id in PartCatalog.ids():
-		if template_id != Constants.HARPOON_TEMPLATE_ID:
+		if not PartCatalog.SPECIAL_TOOLS.values().has(template_id):
 			paths.append(Constants.PARTS_DIR.plus_file(template_id + ".tres"))
 	for path in paths:
 		var template_id: String = path.get_file()
@@ -143,13 +143,18 @@ func test_special_modules():
 	assert_eq(ShipLaws.module_stats("decoy", {"mass": 200.0}).stat_modifiers.decoy_charges, 4, "Four flares in 200 kg")
 	var burner: Dictionary = ShipLaws.module_stats("afterburner", {"mass": 400.0})
 	var thruster: Dictionary = ShipLaws.module_stats("thruster", {"mass": 400.0})
-	assert_almost_eq(burner.stat_modifiers.afterburner_thrust, thruster.stat_modifiers.linear_thrust * Constants.LAW_AFTERBURNER_FACTOR, 1.0, "Three thrusters' worth, while lit")
+	assert_almost_eq(burner.stat_modifiers.afterburner_thrust, thruster.stat_modifiers.linear_thrust / Constants.LAW_THRUSTER_MODULE_FACTOR * Constants.LAW_AFTERBURNER_FACTOR, 1.0, "Three hull-thrusters' worth, while lit")
+	assert_almost_eq(thruster.stat_modifiers.engine_quiet, Constants.LAW_THRUSTER_QUIET[1], 0.001, "Reference thruster quiets engine burn")
 	assert_eq(ShipLaws.module_stats("thermal_shroud", {"mass": 300.0}).stat_modifiers.shroud_mass, 300.0)
 	assert_eq(ShipLaws.module_stats("cargo_pod", {"mass": 600.0}).stat_modifiers.cargo_capacity, int(Constants.LAW_HOLD[1]))
 	assert_almost_eq(ShipLaws.module_stats("rcs", {"mass": 200.0}).stat_modifiers.angular_thrust, Constants.LAW_RCS[1], 1.0)
 	assert_almost_eq(ShipLaws.module_stats("fire_control", {"mass": 250.0}).stat_modifiers.fire_control, Constants.LAW_FIRE_CONTROL[1], 0.001)
-	assert_almost_eq(ShipLaws.module_stats("repairer", {"mass": 300.0}).stat_modifiers.repair_rate, Constants.LAW_REPAIRER[1], 0.001)
+	var rep: Dictionary = ShipLaws.module_stats("repairer", {"mass": 300.0})
+	assert_almost_eq(rep.stat_modifiers.repair_rate, Constants.LAW_REPAIRER[1], 0.001)
+	assert_eq(rep.stat_modifiers.repair_kits, 4, "300 kg repairer carries 4 kits")
 	assert_almost_eq(ShipLaws.module_stats("winch", {"mass": 250.0}).stat_modifiers.winch_bonus, Constants.LAW_WINCH[1], 0.001)
+	assert_almost_eq(ShipLaws.module_stats("lance_accel", {"mass": 300.0}).stat_modifiers.lance_accel, Constants.LAW_LANCE_ACCEL[1], 0.001)
+	assert_almost_eq(ShipLaws.module_stats("pd_turret", {"mass": 250.0}).stat_modifiers.pd_damage, Constants.LAW_PD_DAMAGE[1], 0.001)
 	assert_false("capacitor" in ShipLaws.MODULE_KINDS, "Power cells only: no capacitor modules")
 	assert_false("damper" in ShipLaws.MODULE_KINDS, "Retired: thermal shroud replaces damper")
 	assert_false("magazine" in ShipLaws.MODULE_KINDS, "Retired: no shell bays")

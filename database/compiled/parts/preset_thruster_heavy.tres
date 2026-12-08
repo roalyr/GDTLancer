@@ -11,7 +11,8 @@ base_value = 1600
 mass = 800.0
 internal = true
 stat_modifiers = {
-"linear_thrust": 312414.0
+"engine_quiet": 0.353553,
+"linear_thrust": 421759.0
 }
 lance = {
 }

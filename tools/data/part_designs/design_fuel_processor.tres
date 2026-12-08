@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_fuel_processor"
+kind = "fuel_processor"
+variant_type = 0
+law_genes = {
+}
+overrides = {
+"tool_name": "Fuel Processor Mk I",
+"hud_label": "FUEL PROC",
+"description": "Refines raw Ore in your cargo hold into Starship Fuel in flight.",
+"mount_size": "small",
+"base_value": 500,
+"mass": 200.0,
+"damage": 0.0,
+"optimal_range": 0.0,
+"falloff": 0.0,
+"tracking": 0.0,
+"cycle_time": 6.0,
+"power_per_cycle": 15.0
+}

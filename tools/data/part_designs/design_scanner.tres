@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/part_design.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "design_scanner"
+kind = "scanner"
+variant_type = 0
+law_genes = {
+}
+overrides = {
+"tool_name": "Active Scanner Mk I",
+"hud_label": "SCANNER",
+"description": "Pulses long-range active sensors, multiplying detection range while spiking signature and drawing power. Marks detected cold wrecks with discovery beacons.",
+"mount_size": "small",
+"base_value": 400,
+"mass": 150.0,
+"damage": 0.0,
+"optimal_range": 0.0,
+"falloff": 0.0,
+"tracking": 0.0,
+"cycle_time": 1.0,
+"power_per_cycle": 4.0
+}

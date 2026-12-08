@@ -67,6 +67,8 @@ func _fill_modules(ship) -> void:
 		stores.append(Strings.t("ship.lances", [lance.nails, int(lance.lance.count)]))
 	if ship.get_decoy_capacity() > 0:
 		stores.append(Strings.t("ship.decoys", [ship.decoys, ship.get_decoy_capacity()]))
+	if ship.has_method("get_repair_kit_capacity") and ship.get_repair_kit_capacity() > 0:
+		stores.append(Strings.t("ship.repair_kits", [ship.repair_kits, ship.get_repair_kit_capacity()]))
 	if not stores.empty():
 		add_note(Strings.t("ship.carried", [PoolStringArray(stores).join(", ")]))
 

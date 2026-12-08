@@ -59,4 +59,20 @@ roster = [ {
 }, {
 "archetype": "tiger",
 "share": 0.2
+}, {
+"add_parts": [ "preset_sensor_heavy", "preset_thermal_shroud_heavy", "preset_afterburner_heavy" ],
+"archetype": "tiger",
+"share": 0.15,
+"variant": "recon"
+}, {
+"add_parts": [ "preset_pd_turret_medium", "preset_repairer_medium", "preset_rcs_medium" ],
+"archetype": "boar",
+"share": 0.15,
+"variant": "brawler"
+}, {
+"add_parts": [ "preset_scanner", "preset_thermal_shroud_light", "preset_winch_light" ],
+"archetype": "basalt",
+"job": "scavenge",
+"share": 0.15,
+"variant": "scout"
 } ]
