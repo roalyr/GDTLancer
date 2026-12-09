@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_raider_hunt_heavy_103i2"
+ship_model_name = "Tiger Raider Hunt Heavy 103 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 20751
+ship_scene = ExtResource( 2 )
+hull_integrity = 279
+cargo_capacity = 33
+interaction_radius = 20.6099
+apparent_radius = 16.4879
+signature = 2060.99
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 4
+module_slots = 3
+module_slot_size = "large"
+equipped_tools = [ "preset_cannon_medium", "preset_harpoon", "preset_missile_light" ]
+equipped_modules = [ "preset_power_cell_heavy", "preset_fire_control_heavy", "preset_thermal_shroud_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 7,
+"commodity_salvaged_parts": 22,
+"commodity_scrap": 45
+}
+power_capacity = 221.983
+power_regen = 30.3833
+mass = 15563.3
+linear_thrust = 828247.0
+angular_thrust = 1.26318e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.37399
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0427896,
+"engine": 0.151867,
+"hold": 0.0641702,
+"reactor": 0.132528,
+"structure": 0.608644
+},
+"size": 2.59389,
+"tool_share": 0.739021,
+"type": 3
+}

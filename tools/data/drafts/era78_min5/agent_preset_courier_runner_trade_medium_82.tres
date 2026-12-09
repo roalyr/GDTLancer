@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_courier_runner_trade_medium_82"
+agent_type = "npc"
+ship_template_id = "preset_ship_courier_runner_trade_medium_82"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.133857,
+"caution": 0.85,
+"disengage": 0.904444,
+"engage": 2.81328,
+"haul": 0.489172,
+"mercy": 0.833268,
+"prospect": 0.138185,
+"pursuit": 1.33236,
+"quiet": 0.8,
+"range": 0.934558,
+"retreat_hull": 0.8,
+"return_fire": 0.665591,
+"teamwork": 1.18738,
+"trade": 0.964912
+}
+role = "courier-runner:trade"
+family = "trade"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "courier-runner:trade medium"
+temperament = "cautious"
+traits = [ "picks its fights", "skittish", "merciful", "wary", "sneaky" ]
+lives = 11
+fitness = -0.142338
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.133857,
+"caution": 0.85,
+"disengage": 0.904444,
+"engage": 2.81328,
+"haul": 0.489172,
+"mercy": 0.833268,
+"prospect": 0.138185,
+"pursuit": 1.33236,
+"quiet": 0.8,
+"range": 0.934558,
+"retreat_hull": 0.8,
+"return_fire": 0.665591,
+"teamwork": 1.18738,
+"trade": 0.964912
+},
+"hull_line": "logistics",
+"job": "trade",
+"model": "courier",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "thermal_shroud",
+"type": 2
+}, {
+"genes": {
+"mass": 345.283
+},
+"kind": "afterburner",
+"type": 2
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.0557842,
+"engine": 0.16222,
+"hold": 0.488211,
+"reactor": 0.051733,
+"structure": 0.242052
+},
+"size": 1.04771,
+"tool_share": 0.614377,
+"type": 2
+},
+"tools": [ {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+} ],
+"variant": "runner",
+"weight_class": "medium"
+}

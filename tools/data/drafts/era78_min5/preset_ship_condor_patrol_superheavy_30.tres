@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_condor_patrol_superheavy_30"
+ship_model_name = "Condor Patrol Superheavy 30 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 28349
+ship_scene = ExtResource( 2 )
+hull_integrity = 371
+cargo_capacity = 79
+interaction_radius = 22.8687
+apparent_radius = 18.2949
+signature = 2286.87
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 6
+module_slots = 2
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missile_medium", "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy" ]
+equipped_modules = [ "preset_sensor_heavy", "preset_fire_control_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 19,
+"commodity_salvaged_parts": 33,
+"commodity_scrap": 43
+}
+power_capacity = 190.392
+power_regen = 36.6348
+mass = 21261.8
+linear_thrust = 794706.0
+angular_thrust = 1.34487e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.52458
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0268639,
+"engine": 0.106174,
+"hold": 0.112051,
+"reactor": 0.119426,
+"structure": 0.635485
+},
+"size": 3.54364,
+"tool_share": 0.970332,
+"type": 3
+}

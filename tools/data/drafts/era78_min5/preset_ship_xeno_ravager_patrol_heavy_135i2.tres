@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_xeno_ravager_patrol_heavy_135i2"
+ship_model_name = "Xeno Ravager Patrol Heavy 135 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 15119
+ship_scene = ExtResource( 2 )
+hull_integrity = 218
+cargo_capacity = 19
+interaction_radius = 18.5456
+apparent_radius = 14.8365
+signature = 1854.56
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 3
+module_slot_size = "large"
+equipped_tools = [ "preset_cannon_light", "preset_missile_light", "preset_missile_light" ]
+equipped_modules = [ "preset_power_cell_heavy", "preset_plating_heavy", "preset_rcs_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 6,
+"commodity_salvaged_parts": 17,
+"commodity_scrap": 32
+}
+power_capacity = 98.8567
+power_regen = 12.7269
+mass = 11339.6
+linear_thrust = 948706.0
+angular_thrust = 1.30198e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.23637
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0261535,
+"engine": 0.242378,
+"hold": 0.0498756,
+"reactor": 0.0691693,
+"structure": 0.612423
+},
+"size": 1.88993,
+"tool_share": 0.870029,
+"type": 3
+}

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_frontier_defender_trade_superheavy_99i1"
+ship_model_name = "Frontier Defender Trade Superheavy 99 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 27774
+ship_scene = ExtResource( 2 )
+hull_integrity = 198
+cargo_capacity = 326
+interaction_radius = 22.713
+apparent_radius = 18.1704
+signature = 2271.3
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 6
+module_slots = 2
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_light", "preset_missile_heavy", "preset_missile_light", "preset_laser_light" ]
+equipped_modules = [ "preset_pd_turret_heavy", "preset_plating_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 17,
+"commodity_salvaged_parts": 30,
+"commodity_scrap": 40
+}
+power_capacity = 478.761
+power_regen = 10.0302
+mass = 20830.7
+linear_thrust = 985302.0
+angular_thrust = 1.65606e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.5142
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0689503,
+"engine": 0.137611,
+"hold": 0.468869,
+"reactor": 0.0289004,
+"structure": 0.29567
+},
+"size": 3.47178,
+"tool_share": 0.996939,
+"type": 4
+}
