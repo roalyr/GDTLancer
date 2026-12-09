@@ -72,4 +72,18 @@ roster = [ {
 "remove_parts": [ "preset_decoy_heavy", "preset_sensor_medium" ],
 "share": 0.35,
 "variant": "salvager"
+}, {
+"add_parts": [ "preset_pd_turret_medium" ],
+"archetype": "quartz",
+"job": "scavenge",
+"remove_parts": [ "preset_lance_medium" ],
+"share": 0.3,
+"variant": "salvager"
+}, {
+"add_parts": [ "preset_scanner", "preset_winch_heavy" ],
+"archetype": "cobalt",
+"job": "scavenge",
+"remove_parts": [ "preset_laser_medium", "preset_sensor_heavy" ],
+"share": 0.25,
+"variant": "salvager"
 } ]

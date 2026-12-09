@@ -589,12 +589,13 @@ func charge_outlook(target) -> Dictionary:
 	var offset: Vector3 = target.global_transform.origin - global_transform.origin
 	var away: float = max(0.0, target.linear_velocity.dot(offset.normalized())) if target is RigidBody and offset.length() > 0.01 else 0.0
 	var closing: float = max(get_top_speed() - away, Constants.LANCE_CATCH_SPEED)
-	var exposed: float = max(0.0, min(offset.length(), weapon_reach_of(target)) - Constants.LANCE_RELEASE_RANGE)
+	var accel: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) if fit_stats is Dictionary else 0.0)
+	var exposed: float = max(0.0, min(offset.length(), weapon_reach_of(target)) - Constants.LANCE_RELEASE_RANGE * accel)
 	var cost: float = float(side.dps) * (exposed / closing + Constants.AI_CHARGE_TURN_EXPOSURE) * Constants.AI_CHARGE_HIT_SHARE
 	var strike := 0.0
 	for lance in get_lances():
 		if lance.nails > 0:
-			strike += lance.damage_at(get_top_speed() + Constants.LANCE_LAUNCH_SPEED) * (1.0 - Constants.AI_CHARGE_MISS_SHARE)
+			strike += lance.damage_at(get_top_speed() + Constants.LANCE_LAUNCH_SPEED * accel) * (1.0 - Constants.AI_CHARGE_MISS_SHARE)
 	return {"cost": cost, "strike": strike, "distracted": int(side.distracted)}
 
 
@@ -1292,9 +1293,10 @@ func get_desperation() -> float:
 func get_damage_per_second() -> float:
 	var tools = get_node_or_null("ToolController")
 	var dps: float = tools.get_damage_per_second() if is_instance_valid(tools) and tools.has_method("get_damage_per_second") else 0.0
+	var accel: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) if fit_stats is Dictionary else 0.0)
 	for lance in get_lances():
 		if lance.nails > 0:
-			dps += lance.damage_at(get_top_speed() + Constants.LANCE_LAUNCH_SPEED) / max(float(lance.lance.reload), Constants.AI_CHARGE_PASS_TIME)
+			dps += lance.damage_at(get_top_speed() + Constants.LANCE_LAUNCH_SPEED * accel) / max(float(lance.lance.reload) / accel, Constants.AI_CHARGE_PASS_TIME)
 	return dps
 
 

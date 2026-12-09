@@ -117,6 +117,10 @@ func _accel_factor() -> float:
 	return 1.0 + (float(stats.get("lance_accel", 0.0)) if stats is Dictionary else 0.0)
 
 
+func get_release_range() -> float:
+	return Constants.LANCE_RELEASE_RANGE * _accel_factor()
+
+
 # The closing speed a lance thrown now would meet `target` at (the ship's own plus the launch).
 func strike_speed_on(target: Spatial) -> float:
 	return closing_speed_on(target) + Constants.LANCE_LAUNCH_SPEED * _accel_factor()
@@ -267,7 +271,7 @@ func firing_solution(target: Spatial) -> Dictionary:
 		aim = target.to_global(bounds.position + bounds.size * 0.5)
 	var offset: Vector3 = aim - tip
 	var distance: float = offset.length()
-	if distance < 0.01 or distance - radius > Constants.LANCE_RELEASE_RANGE:
+	if distance < 0.01 or distance - radius > get_release_range():
 		return {}
 	var line: Vector3 = offset / distance
 	var relative: Vector3 = _agent.linear_velocity - target_velocity

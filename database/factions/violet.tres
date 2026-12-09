@@ -91,4 +91,31 @@ roster = [ {
 "remove_parts": [ "preset_power_cell_medium", "preset_fire_control_medium" ],
 "share": 0.15,
 "variant": "lancer"
+}, {
+"add_parts": [ "preset_repairer_heavy", "preset_plating_heavy" ],
+"archetype": "condor",
+"remove_parts": [ "preset_sensor_heavy", "preset_fire_control_heavy" ],
+"share": 0.15,
+"variant": "brawler"
+}, {
+"add_parts": [ "preset_lance_accel_medium" ],
+"archetype": "quartz",
+"job": "mine",
+"remove_parts": [ "preset_winch_medium" ],
+"share": 0.15,
+"variant": "lancer"
+}, {
+"add_parts": [ "preset_pd_turret_heavy", "preset_repairer_heavy" ],
+"archetype": "cobalt",
+"job": "mine",
+"remove_parts": [ "preset_sensor_heavy", "preset_cargo_pod_heavy" ],
+"share": 0.15,
+"variant": "defender"
+}, {
+"add_parts": [ "preset_pd_turret_heavy" ],
+"archetype": "frontier",
+"job": "trade",
+"remove_parts": [ "preset_cargo_pod_heavy" ],
+"share": 0.15,
+"variant": "defender"
 } ]

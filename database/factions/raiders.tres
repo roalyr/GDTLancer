@@ -93,4 +93,11 @@ roster = [ {
 "remove_parts": [ "preset_cannon_medium", "preset_fire_control_medium" ],
 "share": 0.25,
 "variant": "burner"
+}, {
+"add_parts": [ "preset_harpoon", "preset_thermal_shroud_heavy", "preset_afterburner_heavy" ],
+"archetype": "condor",
+"job": "hunt",
+"remove_parts": [ "preset_cannon_heavy", "preset_sensor_heavy", "preset_fire_control_heavy" ],
+"share": 0.25,
+"variant": "raider"
 } ]

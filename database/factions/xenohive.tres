@@ -50,4 +50,25 @@ roster = [ {
 "archetype": "xeno_harvester",
 "job": "scavenge",
 "share": 0.35
+}, {
+"add_parts": [ "preset_laser_medium", "preset_pd_turret_medium" ],
+"archetype": "xeno_harvester",
+"job": "mine",
+"remove_parts": [ "preset_missile_medium", "preset_winch_medium" ],
+"share": 0.25,
+"variant": "defender"
+}, {
+"add_parts": [ "preset_lance_medium", "preset_lance_accel_medium" ],
+"archetype": "xeno_stalker",
+"job": "patrol",
+"remove_parts": [ "preset_power_cell_medium", "preset_thermal_shroud_medium" ],
+"share": 0.2,
+"variant": "lancer"
+}, {
+"add_parts": [ "preset_repairer_heavy" ],
+"archetype": "xeno_ravager",
+"job": "patrol",
+"remove_parts": [ "preset_rcs_heavy" ],
+"share": 0.15,
+"variant": "brawler"
 } ]

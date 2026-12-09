@@ -78,4 +78,23 @@ roster = [ {
 "remove_parts": [ "preset_laser_light", "preset_lance_light" ],
 "share": 0.15,
 "variant": "scout"
+}, {
+"add_parts": [ "preset_scanner", "preset_thermal_shroud_light" ],
+"archetype": "hornet",
+"remove_parts": [ "preset_cannon_light", "preset_rcs_light" ],
+"share": 0.15,
+"variant": "tracker"
+}, {
+"add_parts": [ "preset_pd_turret_light" ],
+"archetype": "hornet",
+"remove_parts": [ "preset_rcs_light" ],
+"share": 0.15,
+"variant": "defender"
+}, {
+"add_parts": [ "preset_afterburner_light" ],
+"archetype": "pulse",
+"job": "trade",
+"remove_parts": [ "preset_cargo_pod_light" ],
+"share": 0.15,
+"variant": "runner"
 } ]

@@ -99,4 +99,18 @@ roster = [ {
 "remove_parts": [ "preset_sensor_heavy" ],
 "share": 0.2,
 "variant": "defender"
+}, {
+"add_parts": [ "preset_thermal_shroud_light" ],
+"archetype": "basalt",
+"job": "mine",
+"remove_parts": [ "preset_winch_light" ],
+"share": 0.2,
+"variant": "stealth"
+}, {
+"add_parts": [ "preset_pd_turret_heavy" ],
+"archetype": "transit",
+"job": "trade",
+"remove_parts": [ "preset_decoy_heavy" ],
+"share": 0.2,
+"variant": "defender"
 } ]

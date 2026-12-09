@@ -336,8 +336,8 @@
     "uk": "ДОВІДКА"
   },
   "help.topic.combat.body": {
-    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys and Point Defense autocannons counter incoming missiles. Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, Fire Control boosts weapon range and tracking, Lance Accelerators boost kinetic lance throw speed and reload at a continuous power draw, and Field Repairers consume Repair Kits (restocked at stations) to patch hull and seal fuel leaks in flight. Distress beacons draw nearby friendlies and scavengers.",
-    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі та турелі ПРО перехоплюють ракети. Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, СУВ підвищує дальність і наведення зброї, Прискорювачі списа збільшують швидкість кидка й перезарядку списа за постійної витрати енергії, а Польові ремблоки витрачають ремкомплекти для ремонту та усунення витоків у польоті. Сигнали лиха приваблюють союзників і збирачів."
+    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys and Point Defense autocannons counter incoming missiles. Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, Fire Control boosts weapon range and tracking, Lance Accelerators boost kinetic lance throw speed, release range, and reload at a continuous power draw, and Field Repairers consume Repair Kits (restocked at stations) to patch hull and seal fuel leaks in flight. Distress beacons draw nearby friendlies and scavengers.",
+    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі та турелі ПРО перехоплюють ракети. Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, СУВ підвищує дальність і наведення зброї, Прискорювачі списа збільшують швидкість кидка, дальність пуску й перезарядку списа за постійної витрати енергії, а Польові ремблоки витрачають ремкомплекти для ремонту та усунення витоків у польоті. Сигнали лиха приваблюють союзників і збирачів."
   },
   "help.topic.combat.title": {
     "en": "Combat & Weapons",
@@ -2344,8 +2344,8 @@
     "uk": "списи: %d (%d шкоди на 300 м/с, запуск із розгону)"
   },
   "part.stat.lance_accel": {
-    "en": "+%d%% lance throw speed & reload",
-    "uk": "+%d%% швидкості й перезарядки списа"
+    "en": "+%d%% lance speed, range & reload",
+    "uk": "+%d%% швидкість, дальність і перезарядка списа"
   },
   "part.stat.linear_thrust": {
     "en": "%+d kN thrust",
