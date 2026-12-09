@@ -290,6 +290,7 @@ const SIG_REACTOR_MIN_FACTOR = 0.6
 const SIG_PER_METRE_OF_SIZE = 50.0  # m of signature per metre of a celestial's or station's radius
 const SIG_REPAIRER = 600.0  # m added while a Field Repairer is actively patching the hull
 const SIG_SCANNER = 4500.0  # m added while an Active Scanner is pulsing
+const SIG_PD_FIRING = 1800.0  # m added while Point Defense is firing
 
 # The player reads these as cues, not numbers (NPCs use the numbers directly).
 # Own signature meter: signature / hull base.
@@ -533,7 +534,7 @@ const AI_CHARGE_PASS_TIME = 10.0  # s between strikes: run-up, turn and charge
 # it above its retreat level, or when a throw would finish the target (and not it); it weighs it
 # again between passes, and may break off a charge until NO_RETURN m from the target. A lancer with
 # no other weapon on the target hangs back, HOLD_OFF times the side's reach away.
-const AI_CHARGE_HIT_SHARE = 0.25
+const AI_CHARGE_HIT_SHARE = 0.18
 const AI_CHARGE_TURN_EXPOSURE = 4.0  # s
 const AI_CHARGE_MISS_SHARE = 0.2
 const AI_CHARGE_BREAK_MARGIN = 1.5  # A charge under way is broken off once its loss is this many times what the ship can spare (no on-off at the line)
@@ -816,15 +817,16 @@ const REPAIRER_MIN_POWER_SHARE = 0.25  # Only repairs while capacitor is above t
 # Lance Accelerator (passive-powered): boosts lance throw speed and reload rate at continuous reactor draw.
 const LAW_LANCE_ACCEL = [300.0, 0.5, 0.5]  # Module mass -> lance speed & reload bonus share
 const LAW_LANCE_ACCEL_POWER_PER_KG = 0.005  # Continuous reactor draw per kg
+const LAW_LANCE_ACCEL_RANGE_MULT = 3.0  # Multiplier on lance_accel for throw release range
 # Passive Thruster module: stronger than hull engines and quieter burn.
 const LAW_THRUSTER_MODULE_FACTOR = 1.35  # Linear thrust bonus over hull engine law
 const LAW_THRUSTER_QUIET = [400.0, 0.25, 0.5]  # Module mass -> engine signature reduction share
 const LAW_THRUSTER_QUIET_MAX = 0.45
 # Point Defense Autocannon: automatically intercepts incoming missiles at short range.
 const LAW_PD_DAMAGE = [250.0, 8.0, 0.8]  # Module mass -> damage per shot against missiles
-const PD_TURRET_RANGE = 900.0  # m
+const PD_TURRET_RANGE = 600.0  # m
 const PD_TURRET_CYCLE = 0.35  # s
-const PD_TURRET_POWER = 1.0  # Power per shot
+const PD_TURRET_POWER = 3.0  # Power per shot
 # Active Scanner & Fuel Processor (universal small tools).
 const SCANNER_SENSOR_MULT = 2.5  # Sensor multiplier while Active Scanner is on
 const FUEL_PROC_ORE_PER_CYCLE = 4  # Raw ore consumed per cycle
@@ -887,11 +889,11 @@ const LAW_MISSILE_REF_MASS = 100.0  # kg
 const LAW_MISSILE_DAMAGE = [100.0, 50.0, 0.9]  # Round mass -> warhead damage: three reference missiles kill a reference ship
 const LAW_MISSILE_SPEED = [100.0, 320.0, -0.1]  # -> top speed, m/s past the launcher's
 const LAW_MISSILE_ACCEL = [100.0, 120.0, -0.2]  # -> m/s^2
-const LAW_MISSILE_TURN = [100.0, 1.2, -0.25]  # -> rad/s: heavy missiles turn wide, so an agile ship can make them overshoot
+const LAW_MISSILE_TURN = [100.0, 1.0, -0.25]  # -> rad/s: heavy missiles turn wide, so an agile ship can make them overshoot
 const LAW_MISSILE_FLIGHT = [100.0, 12.0, 0.2]  # -> s of fuel
 const LAW_MISSILE_CYCLE = [100.0, 3.0, 0.3]  # -> s between launches
 const LAW_MISSILE_RANGE_SHARE = 0.85  # Launch range: this share of top speed times flight time
-const LAW_MISSILE_HP = [100.0, 18.0, 0.8]  # -> laser damage that shoots it down (three reference laser shots square-on)
+const LAW_MISSILE_HP = [100.0, 14.0, 0.8]  # -> laser damage that shoots it down
 const LAW_MISSILE_RACK_ROUNDS = 1.0
 const LAW_MISSILE_POWER = 2.0  # Per launch
 const LAW_MISSILE_VALUE_PER_KG = 2.0  # WP per kg of missile (restock and salvage): as any part

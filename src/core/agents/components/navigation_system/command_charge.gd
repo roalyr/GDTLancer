@@ -147,8 +147,8 @@ func execute(delta: float):
 # NAV_CHARGE_STRIKE_RANGE times the lance's release range, plus both hulls.
 func strike_range(target) -> float:
 	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
-	var accel: float = 1.0 + (float(stats.get("lance_accel", 0.0)) if stats is Dictionary else 0.0)
-	return Constants.NAV_CHARGE_STRIKE_RANGE * Constants.LANCE_RELEASE_RANGE * accel + _agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target)
+	var range_mult: float = 1.0 + (float(stats.get("lance_accel", 0.0)) * Constants.LAW_LANCE_ACCEL_RANGE_MULT if stats is Dictionary else 0.0)
+	return Constants.NAV_CHARGE_STRIKE_RANGE * Constants.LANCE_RELEASE_RANGE * range_mult + _agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target)
 
 
 # m out a break-off goes before it charges again: the room to build strike speed from rest plus the

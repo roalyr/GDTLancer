@@ -117,8 +117,13 @@ func _accel_factor() -> float:
 	return 1.0 + (float(stats.get("lance_accel", 0.0)) if stats is Dictionary else 0.0)
 
 
+func _range_factor() -> float:
+	var stats = _agent.get("fit_stats") if is_instance_valid(_agent) else null
+	return 1.0 + (float(stats.get("lance_accel", 0.0)) * Constants.LAW_LANCE_ACCEL_RANGE_MULT if stats is Dictionary else 0.0)
+
+
 func get_release_range() -> float:
-	return Constants.LANCE_RELEASE_RANGE * _accel_factor()
+	return Constants.LANCE_RELEASE_RANGE * _range_factor()
 
 
 # The closing speed a lance thrown now would meet `target` at (the ship's own plus the launch).

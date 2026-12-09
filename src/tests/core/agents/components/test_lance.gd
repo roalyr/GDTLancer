@@ -353,7 +353,7 @@ func test_seated_lance_is_visible_at_dedicated_hardpoint_without_quiver():
 
 func test_lance_accelerator_extends_release_range():
 	thrower.fit_stats = {"lance_accel": 0.5}
-	assert_almost_eq(lance.get_release_range(), Constants.LANCE_RELEASE_RANGE * 1.5, 0.01)
+	assert_almost_eq(lance.get_release_range(), Constants.LANCE_RELEASE_RANGE * (1.0 + 0.5 * Constants.LAW_LANCE_ACCEL_RANGE_MULT), 0.01)
 	var radius: float = target.get_apparent_radius()
-	target.global_transform.origin = Vector3(0, 0, -(lance.get_reach() + radius + Constants.LANCE_RELEASE_RANGE * 1.25))
+	target.global_transform.origin = Vector3(0, 0, -(lance.get_reach() + radius + Constants.LANCE_RELEASE_RANGE * 2.0))
 	assert_false(lance.firing_solution(target).empty(), "Accelerated lance throws from beyond base release range")

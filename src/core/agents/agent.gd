@@ -76,6 +76,7 @@ var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when
 var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
 var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
 var _pd_timer: float = 0.0  # Cooldown for Point Defense autocannon modules
+var _pd_firing_activity: float = 0.0  # Fades over SIG_TOOL_DECAY after a PD shot
 var _despawning: bool = false
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
 var repairer_active: bool = false  # Field repairer actively patching the hull
@@ -588,9 +589,11 @@ func charge_outlook(target) -> Dictionary:
 	var side: Dictionary = CombatAssessment.fire_on(self, target)
 	var offset: Vector3 = target.global_transform.origin - global_transform.origin
 	var away: float = max(0.0, target.linear_velocity.dot(offset.normalized())) if target is RigidBody and offset.length() > 0.01 else 0.0
-	var closing: float = max(get_top_speed() - away, Constants.LANCE_CATCH_SPEED)
+	var rush_speed: float = get_burst_top_speed() if has_afterburner() else get_top_speed()
+	var closing: float = max(rush_speed - away, Constants.LANCE_CATCH_SPEED)
 	var accel: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) if fit_stats is Dictionary else 0.0)
-	var exposed: float = max(0.0, min(offset.length(), weapon_reach_of(target)) - Constants.LANCE_RELEASE_RANGE * accel)
+	var range_mult: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) * Constants.LAW_LANCE_ACCEL_RANGE_MULT if fit_stats is Dictionary else 0.0)
+	var exposed: float = max(0.0, min(offset.length(), weapon_reach_of(target)) - Constants.LANCE_RELEASE_RANGE * range_mult)
 	var cost: float = float(side.dps) * (exposed / closing + Constants.AI_CHARGE_TURN_EXPOSURE) * Constants.AI_CHARGE_HIT_SHARE
 	var strike := 0.0
 	for lance in get_lances():
@@ -1119,6 +1122,7 @@ func _compute_signature() -> float:
 		signature += Constants.SIG_TOOL_FIRING * tools.get_firing_activity()
 	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
 		signature += Constants.SIG_SCANNER
+	signature += Constants.SIG_PD_FIRING * _pd_firing_activity
 	for leak in _leaks:
 		if is_instance_valid(leak):
 			signature += Constants.SIG_PER_LEAK * leak.get_pressure()
@@ -1501,6 +1505,8 @@ func _step(delta: float) -> void:
 				if is_player():
 					GameState.player_hull = hull
 				repairer_active = true
+	if _pd_firing_activity > 0.0:
+		_pd_firing_activity = max(0.0, _pd_firing_activity - delta / Constants.SIG_TOOL_DECAY)
 	var pd_damage: float = float(fit_stats.get("pd_damage", 0.0))
 	if pd_damage > 0.0 and not is_wreck and not is_docked and is_inside_tree():
 		_pd_timer -= delta
@@ -1545,6 +1551,7 @@ func _fire_point_defense(pd_damage: float) -> void:
 			best_dist = dist
 	if best == null or not try_spend_power(Constants.PD_TURRET_POWER):
 		return
+	_pd_firing_activity = 1.0
 	var destroyed: bool = best.take_hit(pd_damage)
 	if destroyed and is_player():
 		EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
