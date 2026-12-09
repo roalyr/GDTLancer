@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "drifter light"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "standoff", "relentless", "runs silent", "team player", "wary" ]
-lives = 13
-fitness = 0.37464
-origin = "pulse_trade_light_531i2 (era 73), tuned by hand"
+lives = 11
+fitness = -0.0121594
+origin = "pulse_trade_light_4 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.8,
@@ -70,7 +70,7 @@ genome = {
 "kind": "cargo_pod",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.057145,

@@ -58,7 +58,7 @@ base_genome = {
 "kind": "cargo_pod",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.057145,
@@ -75,6 +75,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "pulse_trade_light_531i2 (era 73)"
-base_lives = 13
-base_fitness = 0.37464
+base_origin = "pulse_trade_light_4 (era 79)"
+base_lives = 11
+base_fitness = -0.0121594

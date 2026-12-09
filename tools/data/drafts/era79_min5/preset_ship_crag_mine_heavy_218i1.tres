@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_crag_mine_heavy_218i1"
+ship_model_name = "Crag Mine Heavy 218 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 24869
+ship_scene = ExtResource( 2 )
+hull_integrity = 273
+cargo_capacity = 87
+interaction_radius = 21.8917
+apparent_radius = 17.5133
+signature = 2189.17
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 2
+module_slots = 8
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_heavy", "preset_harpoon" ]
+equipped_modules = [ "preset_lance_medium", "preset_thruster_medium", "preset_plating_heavy", "preset_sensor_medium", "preset_decoy_heavy", "preset_winch_heavy", "preset_cargo_pod_heavy", "preset_repairer_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 28,
+"commodity_scrap": 55
+}
+power_capacity = 310.923
+power_regen = 33.7722
+mass = 18651.5
+linear_thrust = 1.19835e+06
+angular_thrust = 1.9413e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.45944
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0500105,
+"engine": 0.19103,
+"hold": 0.139442,
+"reactor": 0.124373,
+"structure": 0.495144
+},
+"size": 3.10858,
+"tool_share": 0.351123,
+"type": 4
+}

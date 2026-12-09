@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_quartz_scout_mine_medium_152i1"
+ship_model_name = "Quartz Scout Mine Medium 152 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 10858
+ship_scene = ExtResource( 2 )
+hull_integrity = 104
+cargo_capacity = 48
+interaction_radius = 16.6079
+apparent_radius = 13.2864
+signature = 1660.79
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [ "preset_scanner", "preset_laser_medium" ]
+equipped_modules = [ "preset_lance_medium" ]
+salvage_yield = {
+"commodity_salvaged_parts": 8,
+"commodity_scrap": 34
+}
+power_capacity = 338.323
+power_regen = 17.3466
+mass = 8143.77
+linear_thrust = 664333.0
+angular_thrust = 816458.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.1072
+variant_type = 2
+law_genes = {
+"shares": {
+"capacitor": 0.124631,
+"engine": 0.227157,
+"hold": 0.175517,
+"reactor": 0.135869,
+"structure": 0.336826
+},
+"size": 1.35729,
+"tool_share": 0.742656,
+"type": 2
+}

@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter heavy"
 temperament = "cautious"
 traits = [ "picks its fights", "shoots back", "team player", "loud" ]
-lives = 8
-fitness = 0.0217796
-origin = "transit_trade_heavy_665i1 (era 73), tuned by hand"
+lives = 11
+fitness = -0.111425
+origin = "transit_trade_heavy_21 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
@@ -70,7 +70,7 @@ genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "behavior",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.073944,

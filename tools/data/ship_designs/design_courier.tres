@@ -58,7 +58,7 @@ base_genome = {
 "kind": "cargo_pod",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0557842,
@@ -76,6 +76,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "courier_trade_medium_449i2 (era 73)"
-base_lives = 10
-base_fitness = 0.107599
+base_origin = "courier_trade_medium_5 (era 79)"
+base_lives = 13
+base_fitness = 0.00272015

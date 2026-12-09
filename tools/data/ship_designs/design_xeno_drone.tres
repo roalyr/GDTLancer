@@ -59,14 +59,14 @@ base_genome = {
 "kind": "afterburner",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.068249,
-"engine": 0.351302,
-"hold": 0.191662,
-"reactor": 0.080908,
-"structure": 0.307879
+"capacitor": 0.0670158,
+"engine": 0.36387,
+"hold": 0.180958,
+"reactor": 0.0858411,
+"structure": 0.302316
 },
 "size": 0.70869,
 "tool_share": 0.95321,
@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "xeno_drone_patrol_light_68i2 (era 73)"
-base_lives = 9
-base_fitness = -0.147094
+base_origin = "xeno_drone_patrol_light_298i1 (era 79)"
+base_lives = 18
+base_fitness = 0.0225003

@@ -37,7 +37,7 @@ base_genome = {
 "quiet": 0.0,
 "range": 1.18254,
 "retreat_hull": 0.420022,
-"return_fire": 0.977084,
+"return_fire": 0.9,
 "teamwork": 1.64486,
 "trade": 1.0
 },
@@ -57,7 +57,7 @@ base_genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "behavior",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.073944,
@@ -110,6 +110,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "transit_trade_heavy_665i1 (era 73)"
-base_lives = 8
-base_fitness = 0.0217796
+base_origin = "transit_trade_heavy_21 (era 79)"
+base_lives = 11
+base_fitness = -0.111425

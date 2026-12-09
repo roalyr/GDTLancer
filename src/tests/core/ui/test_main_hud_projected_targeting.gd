@@ -939,3 +939,10 @@ func test_discovery_beacon_has_distinct_color_and_ping_animates_bracket():
 	assert_gt(bracket._normal_bracket.rect_scale.x, 1.2, "Bracket grows on scanner ping")
 	bracket._process(bracket.PING_PULSE_DURATION)
 	assert_almost_eq(bracket._normal_bracket.rect_scale.x, 1.0, 0.001, "Bracket returns to nominal scale")
+
+
+func test_format_ship_variant_inserts_before_class_parens():
+	var MainHUDScript = load("res://src/core/ui/main_hud/main_hud.gd")
+	assert_eq(MainHUDScript.format_ship_variant("Tiger (Frigate)", "raider"), "Tiger-raider (Frigate)")
+	assert_eq(MainHUDScript.format_ship_variant("Tiger (Frigate)", ""), "Tiger (Frigate)")
+	assert_eq(MainHUDScript.format_ship_variant("Vulture", "scout"), "Vulture-scout")

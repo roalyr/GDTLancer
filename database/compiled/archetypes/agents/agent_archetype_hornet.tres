@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "cannon-fighter light"
 temperament = "measured"
 traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
-lives = 12
-fitness = -0.136184
-origin = "hornet_patrol_light_53 (era 73), tuned by hand"
+lives = 10
+fitness = -0.0817612
+origin = "hornet_patrol_light_8 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.603535,
@@ -70,7 +70,7 @@ genome = {
 "kind": "rcs",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.068249,

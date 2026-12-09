@@ -1590,6 +1590,15 @@ func _on_world_target_button_pressed(target_node) -> void:
 		EventBus.emit_signal("player_target_selection_requested", target_node)
 
 
+static func format_ship_variant(ship_name: String, variant: String) -> String:
+	if variant == "":
+		return ship_name
+	var paren: int = ship_name.find(" (")
+	if paren >= 0:
+		return ship_name.substr(0, paren) + "-" + variant + ship_name.substr(paren)
+	return ship_name + "-" + variant
+
+
 func _resolve_target_display_name(target_node) -> String:
 	if _is_route_target(target_node):
 		if target_node.display_name != "":
@@ -1612,6 +1621,8 @@ func _resolve_target_display_name(target_node) -> String:
 	if target_node.is_in_group("agent_body"):
 		var ship = target_node.get("ship_template")
 		var ship_name: String = Strings.name_of(ship.ship_model_name) if is_instance_valid(ship) else target_node.name
+		var variant_val = target_node.get("ship_variant")
+		ship_name = format_ship_variant(ship_name, str(variant_val) if variant_val != null else "")
 		return Strings.t("target.wreck_of", [ship_name]) if target_node.get("is_wreck") else ship_name
 	return target_node.name.replace("_", " ")
 

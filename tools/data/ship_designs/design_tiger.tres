@@ -66,7 +66,7 @@ base_genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.027201,
@@ -104,6 +104,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "tiger_patrol_heavy_86i2 (era 73)"
-base_lives = 11
-base_fitness = 0.117076
+base_origin = "tiger_patrol_heavy_29 (era 79)"
+base_lives = 10
+base_fitness = -0.10463

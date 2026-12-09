@@ -377,6 +377,7 @@ func _spawn_haven_life(layout: Node, haven: Dictionary, faction: String, life: D
 		"ship_template_id": life.ship_template_id,
 		"fit": life.fit,
 		"evo_uid": life.uid,
+		"ship_variant": str(life.get("variant", "")),
 		"skill": life.skill,
 		"pilot_level": int(life.get("level", -1)),
 		"behavior": life.behavior,

@@ -59,7 +59,7 @@ base_genome = {
 "kind": "rcs",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.068249,
@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "hornet_patrol_light_53 (era 73)"
-base_lives = 12
-base_fitness = -0.136184
+base_origin = "hornet_patrol_light_8 (era 79)"
+base_lives = 10
+base_fitness = -0.0817612

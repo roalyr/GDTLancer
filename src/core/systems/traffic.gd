@@ -348,6 +348,7 @@ func _spawn(record: Dictionary) -> void:
 		"faction": record.faction,
 		"ship_template_id": built.ship_template_id,
 		"fit": built.fit,
+		"ship_variant": str(record.genome.get("variant", "")),
 		"skill": PilotLevel.skill_for(int(record.level)),
 		"pilot_level": int(record.level),
 		"behavior": record.genome.get("behavior", Genome.default_behavior()),

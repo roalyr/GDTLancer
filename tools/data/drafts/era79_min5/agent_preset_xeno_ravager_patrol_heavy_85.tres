@@ -1,0 +1,116 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_xeno_ravager_patrol_heavy_85"
+agent_type = "npc"
+ship_template_id = "preset_ship_xeno_ravager_patrol_heavy_85"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.0,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.43847,
+"prospect": 0.0,
+"pursuit": 1.76301,
+"quiet": 0.85,
+"range": 1.5,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 0.866994,
+"trade": 0.0
+}
+role = "xeno_ravager:patrol"
+family = "patrol"
+hull_line = ""
+hull_class = ""
+weight_class = "heavy"
+default_role = ""
+archetype = "xeno_ravager:patrol heavy"
+temperament = "measured"
+traits = [ "stubborn", "standoff", "wary", "sneaky" ]
+lives = 10
+fitness = -0.31627
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.0,
+"caution": 0.8,
+"disengage": 0.1,
+"engage": 2.0,
+"haul": 0.266828,
+"mercy": 0.43847,
+"prospect": 0.0,
+"pursuit": 1.76301,
+"quiet": 0.85,
+"range": 1.5,
+"retreat_hull": 0.002872,
+"return_fire": 0.518008,
+"teamwork": 0.866994,
+"trade": 0.0
+},
+"hull_line": "xeno",
+"job": "patrol",
+"model": "xeno_ravager",
+"modules": [ {
+"genes": {
+"mass": 600.0
+},
+"kind": "power_cell",
+"type": 3
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
+"type": 3
+}, {
+"genes": {
+"mass": 400.0
+},
+"kind": "rcs",
+"type": 3
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.0283782,
+"engine": 0.262996,
+"hold": 0.0541182,
+"reactor": 0.082396,
+"structure": 0.572111
+},
+"size": 1.93736,
+"tool_share": 0.966506,
+"type": 3
+},
+"tools": [ {
+"genes": {
+"count": 80.0,
+"mass": 150.0,
+"round_mass": 2.0
+},
+"kind": "cannon",
+"type": 1
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+} ],
+"weight_class": "heavy"
+}

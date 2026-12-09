@@ -46,25 +46,25 @@ base_genome = {
 "model": "xeno_harvester",
 "modules": [ {
 "genes": {
-"count": 4.0,
-"nail_mass": 250.0
+"count": 2.781,
+"nail_mass": 300.238
 },
 "kind": "lance",
 "type": 2
 }, {
 "genes": {
-"mass": 250.0
+"mass": 120.0
 },
 "kind": "winch",
-"type": 2
+"type": 1
 }, {
 "genes": {
-"mass": 600.0
+"mass": 300.0
 },
-"kind": "cargo_pod",
+"kind": "power_cell",
 "type": 2
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.131947,
@@ -79,11 +79,11 @@ base_genome = {
 },
 "tools": [ {
 "genes": {
-"count": 4.0,
-"round_mass": 100.034
+"energy": 2.511,
+"mass": 150.0
 },
-"kind": "missile",
-"type": 2
+"kind": "laser",
+"type": 1
 }, {
 }, {
 "genes": {
@@ -93,6 +93,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_harvester_mine_medium_494i1 (era 73)"
-base_lives = 14
-base_fitness = -0.0342177
+base_origin = "xeno_harvester_mine_medium_402i1 (era 79)"
+base_lives = 15
+base_fitness = -0.138726

@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter superheavy"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "team player", "loud" ]
-lives = 9
-fitness = -0.475672
-origin = "frontier_trade_superheavy_497i1 (era 73), tuned by hand"
+lives = 12
+fitness = -0.0937231
+origin = "frontier_trade_superheavy_22 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
@@ -70,7 +70,7 @@ genome = {
 "kind": "plating",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.071666,

@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter superheavy"
 temperament = "cautious"
 traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
-lives = 11
-fitness = -0.023913
-origin = "condor_patrol_superheavy_644i2 (era 73), tuned by hand"
+lives = 10
+fitness = -0.171661
+origin = "condor_patrol_superheavy_11 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.008562,
@@ -70,7 +70,7 @@ genome = {
 "kind": "fire_control",
 "type": 3
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0268639,

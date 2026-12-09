@@ -46,8 +46,8 @@ base_genome = {
 "model": "quartz",
 "modules": [ {
 "genes": {
-"count": 4.0,
-"nail_mass": 250.0
+"count": 2.781,
+"nail_mass": 300.238
 },
 "kind": "lance",
 "type": 2
@@ -58,7 +58,7 @@ base_genome = {
 "kind": "winch",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.127396,
@@ -94,6 +94,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "quartz_mine_medium_499i1 (era 73)"
-base_lives = 12
-base_fitness = -0.101161
+base_origin = "quartz_mine_medium_42 (era 79)"
+base_lives = 15
+base_fitness = -0.0824837

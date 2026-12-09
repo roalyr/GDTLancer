@@ -839,7 +839,7 @@ const MODULE_STACK_PENALTY_STATS = ["sensor_strength", "shroud_mass", "fire_cont
 # DECOY_TRIGGER_TIME s of impact draws a decoy (one each); DECOY_SEDUCE_CHANCE of them take the missile
 # off after the flare, which drifts off at DECOY_EJECT_SPEED and burns DECOY_LIFETIME s. Refilled at a
 # base for LAW_DECOY_VALUE WP each.
-const LAW_DECOY_CHARGE_MASS = 50.0
+const LAW_DECOY_CHARGE_MASS = 25.0
 const LAW_DECOY_VALUE = 120
 const DECOY_TRIGGER_TIME = 2.5
 const DECOY_SEDUCE_CHANCE = 0.85  # 0.7 lagged (-0.39 fitness over era 45, against dominant missiles)

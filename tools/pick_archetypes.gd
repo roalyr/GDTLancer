@@ -71,6 +71,7 @@ func _run() -> void:
 		if not dry_run:
 			sheet.template_id = "design_" + archetype
 			sheet.base_genome = agent.genome.duplicate(true)
+			sheet.base_genome.erase("variant")
 			sheet.base_origin = "%s (era %s)" % [design, era] if era != "" else design
 			sheet.base_lives = agent.lives
 			sheet.base_fitness = agent.fitness
@@ -114,6 +115,12 @@ static func _best_candidate(candidates: Array, desired_role: String, desired_wei
 				pool.append(c)
 	if pool.empty():
 		pool = weighted
+	var base_pool: Array = []
+	for c in pool:
+		if str(c.genome.get("variant", "")) == "":
+			base_pool.append(c)
+	if not base_pool.empty():
+		pool = base_pool
 	var best = pool[0]
 	for c in pool:
 		if float(c.fitness) > float(best.fitness):

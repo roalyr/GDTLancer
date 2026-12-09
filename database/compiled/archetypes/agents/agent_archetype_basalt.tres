@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector light"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "loner", "wary", "hoards", "sneaky" ]
-lives = 6
-fitness = 0.127004
-origin = "basalt_mine_light_532i2 (era 73), tuned by hand"
+lives = 19
+fitness = 0.129461
+origin = "basalt_mine_light_41 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.594353,
@@ -71,7 +71,7 @@ genome = {
 "kind": "winch",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0932806,

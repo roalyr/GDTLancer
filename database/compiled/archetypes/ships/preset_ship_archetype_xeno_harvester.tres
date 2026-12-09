@@ -25,8 +25,8 @@ tool_slots_medium = 3
 tool_slots_large = 0
 module_slots = 3
 module_slot_size = "medium"
-equipped_tools = [ "preset_missile_medium", "preset_harpoon" ]
-equipped_modules = [ "preset_lance_medium", "preset_winch_medium", "preset_cargo_pod_medium" ]
+equipped_tools = [ "preset_laser_light", "preset_harpoon" ]
+equipped_modules = [ "preset_lance_medium", "preset_winch_light", "preset_power_cell_medium" ]
 salvage_yield = {
 "commodity_intact_components": 1,
 "commodity_salvaged_parts": 10,

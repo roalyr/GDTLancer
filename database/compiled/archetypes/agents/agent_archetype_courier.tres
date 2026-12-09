@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "drifter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "merciful", "wary", "sneaky" ]
-lives = 10
-fitness = 0.107599
-origin = "courier_trade_medium_449i2 (era 73), tuned by hand"
+lives = 13
+fitness = 0.00272015
+origin = "courier_trade_medium_5 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.133857,
@@ -70,7 +70,7 @@ genome = {
 "kind": "cargo_pod",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0557842,

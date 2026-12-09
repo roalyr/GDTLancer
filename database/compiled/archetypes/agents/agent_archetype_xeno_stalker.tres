@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
-lives = 13
-fitness = -0.0595865
-origin = "xeno_stalker_patrol_medium_401i1 (era 73), tuned by hand"
+lives = 10
+fitness = -0.146729
+origin = "xeno_stalker_patrol_medium_84 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.46051,
@@ -70,7 +70,7 @@ genome = {
 "kind": "thermal_shroud",
 "type": 2
 } ],
-"mutated_layer": "behavior",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0701984,

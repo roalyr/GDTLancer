@@ -48,8 +48,8 @@ base_genome = {
 "model": "crag",
 "modules": [ {
 "genes": {
-"count": 4.0,
-"nail_mass": 250.0
+"count": 2.781,
+"nail_mass": 300.238
 },
 "kind": "lance",
 "type": 2
@@ -96,7 +96,7 @@ base_genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.050501,
@@ -124,6 +124,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "crag_mine_superheavy_155i2 (era 73)"
-base_lives = 9
-base_fitness = -0.0371409
+base_origin = "crag_mine_superheavy_3 (era 79)"
+base_lives = 11
+base_fitness = -0.169752

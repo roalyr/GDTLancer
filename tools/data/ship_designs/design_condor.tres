@@ -59,7 +59,7 @@ base_genome = {
 "kind": "fire_control",
 "type": 3
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0268639,
@@ -119,6 +119,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "condor_patrol_superheavy_644i2 (era 73)"
-base_lives = 11
-base_fitness = -0.023913
+base_origin = "condor_patrol_superheavy_11 (era 79)"
+base_lives = 10
+base_fitness = -0.171661

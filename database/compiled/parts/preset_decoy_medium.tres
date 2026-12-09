@@ -11,7 +11,7 @@ base_value = 400
 mass = 200.0
 internal = false
 stat_modifiers = {
-"decoy_charges": 4
+"decoy_charges": 8
 }
 lance = {
 }

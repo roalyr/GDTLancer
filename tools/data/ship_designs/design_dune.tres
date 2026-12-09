@@ -88,7 +88,7 @@ base_genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -145,6 +145,6 @@ base_genome = {
 } ],
 "weight_class": "subcapital"
 }
-base_origin = "dune_mine_subcapital_601i2 (era 73)"
-base_lives = 6
-base_fitness = -0.098899
+base_origin = "dune_mine_subcapital_18 (era 79)"
+base_lives = 16
+base_fitness = -0.139333

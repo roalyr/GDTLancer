@@ -61,7 +61,7 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	for niche in Evolution.pools.verdant.cells:
 		if niche.find(":mine|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 8, "Eight industrial miner seeds: basalt, basalt-stealth, quartz, quartz-scout, cobalt, cobalt-lancer, crag, dune")
+	assert_eq(prospectors, 9, "Nine industrial miner seeds: basalt, basalt-stealth, quartz, quartz-scout, cobalt, cobalt-lancer, crag, crag-lancer, dune")
 	var ShipDesignScript = load("res://schema/ship_design.gd")
 	assert_eq(ShipDesignScript.part_of(Constants.SCANNER_TEMPLATE_ID).get("kind", ""), "scanner", "ShipDesign recognizes special tools")
 	var found_scanner := false

@@ -58,7 +58,7 @@ base_genome = {
 "kind": "plating",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.071666,
@@ -112,6 +112,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "frontier_trade_superheavy_497i1 (era 73)"
-base_lives = 9
-base_fitness = -0.475672
+base_origin = "frontier_trade_superheavy_22 (era 79)"
+base_lives = 12
+base_fitness = -0.0937231

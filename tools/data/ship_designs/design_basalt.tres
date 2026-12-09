@@ -47,8 +47,8 @@ base_genome = {
 "model": "basalt",
 "modules": [ {
 "genes": {
-"count": 2.0,
-"nail_mass": 120.0
+"count": 3.092,
+"nail_mass": 109.356
 },
 "kind": "lance",
 "type": 1
@@ -59,7 +59,7 @@ base_genome = {
 "kind": "winch",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0932806,
@@ -87,6 +87,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "basalt_mine_light_532i2 (era 73)"
-base_lives = 6
-base_fitness = 0.127004
+base_origin = "basalt_mine_light_41 (era 79)"
+base_lives = 19
+base_fitness = 0.129461

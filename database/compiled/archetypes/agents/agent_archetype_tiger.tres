@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 11
-fitness = 0.117076
-origin = "tiger_patrol_heavy_86i2 (era 73), tuned by hand"
+lives = 10
+fitness = -0.10463
+origin = "tiger_patrol_heavy_29 (era 79), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,
@@ -76,7 +76,7 @@ genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.027201,

@@ -97,4 +97,11 @@ roster = [ {
 "remove_parts": [ "preset_cargo_pod_light" ],
 "share": 0.15,
 "variant": "runner"
+}, {
+"add_parts": [ "preset_fuel_processor", "preset_scanner" ],
+"archetype": "basalt",
+"job": "mine",
+"remove_parts": [ "preset_laser_light", "preset_harpoon" ],
+"share": 0.15,
+"variant": "prospector"
 } ]

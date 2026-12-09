@@ -118,4 +118,25 @@ roster = [ {
 "remove_parts": [ "preset_cargo_pod_heavy" ],
 "share": 0.15,
 "variant": "defender"
+}, {
+"add_parts": [ "preset_laser_medium", "preset_pd_turret_medium" ],
+"archetype": "courier",
+"job": "trade",
+"remove_parts": [ "preset_thermal_shroud_medium" ],
+"share": 0.15,
+"variant": "defender"
+}, {
+"add_parts": [ "preset_pd_turret_heavy", "preset_plating_heavy" ],
+"archetype": "crag",
+"job": "mine",
+"remove_parts": [ "preset_thruster_medium", "preset_sensor_medium" ],
+"share": 0.15,
+"variant": "fortress"
+}, {
+"add_parts": [ "preset_laser_heavy", "preset_missile_heavy" ],
+"archetype": "condor",
+"job": "patrol",
+"remove_parts": [ "preset_cannon_heavy", "preset_cannon_heavy" ],
+"share": 0.15,
+"variant": "sniper"
 } ]

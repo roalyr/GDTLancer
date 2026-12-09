@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector subcapital"
 temperament = "cautious"
 traits = [ "hoards" ]
-lives = 6
-fitness = -0.098899
-origin = "dune_mine_subcapital_601i2 (era 73)"
+lives = 16
+fitness = -0.139333
+origin = "dune_mine_subcapital_18 (era 79)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -102,7 +102,7 @@ genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,

@@ -33,9 +33,9 @@ base_genome = {
 "disengage": 0.260848,
 "engage": 3.1288,
 "haul": 0.297359,
-"mercy": 0.600715,
+"mercy": 0.6,
 "prospect": 0.212051,
-"pursuit": 0.853002,
+"pursuit": 0.5,
 "quiet": 0.368411,
 "range": 1.01972,
 "retreat_hull": 0.8,
@@ -59,16 +59,16 @@ base_genome = {
 "kind": "fire_control",
 "type": 2
 } ],
-"mutated_layer": "behavior",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.062308,
-"engine": 0.375587,
-"hold": 0.206479,
-"reactor": 0.082069,
-"structure": 0.273557
+"capacitor": 0.0619181,
+"engine": 0.373237,
+"hold": 0.211445,
+"reactor": 0.0815554,
+"structure": 0.271845
 },
-"size": 0.981877,
+"size": 1.14377,
 "tool_share": 1.0,
 "type": 1
 },
@@ -82,14 +82,14 @@ base_genome = {
 "type": 2
 }, {
 "genes": {
-"energy": 6.5,
-"mass": 450.0
+"energy": 2.511,
+"mass": 150.0
 },
 "kind": "laser",
-"type": 2
+"type": 1
 } ],
 "weight_class": "medium"
 }
-base_origin = "boar_escort_medium_553i1 (era 73)"
+base_origin = "boar_escort_medium_433i2 (era 79)"
 base_lives = 11
-base_fitness = 0.019298
+base_fitness = 0.0326188

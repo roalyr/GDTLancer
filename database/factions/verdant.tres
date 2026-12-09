@@ -113,4 +113,11 @@ roster = [ {
 "remove_parts": [ "preset_decoy_heavy" ],
 "share": 0.2,
 "variant": "defender"
+}, {
+"add_parts": [ "preset_lance_heavy", "preset_lance_accel_heavy" ],
+"archetype": "crag",
+"job": "mine",
+"remove_parts": [ "preset_lance_medium", "preset_decoy_heavy" ],
+"share": 0.15,
+"variant": "lancer"
 } ]

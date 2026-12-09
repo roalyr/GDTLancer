@@ -364,6 +364,7 @@ func _start(record: Dictionary) -> void:
 	var built: Dictionary = Genome.build(entry.genome, record.genome_id, record.faction)
 	record.ship_template_id = built.ship_template_id
 	record.fit = built.fit
+	record["variant"] = str(entry.genome.get("variant", ""))
 	_apply_fit_overrides(record)
 	var behavior: Dictionary = entry.genome.get("behavior", Genome.default_behavior()).duplicate(true)
 	var overrides: Dictionary = record.get("behavior_override", {})

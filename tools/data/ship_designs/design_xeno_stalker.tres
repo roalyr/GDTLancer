@@ -33,7 +33,7 @@ base_genome = {
 "disengage": 0.1,
 "engage": 4.0,
 "haul": 0.265506,
-"mercy": 0.510591,
+"mercy": 0.6,
 "prospect": 0.211557,
 "pursuit": 0.5,
 "quiet": 0.368411,
@@ -59,7 +59,7 @@ base_genome = {
 "kind": "thermal_shroud",
 "type": 2
 } ],
-"mutated_layer": "behavior",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0701984,
@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_stalker_patrol_medium_401i1 (era 73)"
-base_lives = 13
-base_fitness = -0.0595865
+base_origin = "xeno_stalker_patrol_medium_84 (era 79)"
+base_lives = 10
+base_fitness = -0.146729

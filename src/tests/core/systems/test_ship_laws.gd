@@ -140,7 +140,7 @@ func test_tool_share_splits_the_slots_with_weighted_budget():
 func test_special_modules():
 	var sensor: Dictionary = ShipLaws.module_stats("sensor", {"mass": 250.0})
 	assert_almost_eq(sensor.stat_modifiers.sensor_strength, Constants.LAW_SENSOR[1], 0.001, "The reference booster")
-	assert_eq(ShipLaws.module_stats("decoy", {"mass": 200.0}).stat_modifiers.decoy_charges, 4, "Four flares in 200 kg")
+	assert_eq(ShipLaws.module_stats("decoy", {"mass": 200.0}).stat_modifiers.decoy_charges, 8, "Eight flares in 200 kg")
 	var burner: Dictionary = ShipLaws.module_stats("afterburner", {"mass": 400.0})
 	var thruster: Dictionary = ShipLaws.module_stats("thruster", {"mass": 400.0})
 	assert_almost_eq(burner.stat_modifiers.afterburner_thrust, thruster.stat_modifiers.linear_thrust / Constants.LAW_THRUSTER_MODULE_FACTOR * Constants.LAW_AFTERBURNER_FACTOR, 1.0, "Three hull-thrusters' worth, while lit")

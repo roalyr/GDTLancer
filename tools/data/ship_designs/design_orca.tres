@@ -86,7 +86,7 @@ base_genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -107,11 +107,11 @@ base_genome = {
 "type": 3
 }, {
 "genes": {
-"energy": 16.0,
-"mass": 1100.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 3
+"type": 2
 }, {
 "genes": {
 "count": 38.5,
@@ -142,6 +142,6 @@ base_genome = {
 } ],
 "weight_class": "subcapital"
 }
-base_origin = "orca_patrol_subcapital_431 (era 73)"
-base_lives = 6
-base_fitness = -0.390042
+base_origin = "orca_patrol_subcapital_101i2 (era 79)"
+base_lives = 12
+base_fitness = 0.0130161

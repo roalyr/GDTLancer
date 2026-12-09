@@ -71,4 +71,32 @@ roster = [ {
 "remove_parts": [ "preset_rcs_heavy" ],
 "share": 0.15,
 "variant": "brawler"
+}, {
+"add_parts": [ "preset_decoy_light" ],
+"archetype": "xeno_drone",
+"job": "patrol",
+"remove_parts": [ "preset_power_cell_light" ],
+"share": 0.2,
+"variant": "skirmisher"
+}, {
+"add_parts": [ "preset_scanner", "preset_winch_medium", "preset_cargo_pod_medium" ],
+"archetype": "xeno_harvester",
+"job": "scavenge",
+"remove_parts": [ "preset_laser_light", "preset_lance_medium", "preset_winch_light" ],
+"share": 0.2,
+"variant": "salvager"
+}, {
+"add_parts": [ "preset_decoy_medium" ],
+"archetype": "xeno_stalker",
+"job": "patrol",
+"remove_parts": [ "preset_power_cell_medium" ],
+"share": 0.2,
+"variant": "stealth"
+}, {
+"add_parts": [ "preset_missile_heavy", "preset_missile_heavy", "preset_fire_control_heavy" ],
+"archetype": "xeno_ravager",
+"job": "patrol",
+"remove_parts": [ "preset_missile_light", "preset_missile_light", "preset_rcs_heavy" ],
+"share": 0.15,
+"variant": "siege"
 } ]

@@ -123,6 +123,6 @@ base_genome = {
 } ],
 "weight_class": "subcapital"
 }
-base_origin = "epoch_trade_subcapital_428 (era 73)"
-base_lives = 14
-base_fitness = 0.0370475
+base_origin = "epoch_trade_subcapital_38 (era 79)"
+base_lives = 17
+base_fitness = -0.190341

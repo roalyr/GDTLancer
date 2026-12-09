@@ -66,7 +66,7 @@ base_genome = {
 "kind": "rcs",
 "type": 3
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0283782,
@@ -104,6 +104,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "xeno_ravager_patrol_heavy_393i1 (era 73)"
-base_lives = 13
-base_fitness = -0.123841
+base_origin = "xeno_ravager_patrol_heavy_85 (era 79)"
+base_lives = 10
+base_fitness = -0.31627
