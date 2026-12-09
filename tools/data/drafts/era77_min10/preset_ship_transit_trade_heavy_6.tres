@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_transit_trade_heavy_6"
+ship_model_name = "Transit Trade Heavy 6 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 26240
+ship_scene = ExtResource( 2 )
+hull_integrity = 202
+cargo_capacity = 289
+interaction_radius = 22.2868
+apparent_radius = 17.8295
+signature = 2228.68
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 5
+module_slots = 2
+module_slot_size = "large"
+equipped_tools = [ "preset_missile_light", "preset_laser_light", "preset_missile_light", "preset_laser_medium", "preset_missile_heavy" ]
+equipped_modules = [ "preset_cargo_pod_heavy", "preset_decoy_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 8,
+"commodity_salvaged_parts": 25,
+"commodity_scrap": 49
+}
+power_capacity = 485.07
+power_regen = 10.1127
+mass = 19679.9
+linear_thrust = 899118.0
+angular_thrust = 1.48285e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.48579
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.073944,
+"engine": 0.131572,
+"hold": 0.441216,
+"reactor": 0.03087,
+"structure": 0.322398
+},
+"size": 3.27998,
+"tool_share": 0.996939,
+"type": 4
+}

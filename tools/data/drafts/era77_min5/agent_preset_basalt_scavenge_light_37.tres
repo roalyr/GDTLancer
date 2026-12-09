@@ -1,0 +1,101 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_basalt_scavenge_light_37"
+agent_type = "npc"
+ship_template_id = "preset_ship_basalt_scavenge_light_37"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.594353,
+"caution": 1.0,
+"disengage": 0.868282,
+"engage": 3.89529,
+"haul": 0.8,
+"mercy": 0.394461,
+"prospect": 0.621394,
+"pursuit": 2.14786,
+"quiet": 0.7,
+"range": 0.735533,
+"retreat_hull": 0.740398,
+"return_fire": 0.3,
+"teamwork": 0.383934,
+"trade": 0.252883
+}
+role = "basalt:scavenge"
+family = "scavenge"
+hull_line = ""
+hull_class = ""
+weight_class = "light"
+default_role = ""
+archetype = "basalt:scavenge light"
+temperament = "cautious"
+traits = [ "picks its fights", "skittish", "loner", "wary", "hoards", "sneaky" ]
+lives = 15
+fitness = -0.103205
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.594353,
+"caution": 1.0,
+"disengage": 0.868282,
+"engage": 3.89529,
+"haul": 0.8,
+"mercy": 0.394461,
+"prospect": 0.621394,
+"pursuit": 2.14786,
+"quiet": 0.7,
+"range": 0.735533,
+"retreat_hull": 0.740398,
+"return_fire": 0.3,
+"teamwork": 0.383934,
+"trade": 0.252883
+},
+"hull_line": "industrial",
+"job": "scavenge",
+"model": "basalt",
+"modules": [ {
+"genes": {
+"count": 3.092,
+"nail_mass": 109.356
+},
+"kind": "lance",
+"type": 1
+}, {
+"genes": {
+"mass": 120.0
+},
+"kind": "winch",
+"type": 1
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.0932806,
+"engine": 0.252178,
+"hold": 0.27715,
+"reactor": 0.0853251,
+"structure": 0.292066
+},
+"size": 0.66,
+"tool_share": 0.884011,
+"type": 1
+},
+"tools": [ {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+} ],
+"weight_class": "light"
+}

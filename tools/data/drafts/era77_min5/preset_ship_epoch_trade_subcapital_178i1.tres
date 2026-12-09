@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_epoch_trade_subcapital_178i1"
+ship_model_name = "Epoch Trade Subcapital 178 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 112000
+ship_scene = ExtResource( 2 )
+hull_integrity = 527
+cargo_capacity = 1260
+interaction_radius = 36.1521
+apparent_radius = 28.9217
+signature = 3615.21
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 10
+module_slots = 7
+module_slot_size = "large"
+equipped_tools = [ "preset_laser_heavy", "preset_laser_medium", "preset_missile_medium" ]
+equipped_modules = [ "preset_plating_heavy", "preset_thruster_heavy", "preset_cargo_pod_medium", "preset_cargo_pod_medium", "preset_repairer_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 77,
+"commodity_salvaged_parts": 135,
+"commodity_scrap": 173
+}
+power_capacity = 1400.0
+power_regen = 57.622
+mass = 84000.0
+linear_thrust = 4.83869e+06
+angular_thrust = 1.29447e+07
+alignment_threshold_angle_deg = 45.0
+model_scale = 2.41014
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.05,
+"engine": 0.2,
+"hold": 0.45,
+"reactor": 0.05,
+"structure": 0.25
+},
+"size": 14.0,
+"type": 4
+}

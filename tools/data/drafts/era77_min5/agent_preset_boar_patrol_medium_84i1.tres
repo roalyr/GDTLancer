@@ -1,0 +1,100 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_boar_patrol_medium_84i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_boar_patrol_medium_84i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.553011,
+"caution": 0.622938,
+"disengage": 0.260848,
+"engage": 3.1288,
+"haul": 0.297359,
+"mercy": 0.6,
+"prospect": 0.212051,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.01972,
+"retreat_hull": 0.8,
+"return_fire": 0.275814,
+"teamwork": 1.8,
+"trade": 0.0
+}
+role = "boar:patrol"
+family = "patrol"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "boar:patrol medium"
+temperament = "cautious"
+traits = [ "picks its fights", "stubborn", "skittish", "team player" ]
+lives = 9
+fitness = -0.115674
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.553011,
+"caution": 0.622938,
+"disengage": 0.260848,
+"engage": 3.1288,
+"haul": 0.297359,
+"mercy": 0.6,
+"prospect": 0.212051,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.01972,
+"retreat_hull": 0.8,
+"return_fire": 0.275814,
+"teamwork": 1.8,
+"trade": 0.0
+},
+"hull_line": "combat",
+"job": "patrol",
+"model": "boar",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "power_cell",
+"type": 2
+}, {
+"genes": {
+"mass": 250.0
+},
+"kind": "fire_control",
+"type": 2
+} ],
+"mutated_layer": "hull",
+"ship": {
+"shares": {
+"capacitor": 0.0610298,
+"engine": 0.367882,
+"hold": 0.219351,
+"reactor": 0.0837922,
+"structure": 0.267945
+},
+"size": 0.981877,
+"tool_share": 0.910647,
+"type": 1
+},
+"tools": [ {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+}, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+} ],
+"weight_class": "medium"
+}

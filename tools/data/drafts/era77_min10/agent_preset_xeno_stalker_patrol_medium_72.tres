@@ -1,0 +1,103 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_xeno_stalker_patrol_medium_72"
+agent_type = "npc"
+ship_template_id = "preset_ship_xeno_stalker_patrol_medium_72"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.46051,
+"caution": 0.618488,
+"disengage": 0.1,
+"engage": 4.0,
+"haul": 0.265506,
+"mercy": 0.6,
+"prospect": 0.211557,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.08148,
+"retreat_hull": 0.653016,
+"return_fire": 0.195125,
+"teamwork": 1.8,
+"trade": 0.0
+}
+role = "xeno_stalker:patrol"
+family = "patrol"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "xeno_stalker:patrol medium"
+temperament = "cautious"
+traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
+lives = 13
+fitness = -0.102564
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.46051,
+"caution": 0.618488,
+"disengage": 0.1,
+"engage": 4.0,
+"haul": 0.265506,
+"mercy": 0.6,
+"prospect": 0.211557,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.08148,
+"retreat_hull": 0.653016,
+"return_fire": 0.195125,
+"teamwork": 1.8,
+"trade": 0.0
+},
+"hull_line": "xeno",
+"job": "patrol",
+"model": "xeno_stalker",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "power_cell",
+"type": 2
+}, {
+"genes": {
+"mass": 300.0
+},
+"kind": "thermal_shroud",
+"type": 2
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.0701984,
+"engine": 0.393347,
+"hold": 0.141721,
+"reactor": 0.0502857,
+"structure": 0.344448
+},
+"size": 1.0328,
+"tool_share": 1.0,
+"type": 1
+},
+"tools": [ {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+}, {
+"genes": {
+"count": 80.0,
+"mass": 150.0,
+"round_mass": 2.0
+},
+"kind": "cannon",
+"type": 1
+} ],
+"weight_class": "medium"
+}
