@@ -185,8 +185,9 @@ func _on_agent_damaged(victim, _amount, source) -> void:
 	else:
 		if agent_script.faction == "" or victim.get("faction") != agent_script.faction:
 			return  # Not its side: none of its business
-		if source.get("_grudges") is Dictionary and source._grudges.has(victim.get_instance_id()):
-			return  # Fighting back (era 59 smoke: escorts guarding their ward were shot down as aggressors)
+		if (source.get("_grudges") is Dictionary and source._grudges.has(victim.get_instance_id())) \
+				or (victim.has_method("is_enemy_of") and victim.is_enemy_of(source)):
+			return  # Fighting back against an attacker or bounty-hunter
 		if victim.global_transform.origin.distance_to(agent_script.global_transform.origin) > Constants.PLATFORM_GUARD_RADIUS:
 			return
 	agent_script._hold_grudge(source)

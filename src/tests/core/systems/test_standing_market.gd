@@ -202,3 +202,17 @@ func test_npcs_get_the_station_cargo_price_for_their_hold_but_not_for_fuel():
 	assert_eq(int(sale.units), 3)
 	assert_eq(int(sale.value), 3 * Market.cargo_sale_price(float(scrap.base_value), "s"))
 	assert_almost_eq(float(sale.mass), 3 * float(scrap.unit_mass), 0.01)
+
+
+func test_fighting_back_against_a_bounty_hunter_keeps_standing_and_posts_no_bounty():
+	var Bounty = load("res://src/core/systems/bounty.gd")
+	var player = _ship("player", "player")
+	var hunter = _ship("freeport")
+	GameState.player_bounties = {"verdant": 1000000.0}
+	assert_true(Bounty.is_worth_hunting(hunter, player), "Freeport hunter pursues Verdant bounty")
+	var before: float = Standing.of("freeport")
+	player.apply_damage(10.0, hunter)
+	hunter.apply_damage(500.0, player)
+	assert_true(hunter.is_wreck)
+	assert_almost_eq(Standing.of("freeport"), before, 0.0001, "Self-defense against bounty hunter does not drop standing")
+	assert_false(GameState.player_bounties.has("freeport"), "Self-defense against bounty hunter posts no new bounty")

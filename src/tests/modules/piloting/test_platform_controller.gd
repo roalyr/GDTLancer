@@ -164,6 +164,21 @@ func test_it_holds_fire_with_a_friend_in_the_line_and_forgives_a_stray_shot():
 	assert_true(guns.is_foe(fighter), "Aimed at it: a foe")
 
 
+func test_platform_does_not_bounty_hunt_and_excuses_self_defence_against_bounty_hunter():
+	var platform = _platform("freeport")
+	yield(get_tree(), "idle_frame")
+	var guns = platform.get_node(Constants.PLATFORM_CONTROLLER_NODE_NAME)
+	var player = _ship(Vector3(0, 0, -500), "player")
+	player.agent_type = "player"
+	var hunter = _ship(Vector3(0, 0, -600), "freeport")
+	GameState.player_bounties = {"verdant": 1000000.0}
+	assert_false(Bounty.is_worth_hunting(platform, player), "Platforms do not bounty hunt")
+	assert_false(guns.is_foe(player), "Bountied player is not a foe of neutral platform")
+	assert_true(hunter.is_enemy_of(player), "Freeport ship hunts the bounty")
+	guns._on_agent_damaged(hunter, 10.0, player)
+	assert_false(guns.is_foe(player), "Shooting back at a bounty hunter before taking damage does not aggro platform")
+
+
 var _damage_signals := 0
 
 

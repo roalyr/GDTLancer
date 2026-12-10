@@ -15,6 +15,7 @@ var interaction_radius: float = 150.0
 var faction: String = ""  # TemplateDatabase.factions id; the player's is "player"
 var _grudges: Dictionary = {}  # Instance ids of ships that shot this one: enemies whatever their faction
 var _hit_by_player: bool = false  # The player has hit it (its faction's standing paid for that once)
+var _provoked_player: bool = false  # True if the player's first hit was self-defense against this ship
 var bounties: Dictionary = {}  # Bounty postings on this ship: faction -> WP (the player's are in GameState)
 var bounty_paid: float = 0.0  # A wreck: what its killer was paid for it (Bounty.on_kill)
 var _last_hit_by = null  # weakref to the ship that hit it last: the killer, when it becomes a wreck
@@ -737,6 +738,24 @@ func is_enemy_of(other) -> bool:
 	return other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
 
 
+# True when `attacker` is defending itself against a non-hostile faction's ship that attacked
+# first (hit `attacker` or has an active weapon on `attacker`). Standing-hostile factions like
+# raiders are not excused.
+func is_self_defence_for(attacker) -> bool:
+	if not is_instance_valid(attacker) or Standing.is_hostile(faction):
+		return false
+	if _provoked_player and attacker.has_method("is_player") and attacker.is_player():
+		return true
+	if attacker.get("_grudges") is Dictionary and attacker._grudges.has(get_instance_id()):
+		return true
+	var tools = get_node_or_null("ToolController")
+	if is_instance_valid(tools) and tools.has_method("get_tool_count"):
+		for i in range(tools.get_tool_count()):
+			if tools.get_target(i) == attacker:
+				return true
+	return false
+
+
 # A territorial faction's ship (FactionTemplate.territory: the xenohive) takes any other ship
 # within that many m of one of its stations (its hive) for an enemy.
 func in_territory(other) -> bool:
@@ -774,6 +793,7 @@ func apply_damage(amount: float, source: Node = null) -> void:
 		return
 	if is_player() and GameState.cheat("no_damage"):
 		amount = 0.0  # Hit all the same (grudges, standing, the hit's sound), the hull kept
+	var self_def: bool = is_self_defence_for(source)
 	hull = max(0.0, hull - amount)
 	_update_damage_trails()
 	_hold_grudge(source)
@@ -781,7 +801,10 @@ func apply_damage(amount: float, source: Node = null) -> void:
 		_last_hit_by = weakref(source)
 		if not _hit_by_player and source.has_method("is_player") and source.is_player():
 			_hit_by_player = true
-			Standing.on_player_attacked(faction)
+			if self_def:
+				_provoked_player = true
+			else:
+				Standing.on_player_attacked(faction)
 	if is_player():
 		GameState.player_hull = hull
 	EventBus.emit_signal("agent_damaged", self, amount, source)
@@ -806,7 +829,7 @@ func become_wreck(silent: bool = false) -> void:
 		lance.set_physics_process(false)
 	wreck_time_ms = OS.get_ticks_msec()
 	var killer = _last_hit_by.get_ref() if _last_hit_by != null else null
-	if not silent and is_instance_valid(killer) and killer.has_method("is_player") and killer.is_player():
+	if not silent and is_instance_valid(killer) and killer.has_method("is_player") and killer.is_player() and not is_self_defence_for(killer):
 		Standing.on_player_killed(faction)
 	bounty_paid = Bounty.on_kill(killer, self) if not silent and is_instance_valid(killer) else 0.0
 	for spot in _smoulders:

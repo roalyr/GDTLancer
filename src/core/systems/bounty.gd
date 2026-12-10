@@ -78,7 +78,8 @@ static func on_kill(killer, victim) -> float:
 		return 0.0
 	var paid: float = claimable(killer, victim)
 	var victim_faction = victim.get("faction")
-	if Standing.has_standing(victim_faction) and killer.get("faction") != victim_faction and not is_platform(killer):
+	var self_defence: bool = victim.has_method("is_self_defence_for") and victim.is_self_defence_for(killer)
+	if Standing.has_standing(victim_faction) and killer.get("faction") != victim_faction and not is_platform(killer) and not self_defence:
 		var posted: Dictionary = postings(killer)
 		var amount: float = Constants.BOUNTY_POST_SHARE * _value(victim)
 		posted[victim_faction] = float(posted.get(victim_faction, 0.0)) + amount
@@ -97,7 +98,7 @@ static func on_kill(killer, victim) -> float:
 
 # Whether `hunter` goes after `ship` for its price.
 static func is_worth_hunting(hunter, ship) -> bool:
-	if not is_instance_valid(ship) or ship.get("is_wreck") or same_side(hunter, ship) or is_platform(ship):
+	if not is_instance_valid(ship) or ship.get("is_wreck") or same_side(hunter, ship) or is_platform(ship) or is_platform(hunter):
 		return false
 	var own = hunter.get("faction") if is_instance_valid(hunter) else null
 	if own is String and TemplateDatabase.factions.get(own, {}).get("no_standing", false):
