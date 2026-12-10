@@ -54,12 +54,12 @@ base_genome = {
 "type": 2
 }, {
 "genes": {
-"mass": 250.0
+"mass": 120.0
 },
 "kind": "fire_control",
-"type": 2
+"type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.0619181,
@@ -82,14 +82,14 @@ base_genome = {
 "type": 2
 }, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
+"type": 2
 } ],
 "weight_class": "medium"
 }
-base_origin = "boar_escort_medium_433i2 (era 79)"
-base_lives = 11
-base_fitness = 0.0326188
+base_origin = "boar_escort_medium_222i2 (era 80)"
+base_lives = 16
+base_fitness = 0.0437637

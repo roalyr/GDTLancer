@@ -25,7 +25,7 @@ tool_slots_medium = 2
 tool_slots_large = 0
 module_slots = 2
 module_slot_size = "medium"
-equipped_tools = [  ]
+equipped_tools = [ "preset_harpoon" ]
 equipped_modules = [ "preset_thermal_shroud_medium", "preset_cargo_pod_medium" ]
 salvage_yield = {
 "commodity_salvaged_parts": 6,

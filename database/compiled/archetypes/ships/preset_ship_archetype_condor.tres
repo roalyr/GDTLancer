@@ -26,7 +26,7 @@ tool_slots_large = 6
 module_slots = 2
 module_slot_size = "large"
 equipped_tools = [ "preset_missile_heavy", "preset_cannon_heavy", "preset_missile_medium", "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy" ]
-equipped_modules = [ "preset_sensor_heavy", "preset_fire_control_heavy" ]
+equipped_modules = [ "preset_pd_turret_heavy", "preset_fire_control_heavy" ]
 salvage_yield = {
 "commodity_intact_components": 19,
 "commodity_salvaged_parts": 33,

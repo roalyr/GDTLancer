@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_boar_hunt_medium_72"
+ship_model_name = "Boar Hunt Medium 72 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 9150
+ship_scene = ExtResource( 2 )
+hull_integrity = 76
+cargo_capacity = 48
+interaction_radius = 15.6869
+apparent_radius = 12.5495
+signature = 1568.69
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [ "preset_cannon_medium", "preset_harpoon" ]
+equipped_modules = [ "preset_power_cell_medium", "preset_fire_control_medium" ]
+salvage_yield = {
+"commodity_salvaged_parts": 8,
+"commodity_scrap": 30
+}
+power_capacity = 141.64
+power_regen = 9.39317
+mass = 6862.62
+linear_thrust = 890382.0
+angular_thrust = 1.03358e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.04579
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0619181,
+"engine": 0.373237,
+"hold": 0.211445,
+"reactor": 0.0815554,
+"structure": 0.271845
+},
+"size": 1.14377,
+"tool_share": 1.0,
+"type": 1
+}

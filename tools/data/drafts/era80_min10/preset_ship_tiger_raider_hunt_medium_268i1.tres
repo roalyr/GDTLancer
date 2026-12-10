@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_raider_hunt_medium_268i1"
+ship_model_name = "Tiger Raider Hunt Medium 268 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 13431
+ship_scene = ExtResource( 2 )
+hull_integrity = 191
+cargo_capacity = 16
+interaction_radius = 17.8277
+apparent_radius = 14.2622
+signature = 1782.77
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 3
+tool_slots_large = 0
+module_slots = 3
+module_slot_size = "medium"
+equipped_tools = [ "preset_cannon_light", "preset_harpoon", "preset_laser_heavy" ]
+equipped_modules = [ "preset_winch_medium", "preset_decoy_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 1,
+"commodity_salvaged_parts": 10,
+"commodity_scrap": 40
+}
+power_capacity = 91.6253
+power_regen = 13.8942
+mass = 10073.1
+linear_thrust = 890161.0
+angular_thrust = 1.17435e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.18851
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.027288,
+"engine": 0.254208,
+"hold": 0.0477087,
+"reactor": 0.0858404,
+"structure": 0.584955
+},
+"size": 1.67886,
+"tool_share": 0.884798,
+"type": 3
+}

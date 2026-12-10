@@ -1,0 +1,127 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_frontier_defender_trade_superheavy_38"
+agent_type = "npc"
+ship_template_id = "preset_ship_frontier_defender_trade_superheavy_38"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.115492,
+"caution": 0.765222,
+"disengage": 1.45332,
+"engage": 3.73416,
+"haul": 0.180753,
+"mercy": 0.660149,
+"prospect": 0.049844,
+"pursuit": 0.572641,
+"quiet": 0.10064,
+"range": 0.991874,
+"retreat_hull": 0.547139,
+"return_fire": 0.6,
+"teamwork": 2.0,
+"trade": 0.994714
+}
+role = "frontier-defender:trade"
+family = "trade"
+hull_line = ""
+hull_class = ""
+weight_class = "superheavy"
+default_role = ""
+archetype = "frontier-defender:trade superheavy"
+temperament = "cautious"
+traits = [ "picks its fights", "skittish", "team player", "loud" ]
+lives = 10
+fitness = -0.0252182
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.115492,
+"caution": 0.765222,
+"disengage": 1.45332,
+"engage": 3.73416,
+"haul": 0.180753,
+"mercy": 0.660149,
+"prospect": 0.049844,
+"pursuit": 0.572641,
+"quiet": 0.10064,
+"range": 0.991874,
+"retreat_hull": 0.547139,
+"return_fire": 0.6,
+"teamwork": 2.0,
+"trade": 0.994714
+},
+"hull_line": "logistics",
+"job": "trade",
+"model": "frontier",
+"modules": [ {
+"genes": {
+"mass": 500.0
+},
+"kind": "pd_turret",
+"type": 3
+}, {
+"genes": {
+"mass": 2000.0
+},
+"kind": "plating",
+"type": 3
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.071666,
+"engine": 0.136047,
+"hold": 0.465318,
+"reactor": 0.028572,
+"structure": 0.298397
+},
+"size": 3.80109,
+"tool_share": 0.996939,
+"type": 4
+},
+"tools": [ {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+"genes": {
+"count": 3.0,
+"round_mass": 260.0
+},
+"kind": "missile",
+"type": 3
+}, {
+"genes": {
+"count": 3.5,
+"round_mass": 39.03
+},
+"kind": "missile",
+"type": 1
+}, {
+}, {
+"genes": {
+"energy": 2.511,
+"mass": 150.0
+},
+"kind": "laser",
+"type": 1
+}, {
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+}, {
+} ],
+"variant": "defender",
+"weight_class": "superheavy"
+}

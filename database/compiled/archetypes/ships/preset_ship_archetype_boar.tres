@@ -25,8 +25,8 @@ tool_slots_medium = 2
 tool_slots_large = 0
 module_slots = 2
 module_slot_size = "medium"
-equipped_tools = [ "preset_cannon_medium", "preset_laser_light" ]
-equipped_modules = [ "preset_power_cell_medium", "preset_fire_control_medium" ]
+equipped_tools = [ "preset_cannon_medium", "preset_laser_medium" ]
+equipped_modules = [ "preset_power_cell_medium", "preset_fire_control_light" ]
 salvage_yield = {
 "commodity_salvaged_parts": 8,
 "commodity_scrap": 30

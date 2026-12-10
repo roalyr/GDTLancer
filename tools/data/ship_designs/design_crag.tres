@@ -95,15 +95,17 @@ base_genome = {
 },
 "kind": "repairer",
 "type": 3
+}, {
+}, {
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.050501,
-"engine": 0.18,
-"hold": 0.14081,
-"reactor": 0.125593,
-"structure": 0.5
+"capacitor": 0.0501796,
+"engine": 0.188295,
+"hold": 0.139914,
+"reactor": 0.124794,
+"structure": 0.496818
 },
 "size": 3.63946,
 "tool_share": 0.351123,
@@ -124,6 +126,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "crag_mine_superheavy_3 (era 79)"
-base_lives = 11
-base_fitness = -0.169752
+base_origin = "crag_mine_superheavy_110i2 (era 80)"
+base_lives = 10
+base_fitness = -0.247634

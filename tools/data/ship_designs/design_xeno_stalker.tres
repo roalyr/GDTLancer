@@ -48,15 +48,16 @@ base_genome = {
 "model": "xeno_stalker",
 "modules": [ {
 "genes": {
-"mass": 300.0
+"count": 2.781,
+"nail_mass": 300.238
 },
-"kind": "power_cell",
+"kind": "lance",
 "type": 2
 }, {
 "genes": {
 "mass": 300.0
 },
-"kind": "thermal_shroud",
+"kind": "lance_accel",
 "type": 2
 } ],
 "mutated_layer": "seed",
@@ -90,6 +91,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_stalker_patrol_medium_84 (era 79)"
+base_origin = "xeno_stalker_lancer_patrol_medium_95 (era 80)"
 base_lives = 10
-base_fitness = -0.146729
+base_fitness = -0.165817

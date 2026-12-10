@@ -62,6 +62,7 @@ roster = [ {
 "add_parts": [ "preset_harpoon" ],
 "archetype": "tiger",
 "job": "patrol",
+"remove_parts": [ "preset_cannon_light" ],
 "share": 0.15
 }, {
 "add_parts": [ "preset_harpoon" ],
@@ -79,7 +80,7 @@ roster = [ {
 "add_parts": [ "preset_harpoon", "preset_missile_heavy", "preset_thermal_shroud_heavy", "preset_decoy_heavy" ],
 "archetype": "tiger",
 "job": "patrol",
-"remove_parts": [ "preset_missile_light", "preset_missile_light", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"remove_parts": [ "preset_missile_medium", "preset_missile_medium", "preset_fire_control_medium" ],
 "share": 0.15,
 "variant": "stealth"
 }, {

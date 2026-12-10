@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 10
-fitness = -0.31627
-origin = "xeno_ravager_patrol_heavy_85 (era 79), tuned by hand"
+lives = 11
+fitness = -0.101054
+origin = "xeno_ravager_brawler_patrol_heavy_96 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,
@@ -71,9 +71,9 @@ genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 400.0
+"mass": 600.0
 },
-"kind": "rcs",
+"kind": "repairer",
 "type": 3
 } ],
 "mutated_layer": "seed",

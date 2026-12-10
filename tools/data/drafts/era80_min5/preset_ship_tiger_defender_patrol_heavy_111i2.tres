@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_defender_patrol_heavy_111i2"
+ship_model_name = "Tiger Defender Patrol Heavy 111 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 17320
+ship_scene = ExtResource( 2 )
+hull_integrity = 234
+cargo_capacity = 22
+interaction_radius = 19.4049
+apparent_radius = 15.5239
+signature = 1940.49
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 3
+module_slot_size = "large"
+equipped_tools = [ "preset_cannon_medium", "preset_missile_light", "preset_missile_light" ]
+equipped_modules = [ "preset_power_cell_heavy", "preset_pd_turret_heavy", "preset_repairer_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 7,
+"commodity_salvaged_parts": 20,
+"commodity_scrap": 38
+}
+power_capacity = 134.424
+power_regen = 16.5143
+mass = 12990.1
+linear_thrust = 1.11193e+06
+angular_thrust = 1.59669e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.29366
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0310445,
+"engine": 0.252397,
+"hold": 0.051937,
+"reactor": 0.0806501,
+"structure": 0.583972
+},
+"size": 2.16502,
+"tool_share": 0.959848,
+"type": 3
+}

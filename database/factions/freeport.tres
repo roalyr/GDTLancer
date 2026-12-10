@@ -62,7 +62,7 @@ roster = [ {
 }, {
 "add_parts": [ "preset_scanner", "preset_thermal_shroud_heavy", "preset_afterburner_heavy" ],
 "archetype": "tiger",
-"remove_parts": [ "preset_missile_light", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"remove_parts": [ "preset_missile_medium", "preset_fire_control_medium" ],
 "share": 0.15,
 "variant": "tracker"
 }, {

@@ -51,7 +51,7 @@ roster = [ {
 "retreat_hull": 0.35
 },
 "job": "hunt",
-"remove_parts": [ "preset_missile_light", "preset_missile_light", "preset_fire_control_heavy" ],
+"remove_parts": [ "preset_missile_medium", "preset_missile_medium", "preset_fire_control_medium" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon" ],
@@ -94,7 +94,7 @@ roster = [ {
 "retreat_hull": 0.4
 },
 "job": "hunt",
-"remove_parts": [ "preset_missile_light", "preset_missile_light", "preset_fire_control_heavy", "preset_repairer_heavy" ],
+"remove_parts": [ "preset_missile_medium", "preset_missile_medium", "preset_fire_control_medium" ],
 "share": 0.25,
 "variant": "raider"
 }, {

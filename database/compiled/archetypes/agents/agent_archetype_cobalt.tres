@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector heavy"
 temperament = "cautious"
 traits = [ "standoff", "skittish", "lets runners go", "shoots back", "wary" ]
-lives = 10
-fitness = -0.124707
-origin = "cobalt_mine_heavy_2 (era 79), tuned by hand"
+lives = 11
+fitness = -0.06271
+origin = "cobalt_defender_mine_heavy_37 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.093339,
@@ -75,7 +75,7 @@ genome = {
 "genes": {
 "mass": 500.0
 },
-"kind": "sensor",
+"kind": "pd_turret",
 "type": 3
 }, {
 "genes": {
@@ -85,9 +85,9 @@ genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 1200.0
+"mass": 600.0
 },
-"kind": "cargo_pod",
+"kind": "repairer",
 "type": 3
 } ],
 "mutated_layer": "seed",

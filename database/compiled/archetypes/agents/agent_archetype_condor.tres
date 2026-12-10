@@ -35,8 +35,8 @@ archetype = "missile-cannon-fighter superheavy"
 temperament = "cautious"
 traits = [ "picks its fights", "standoff", "runs silent", "wary" ]
 lives = 10
-fitness = -0.171661
-origin = "condor_patrol_superheavy_11 (era 79), tuned by hand"
+fitness = -0.154996
+origin = "condor_defender_patrol_superheavy_15 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.008562,
@@ -61,7 +61,7 @@ genome = {
 "genes": {
 "mass": 500.0
 },
-"kind": "sensor",
+"kind": "pd_turret",
 "type": 3
 }, {
 "genes": {

@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector light"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "loner", "wary", "hoards", "sneaky" ]
-lives = 19
-fitness = 0.129461
-origin = "basalt_mine_light_41 (era 79), tuned by hand"
+lives = 10
+fitness = 0.10771
+origin = "basalt_mine_light_45 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.594353,

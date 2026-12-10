@@ -35,8 +35,8 @@ archetype = "drifter light"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "standoff", "relentless", "runs silent", "team player", "wary" ]
 lives = 11
-fitness = -0.0121594
-origin = "pulse_trade_light_4 (era 79), tuned by hand"
+fitness = 0.0208817
+origin = "pulse_trade_light_43 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.8,

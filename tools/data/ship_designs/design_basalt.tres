@@ -87,6 +87,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "basalt_mine_light_41 (era 79)"
-base_lives = 19
-base_fitness = 0.129461
+base_origin = "basalt_mine_light_45 (era 80)"
+base_lives = 10
+base_fitness = 0.10771

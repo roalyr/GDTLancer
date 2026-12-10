@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_courier_trade_medium_214i1"
+ship_model_name = "Courier Trade Medium 214 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 8730
+ship_scene = ExtResource( 2 )
+hull_integrity = 68
+cargo_capacity = 109
+interaction_radius = 15.4433
+apparent_radius = 12.3546
+signature = 1544.33
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [  ]
+equipped_modules = [ "preset_thermal_shroud_medium", "preset_cargo_pod_medium" ]
+salvage_yield = {
+"commodity_salvaged_parts": 6,
+"commodity_scrap": 22
+}
+power_capacity = 124.195
+power_regen = 6.08551
+mass = 6547.83
+linear_thrust = 365454.0
+angular_thrust = 417642.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.02955
+variant_type = 2
+law_genes = {
+"shares": {
+"capacitor": 0.056902,
+"engine": 0.145433,
+"hold": 0.497994,
+"reactor": 0.0527696,
+"structure": 0.246902
+},
+"size": 1.0913,
+"tool_share": 0.552056,
+"type": 2
+}

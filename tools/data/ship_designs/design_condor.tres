@@ -50,7 +50,7 @@ base_genome = {
 "genes": {
 "mass": 500.0
 },
-"kind": "sensor",
+"kind": "pd_turret",
 "type": 3
 }, {
 "genes": {
@@ -119,6 +119,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "condor_patrol_superheavy_11 (era 79)"
+base_origin = "condor_defender_patrol_superheavy_15 (era 80)"
 base_lives = 10
-base_fitness = -0.171661
+base_fitness = -0.154996

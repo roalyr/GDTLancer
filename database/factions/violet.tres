@@ -76,7 +76,7 @@ roster = [ {
 }, {
 "add_parts": [ "preset_pd_turret_heavy" ],
 "archetype": "tiger",
-"remove_parts": [ "preset_fire_control_heavy" ],
+"remove_parts": [ "preset_fire_control_medium" ],
 "share": 0.15,
 "variant": "defender"
 }, {

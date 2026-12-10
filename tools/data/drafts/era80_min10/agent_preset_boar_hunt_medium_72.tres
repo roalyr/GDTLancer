@@ -1,0 +1,101 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_boar_hunt_medium_72"
+agent_type = "npc"
+ship_template_id = "preset_ship_boar_hunt_medium_72"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.553011,
+"caution": 0.622938,
+"disengage": 0.260848,
+"engage": 3.1288,
+"haul": 0.297359,
+"mercy": 0.6,
+"prospect": 0.212051,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.01972,
+"retreat_hull": 0.8,
+"return_fire": 0.275814,
+"teamwork": 1.8,
+"trade": 0.0
+}
+role = "boar:hunt"
+family = "hunt"
+hull_line = ""
+hull_class = ""
+weight_class = "medium"
+default_role = ""
+archetype = "boar:hunt medium"
+temperament = "cautious"
+traits = [ "picks its fights", "stubborn", "skittish", "team player" ]
+lives = 11
+fitness = -0.286961
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.553011,
+"caution": 0.622938,
+"disengage": 0.260848,
+"engage": 3.1288,
+"haul": 0.297359,
+"mercy": 0.6,
+"prospect": 0.212051,
+"pursuit": 0.5,
+"quiet": 0.368411,
+"range": 1.01972,
+"retreat_hull": 0.8,
+"return_fire": 0.275814,
+"teamwork": 1.8,
+"trade": 0.0
+},
+"hull_line": "combat",
+"job": "hunt",
+"model": "boar",
+"modules": [ {
+"genes": {
+"mass": 300.0
+},
+"kind": "power_cell",
+"type": 2
+}, {
+"genes": {
+"mass": 250.0
+},
+"kind": "fire_control",
+"type": 2
+} ],
+"mutated_layer": "seed",
+"ship": {
+"shares": {
+"capacitor": 0.0619181,
+"engine": 0.373237,
+"hold": 0.211445,
+"reactor": 0.0815554,
+"structure": 0.271845
+},
+"size": 1.14377,
+"tool_share": 1.0,
+"type": 1
+},
+"tools": [ {
+"genes": {
+"count": 60.0,
+"mass": 310.645,
+"round_mass": 5.172
+},
+"kind": "cannon",
+"type": 2
+}, {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
+} ],
+"weight_class": "medium"
+}

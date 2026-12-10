@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "drifter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "merciful", "wary", "sneaky" ]
-lives = 13
-fitness = 0.00272015
-origin = "courier_trade_medium_5 (era 79), tuned by hand"
+lives = 23
+fitness = -0.124712
+origin = "courier_trade_medium_66 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.133857,
@@ -84,6 +84,10 @@ genome = {
 "type": 2
 },
 "tools": [ {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
 }, {
 } ],
 "weight_class": "medium"

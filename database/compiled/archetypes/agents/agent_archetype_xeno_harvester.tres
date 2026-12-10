@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector medium"
 temperament = "cautious"
 traits = [ "stubborn", "lets runners go", "shoots back", "wary" ]
-lives = 15
-fitness = -0.138726
-origin = "xeno_harvester_mine_medium_402i1 (era 79), tuned by hand"
+lives = 13
+fitness = -0.0783209
+origin = "xeno_harvester_mine_medium_92 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.283229,
@@ -77,7 +77,7 @@ genome = {
 "kind": "power_cell",
 "type": 2
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.131947,

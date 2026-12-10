@@ -72,10 +72,14 @@ base_genome = {
 "type": 2
 },
 "tools": [ {
+"genes": {
+},
+"kind": "harpoon",
+"type": 0
 }, {
 } ],
 "weight_class": "medium"
 }
-base_origin = "courier_trade_medium_5 (era 79)"
-base_lives = 13
-base_fitness = 0.00272015
+base_origin = "courier_trade_medium_66 (era 80)"
+base_lives = 23
+base_fitness = -0.124712

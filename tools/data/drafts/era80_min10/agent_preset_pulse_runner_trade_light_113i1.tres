@@ -1,0 +1,90 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://schema/agent_template.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "agent_preset_pulse_runner_trade_light_113i1"
+agent_type = "npc"
+ship_template_id = "preset_ship_pulse_runner_trade_light_113i1"
+faction = ""
+skill = 0.5
+behavior = {
+"burn": 0.8,
+"caution": 1.0,
+"disengage": 2.13586,
+"engage": 4.0,
+"haul": 0.550131,
+"mercy": 0.277994,
+"prospect": 0.0,
+"pursuit": 2.39093,
+"quiet": 0.370052,
+"range": 1.5,
+"retreat_hull": 0.0,
+"return_fire": 0.0,
+"teamwork": 2.0,
+"trade": 0.685101
+}
+role = "pulse-runner:trade"
+family = "trade"
+hull_line = ""
+hull_class = ""
+weight_class = "light"
+default_role = ""
+archetype = "pulse-runner:trade light"
+temperament = "cautious"
+traits = [ "picks its fights", "quick to break off", "standoff", "relentless", "runs silent", "team player", "wary" ]
+lives = 17
+fitness = -0.0662261
+origin = ""
+genome = {
+"behavior": {
+"burn": 0.8,
+"caution": 1.0,
+"disengage": 2.13586,
+"engage": 4.0,
+"haul": 0.550131,
+"mercy": 0.277994,
+"prospect": 0.0,
+"pursuit": 2.39093,
+"quiet": 0.370052,
+"range": 1.5,
+"retreat_hull": 0.0,
+"return_fire": 0.0,
+"teamwork": 2.0,
+"trade": 0.685101
+},
+"hull_line": "logistics",
+"job": "trade",
+"model": "pulse",
+"modules": [ {
+"genes": {
+"mass": 150.0
+},
+"kind": "thermal_shroud",
+"type": 1
+}, {
+"genes": {
+"mass": 167.938
+},
+"kind": "afterburner",
+"type": 1
+} ],
+"mutated_layer": "hull",
+"ship": {
+"shares": {
+"capacitor": 0.0562629,
+"engine": 0.329224,
+"hold": 0.265832,
+"reactor": 0.0232613,
+"structure": 0.32542
+},
+"size": 0.375686,
+"tool_share": 0.607641,
+"type": 1
+},
+"tools": [ {
+} ],
+"variant": "runner",
+"weight_class": "light"
+}

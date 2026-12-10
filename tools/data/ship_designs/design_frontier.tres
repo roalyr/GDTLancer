@@ -112,6 +112,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "frontier_trade_superheavy_22 (era 79)"
-base_lives = 12
-base_fitness = -0.0937231
+base_origin = "frontier_trade_superheavy_7 (era 80)"
+base_lives = 10
+base_fitness = -0.329807

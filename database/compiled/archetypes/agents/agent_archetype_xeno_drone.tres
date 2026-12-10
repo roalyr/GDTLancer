@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "cannon-fighter light"
 temperament = "measured"
 traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
-lives = 18
-fitness = 0.0225003
-origin = "xeno_drone_patrol_light_298i1 (era 79), tuned by hand"
+lives = 11
+fitness = -0.0972263
+origin = "xeno_drone_skirmisher_patrol_light_97 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.603535,
@@ -59,9 +59,9 @@ genome = {
 "model": "xeno_drone",
 "modules": [ {
 "genes": {
-"mass": 124.313
+"mass": 100.0
 },
-"kind": "power_cell",
+"kind": "decoy",
 "type": 1
 }, {
 "genes": {
@@ -70,7 +70,7 @@ genome = {
 "kind": "afterburner",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0670158,

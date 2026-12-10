@@ -34,9 +34,9 @@ default_role = "escort"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "team player" ]
-lives = 11
-fitness = 0.0326188
-origin = "boar_escort_medium_433i2 (era 79), tuned by hand"
+lives = 16
+fitness = 0.0437637
+origin = "boar_escort_medium_222i2 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.553011,
@@ -65,12 +65,12 @@ genome = {
 "type": 2
 }, {
 "genes": {
-"mass": 250.0
+"mass": 120.0
 },
 "kind": "fire_control",
-"type": 2
+"type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.0619181,
@@ -93,11 +93,11 @@ genome = {
 "type": 2
 }, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
+"type": 2
 } ],
 "weight_class": "medium"
 }

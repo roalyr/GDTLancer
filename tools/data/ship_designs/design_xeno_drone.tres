@@ -48,9 +48,9 @@ base_genome = {
 "model": "xeno_drone",
 "modules": [ {
 "genes": {
-"mass": 124.313
+"mass": 100.0
 },
-"kind": "power_cell",
+"kind": "decoy",
 "type": 1
 }, {
 "genes": {
@@ -59,7 +59,7 @@ base_genome = {
 "kind": "afterburner",
 "type": 1
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.0670158,
@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "xeno_drone_patrol_light_298i1 (era 79)"
-base_lives = 18
-base_fitness = 0.0225003
+base_origin = "xeno_drone_skirmisher_patrol_light_97 (era 80)"
+base_lives = 11
+base_fitness = -0.0972263

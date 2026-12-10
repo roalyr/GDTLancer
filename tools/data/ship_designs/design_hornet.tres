@@ -56,10 +56,10 @@ base_genome = {
 "genes": {
 "mass": 100.0
 },
-"kind": "rcs",
+"kind": "decoy",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.068249,
@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "hornet_patrol_light_8 (era 79)"
-base_lives = 10
-base_fitness = -0.0817612
+base_origin = "hornet_patrol_light_114i1 (era 80)"
+base_lives = 11
+base_fitness = -0.133651

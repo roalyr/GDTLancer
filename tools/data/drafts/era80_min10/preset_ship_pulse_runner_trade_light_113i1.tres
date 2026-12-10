@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_pulse_runner_trade_light_113i1"
+ship_model_name = "Pulse Runner Trade Light 113 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 3005
+ship_scene = ExtResource( 2 )
+hull_integrity = 36
+cargo_capacity = 20
+interaction_radius = 10.8235
+apparent_radius = 8.65877
+signature = 1082.35
+sensor_strength = 2.5
+tool_slots_small = 1
+tool_slots_medium = 0
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "small"
+equipped_tools = [  ]
+equipped_modules = [ "preset_thermal_shroud_light", "preset_afterburner_light" ]
+salvage_yield = {
+"commodity_salvaged_parts": 2,
+"commodity_scrap": 9
+}
+power_capacity = 42.2743
+power_regen = 1.1151
+mass = 2254.11
+linear_thrust = 291991.0
+angular_thrust = 233866.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 0.721564
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0562629,
+"engine": 0.329224,
+"hold": 0.265832,
+"reactor": 0.0232613,
+"structure": 0.32542
+},
+"size": 0.375686,
+"tool_share": 0.607641,
+"type": 1
+}

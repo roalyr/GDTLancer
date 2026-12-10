@@ -61,9 +61,9 @@ base_genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 400.0
+"mass": 600.0
 },
-"kind": "rcs",
+"kind": "repairer",
 "type": 3
 } ],
 "mutated_layer": "seed",
@@ -104,6 +104,6 @@ base_genome = {
 } ],
 "weight_class": "heavy"
 }
-base_origin = "xeno_ravager_patrol_heavy_85 (era 79)"
-base_lives = 10
-base_fitness = -0.31627
+base_origin = "xeno_ravager_brawler_patrol_heavy_96 (era 80)"
+base_lives = 11
+base_fitness = -0.101054
