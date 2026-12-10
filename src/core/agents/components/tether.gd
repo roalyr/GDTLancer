@@ -47,6 +47,7 @@ var _paid_out := -1.0  # Centre to centre, as the winch has it: like `length`, b
 	# slack below min_length when the bodies drift closer still, and pays it back out up to `length`
 var _age := 0.0
 var _hook_pos := Vector3.ZERO  # Where the flying hook is
+var _prev_points: Array = []  # Previous physics step's rope points for frame interpolation
 
 
 func setup(p_holder: RigidBody, p_towed: RigidBody, p_length: float, p_min_length: float, p_reel_speed: float, p_launch_speed: float = 0.0, p_max_reach: float = INF) -> void:
@@ -64,6 +65,7 @@ func setup(p_holder: RigidBody, p_towed: RigidBody, p_length: float, p_min_lengt
 
 func _ready() -> void:
 	_cable = ImmediateGeometry.new()
+	Interp.keep_out(_cable)  # Vertices are placed at interpolated world positions each frame (_process)
 	_cable.set_as_toplevel(true)
 	_cable.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 	_cable.material_override = CableMaterial
@@ -116,6 +118,7 @@ func start_retract() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_prev_points = _rope.points.duplicate()
 	if retracting:
 		_step_retract(delta)
 		return
@@ -296,9 +299,28 @@ func _process(delta: float) -> void:
 # interpolation the bodies are drawn between their last two steps, so the ends are carried with the
 # holder's and the towed body's drawn places (Interp), and the points between by their share along
 # the rope. Without it, the points as they are. A free end (launching, winched in) moves with nothing.
+func _interp_fraction() -> float:
+	return Engine.get_physics_interpolation_fraction()
+
+
 func drawn_points(points: Array) -> Array:
 	if not Interp.enabled() or points.size() < 2 or not is_instance_valid(holder):
 		return points
+	if _prev_points.size() == points.size():
+		var f: float = clamp(_interp_fraction(), 0.0, 1.0)
+		var last: int = points.size() - 1
+		var p0: Vector3 = _prev_points[0].linear_interpolate(points[0], f)
+		var plast: Vector3 = _prev_points[last].linear_interpolate(points[last], f)
+		var corr0: Vector3 = (points[0] + _drawn_shift(holder, points[0])) - p0
+		var corr_last := Vector3.ZERO
+		if not (launching or retracting) and is_instance_valid(towed):
+			corr_last = (points[last] + _drawn_shift(towed, points[last])) - plast
+		var out: Array = []
+		for i in range(points.size()):
+			var share: float = float(i) / float(last)
+			var interp_pt: Vector3 = _prev_points[i].linear_interpolate(points[i], f)
+			out.append(interp_pt + corr0 * (1.0 - share) + corr_last * share)
+		return out
 	var from_shift: Vector3 = _drawn_shift(holder, points[0])
 	var to_shift := Vector3.ZERO
 	if not (launching or retracting) and is_instance_valid(towed):

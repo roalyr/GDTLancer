@@ -357,3 +357,15 @@ func test_lance_accelerator_extends_release_range():
 	var radius: float = target.get_apparent_radius()
 	target.global_transform.origin = Vector3(0, 0, -(lance.get_reach() + radius + Constants.LANCE_RELEASE_RANGE * 2.0))
 	assert_false(lance.firing_solution(target).empty(), "Accelerated lance throws from beyond base release range")
+
+
+func test_loose_lance_spawn_enforces_dedicated_sector_cap():
+	var LooseLanceScript = load("res://src/core/agents/components/loose_lance.gd")
+	for i in range(Constants.LANCE_LOOSE_MAX + 3):
+		var l = LooseLanceScript.new()
+		l.setup(MeshInstance.new(), 10.0, 200.0, Vector3(i * 50.0, 0, 0), Vector3.FORWARD, Vector3.ZERO)
+		add_child_autofree(l)
+		l.wreck_time_ms = 1000 + i
+	yield(get_tree(), "idle_frame")
+	var remaining: Array = get_tree().get_nodes_in_group("loose_lance")
+	assert_eq(remaining.size(), Constants.LANCE_LOOSE_MAX, "Loose lances trimmed to dedicated LANCE_LOOSE_MAX cap on spawn")

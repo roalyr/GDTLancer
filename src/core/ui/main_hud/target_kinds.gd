@@ -20,6 +20,8 @@ static func kind_of(target) -> String:
 		return "other"
 	if target.is_in_group("jump_point"):
 		return "jump"
+	if target.is_in_group("ore_chunk") or target.is_in_group("loose_lance"):
+		return "pickup"
 	if target.get("is_wreck"):
 		return "wreck"
 	if target.get("is_platform"):
@@ -30,8 +32,6 @@ static func kind_of(target) -> String:
 		return "station"
 	if target.is_in_group("beacon"):
 		return "distress" if target.get("kind") == "distress" else "beacon"
-	if target.is_in_group("ore_chunk") or target.is_in_group("loose_lance"):
-		return "pickup"
 	if target.is_in_group("celestial"):
 		return "body"
 	if target.is_in_group("asteroid"):

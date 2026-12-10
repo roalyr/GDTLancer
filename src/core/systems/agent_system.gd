@@ -8,6 +8,7 @@ const Offscreen = preload("res://src/core/systems/offscreen.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 const PlatformController = preload("res://src/modules/piloting/platform_controller.gd")
 const OreChunk = preload("res://src/scenes/game_world/celestial/ore_chunk.gd")
+const LooseLance = preload("res://src/core/agents/components/loose_lance.gd")
 const SectorSnapshot = preload("res://src/core/systems/sector_snapshot.gd")
 
 var populate_sectors: bool = true  # Tests switch this off to spawn only the player.
@@ -406,14 +407,11 @@ func _find_layout() -> Node:
 # own wreck, stay.
 func clear_old_wrecks() -> void:
 	var wrecks: Array = []
-	var loose: Array = []  # Lances adrift or in rocks: counted apart (Constants.LANCE_LOOSE_MAX)
 	var held := {}
 	for body in get_tree().get_nodes_in_group("agent_body"):
 		if body.get("is_wreck"):
-			if body.is_in_group("loose_lance"):
-				loose.append(body)
-			elif body.is_in_group("ore_chunk"):
-				continue  # Capped apart (ORE_CHUNK_MAX, below)
+			if body.is_in_group("loose_lance") or body.is_in_group("ore_chunk"):
+				continue  # Capped apart (LANCE_LOOSE_MAX, ORE_CHUNK_MAX, below)
 			elif not body.is_player():
 				wrecks.append(body)
 			continue
@@ -423,15 +421,7 @@ func clear_old_wrecks() -> void:
 				if is_instance_valid(tools.get_target(index)):
 					held[tools.get_target(index)] = true
 	OreChunk.trim(get_tree(), Constants.ORE_CHUNK_MAX)
-	var spare: int = loose.size() - Constants.LANCE_LOOSE_MAX
-	if spare > 0:
-		loose.sort_custom(self, "_older_wreck_first")
-		for lance in loose:
-			if spare <= 0:
-				break
-			if not held.has(lance):
-				lance.despawn()
-				spare -= 1
+	LooseLance.trim(get_tree(), Constants.LANCE_LOOSE_MAX)
 	var max_wrecks: int = Constants.WRECK_MAX
 	var looted_cap: int = int(min(Constants.WRECK_LOOTED_CAP, max_wrecks))
 	var excess: int = wrecks.size() - looted_cap

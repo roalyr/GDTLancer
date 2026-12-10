@@ -194,6 +194,19 @@ func test_discovery_beacons_enforce_cooldown_cap_and_skip_empty_wrecks():
 			found_empty = true
 	assert_false(found_empty, "Empty-salvage wrecks do not get discovery beacons")
 
+	var LooseLanceScript = load("res://src/core/agents/components/loose_lance.gd")
+	var loose = LooseLanceScript.new()
+	loose.setup(MeshInstance.new(), 10.0, 200.0, Vector3(0, 0, -500), Vector3.FORWARD, Vector3.ZERO)
+	add_child_autofree(loose)
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	controller.activate(0, null)
+	controller._physics_process(0.016)
+	var found_loose := false
+	for b in network.beacons:
+		if b.kind == "discovery" and b.global_transform.origin.distance_to(loose.global_transform.origin) < 100.0:
+			found_loose = true
+	assert_false(found_loose, "Loose lances do not spawn wreck signal discovery beacons")
+
 
 func test_zero_hull_makes_wreck_and_stops_tool():
 	watch_signals(EventBus)
@@ -896,3 +909,34 @@ func test_the_drawn_cable_follows_the_drawn_bodies():
 	assert_eq(drawn[2], Vector3(0, 4, -100), "the far end with what it tows")
 	tether.launching = true
 	assert_eq(tether.drawn_points(points)[2], Vector3(0, 0, -100), "A flying hook's end moves with nothing")
+
+
+class InterpTether:
+	extends ShiftedTether
+	var fraction: float = 0.5
+
+	func _interp_fraction() -> float:
+		return fraction
+
+
+func test_drawn_cable_interpolates_rope_between_physics_steps():
+	var a = RigidBody.new()
+	var b = RigidBody.new()
+	add_child_autofree(a)
+	add_child_autofree(b)
+	b.global_transform.origin = Vector3(0, 0, -100)
+	var tether = InterpTether.new()
+	tether.setup(a, b, 100.0, 30.0, 15.0)
+	add_child_autofree(tether)
+	tether.shifts = {a: Vector3(2, 0, 0), b: Vector3(0, 0, 0)}
+	tether._prev_points = [Vector3.ZERO, Vector3(0, 0, -40), Vector3(0, 0, -80)]
+	var points: Array = [Vector3.ZERO, Vector3(0, 0, -50), Vector3(0, 0, -100)]
+	tether.launching = true
+	var drawn: Array = tether.drawn_points(points)
+	assert_eq(drawn[0], Vector3(2, 0, 0), "Holder end stays locked to shifted holder")
+	assert_eq(drawn[1], Vector3(1, 0, -45), "Interior point interpolates between steps")
+	assert_eq(drawn[2], Vector3(0, 0, -90), "Launching hook tip interpolates smoothly between steps")
+	tether.launching = false
+	tether.shifts = {a: Vector3(2, 0, 0), b: Vector3(0, 4, 0)}
+	drawn = tether.drawn_points(points)
+	assert_eq(drawn[2], Vector3(0, 4, -100), "Attached end stays locked to shifted towed body")

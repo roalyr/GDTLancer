@@ -890,10 +890,10 @@ func _process_scanner(index: int) -> void:
 			var origin: Vector3 = _agent_body.global_transform.origin
 			var by_player: bool = _agent_body.has_method("is_player") and _agent_body.is_player()
 			for wreck in StepCache.group(get_tree(), "wreck"):
-				if not is_instance_valid(wreck) or not wreck.has_method("get_signature"):
+				if not is_instance_valid(wreck) or wreck.is_in_group("loose_lance") or not wreck.has_method("get_signature"):
 					continue
 				var salvage = wreck.get("salvage")
-				if salvage is Dictionary and salvage.empty():
+				if not (salvage is Dictionary) or salvage.empty():
 					continue
 				if origin.distance_to(wreck.global_transform.origin) <= wreck.get_signature() * sensors:
 					network.mark_discovery(wreck.global_transform.origin, "Wreck Signal", by_player)

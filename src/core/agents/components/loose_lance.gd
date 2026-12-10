@@ -52,6 +52,7 @@ func _ready() -> void:
 	add_to_group("loose_lance")
 	wreck_time_ms = OS.get_ticks_msec()
 	EventBus.emit_signal("debris_spawned", self)
+	trim(get_tree(), Constants.LANCE_LOOSE_MAX)
 
 
 func _physics_process(delta: float) -> void:
@@ -149,3 +150,37 @@ func despawn() -> void:
 		return
 	EventBus.emit_signal("agent_despawning", self)
 	queue_free()
+
+
+# Enforces a dedicated sector cap for loose lances, despawning the oldest unheld ones first.
+static func trim(tree: SceneTree, cap: int) -> void:
+	if tree == null:
+		return
+	var lances: Array = []
+	for node in tree.get_nodes_in_group("loose_lance"):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			lances.append(node)
+	var spare: int = lances.size() - cap
+	if spare <= 0:
+		return
+	var held := {}
+	for body in tree.get_nodes_in_group("agent_body"):
+		if not is_instance_valid(body) or body.get("is_wreck"):
+			continue
+		var tools = body.get_node_or_null("ToolController")
+		if tools != null:
+			for index in range(tools.get_tool_count()):
+				if is_instance_valid(tools.get_target(index)):
+					held[tools.get_target(index)] = true
+	while spare > 0:
+		var oldest = null
+		for lance in lances:
+			if held.has(lance):
+				continue
+			if oldest == null or lance.wreck_time_ms < oldest.wreck_time_ms:
+				oldest = lance
+		if oldest == null:
+			break
+		lances.erase(oldest)
+		oldest.despawn()
+		spare -= 1
