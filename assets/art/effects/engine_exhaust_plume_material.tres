@@ -5,8 +5,11 @@
 [resource]
 resource_name = "engine_exhaust_plume"
 shader = ExtResource( 1 )
-shader_param/albedo = Color( 1, 0.22, 0.05, 1 )
+shader_param/albedo = Color( 1, 0.0941176, 0, 1 )
 shader_param/pulse_amount = 0.05
 shader_param/pulse_frequency = 20.0
-shader_param/power = 1.25
-shader_param/intensity = 1.0
+shader_param/power = 3.0
+shader_param/intensity = 0.5
+shader_param/boost = 3.0
+shader_param/posterization_levels = 16.0
+shader_param/dither_strength = 0.5

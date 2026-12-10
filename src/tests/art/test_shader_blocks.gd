@@ -63,9 +63,10 @@ func test_no_shader_keeps_its_own_copy_of_shared_code():
 			assert_false(helper in own, "%s: %s comes from a common block" % [path, helper])
 
 
-func test_every_shader_dithers_and_posterizes():
+func test_no_shader_uses_bayer_dithering():
 	for path in _shaders():
 		var text := _read(path)
-		assert_true(_blocks(text).has("dither"), "%s carries the dither block" % path)
-		var outside: String = text.replace(_blocks(text).dither, "")  # Own code or another block (solid_light)
-		assert_true("dither_posterize" in outside, "%s uses it (dither_posterize or dither_posterize3)" % path)
+		for fn in ["bayer2x2", "bayer8x8", "bayer_at"]:
+			assert_false(fn in text, "%s: %s removed" % [path, fn])
+	for solid_path in [SHADERS + "solid.gdshader", SHADERS + "solid_fading.gdshader"]:
+		assert_false("void light()" in _read(solid_path), "%s: custom light() removed" % solid_path)

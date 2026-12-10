@@ -5,44 +5,13 @@
 // Not a shader itself: Godot does not load this file.
 
 // @common dither
-// Bayer dithering and posterization, the look every shader shares. The shader declares
-// `uniform float posterization_levels` (bands over 0..1) and `uniform float dither_strength`
-// (0: hard bands, 1: dithered a whole band either way).
-const float DITHER_PIXEL_SIZE = 2.0;  // Screen pixels per dither cell
-
-float bayer2x2(vec2 p) {
-	return p.x * 2.0 + p.y * (3.0 - 4.0 * p.x);
-}
-
-// 8x8 Bayer threshold (0..1) without arrays (GLES2).
-float bayer8x8(vec2 screen_pos) {
-	vec2 p = mod(floor(screen_pos), 8.0);
-	vec2 p0 = mod(p, 2.0);
-	vec2 p1 = mod(floor(p / 2.0), 2.0);
-	vec2 p2 = floor(p / 4.0);
-	float val = 16.0 * bayer2x2(p0) + 4.0 * bayer2x2(p1) + bayer2x2(p2);
-	return val / 64.0;
-}
-
-// The dither threshold (0..1) at a fragment (FRAGCOORD.xy).
-float bayer_at(vec2 fragcoord) {
-	return bayer8x8(fragcoord / DITHER_PIXEL_SIZE);
-}
-
-// `value` (0..1) dithered both ways, then cut to posterization_levels bands.
+// Dithering and posterization removed: pass-through helpers kept for shared shader compatibility.
 float dither_posterize(float value, vec2 fragcoord) {
-	float levels = max(1.0, posterization_levels);
-	float step_size = 1.0 / levels;
-	float dithered = clamp(value + (bayer_at(fragcoord) - 0.5) * step_size * dither_strength, 0.0, 1.0);
-	return floor(dithered * levels) / levels;
+	return clamp(value, 0.0, 1.0);
 }
 
-// dither_posterize() per channel, one threshold for all three.
 vec3 dither_posterize3(vec3 value, vec2 fragcoord) {
-	float levels = max(1.0, posterization_levels);
-	float step_size = 1.0 / levels;
-	vec3 dithered = clamp(value + vec3((bayer_at(fragcoord) - 0.5) * step_size * dither_strength), 0.0, 1.0);
-	return floor(dithered * levels) / levels;
+	return clamp(value, 0.0, 1.0);
 }
 // @end
 
@@ -87,6 +56,9 @@ float billboard_scale(vec3 vertex, mat4 modelview, mat4 world, mat4 projection) 
 uniform vec4 albedo : hint_color = vec4(0.3, 0.3, 0.3, 1.0);
 uniform vec4 emission : hint_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_strength : hint_range(0.0, 500.0, 0.1) = 1.0;
+uniform float specular : hint_range(0.0, 10.0) = 0.5;
+uniform float metallic : hint_range(-3.0, 3.0) = 0.0;
+uniform float roughness : hint_range(-10.0, 10.0) = -0.8;
 
 // Triplanar detail, in the model's own space.
 uniform sampler2D detail_texture : hint_white;  // Green channel: scratches, dirt
@@ -100,19 +72,10 @@ uniform float uv_triplanar_sharpness : hint_range(0.0, 100.0) = 10.0;
 uniform vec3 uv_scale = vec3(1.0);
 uniform vec3 uv_offset = vec3(0.0);
 
-// Rim light (light()).
-uniform float rim_strength = 1.0;
-uniform float rim_exponent = 3.0;
-uniform float rim_intensity = 0.3;
-
-// Distance fade: dithered out between fade_start and fade_start * fade_end_mul.
+// Distance fade: smoothly faded out between fade_start and fade_start * fade_end_mul.
 uniform float fade_start = 300000.0;
 uniform float fade_end_mul = 5.0;
 uniform float fade_power = 2.0;
-
-uniform float posterization_levels = 6.0;  // Light bands
-uniform float dither_strength = 0.9;
-uniform float shadow_dither = 0.0;
 
 varying vec3 uv_triplanar_pos;
 varying vec3 uv_power_normal;
@@ -146,20 +109,12 @@ void vertex() {
 		color = max(color + vec3(detail * detail_paint_strength), vec3(0.0));
 	}
 	ALBEDO = color;
+	METALLIC = metallic;
+	ROUGHNESS = roughness;
+	SPECULAR = specular;
 	if (detail_normal_strength != 0.0) {
 		NORMALMAP = triplanar_texture(normal_texture, uv_power_normal, uv_triplanar_pos * detail_normal_scale).rgb;
 		NORMALMAP_DEPTH = detail_normal_strength;
 	}
 	EMISSION = emission.rgb * COLOR.rgb * emission_strength;
-// @end
-
-// @common solid_light
-void light() {
-	// Lambert, dithered and posterized into toon bands; the rim brightens lit edges.
-	float lit = dither_posterize(max(0.0, dot(NORMAL, LIGHT)), FRAGCOORD.xy);
-	float fresnel = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
-	float rim = pow(max(fresnel, 1e-4), rim_exponent) * rim_strength * rim_intensity;
-	vec3 atten = mix(ATTENUATION, dither_posterize3(clamp(ATTENUATION, 0.0, 1.0), FRAGCOORD.xy), shadow_dither);
-	DIFFUSE_LIGHT += ALBEDO * (lit + rim * lit) * atten * LIGHT_COLOR;
-}
 // @end

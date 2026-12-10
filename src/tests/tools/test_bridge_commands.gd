@@ -188,10 +188,11 @@ func test_materials_show_their_shader_parameters_and_round_trip():
 func test_a_new_material_is_a_copy():
 	var copy := "user://test_bridge_new_material.tres"
 	Directory.new().remove(copy)
-	_ok(commands.handle("create", {"path": copy, "copy_from": "res://assets/art/materials_generic/mat_hull_glow.tres"}))
+	var src_path := "res://assets/art/materials_generic/mat_hull_glow.tres"
+	_ok(commands.handle("create", {"path": copy, "copy_from": src_path}))
 	var made = ResourceLoader.load(copy, "", true)
 	assert_true(made is ShaderMaterial)
-	assert_eq(made.shader.resource_path, "res://assets/art/shaders/glow.gdshader")
+	assert_eq(made.shader.resource_path, ResourceLoader.load(src_path, "", true).shader.resource_path)
 	Directory.new().remove(copy)
 
 
