@@ -207,6 +207,20 @@ func test_discovery_beacons_enforce_cooldown_cap_and_skip_empty_wrecks():
 			found_loose = true
 	assert_false(found_loose, "Loose lances do not spawn wreck signal discovery beacons")
 
+	var OreChunkScript = load("res://src/scenes/game_world/celestial/ore_chunk.gd")
+	var chunk = OreChunkScript.new()
+	chunk.salvage = {"commodity_ore": 5}
+	chunk.global_transform.origin = Vector3(500, 0, 0)
+	add_child_autofree(chunk)
+	network.time += Constants.DISCOVERY_BEACON_COOLDOWN + 1.0
+	controller.activate(0, null)
+	controller._physics_process(0.016)
+	var found_chunk := false
+	for b in network.beacons:
+		if b.kind == "discovery" and b.global_transform.origin.distance_to(chunk.global_transform.origin) < 100.0:
+			found_chunk = true
+	assert_false(found_chunk, "Ore chunks do not spawn wreck signal discovery beacons")
+
 
 func test_zero_hull_makes_wreck_and_stops_tool():
 	watch_signals(EventBus)
