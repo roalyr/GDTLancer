@@ -2563,3 +2563,103 @@ func _start_combat(target, provoked: bool) -> void:
 	_current_state = AIState.IDLE  # Re-enter combat so the approach starts toward the target
 	_change_state(AIState.COMBAT)
 
+
+static func _station_key(station) -> String:
+	if not is_instance_valid(station):
+		return ""
+	var loc = station.get("location_id")
+	if loc != null and str(loc) != "":
+		return str(loc)
+	return str(station.name)
+
+
+static func _snap_id_of(node, id_of: Dictionary) -> String:
+	return str(id_of.get(node.get_instance_id(), "")) if is_instance_valid(node) else ""
+
+
+# Captures this AI's active state, targets, destinations, and escort/caravan/wing links.
+func capture_snapshot_state(id_of: Dictionary) -> Dictionary:
+	return {
+		"state": _current_state,
+		"target_id": _snap_id_of(_target_agent, id_of),
+		"ward_id": _snap_id_of(_ward, id_of),
+		"wing": _wing,
+		"player_mate": has_player_mate(),
+		"subcap_leader_id": _snap_id_of(_subcap_leader, id_of),
+		"covering_id": _snap_id_of(_covering, id_of),
+		"station": _station_key(_station),
+		"visit_station": _station_key(_visit_station),
+		"last_dock": _station_key(_last_dock),
+		"muster_at": _station_key(_muster_at),
+		"muster_left": _muster_left,
+		"muster_moving": _muster_moving,
+		"depart_after_dock": _depart_after_dock,
+		"dock_timer": _dock_timer,
+		"beacon": str(_beacon.name) if is_instance_valid(_beacon) else "",
+		"loiter_left": _loiter_left,
+		"patrol_dest": [_patrol_destination.x, _patrol_destination.y, _patrol_destination.z] if _has_patrol_destination else [],
+		"provoked": _provoked,
+		"dark": _dark,
+		"stalking": _stalking,
+		"quiet_now": _quiet_now,
+		"home_point": [_home_point.x, _home_point.y, _home_point.z],
+	}
+
+
+# Restores this AI's active state, targets, destinations, and escort/caravan/wing links.
+func restore_snapshot_state(data: Dictionary, by_id: Dictionary, stations: Dictionary, beacons: Dictionary) -> void:
+	if not (data is Dictionary) or data.empty():
+		return
+	var ward = by_id.get(str(data.get("ward_id", "")))
+	if is_instance_valid(ward):
+		_ward = ward
+		_wing = bool(data.get("wing", false))
+		_orbiting_ward = false
+		if not _ward_is_player():
+			var w_ai = ward.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if w_ai != null and w_ai.has_method("add_escort"):
+				w_ai.add_escort(agent_script)
+	if bool(data.get("player_mate", false)):
+		_player_mate = by_id.get("player")
+	var sub_leader = by_id.get(str(data.get("subcap_leader_id", "")))
+	if is_instance_valid(sub_leader):
+		_subcap_leader = sub_leader
+	var covering = by_id.get(str(data.get("covering_id", "")))
+	if is_instance_valid(covering):
+		_covering = covering
+	_station = stations.get(str(data.get("station", "")), null)
+	_visit_station = stations.get(str(data.get("visit_station", "")), null)
+	_last_dock = stations.get(str(data.get("last_dock", "")), null)
+	_muster_at = stations.get(str(data.get("muster_at", "")), null)
+	_muster_left = float(data.get("muster_left", 0.0))
+	_muster_moving = bool(data.get("muster_moving", false))
+	_depart_after_dock = bool(data.get("depart_after_dock", false))
+	_dock_timer = float(data.get("dock_timer", 0.0))
+	_beacon = beacons.get(str(data.get("beacon", "")), null)
+	_loiter_left = float(data.get("loiter_left", 0.0))
+	_provoked = bool(data.get("provoked", false))
+	_dark = bool(data.get("dark", false))
+	_stalking = bool(data.get("stalking", false))
+	_quiet_now = bool(data.get("quiet_now", false))
+	var hp = data.get("home_point", [])
+	if hp is Array and hp.size() == 3:
+		_home_point = Vector3(float(hp[0]), float(hp[1]), float(hp[2]))
+	var pd = data.get("patrol_dest", [])
+	var has_pd: bool = pd is Array and pd.size() == 3
+	var pd_vec: Vector3 = Vector3(float(pd[0]), float(pd[1]), float(pd[2])) if has_pd else Vector3.ZERO
+	var target = by_id.get(str(data.get("target_id", "")))
+	var saved_state: int = int(data.get("state", AIState.PATROL))
+	if saved_state == AIState.DOCKED and agent_script.is_docked:
+		_current_state = AIState.DOCKED
+	else:
+		if saved_state in [AIState.COMBAT, AIState.FLEE, AIState.SALVAGE] and not is_instance_valid(target):
+			saved_state = AIState.PATROL
+		_current_state = AIState.IDLE
+		_change_state(saved_state)
+		if is_instance_valid(target):
+			_target_agent = target
+		if has_pd:
+			_patrol_destination = pd_vec
+			_has_patrol_destination = true
+	_think_due = 0.0
+

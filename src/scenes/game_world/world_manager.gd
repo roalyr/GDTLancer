@@ -78,6 +78,8 @@ func _on_new_game_requested() -> void:
 	# Leaving the Main Menu; resume gameplay.
 	get_tree().paused = false
 
+	if is_instance_valid(GlobalRefs.agent_spawner) and GlobalRefs.agent_spawner.has_method("suppress_next_unload_snapshot"):
+		GlobalRefs.agent_spawner.suppress_next_unload_snapshot()
 	_cleanup_all_agents()
 	_cleanup_current_zone()
 	
@@ -108,6 +110,8 @@ func _on_game_state_loaded() -> void:
 	# spawn the player from the restored GameState.
 	get_tree().paused = false
 
+	if is_instance_valid(GlobalRefs.agent_spawner) and GlobalRefs.agent_spawner.has_method("suppress_next_unload_snapshot"):
+		GlobalRefs.agent_spawner.suppress_next_unload_snapshot()
 	_cleanup_all_agents()
 	_cleanup_current_zone()
 	

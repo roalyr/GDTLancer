@@ -269,6 +269,19 @@ func suspend_all() -> void:
 	_bodies = {}
 
 
+# Resumes a specific suspended life record by `uid` (used by SectorSnapshot on exact restore).
+func resume_life(uid: String) -> Dictionary:
+	if uid == "":
+		return {}
+	for i in range(resume.size()):
+		if str(resume[i].get("uid", "")) == uid:
+			var record: Dictionary = resume[i]
+			resume.remove(i)
+			_start(record)
+			return record
+	return {}
+
+
 # --- Lives ---
 
 # A new life for a haven slot: a saved one for this faction and zone if there is one, otherwise a

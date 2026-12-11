@@ -211,8 +211,9 @@ func reset_to_defaults() -> void:
 func save_game(slot_id: int = 0) -> bool:
 	_ensure_save_dir_exists()
 
-	# Capture current player position and rotation before serializing
+	# Capture current player position, rotation, and active sector state before serializing
 	_capture_player_transform()
+	_capture_active_sector()
 
 	var save_data = _serialize_game_state()
 
@@ -320,6 +321,12 @@ func _capture_player_transform() -> void:
 	if is_instance_valid(player_body):
 		GameState.player_position = player_body.global_transform.origin
 		GameState.player_rotation = player_body.rotation_degrees
+
+
+func _capture_active_sector() -> void:
+	var spawner = GlobalRefs.agent_spawner
+	if is_instance_valid(spawner) and spawner.has_method("capture_active_sector"):
+		spawner.capture_active_sector()
 
 
 func _serialize_game_state() -> Dictionary:

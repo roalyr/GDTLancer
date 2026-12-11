@@ -29,6 +29,7 @@ const PartCatalogScript = preload("res://src/core/systems/part_catalog.gd")
 
 var _bodies: Dictionary = {}  # Traveller id -> its ship in the current sector
 var _unloading: bool = false  # The sector is going: its ships leave with it, not through a jump point
+var _suppress_unload_sync: bool = false  # True before load/new_game cleans up the old zone
 var _next_arrival: float = -INF  # World time from which the next traveller may come in (TRAFFIC_ARRIVAL_GAP)
 
 
@@ -444,8 +445,36 @@ func _on_agent_disabled(body) -> void:
 		GameState.traffic_replacements.append(GameState.world_time + Constants.TRAFFIC_REPLACE_TIME)
 
 
+func suppress_next_unload_sync() -> void:
+	_suppress_unload_sync = true
+
+
+func get_live_bodies() -> Dictionary:
+	return _bodies
+
+
+func sync_all() -> void:
+	for id in _bodies:
+		var record: Dictionary = _record(id)
+		if not record.empty() and is_instance_valid(_bodies[id]):
+			_sync(record, _bodies[id])
+
+
+func spawn_from_snapshot(record: Dictionary) -> RigidBody:
+	var had_arriving := record.has("arriving")
+	record.erase("arriving")
+	_spawn(record)
+	if had_arriving:
+		pass
+	return _bodies.get(record.id)
+
+
 func _on_zone_unloading(zone) -> void:
 	_unloading = true
+	if _suppress_unload_sync:
+		_suppress_unload_sync = false
+		_bodies.clear()
+		return
 	if GameState.current_zone_instance == zone:
 		for id in _bodies:
 			var record: Dictionary = _record(id)

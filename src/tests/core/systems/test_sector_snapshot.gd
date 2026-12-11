@@ -165,3 +165,196 @@ func test_sector_snapshots_survive_save_and_load_round_trip():
 	assert_true(GameState.sector_snapshots.has("sector_vidr"))
 	assert_almost_eq(float(GameState.sector_snapshots["sector_vidr"]["saved_at"]), 1234.5, 0.01)
 	assert_almost_eq(float(GameState.sector_snapshots["sector_vidr"]["beacons"]["VidrBField"]["heat"]), 2.5, 0.01)
+
+
+func _make_ai_ship(faction_id: String, pos: Vector3, role: String = "combat") -> RigidBody:
+	var AIScript = load("res://src/modules/piloting/ship_controller_ai.gd")
+	var body = AgentScript.new()
+	body.faction = faction_id
+	body.hull_max = 200.0
+	body.hull = 200.0
+	body.power_max = 100.0
+	body.power = 100.0
+	var tmpl := ShipTemplate.new()
+	tmpl.template_id = "ship_default"
+	tmpl.hull_integrity = 200
+	body.ship_template = tmpl
+	var ai = AIScript.new()
+	ai.name = Constants.AI_CONTROLLER_NODE_NAME
+	ai.agent_script = body
+	ai._job_override = role
+	body.add_child(ai)
+	add_child_autofree(body)
+	body.global_transform.origin = pos
+	return body
+
+
+class FullFakeSpawner:
+	extends Node
+	var test_owner = null
+	var next_faction := "raiders"
+	var next_role := "combat"
+	var spawned_wrecks: Array = []
+
+	func _spawn_haven_npc(_layout, haven: Dictionary, faction: String):
+		return test_owner._make_ai_ship(faction, haven.station.global_transform.origin, next_role)
+
+	func _spawn_haven_life(_layout, haven: Dictionary, faction: String, _life: Dictionary):
+		return test_owner._make_ai_ship(faction, haven.station.global_transform.origin, next_role)
+
+	func spawn_platform(_station, faction: String, _at: Vector3):
+		var p = AgentScript.new()
+		p.faction = faction
+		p.is_platform = true
+		p.hull_max = 500.0
+		p.hull = 500.0
+		add_child(p)
+		return p
+
+	func spawn_npc_from_template(_path: String, pos: Vector3, overrides: Dictionary = {}) -> RigidBody:
+		var body = AgentScript.new()
+		var tmpl := ShipTemplate.new()
+		tmpl.template_id = str(overrides.get("ship_template_id", "ship_default"))
+		body.ship_template = tmpl
+		body.faction = str(overrides.get("faction", "raiders"))
+		add_child(body)
+		body.global_transform.origin = pos
+		spawned_wrecks.append(body)
+		return body
+
+
+func test_save_load_restores_hostile_combat_state_grudge_and_velocity():
+	var AIScript = load("res://src/modules/piloting/ship_controller_ai.gd")
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	add_child_autofree(player)
+	player.global_transform.origin = Vector3(100, 0, 200)
+	player.linear_velocity = Vector3(15, 0, -25)
+	GlobalRefs.player_agent_body = player
+
+	var station := Spatial.new()
+	station.name = "TestStation"
+	add_child_autofree(station)
+
+	var raider = _make_ai_ship("raiders", Vector3(450, 10, -320), "hunt")
+	raider.linear_velocity = Vector3(-40, 2, 18)
+	raider.hull = 120.0
+	raider.bounties = {"verdant": 500.0}
+	raider._hold_grudge(player)
+	var raider_ai = raider.get_node(Constants.AI_CONTROLLER_NODE_NAME)
+	raider_ai._target_agent = player
+	raider_ai._change_state(AIScript.AIState.COMBAT)
+
+	var layout := FakeLayout.new()
+	var net := FakeNetwork.new()
+	layout.network = net
+	add_child_autofree(layout)
+	add_child_autofree(net)
+
+	var haven_slots := [{"haven": {"id": "h1", "station": station}, "faction": "raiders", "body": raider, "ready_at": 0.0, "extra": 0}]
+	var snap: Dictionary = SectorSnapshot.capture(layout, haven_slots, [], [], get_tree())
+
+	# Simulate fresh zone restore
+	raider.queue_free()
+	player.linear_velocity = Vector3.ZERO
+	var spawner := FullFakeSpawner.new()
+	spawner.test_owner = self
+	spawner.next_role = "hunt"
+	add_child_autofree(spawner)
+	var restored_slots := [{"haven": {"id": "h1", "station": station}, "faction": "raiders", "body": null, "ready_at": 0.0, "extra": 0}]
+	SectorSnapshot.restore(snap, spawner, layout, restored_slots, [], [])
+
+	var restored = restored_slots[0].body
+	assert_not_null(restored, "Hostile raider respawned")
+	assert_almost_eq(restored.global_transform.origin.x, 450.0, 0.01)
+	assert_almost_eq(restored.global_transform.origin.z, -320.0, 0.01)
+	assert_almost_eq(restored.linear_velocity.x, -40.0, 0.01)
+	assert_almost_eq(restored.hull, 120.0, 0.01)
+	assert_eq(float(restored.bounties.get("verdant", 0.0)), 500.0)
+	assert_true(restored._grudges.has(player.get_instance_id()), "Grudge on player preserved")
+	var r_ai = restored.get_node(Constants.AI_CONTROLLER_NODE_NAME)
+	assert_eq(r_ai._current_state, AIScript.AIState.COMBAT, "Raider resumes COMBAT")
+	assert_eq(r_ai._target_agent, player, "Raider still targets player")
+	assert_almost_eq(player.linear_velocity.x, 15.0, 0.01, "Player velocity restored")
+	GlobalRefs.player_agent_body = null
+
+
+func test_save_load_restores_player_escort_wing_and_caravan():
+	var AIScript = load("res://src/modules/piloting/ship_controller_ai.gd")
+	var PlayerCtrlScript = load("res://src/modules/piloting/player_controller_ship.gd")
+	var Interactions = load("res://src/core/systems/interactions.gd")
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	var pctrl = PlayerCtrlScript.new()
+	pctrl.name = Constants.PLAYER_INPUT_HANDLER_NAME
+	pctrl.agent_body = player
+	player.add_child(pctrl)
+	add_child_autofree(player)
+	GlobalRefs.player_agent_body = player
+
+	var station := Spatial.new()
+	station.name = "VerdantStation"
+	station.add_to_group("faction_station")
+	add_child_autofree(station)
+
+	var trader = _make_ai_ship("verdant", Vector3(200, 0, 0), "trade")
+	var trader_ai = trader.get_node(Constants.AI_CONTROLLER_NODE_NAME)
+	trader_ai._station = station
+	trader_ai.admit_player(player)
+	trader_ai._change_state(AIScript.AIState.DEPART)
+
+	var wingman = _make_ai_ship("verdant", Vector3(-150, 0, 100), "patrol")
+	var wing_ai = wingman.get_node(Constants.AI_CONTROLLER_NODE_NAME)
+	wing_ai.follow_player(player, true)
+
+	pctrl.set_escort_ward(trader)
+
+	var layout := FakeLayout.new()
+	var net := FakeNetwork.new()
+	layout.network = net
+	add_child_autofree(layout)
+	add_child_autofree(net)
+
+	var haven_slots := [
+		{"haven": {"id": "h1", "station": station}, "faction": "verdant", "body": trader, "ready_at": 0.0, "extra": 0},
+		{"haven": {"id": "h1", "station": station}, "faction": "verdant", "body": wingman, "ready_at": 0.0, "extra": 0},
+	]
+	var snap: Dictionary = SectorSnapshot.capture(layout, haven_slots, [], [], get_tree())
+
+	pctrl.set_escort_ward(null)
+	trader.queue_free()
+	wingman.queue_free()
+
+	var spawner := FullFakeSpawner.new()
+	spawner.test_owner = self
+	add_child_autofree(spawner)
+	var restored_slots := [
+		{"haven": {"id": "h1", "station": station}, "faction": "verdant", "body": null, "ready_at": 0.0, "extra": 0},
+		{"haven": {"id": "h1", "station": station}, "faction": "verdant", "body": null, "ready_at": 0.0, "extra": 0},
+	]
+	SectorSnapshot.restore(snap, spawner, layout, restored_slots, [], [])
+
+	var r_trader = restored_slots[0].body
+	var r_wing = restored_slots[1].body
+	assert_eq(pctrl.escort_ward, r_trader, "Player escorting trader resumed")
+	assert_true(Interactions.is_active(player, r_trader, "caravan"), "Player caravan resumed")
+	assert_true(Interactions.is_active(player, r_wing, "wing"), "Player wing resumed")
+	assert_eq(r_trader.get_node(Constants.AI_CONTROLLER_NODE_NAME)._station, station, "Trader destination preserved")
+	GlobalRefs.player_agent_body = null
+
+
+func test_suppress_next_unload_snapshot_preserves_loaded_snapshot():
+	var AgentSys = load("res://src/core/systems/agent_system.gd")
+	var sys = AgentSys.new()
+	add_child_autofree(sys)
+	sys._active_sector_id = "sector_elace"
+	GameState.sector_snapshots["sector_elace"] = {"saved_at": 999.0, "marker": true}
+	var zone := Spatial.new()
+	add_child_autofree(zone)
+	GameState.current_zone_instance = zone
+	sys.suppress_next_unload_snapshot()
+	sys._on_zone_unloading(zone)
+	assert_true(GameState.sector_snapshots["sector_elace"].has("marker"), "Unloading old zone did not overwrite loaded snapshot")
+	GameState.current_zone_instance = null

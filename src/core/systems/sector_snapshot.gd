@@ -1,49 +1,146 @@
-# SectorSnapshot: captures and restores a sector's transient state (beacon heat/traffic, haven
-# NPCs/sub-capitals/platforms with respawn & dock timers, and ship wrecks) on jump away / return,
-# fast-forwarding decay and timers by elapsed world_time.
+# SectorSnapshot: captures and restores a sector's transient state (beacon heat/traffic,
+# temporary discovery/distress beacons, haven/sub-capital/platform/traffic ships with exact
+# physics/resources/AI/formations/grudges, player velocity/interactions, and ship wrecks) on
+# jump away / return or save / load, fast-forwarding decay and timers by elapsed world_time.
 
 extends Reference
 
 const Interp = preload("res://src/core/utils/interp.gd")
 
 
-static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platform_slots: Array, tree: SceneTree) -> Dictionary:
+static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platform_slots: Array, tree: SceneTree, traffic = null) -> Dictionary:
 	var beacons := {}
+	var temp_beacons: Array = []
 	if is_instance_valid(layout) and is_instance_valid(layout.get("network")):
-		for beacon in layout.network.beacons:
+		var net = layout.network
+		for beacon in net.beacons:
+			if beacon.get("kind") in ["discovery", "distress"]:
+				var ttl_left: float = float(beacon.get("expires")) - float(net.time)
+				if ttl_left > 0.0:
+					var pos: Vector3 = beacon.global_transform.origin
+					temp_beacons.append({
+						"kind": str(beacon.kind),
+						"pos": [pos.x, pos.y, pos.z],
+						"label": str(beacon.get("beacon_name")),
+						"faction": str(beacon.get("faction")),
+						"ttl_left": ttl_left,
+					})
+				continue
 			var heat: float = float(beacon.get("heat")) if beacon.get("heat") != null else 0.0
-			var traffic: float = float(beacon.get("traffic")) if beacon.get("traffic") != null else 0.0
-			if heat > 0.01 or traffic > 0.01:
-				beacons[str(beacon.name)] = {"heat": heat, "traffic": traffic}
+			var traffic_val: float = float(beacon.get("traffic")) if beacon.get("traffic") != null else 0.0
+			if heat > 0.01 or traffic_val > 0.01:
+				beacons[str(beacon.name)] = {"heat": heat, "traffic": traffic_val}
+
+	var id_of := _build_id_map(haven_slots, subcap_slots, platform_slots, traffic)
 	var now: float = Evolution.game_time
+	var travelers := {}
+	if is_instance_valid(traffic) and traffic.has_method("get_live_bodies"):
+		var live_bodies: Dictionary = traffic.get_live_bodies()
+		for tid in live_bodies:
+			var body = live_bodies[tid]
+			if is_instance_valid(body) and body.is_inside_tree() and not body.get("is_wreck"):
+				travelers[str(tid)] = _capture_ship_body(body, id_of)
+
 	return {
 		"saved_at": GameState.world_time,
 		"beacons": beacons,
-		"haven_slots": _capture_ship_slots(haven_slots, now),
-		"subcap_slots": _capture_ship_slots(subcap_slots, now),
-		"platform_slots": _capture_platform_slots(platform_slots, now),
+		"temp_beacons": temp_beacons,
+		"haven_slots": _capture_ship_slots(haven_slots, now, id_of),
+		"subcap_slots": _capture_ship_slots(subcap_slots, now, id_of),
+		"platform_slots": _capture_platform_slots(platform_slots, now, id_of),
+		"travelers": travelers,
+		"player": _capture_player_state(id_of),
 		"wrecks": _capture_wrecks(tree),
 	}
 
 
-static func _capture_ship_slots(slots: Array, now: float) -> Array:
+static func _build_id_map(haven_slots: Array, subcap_slots: Array, platform_slots: Array, traffic) -> Dictionary:
+	var id_of := {}
+	if is_instance_valid(GlobalRefs.player_agent_body):
+		id_of[GlobalRefs.player_agent_body.get_instance_id()] = "player"
+	for i in range(haven_slots.size()):
+		var body = haven_slots[i].get("body")
+		if is_instance_valid(body):
+			id_of[body.get_instance_id()] = "haven:%d" % i
+	for i in range(subcap_slots.size()):
+		var body = subcap_slots[i].get("body")
+		if is_instance_valid(body):
+			id_of[body.get_instance_id()] = "subcap:%d" % i
+	for i in range(platform_slots.size()):
+		var body = platform_slots[i].get("body")
+		if is_instance_valid(body):
+			id_of[body.get_instance_id()] = "platform:%d" % i
+	if is_instance_valid(traffic) and traffic.has_method("get_live_bodies"):
+		var live_bodies: Dictionary = traffic.get_live_bodies()
+		for tid in live_bodies:
+			var body = live_bodies[tid]
+			if is_instance_valid(body):
+				id_of[body.get_instance_id()] = "traveler:%s" % str(tid)
+	return id_of
+
+
+static func _vec_arr(v: Vector3) -> Array:
+	return [v.x, v.y, v.z]
+
+
+static func _capture_grudges(body, id_of: Dictionary) -> Array:
+	var out: Array = []
+	var g = body.get("_grudges")
+	if g is Dictionary:
+		for iid in g:
+			if id_of.has(iid):
+				out.append(id_of[iid])
+	return out
+
+
+static func _capture_ship_body(body, id_of: Dictionary) -> Dictionary:
+	var pos: Vector3 = body.global_transform.origin
+	var rot: Vector3 = body.rotation_degrees
+	var vel: Vector3 = body.linear_velocity if body is RigidBody else Vector3.ZERO
+	var ang: Vector3 = body.angular_velocity if body is RigidBody else Vector3.ZERO
+	var hull_max: float = max(float(body.get("hull_max")), 1.0)
+	var power_max: float = max(float(body.get("power_max")), 1.0)
+	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+	var dock_left: float = float(ai._dock_timer) if ai != null and ai.get("_dock_timer") != null else 0.0
+	var cargo: Dictionary = body.cargo.duplicate() if body.get("cargo") is Dictionary else {}
+	var bounties: Dictionary = body.bounties.duplicate() if body.get("bounties") is Dictionary else {}
+	var lance_nails: Array = []
+	if body.has_method("get_lances"):
+		for l in body.get_lances():
+			lance_nails.append(int(l.nails))
+	var tool_ammo: Array = []
+	var tools = body.get_node_or_null("ToolController")
+	if is_instance_valid(tools) and tools.has_method("get_tool_count"):
+		for i in range(tools.get_tool_count()):
+			tool_ammo.append(tools.get_ammo(i))
+	return {
+		"alive": true,
+		"pos": _vec_arr(pos),
+		"rot": _vec_arr(rot),
+		"vel": _vec_arr(vel),
+		"ang_vel": _vec_arr(ang),
+		"hull": float(body.get("hull")) / hull_max,
+		"power": float(body.get("power")) / power_max,
+		"cargo": cargo,
+		"docked": bool(body.get("is_docked")),
+		"dock_left": dock_left,
+		"evo_uid": str(body.get("evo_uid")) if body.get("evo_uid") != null else "",
+		"bounties": bounties,
+		"grudges": _capture_grudges(body, id_of),
+		"decoys": int(body.get("decoys")) if body.get("decoys") != null else 0,
+		"repair_kits": int(body.get("repair_kits")) if body.get("repair_kits") != null else 0,
+		"lance_nails": lance_nails,
+		"tool_ammo": tool_ammo,
+		"ai": ai.capture_snapshot_state(id_of) if ai != null and ai.has_method("capture_snapshot_state") else {},
+	}
+
+
+static func _capture_ship_slots(slots: Array, now: float, id_of: Dictionary) -> Array:
 	var out: Array = []
 	for slot in slots:
 		var body = slot.get("body")
 		if is_instance_valid(body) and body.is_inside_tree() and not body.get("is_wreck"):
-			var pos: Vector3 = body.global_transform.origin
-			var hull_max: float = max(float(body.get("hull_max")), 1.0)
-			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			var dock_left: float = float(ai._dock_timer) if ai != null and ai.get("_dock_timer") != null else 0.0
-			var cargo: Dictionary = body.cargo.duplicate() if body.get("cargo") is Dictionary else {}
-			out.append({
-				"alive": true,
-				"pos": [pos.x, pos.y, pos.z],
-				"hull": float(body.get("hull")) / hull_max,
-				"cargo": cargo,
-				"docked": bool(body.get("is_docked")),
-				"dock_left": dock_left,
-			})
+			out.append(_capture_ship_body(body, id_of))
 		else:
 			out.append({
 				"alive": false,
@@ -52,16 +149,35 @@ static func _capture_ship_slots(slots: Array, now: float) -> Array:
 	return out
 
 
-static func _capture_platform_slots(slots: Array, now: float) -> Array:
+static func _capture_platform_slots(slots: Array, now: float, id_of: Dictionary) -> Array:
 	var out: Array = []
 	for slot in slots:
 		var body = slot.get("body")
 		if is_instance_valid(body) and body.is_inside_tree() and not body.get("is_wreck"):
 			var hull_max: float = max(float(body.get("hull_max")), 1.0)
-			out.append({"alive": true, "hull": float(body.get("hull")) / hull_max})
+			out.append({
+				"alive": true,
+				"hull": float(body.get("hull")) / hull_max,
+				"grudges": _capture_grudges(body, id_of),
+			})
 		else:
 			out.append({"alive": false, "respawn_in": max(0.0, float(slot.get("ready_at", 0.0)) - now)})
 	return out
+
+
+static func _capture_player_state(id_of: Dictionary) -> Dictionary:
+	var player = GlobalRefs.player_agent_body
+	if not is_instance_valid(player):
+		return {}
+	var ctrl = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
+	var ward = ctrl.get("escort_ward") if ctrl != null else null
+	var sel = ctrl.get("_selected_target") if ctrl != null else null
+	return {
+		"vel": _vec_arr(player.linear_velocity) if player is RigidBody else [0.0, 0.0, 0.0],
+		"ang_vel": _vec_arr(player.angular_velocity) if player is RigidBody else [0.0, 0.0, 0.0],
+		"escort_ward_id": str(id_of.get(ward.get_instance_id(), "")) if is_instance_valid(ward) else "",
+		"selected_target_id": str(id_of.get(sel.get_instance_id(), "")) if is_instance_valid(sel) else "",
+	}
 
 
 static func _capture_wrecks(tree: SceneTree) -> Array:
@@ -79,11 +195,14 @@ static func _capture_wrecks(tree: SceneTree) -> Array:
 		if tmpl_id == "":
 			continue
 		var pos: Vector3 = body.global_transform.origin
+		var rot: Vector3 = body.rotation_degrees
 		var salvage: Dictionary = body.salvage.duplicate() if body.get("salvage") is Dictionary else {}
 		out.append({
-			"pos": [pos.x, pos.y, pos.z],
+			"pos": _vec_arr(pos),
+			"rot": _vec_arr(rot),
 			"faction": str(body.get("faction")),
 			"ship_template_id": tmpl_id,
+			"ship_variant": str(body.get("ship_variant")) if body.get("ship_variant") != null else "",
 			"salvage": salvage,
 			"age": max(0.0, float(now_ms - int(body.get("wreck_time_ms"))) / 1000.0),
 		})
@@ -97,17 +216,56 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 		return
 	var elapsed: float = max(0.0, GameState.world_time - float(snapshot.get("saved_at", GameState.world_time)))
 	var now: float = Evolution.game_time
+	var exact: bool = elapsed < Constants.SECTOR_SNAPSHOT_SCATTER_AFTER
+	var by_id := {}
+	if is_instance_valid(GlobalRefs.player_agent_body):
+		by_id["player"] = GlobalRefs.player_agent_body
+	var beacons := {}
+	var stations := {}
 
-	var saved_beacons = snapshot.get("beacons", {})
-	if saved_beacons is Dictionary and is_instance_valid(layout) and is_instance_valid(layout.get("network")):
+	if is_instance_valid(layout) and is_instance_valid(layout.get("network")):
+		var net = layout.network
+		var saved_beacons = snapshot.get("beacons", {})
 		var heat_keep: float = pow(0.5, elapsed / Constants.BEACON_HEAT_HALF_LIFE)
 		var traffic_keep: float = pow(0.5, elapsed / Constants.BEACON_TRAFFIC_HALF_LIFE)
-		for beacon in layout.network.beacons:
-			var entry = saved_beacons.get(str(beacon.name))
-			if entry is Dictionary:
-				beacon.heat = float(entry.get("heat", 0.0)) * heat_keep
-				beacon.traffic = float(entry.get("traffic", 0.0)) * traffic_keep
+		for beacon in net.beacons:
+			beacons[str(beacon.name)] = beacon
+			if saved_beacons is Dictionary:
+				var entry = saved_beacons.get(str(beacon.name))
+				if entry is Dictionary:
+					beacon.heat = float(entry.get("heat", 0.0)) * heat_keep
+					beacon.traffic = float(entry.get("traffic", 0.0)) * traffic_keep
+		for tb in snapshot.get("temp_beacons", []):
+			if not (tb is Dictionary):
+				continue
+			var rem: float = float(tb.get("ttl_left", 0.0)) - elapsed
+			if rem <= 0.0:
+				continue
+			var pos_arr = tb.get("pos", [])
+			if not (pos_arr is Array and pos_arr.size() == 3):
+				continue
+			var pos := Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+			var b = null
+			if str(tb.get("kind", "")) == "distress" and net.has_method("mark_distress"):
+				b = net.mark_distress(pos, str(tb.get("faction", "")), str(tb.get("label", "")).trim_prefix("Mayday "))
+			elif str(tb.get("kind", "")) == "discovery" and net.has_method("mark_discovery"):
+				b = net.mark_discovery(pos, str(tb.get("label", "Wreck Signal")), true)
+			if is_instance_valid(b):
+				b.expires = float(net.time) + rem
 
+	var tree: SceneTree = spawner.get_tree() if spawner.has_method("get_tree") else null
+	if tree != null:
+		for st in tree.get_nodes_in_group("faction_station"):
+			if not is_instance_valid(st):
+				continue
+			if is_instance_valid(GlobalRefs.current_zone) and not GlobalRefs.current_zone.is_a_parent_of(st):
+				continue
+			var loc = st.get("location_id")
+			if loc != null and str(loc) != "":
+				stations[str(loc)] = st
+			stations[str(st.name)] = st
+
+	var link_entries: Array = []
 	var saved_havens = snapshot.get("haven_slots", [])
 	for i in range(min(haven_slots.size(), saved_havens.size())):
 		var slot: Dictionary = haven_slots[i]
@@ -117,10 +275,12 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 		if bool(entry.get("alive", false)):
 			if int(slot.get("extra", 0)) > Evolution.grown_drones(str(slot.faction)):
 				continue
-			var body = spawner._spawn_haven_npc(layout, slot.haven, slot.faction)
+			var body = _spawn_evo_slot(spawner, layout, slot.haven, slot.faction, entry, exact, "")
 			slot.body = body
 			if is_instance_valid(body):
 				_apply_ship_state(body, entry, elapsed, slot.haven.station)
+				by_id["haven:%d" % i] = body
+				link_entries.append([body, entry])
 		else:
 			slot.body = null
 			slot.ready_at = now + max(0.0, float(entry.get("respawn_in", 0.0)) - elapsed)
@@ -133,10 +293,12 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 			continue
 		if bool(entry.get("alive", false)) and not slot.archetypes.empty():
 			var pick: String = str(slot.archetypes[randi() % slot.archetypes.size()])
-			var body = spawner._spawn_haven_life(layout, slot.haven, slot.faction, Evolution.begin_subcapital_life(slot.faction, slot.haven.id, pick))
+			var body = _spawn_evo_slot(spawner, layout, slot.haven, slot.faction, entry, exact, pick)
 			slot.body = body
 			if is_instance_valid(body):
 				_apply_ship_state(body, entry, elapsed, slot.haven.station)
+				by_id["subcap:%d" % i] = body
+				link_entries.append([body, entry])
 		else:
 			slot.body = null
 			slot.ready_at = now + max(0.0, float(entry.get("respawn_in", 0.0)) - elapsed)
@@ -152,9 +314,31 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 			slot.body = body
 			if is_instance_valid(body):
 				body.hull = float(body.hull_max) * clamp(float(entry.get("hull", 1.0)), 0.05, 1.0)
+				by_id["platform:%d" % i] = body
+				link_entries.append([body, entry])
 		else:
 			slot.body = null
 			slot.ready_at = now + max(0.0, float(entry.get("respawn_in", 0.0)) - elapsed)
+
+	var traffic_node = spawner.get("traffic")
+	var saved_travelers = snapshot.get("travelers", {})
+	if exact and is_instance_valid(traffic_node) and traffic_node.has_method("spawn_from_snapshot") and saved_travelers is Dictionary:
+		for tid in saved_travelers:
+			var entry = saved_travelers[tid]
+			if not (entry is Dictionary):
+				continue
+			var rec: Dictionary = {}
+			for r in GameState.travelers:
+				if str(r.get("id", "")) == str(tid):
+					rec = r
+					break
+			if rec.empty() or str(rec.get("sector", "")) != GameState.current_sector_id or str(rec.get("status", "")) != "dwell":
+				continue
+			var body = traffic_node.spawn_from_snapshot(rec)
+			if is_instance_valid(body):
+				_apply_ship_state(body, entry, elapsed, null)
+				by_id["traveler:%s" % str(tid)] = body
+				link_entries.append([body, entry])
 
 	var now_ms: int = OS.get_ticks_msec()
 	for w in snapshot.get("wrecks", []):
@@ -170,12 +354,31 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 		var body = spawner.spawn_npc_from_template(Constants.NPC_BASE_TEMPLATE_PATH, pos, {
 			"faction": str(w.get("faction", "")),
 			"ship_template_id": str(w.get("ship_template_id", "")),
+			"ship_variant": str(w.get("ship_variant", "")),
 		})
 		if is_instance_valid(body):
+			var rot_arr = w.get("rot", [])
+			if rot_arr is Array and rot_arr.size() == 3:
+				body.rotation_degrees = Vector3(float(rot_arr[0]), float(rot_arr[1]), float(rot_arr[2]))
+				Interp.placed(body)
 			body.become_wreck(true)
 			var salvage = w.get("salvage", {})
 			body.salvage = salvage.duplicate() if salvage is Dictionary else {}
 			body.wreck_time_ms = now_ms - int(total_age * 1000.0)
+
+	if exact:
+		_restore_links_and_player(link_entries, snapshot.get("player", {}), by_id, stations, beacons, elapsed)
+
+
+static func _spawn_evo_slot(spawner: Node, layout: Node, haven: Dictionary, faction: String, entry: Dictionary, exact: bool, subcap_pick: String):
+	var uid: String = str(entry.get("evo_uid", ""))
+	if exact and uid != "" and Evolution.has_method("resume_life"):
+		var resumed: Dictionary = Evolution.resume_life(uid)
+		if not resumed.empty():
+			return spawner._spawn_haven_life(layout, haven, faction, resumed)
+	if subcap_pick != "":
+		return spawner._spawn_haven_life(layout, haven, faction, Evolution.begin_subcapital_life(faction, haven.id, subcap_pick))
+	return spawner._spawn_haven_npc(layout, haven, faction)
 
 
 static func _apply_ship_state(body: RigidBody, entry: Dictionary, elapsed: float, station: Spatial) -> void:
@@ -187,6 +390,7 @@ static func _apply_ship_state(body: RigidBody, entry: Dictionary, elapsed: float
 		body.hull = float(body.hull_max) * hull_share
 		if ai != null and ai.get("_dock_timer") != null:
 			ai._dock_timer = dock_left - elapsed
+		_apply_resources(body, entry)
 		return
 	if body.has_method("undock"):
 		body.undock()
@@ -194,21 +398,101 @@ static func _apply_ship_state(body: RigidBody, entry: Dictionary, elapsed: float
 		body.hull = float(body.hull_max)
 	else:
 		body.hull = float(body.hull_max) * hull_share
-		var cargo = entry.get("cargo", {})
-		if cargo is Dictionary and body.has_method("add_cargo"):
-			for cid in body.cargo.keys():
-				if cid != Constants.FUEL_COMMODITY:
-					body.cargo.erase(cid)
-			for cid in cargo:
-				body.add_cargo(str(cid), int(cargo[cid]))
+		_apply_resources(body, entry)
 	if ai != null and ai.has_method("_change_state"):
 		ai._change_state(ai.AIState.PATROL)
 	if not docked and elapsed < Constants.SECTOR_SNAPSHOT_SCATTER_AFTER:
 		var pos_arr = entry.get("pos", [])
 		if pos_arr is Array and pos_arr.size() == 3:
 			body.global_transform.origin = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+			var rot_arr = entry.get("rot", [])
+			if rot_arr is Array and rot_arr.size() == 3:
+				body.rotation_degrees = Vector3(float(rot_arr[0]), float(rot_arr[1]), float(rot_arr[2]))
 			Interp.placed(body)
+			if elapsed <= 0.01:
+				var vel_arr = entry.get("vel", [])
+				if vel_arr is Array and vel_arr.size() == 3:
+					body.linear_velocity = Vector3(float(vel_arr[0]), float(vel_arr[1]), float(vel_arr[2]))
+				var ang_arr = entry.get("ang_vel", [])
+				if ang_arr is Array and ang_arr.size() == 3:
+					body.angular_velocity = Vector3(float(ang_arr[0]), float(ang_arr[1]), float(ang_arr[2]))
 	elif is_instance_valid(station):
 		var scatter := Vector3(rand_range(-1, 1), rand_range(-0.3, 0.3), rand_range(-1, 1)).normalized() * rand_range(300.0, Constants.AI_PATROL_RADIUS)
 		body.global_transform.origin = station.global_transform.origin + scatter
 		Interp.placed(body)
+
+
+static func _apply_resources(body: RigidBody, entry: Dictionary) -> void:
+	if entry.has("power"):
+		body.power = float(body.power_max) * clamp(float(entry.get("power", 1.0)), 0.0, 1.0)
+	var bounties = entry.get("bounties")
+	if bounties is Dictionary:
+		body.bounties = bounties.duplicate()
+	if entry.has("decoys"):
+		body.decoys = int(entry.get("decoys", body.decoys))
+	if entry.has("repair_kits"):
+		body.repair_kits = int(entry.get("repair_kits", body.repair_kits))
+	var nails = entry.get("lance_nails", [])
+	if nails is Array and body.has_method("get_lances"):
+		var lances: Array = body.get_lances()
+		for i in range(min(lances.size(), nails.size())):
+			lances[i].nails = int(nails[i])
+			if lances[i].has_method("_sync_seat_mesh"):
+				lances[i]._sync_seat_mesh()
+	var ammo = entry.get("tool_ammo", [])
+	var tools = body.get_node_or_null("ToolController")
+	if ammo is Array and is_instance_valid(tools) and tools.has_method("has_magazine"):
+		for i in range(ammo.size()):
+			if tools.has_magazine(i) and int(ammo[i]) >= 0:
+				tools._set_ammo(i, int(ammo[i]))
+	var cargo = entry.get("cargo", {})
+	if cargo is Dictionary and body.has_method("add_cargo"):
+		for cid in body.cargo.keys():
+			if cid != Constants.FUEL_COMMODITY:
+				body.cargo.erase(cid)
+		for cid in cargo:
+			body.add_cargo(str(cid), int(cargo[cid]))
+
+
+static func _restore_links_and_player(link_entries: Array, player_data, by_id: Dictionary, stations: Dictionary, beacons: Dictionary, elapsed: float) -> void:
+	var interactions_active := false
+	for pair in link_entries:
+		var body = pair[0]
+		var entry: Dictionary = pair[1]
+		if not is_instance_valid(body):
+			continue
+		var grudges = entry.get("grudges", [])
+		if grudges is Array and body.get("_grudges") is Dictionary:
+			for gid in grudges:
+				var foe = by_id.get(str(gid))
+				if is_instance_valid(foe):
+					body._grudges[foe.get_instance_id()] = true
+		var ai_data = entry.get("ai", {})
+		var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+		if ai != null and ai.has_method("restore_snapshot_state") and ai_data is Dictionary and not ai_data.empty():
+			ai.restore_snapshot_state(ai_data, by_id, stations, beacons)
+			if ai.has_method("player_role") and ai.player_role() != "":
+				interactions_active = true
+			if ai.has_method("has_player_mate") and ai.has_player_mate():
+				interactions_active = true
+
+	var player = GlobalRefs.player_agent_body
+	if is_instance_valid(player) and player_data is Dictionary and not player_data.empty():
+		if not player.get("is_docked") and elapsed <= 0.01:
+			var vel_arr = player_data.get("vel", [])
+			if vel_arr is Array and vel_arr.size() == 3:
+				player.linear_velocity = Vector3(float(vel_arr[0]), float(vel_arr[1]), float(vel_arr[2]))
+			var ang_arr = player_data.get("ang_vel", [])
+			if ang_arr is Array and ang_arr.size() == 3:
+				player.angular_velocity = Vector3(float(ang_arr[0]), float(ang_arr[1]), float(ang_arr[2]))
+		var ctrl = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
+		if ctrl != null:
+			var ward = by_id.get(str(player_data.get("escort_ward_id", "")))
+			if is_instance_valid(ward) and ctrl.has_method("set_escort_ward"):
+				ctrl.set_escort_ward(ward)
+				interactions_active = true
+			var sel = by_id.get(str(player_data.get("selected_target_id", "")))
+			if is_instance_valid(sel) and ctrl.has_method("_set_selected_target"):
+				ctrl.call_deferred("_set_selected_target", sel)
+	if interactions_active:
+		EventBus.emit_signal("player_interactions_changed")

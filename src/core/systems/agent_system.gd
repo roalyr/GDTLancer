@@ -23,6 +23,7 @@ var _haven_slots: Array = []  # [{"haven", "faction", "body", "ready_at", "extra
 var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon platforms round havens (HavenMarker.platforms), reset per sector
 var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
 var _active_sector_id: String = ""
+var _suppress_snapshot_on_unload: bool = false
 
 
 func _ready():
@@ -275,12 +276,35 @@ func _top_up_population(_fill: bool = false) -> void:
 	clear_old_wrecks()
 
 
+func suppress_next_unload_snapshot() -> void:
+	_suppress_snapshot_on_unload = true
+	if is_instance_valid(traffic) and traffic.has_method("suppress_next_unload_sync"):
+		traffic.suppress_next_unload_sync()
+
+
+func capture_active_sector() -> void:
+	if not run_traffic or _active_sector_id == "":
+		return
+	var layout = _find_layout()
+	if layout != null:
+		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic)
+	if is_instance_valid(traffic) and traffic.has_method("sync_all"):
+		traffic.sync_all()
+
+
 func _on_zone_unloading(zone) -> void:
+	if _suppress_snapshot_on_unload:
+		_suppress_snapshot_on_unload = false
+		_haven_slots.clear()
+		_platform_slots.clear()
+		_subcapital_slots.clear()
+		_active_sector_id = ""
+		return
 	if not run_traffic or _active_sector_id == "" or GameState.current_zone_instance != zone:
 		return
 	var layout = _find_layout()
 	if layout != null:
-		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree())
+		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic)
 	_haven_slots.clear()
 	_platform_slots.clear()
 	_subcapital_slots.clear()
