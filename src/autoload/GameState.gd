@@ -58,6 +58,9 @@ var rock_deposits: Dictionary = {}
 ## Per-sector state snapshots captured on zone_unloading and restored on return (Option A).
 var sector_snapshots: Dictionary = {}
 
+## Player accumulated patrol/escort time per faction (seconds, paid on docking).
+var player_patrol_time: Dictionary = {}
+
 ## Lances left in the player's lance quiver; negative means full.
 var player_lance_nails: int = -1
 var player_decoys: int = -1
@@ -111,6 +114,7 @@ func reset_state() -> void:
 	player_storage = {}
 	player_standing = {}
 	player_bounties = {}
+	player_patrol_time = {}
 	travelers = []
 	traffic_replacements = []
 	traffic_next_id = 0

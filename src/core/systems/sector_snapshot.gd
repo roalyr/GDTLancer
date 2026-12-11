@@ -113,8 +113,11 @@ static func _capture_ship_body(body, id_of: Dictionary) -> Dictionary:
 	if is_instance_valid(tools) and tools.has_method("get_tool_count"):
 		for i in range(tools.get_tool_count()):
 			tool_ammo.append(tools.get_ammo(i))
+	var tmpl = body.get("ship_template")
+	var arch_name: String = str(tmpl.template_id).trim_prefix("preset_ship_archetype_") if tmpl != null and tmpl.get("template_id") != null else ""
 	return {
 		"alive": true,
+		"archetype": arch_name,
 		"pos": _vec_arr(pos),
 		"rot": _vec_arr(rot),
 		"vel": _vec_arr(vel),
@@ -292,7 +295,8 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 		if not (entry is Dictionary):
 			continue
 		if bool(entry.get("alive", false)) and not slot.archetypes.empty():
-			var pick: String = str(slot.archetypes[randi() % slot.archetypes.size()])
+			var saved_arch: String = str(entry.get("archetype", ""))
+			var pick: String = saved_arch if saved_arch in slot.archetypes else str(slot.archetypes[randi() % slot.archetypes.size()])
 			var body = _spawn_evo_slot(spawner, layout, slot.haven, slot.faction, entry, exact, pick)
 			slot.body = body
 			if is_instance_valid(body):

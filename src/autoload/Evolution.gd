@@ -415,7 +415,8 @@ func _deserialize_play(data: Dictionary) -> bool:
 		var dash: int = rest.find("-")
 		var arch: String = rest.substr(0, dash) if dash >= 0 else rest
 		var variant: String = rest.substr(dash + 1) if dash >= 0 else ""
-		if not FactionRoster.flies(TemplateDatabase.factions.get(faction, {}), arch):
+		var spec: Dictionary = TemplateDatabase.factions.get(faction, {})
+		if not FactionRoster.flies(spec, arch) and not (arch in FactionRoster.subcapital_archetypes(spec)):
 			continue
 		if archetype_genome(faction, arch, variant) == record.genome_id:
 			var resolved_zone: String = _haven_for(faction, str(record.get("zone", "")))

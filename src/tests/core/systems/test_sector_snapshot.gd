@@ -358,3 +358,61 @@ func test_suppress_next_unload_snapshot_preserves_loaded_snapshot():
 	sys._on_zone_unloading(zone)
 	assert_true(GameState.sector_snapshots["sector_elace"].has("marker"), "Unloading old zone did not overwrite loaded snapshot")
 	GameState.current_zone_instance = null
+
+
+func test_subcapital_epoch_survives_play_mode_serialize_deserialize():
+	var was_frozen: bool = Evolution.frozen
+	var had_test_layout: bool = TemplateDatabase.sector_layouts.has("_test_subcap_sector")
+	if not had_test_layout:
+		TemplateDatabase.sector_layouts["_test_subcap_sector"] = {"havens": [{"id": "station_elace_home", "ships": {"freeport": 1}}]}
+	Evolution.frozen = true
+	Evolution.new_run()
+	var life: Dictionary = Evolution.begin_subcapital_life("freeport", "station_elace_home", "epoch")
+	assert_false(life.empty(), "Freeport epoch subcapital spawned")
+	var uid: String = str(life.uid)
+	var saved: Dictionary = Evolution.serialize()
+	Evolution.new_run()
+	assert_true(Evolution.deserialize(saved), "Play-mode deserialize succeeded")
+	var resumed: Dictionary = Evolution.resume_life(uid)
+	assert_false(resumed.empty(), "Subcapital epoch life was not dropped during _deserialize_play")
+	assert_eq(str(resumed.get("ship_template_id", "")), "preset_ship_archetype_epoch", "Epoch stays Epoch across load")
+	if not had_test_layout:
+		TemplateDatabase.sector_layouts.erase("_test_subcap_sector")
+	Evolution.frozen = was_frozen
+	Evolution.new_run()
+
+
+func test_player_patrol_time_and_payout_survive_save_and_load():
+	var Wages = load("res://src/core/systems/wages.gd")
+	var PlayerCtrlScript = load("res://src/modules/piloting/player_controller_ship.gd")
+	var player = AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	var pctrl = PlayerCtrlScript.new()
+	pctrl.name = Constants.PLAYER_INPUT_HANDLER_NAME
+	pctrl.agent_body = player
+	player.add_child(pctrl)
+	add_child_autofree(player)
+	GlobalRefs.player_agent_body = player
+
+	var ward = _make_ai_ship("freeport", Vector3(50, 0, 0), "trade")
+	pctrl.set_escort_ward(ward)
+	Wages.on_escort(player, 1800.0)
+	assert_almost_eq(float(GameState.player_patrol_time.get("freeport", 0.0)), 1800.0, 0.01)
+
+	GameState.player_ship_template_id = "ship_default"
+	GameState.current_sector_id = "sector_cob"
+	assert_true(GameStateManager.save_game(97), "Save game with patrol time")
+	GameState.reset_state()
+	assert_true(GameState.player_patrol_time.empty())
+	assert_true(GameStateManager.load_game(97), "Load game restores patrol time")
+	assert_almost_eq(float(GameState.player_patrol_time.get("freeport", 0.0)), 1800.0, 0.01, "Accumulated escort/patrol seconds restored")
+
+	var loaded_player = AgentScript.new()
+	loaded_player.agent_type = "player"
+	loaded_player.faction = "player"
+	loaded_player.set_meta("patrol_time", GameState.player_patrol_time.duplicate())
+	add_child_autofree(loaded_player)
+	assert_almost_eq(Wages.take_patrol_time(loaded_player, "freeport"), 1800.0, 0.01, "Payout time available at station after load")
+	assert_true(GameState.player_patrol_time.get("freeport", 0.0) == 0.0)
+	GlobalRefs.player_agent_body = null

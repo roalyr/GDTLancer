@@ -140,6 +140,8 @@ func spawn_player():
 		# Keep the player's global orientation across saved loads and sector arrivals.
 		if should_apply_spawn_rotation:
 			_player_agent_body.rotation_degrees = player_spawn_rot
+		if not GameState.player_patrol_time.empty():
+			_player_agent_body.set_meta("patrol_time", GameState.player_patrol_time.duplicate())
 		
 		GlobalRefs.player_agent_body = _player_agent_body
 		EventBus.emit_signal("camera_set_target_requested", _player_agent_body)

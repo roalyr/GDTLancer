@@ -195,6 +195,7 @@ func lose_ship() -> void:
 	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
 	GameState.player_hull_scars = []
 	GameState.player_bounties = {}  # Lapse with the ship (a killer has collected them)
+	GameState.player_patrol_time = {}
 	GameState.player_docked_at = GameState.home_location_id
 	GameState.current_sector_id = home_sector_id()  # The home port's sector
 	GameState.player_position = Vector3.ZERO
@@ -321,6 +322,8 @@ func _capture_player_transform() -> void:
 	if is_instance_valid(player_body):
 		GameState.player_position = player_body.global_transform.origin
 		GameState.player_rotation = player_body.rotation_degrees
+		if player_body.has_meta("patrol_time") and player_body.get_meta("patrol_time") is Dictionary:
+			GameState.player_patrol_time = player_body.get_meta("patrol_time").duplicate()
 
 
 func _capture_active_sector() -> void:
@@ -344,6 +347,7 @@ func _serialize_game_state() -> Dictionary:
 		"player_storage": GameState.player_storage.duplicate(),
 		"player_standing": GameState.player_standing.duplicate(),
 		"player_bounties": GameState.player_bounties.duplicate(),
+		"player_patrol_time": GameState.player_patrol_time.duplicate(),
 		"travelers": GameState.travelers.duplicate(true),
 		"traffic_replacements": GameState.traffic_replacements.duplicate(),
 		"traffic_next_id": GameState.traffic_next_id,
@@ -407,7 +411,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	GameState.traffic_replacements = saved_replacements if saved_replacements is Array else []
 	GameState.traffic_next_id = int(save_data.get("traffic_next_id", 0))
 	GameState.world_time = float(save_data.get("world_time", 0.0))
-	for key in ["player_standing", "player_bounties", "station_markups", "station_markup_until"]:
+	for key in ["player_standing", "player_bounties", "player_patrol_time", "station_markups", "station_markup_until"]:
 		var saved = save_data.get(key, {})
 		var values: Dictionary = {}
 		if saved is Dictionary:

@@ -106,6 +106,8 @@ static func on_patrol(ship, beacon, seconds: float, arrived: bool) -> void:
 	var time: Dictionary = ship.get_meta("patrol_time") if ship.has_meta("patrol_time") else {}
 	time[beacon.faction] = float(time.get(beacon.faction, 0.0)) + seconds
 	ship.set_meta("patrol_time", time)
+	if is_player:
+		GameState.player_patrol_time = time.duplicate()
 	if is_player and arrived:
 		EventBus.emit_signal("announcement", Strings.t("msg.on_patrol", [beacon.get_display_name(), TemplateDatabase.factions[beacon.faction].get("name", beacon.faction)]), "info")
 
@@ -140,6 +142,8 @@ static func on_escort(ship, seconds: float) -> void:
 	var time: Dictionary = ship.get_meta("patrol_time") if ship.has_meta("patrol_time") else {}
 	time[faction] = float(time.get(faction, 0.0)) + seconds
 	ship.set_meta("patrol_time", time)
+	if ship.has_method("is_player") and ship.is_player():
+		GameState.player_patrol_time = time.duplicate()
 
 
 # The time `ship` has patrolled for `faction` since it last took it, and starts the count over.
@@ -149,6 +153,8 @@ static func take_patrol_time(ship, faction: String) -> float:
 	var time: Dictionary = ship.get_meta("patrol_time")
 	var seconds: float = float(time.get(faction, 0.0))
 	time.erase(faction)
+	if ship.has_method("is_player") and ship.is_player():
+		GameState.player_patrol_time = time.duplicate()
 	return seconds
 
 
