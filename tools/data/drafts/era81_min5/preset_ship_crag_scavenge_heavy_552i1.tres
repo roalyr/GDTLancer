@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_crag_scavenge_heavy_552i1"
+ship_model_name = "Crag Scavenge Heavy 552 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 23987
+ship_scene = ExtResource( 2 )
+hull_integrity = 266
+cargo_capacity = 90
+interaction_radius = 21.6297
+apparent_radius = 17.3038
+signature = 2162.97
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 2
+module_slots = 7
+module_slot_size = "large"
+equipped_tools = [ "preset_harpoon" ]
+equipped_modules = [ "preset_lance_medium", "preset_thruster_medium", "preset_plating_heavy", "preset_sensor_medium", "preset_decoy_heavy", "preset_winch_heavy", "preset_cargo_pod_medium" ]
+salvage_yield = {
+"commodity_intact_components": 9,
+"commodity_salvaged_parts": 26,
+"commodity_scrap": 52
+}
+power_capacity = 315.666
+power_regen = 34.8428
+mass = 17990.0
+linear_thrust = 1.0367e+06
+angular_thrust = 1.65935e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.44198
+variant_type = 4
+law_genes = {
+"shares": {
+"capacitor": 0.0526403,
+"engine": 0.168602,
+"hold": 0.149671,
+"reactor": 0.133496,
+"structure": 0.49559
+},
+"size": 2.99833,
+"tool_share": 0.306407,
+"type": 4
+}

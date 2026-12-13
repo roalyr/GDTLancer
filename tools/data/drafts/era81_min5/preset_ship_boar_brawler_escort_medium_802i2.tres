@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_boar_brawler_escort_medium_802i2"
+ship_model_name = "Boar Brawler Escort Medium 802 I 2 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 9364
+ship_scene = ExtResource( 2 )
+hull_integrity = 81
+cargo_capacity = 50
+interaction_radius = 15.8079
+apparent_radius = 12.6463
+signature = 1580.79
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 2
+tool_slots_large = 0
+module_slots = 2
+module_slot_size = "medium"
+equipped_tools = [ "preset_cannon_medium", "preset_laser_medium" ]
+equipped_modules = [ "preset_power_cell_medium", "preset_repairer_medium" ]
+salvage_yield = {
+"commodity_salvaged_parts": 8,
+"commodity_scrap": 31
+}
+power_capacity = 140.855
+power_regen = 10.7408
+mass = 7022.66
+linear_thrust = 854422.0
+angular_thrust = 999491.0
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.05386
+variant_type = 1
+law_genes = {
+"shares": {
+"capacitor": 0.0601717,
+"engine": 0.348401,
+"hold": 0.212145,
+"reactor": 0.0924986,
+"structure": 0.286783
+},
+"size": 1.17044,
+"tool_share": 1.0,
+"type": 1
+}

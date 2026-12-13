@@ -1,0 +1,54 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://schema/asset_ship_template.gd" type="Script" id=1]
+[ext_resource path="res://scenes/prefabs/ships/placeholders/fighter_medium.tscn" type="PackedScene" id=2]
+
+[resource]
+script = ExtResource( 1 )
+template_id = "preset_ship_tiger_tracker_patrol_heavy_116i1"
+ship_model_name = "Tiger Tracker Patrol Heavy 116 I 1 Mk I"
+model_name = ""
+hull_line = ""
+hull_class = ""
+weight_class = ""
+default_role = ""
+base_value = 15691
+ship_scene = ExtResource( 2 )
+hull_integrity = 209
+cargo_capacity = 23
+interaction_radius = 18.7765
+apparent_radius = 15.0212
+signature = 1877.65
+sensor_strength = 2.5
+tool_slots_small = 0
+tool_slots_medium = 0
+tool_slots_large = 3
+module_slots = 3
+module_slot_size = "large"
+equipped_tools = [ "preset_cannon_light", "preset_scanner", "preset_missile_medium" ]
+equipped_modules = [ "preset_power_cell_heavy", "preset_thermal_shroud_heavy", "preset_afterburner_heavy" ]
+salvage_yield = {
+"commodity_intact_components": 6,
+"commodity_salvaged_parts": 18,
+"commodity_scrap": 36
+}
+power_capacity = 111.496
+power_regen = 18.2192
+mass = 11768.5
+linear_thrust = 1.02011e+06
+angular_thrust = 1.4174e+06
+alignment_threshold_angle_deg = 45.0
+model_scale = 1.25177
+variant_type = 3
+law_genes = {
+"shares": {
+"capacitor": 0.0284224,
+"engine": 0.253154,
+"hold": 0.0588745,
+"reactor": 0.0992903,
+"structure": 0.560259
+},
+"size": 1.96142,
+"tool_share": 1.0,
+"type": 3
+}

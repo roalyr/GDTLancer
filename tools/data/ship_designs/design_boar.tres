@@ -24,8 +24,8 @@ genes = {
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_repairer_medium" ]
+remove_parts = [ "preset_fire_control_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.553011,

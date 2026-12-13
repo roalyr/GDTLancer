@@ -64,11 +64,12 @@ genome = {
 "kind": "power_cell",
 "type": 2
 }, {
+}, {
 "genes": {
-"mass": 120.0
+"mass": 300.0
 },
-"kind": "fire_control",
-"type": 1
+"kind": "repairer",
+"type": 2
 } ],
 "mutated_layer": "loadout",
 "ship": {
