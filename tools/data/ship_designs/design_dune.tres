@@ -65,16 +65,16 @@ base_genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 800.0
+"mass": 400.0
 },
 "kind": "thruster",
-"type": 3
+"type": 2
 }, {
 "genes": {
-"mass": 200.0
+"mass": 400.0
 },
 "kind": "decoy",
-"type": 2
+"type": 3
 }, {
 "genes": {
 "mass": 500.0
@@ -88,7 +88,7 @@ base_genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -136,15 +136,9 @@ base_genome = {
 "kind": "laser",
 "type": 1
 }, {
-"genes": {
-"count": 4.0,
-"round_mass": 100.034
-},
-"kind": "missile",
-"type": 2
 } ],
 "weight_class": "subcapital"
 }
-base_origin = "dune_mine_subcapital_19 (era 80)"
-base_lives = 10
-base_fitness = -0.286742
+base_origin = "dune_mine_subcapital_109 (era 81)"
+base_lives = 14
+base_fitness = -0.193412

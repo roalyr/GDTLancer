@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector medium"
 temperament = "cautious"
 traits = [ "stubborn", "lets runners go", "shoots back", "wary" ]
-lives = 11
-fitness = -0.0388002
-origin = "quartz_mine_medium_125i1 (era 80), tuned by hand"
+lives = 10
+fitness = 0.0452735
+origin = "quartz_mine_medium_25 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.283229,
@@ -71,7 +71,7 @@ genome = {
 "kind": "winch",
 "type": 1
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.127396,

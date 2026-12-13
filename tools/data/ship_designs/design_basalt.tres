@@ -59,7 +59,7 @@ base_genome = {
 "kind": "winch",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.0932806,
@@ -87,6 +87,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "basalt_mine_light_45 (era 80)"
+base_origin = "basalt_mine_light_161i2 (era 81)"
 base_lives = 10
-base_fitness = 0.10771
+base_fitness = 0.218743

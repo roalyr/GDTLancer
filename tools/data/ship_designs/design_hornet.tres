@@ -90,6 +90,6 @@ base_genome = {
 } ],
 "weight_class": "light"
 }
-base_origin = "hornet_patrol_light_114i1 (era 80)"
-base_lives = 11
-base_fitness = -0.133651
+base_origin = "hornet_patrol_light_191i1 (era 81)"
+base_lives = 15
+base_fitness = -0.133891

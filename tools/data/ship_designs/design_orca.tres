@@ -86,7 +86,7 @@ base_genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -142,6 +142,6 @@ base_genome = {
 } ],
 "weight_class": "subcapital"
 }
-base_origin = "orca_patrol_subcapital_101i2 (era 79)"
-base_lives = 12
-base_fitness = 0.0130161
+base_origin = "orca_patrol_subcapital_60 (era 81)"
+base_lives = 10
+base_fitness = 0.0401355

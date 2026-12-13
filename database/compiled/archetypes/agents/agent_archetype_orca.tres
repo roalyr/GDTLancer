@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter subcapital"
 temperament = "measured"
 traits = [  ]
-lives = 12
-fitness = 0.0130161
-origin = "orca_patrol_subcapital_101i2 (era 79)"
+lives = 10
+fitness = 0.0401355
+origin = "orca_patrol_subcapital_60 (era 81)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -100,7 +100,7 @@ genome = {
 "kind": "decoy",
 "type": 3
 } ],
-"mutated_layer": "loadout",
+"mutated_layer": "seed",
 "ship": {
 "shares": {
 "capacitor": 0.05,

@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
-lives = 11
-fitness = -0.172109
-origin = "tiger_patrol_heavy_140i1 (era 80), tuned by hand"
+lives = 12
+fitness = -0.0900672
+origin = "tiger_patrol_heavy_115i1 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.0,
@@ -71,12 +71,12 @@ genome = {
 "type": 2
 }, {
 "genes": {
-"mass": 250.0
+"mass": 500.0
 },
 "kind": "winch",
-"type": 2
+"type": 3
 } ],
-"mutated_layer": "hull",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.028484,
@@ -106,11 +106,11 @@ genome = {
 "type": 2
 }, {
 "genes": {
-"count": 4.0,
-"round_mass": 100.034
+"count": 3.0,
+"round_mass": 260.0
 },
 "kind": "missile",
-"type": 2
+"type": 3
 } ],
 "weight_class": "heavy"
 }

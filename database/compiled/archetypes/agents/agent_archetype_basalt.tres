@@ -35,8 +35,8 @@ archetype = "prospector light"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "loner", "wary", "hoards", "sneaky" ]
 lives = 10
-fitness = 0.10771
-origin = "basalt_mine_light_45 (era 80), tuned by hand"
+fitness = 0.218743
+origin = "basalt_mine_light_161i2 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.594353,
@@ -71,7 +71,7 @@ genome = {
 "kind": "winch",
 "type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.0932806,

@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector subcapital"
 temperament = "cautious"
 traits = [ "hoards" ]
-lives = 10
-fitness = -0.286742
-origin = "dune_mine_subcapital_19 (era 80)"
+lives = 14
+fitness = -0.193412
+origin = "dune_mine_subcapital_109 (era 81)"
 genome = {
 "behavior": {
 "burn": 0.3,
@@ -79,16 +79,16 @@ genome = {
 "type": 3
 }, {
 "genes": {
-"mass": 800.0
+"mass": 400.0
 },
 "kind": "thruster",
-"type": 3
+"type": 2
 }, {
 "genes": {
-"mass": 200.0
+"mass": 400.0
 },
 "kind": "decoy",
-"type": 2
+"type": 3
 }, {
 "genes": {
 "mass": 500.0
@@ -102,7 +102,7 @@ genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.05,
@@ -150,12 +150,6 @@ genome = {
 "kind": "laser",
 "type": 1
 }, {
-"genes": {
-"count": 4.0,
-"round_mass": 100.034
-},
-"kind": "missile",
-"type": 2
 } ],
 "weight_class": "subcapital"
 }

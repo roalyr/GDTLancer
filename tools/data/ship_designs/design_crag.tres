@@ -101,13 +101,13 @@ base_genome = {
 "mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.0501796,
-"engine": 0.188295,
-"hold": 0.139914,
-"reactor": 0.124794,
-"structure": 0.496818
+"capacitor": 0.0511102,
+"engine": 0.183338,
+"hold": 0.142509,
+"reactor": 0.11377,
+"structure": 0.509273
 },
-"size": 3.63946,
+"size": 3.73807,
 "tool_share": 0.351123,
 "type": 4
 },
@@ -126,6 +126,6 @@ base_genome = {
 } ],
 "weight_class": "superheavy"
 }
-base_origin = "crag_mine_superheavy_110i2 (era 80)"
-base_lives = 10
-base_fitness = -0.247634
+base_origin = "crag_mine_superheavy_119i1 (era 81)"
+base_lives = 11
+base_fitness = -0.13212

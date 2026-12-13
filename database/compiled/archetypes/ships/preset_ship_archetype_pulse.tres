@@ -26,7 +26,7 @@ tool_slots_large = 0
 module_slots = 2
 module_slot_size = "small"
 equipped_tools = [  ]
-equipped_modules = [ "preset_thermal_shroud_light", "preset_cargo_pod_light" ]
+equipped_modules = [ "preset_thermal_shroud_light" ]
 salvage_yield = {
 "commodity_salvaged_parts": 3,
 "commodity_scrap": 10

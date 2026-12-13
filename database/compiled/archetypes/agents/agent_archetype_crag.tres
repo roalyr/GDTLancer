@@ -34,9 +34,9 @@ default_role = "mine"
 archetype = "prospector superheavy"
 temperament = "cautious"
 traits = [ "quick to fight", "stubborn", "standoff", "skittish", "team player", "wary" ]
-lives = 10
-fitness = -0.247634
-origin = "crag_mine_superheavy_110i2 (era 80), tuned by hand"
+lives = 11
+fitness = -0.13212
+origin = "crag_mine_superheavy_119i1 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.078005,
@@ -112,13 +112,13 @@ genome = {
 "mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.0501796,
+"capacitor": 0.0511102,
 "engine": 0.18,
-"hold": 0.139914,
-"reactor": 0.124794,
+"hold": 0.142509,
+"reactor": 0.11377,
 "structure": 0.5
 },
-"size": 3.63946,
+"size": 3.73807,
 "tool_share": 0.351123,
 "type": 4
 },

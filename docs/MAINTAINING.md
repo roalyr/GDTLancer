@@ -197,7 +197,7 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
   - `app.py`: the menu (the only part that needs Textual);
   - `bridge.py`, `bridge.gd` and `bridge_commands.gd`: Godot reading and writing files for the tool;
   - `data.py` (data kinds, references), `models.py`, `constants.py` (Constants.gd by section), `worldmap.py` (World's map), `economy.py`, `characters.py` (prices the characters' tweaks);
-  - `changes.py` (the review screen's git), `evolution.py` (status, new eras, detached runs), `islands.py`, `release.py`, `soak.py`, `sounds.py`, `test_run.py` (parse check, then GUT);
+  - `changes.py` (the review screen's git), `android_setup.py` (auto-provisions JDK, Godot 3.6 templates, Android SDK, debug keystore, and `editor_settings-3.tres` for `apk`), `evolution.py` (status, new eras, detached runs), `islands.py`, `release.py`, `soak.py`, `sounds.py`, `test_run.py` (parse check, then GUT);
   - Godot scripts the flows run: `validate.gd`, `sector_maker.gd`, `tscn_text.gd`;
   - `tests/`: the self-test (`tools/dev.py selftest`).
 - **Every Godot it starts** (tasks, the bridge, the flows) gets `tasks.environment()`: `DISPLAY=:0` when none is set, since the x11 build needs a display even with `--no-window`. The Overview reports a display that is not there (`display_problem`). Tools that time frames turn vsync off themselves (`OS.vsync_enabled = false`); a sleeping monitor otherwise holds them to a frame a second.

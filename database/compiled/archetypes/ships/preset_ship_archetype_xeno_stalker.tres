@@ -31,21 +31,21 @@ salvage_yield = {
 "commodity_salvaged_parts": 7,
 "commodity_scrap": 27
 }
-power_capacity = 145.002
-power_regen = 5.54517
+power_capacity = 145.145
+power_regen = 5.37927
 mass = 6196.8
-linear_thrust = 851527.0
-angular_thrust = 955418.0
+linear_thrust = 853708.0
+angular_thrust = 957866.0
 alignment_threshold_angle_deg = 45.0
 model_scale = 1.01082
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.0701984,
-"engine": 0.393347,
-"hold": 0.141721,
-"reactor": 0.0502857,
-"structure": 0.344448
+"capacitor": 0.0702676,
+"engine": 0.394467,
+"hold": 0.141861,
+"reactor": 0.0486169,
+"structure": 0.344788
 },
 "size": 1.0328,
 "tool_share": 1.0,

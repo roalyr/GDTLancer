@@ -80,6 +80,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "courier_trade_medium_66 (era 80)"
-base_lives = 23
-base_fitness = -0.124712
+base_origin = "courier_trade_medium_21 (era 81)"
+base_lives = 13
+base_fitness = 0.001462

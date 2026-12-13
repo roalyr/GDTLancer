@@ -59,12 +59,12 @@ base_genome = {
 "type": 1
 }, {
 "genes": {
-"mass": 300.0
+"mass": 124.313
 },
 "kind": "power_cell",
-"type": 2
+"type": 1
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "loadout",
 "ship": {
 "shares": {
 "capacitor": 0.131947,
@@ -79,11 +79,11 @@ base_genome = {
 },
 "tools": [ {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
+"type": 2
 }, {
 }, {
 "genes": {
@@ -93,6 +93,6 @@ base_genome = {
 } ],
 "weight_class": "medium"
 }
-base_origin = "xeno_harvester_mine_medium_92 (era 80)"
-base_lives = 13
-base_fitness = -0.0783209
+base_origin = "xeno_harvester_mine_medium_136i1 (era 81)"
+base_lives = 17
+base_fitness = -0.0413467

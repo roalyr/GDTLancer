@@ -34,9 +34,9 @@ default_role = "patrol"
 archetype = "missile-cannon-fighter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "skittish", "runs silent", "team player" ]
-lives = 10
-fitness = -0.165817
-origin = "xeno_stalker_lancer_patrol_medium_95 (era 80), tuned by hand"
+lives = 11
+fitness = -0.14326
+origin = "xeno_stalker_patrol_medium_202i2 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.46051,
@@ -71,14 +71,14 @@ genome = {
 "kind": "lance_accel",
 "type": 2
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.0701984,
-"engine": 0.393347,
-"hold": 0.141721,
-"reactor": 0.0502857,
-"structure": 0.344448
+"capacitor": 0.0702676,
+"engine": 0.394467,
+"hold": 0.141861,
+"reactor": 0.0486169,
+"structure": 0.344788
 },
 "size": 1.0328,
 "tool_share": 1.0,

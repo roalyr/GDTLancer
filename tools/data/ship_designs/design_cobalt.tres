@@ -78,17 +78,17 @@ base_genome = {
 "kind": "repairer",
 "type": 3
 } ],
-"mutated_layer": "seed",
+"mutated_layer": "hull",
 "ship": {
 "shares": {
-"capacitor": 0.059333,
-"engine": 0.240729,
-"hold": 0.171766,
-"reactor": 0.116777,
-"structure": 0.411395
+"capacitor": 0.0602968,
+"engine": 0.230808,
+"hold": 0.176714,
+"reactor": 0.114103,
+"structure": 0.418078
 },
-"size": 2.81644,
-"tool_share": 0.510925,
+"size": 2.80014,
+"tool_share": 0.587036,
 "type": 4
 },
 "tools": [ {
@@ -104,16 +104,9 @@ base_genome = {
 "kind": "harpoon",
 "type": 0
 }, {
-}, {
-"genes": {
-"energy": 16.0,
-"mass": 1100.0
-},
-"kind": "laser",
-"type": 3
 } ],
 "weight_class": "heavy"
 }
-base_origin = "cobalt_defender_mine_heavy_37 (era 80)"
-base_lives = 11
-base_fitness = -0.06271
+base_origin = "cobalt_mine_heavy_489i1 (era 81)"
+base_lives = 12
+base_fitness = -0.0193211

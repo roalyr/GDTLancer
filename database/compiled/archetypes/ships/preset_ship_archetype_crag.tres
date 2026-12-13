@@ -12,13 +12,13 @@ hull_line = "industrial"
 hull_class = "barge"
 weight_class = "superheavy"
 default_role = "mine"
-base_value = 29116
+base_value = 29905
 ship_scene = ExtResource( 2 )
-hull_integrity = 314
-cargo_capacity = 102
-interaction_radius = 23.073
-apparent_radius = 18.4584
-signature = 2307.3
+hull_integrity = 323
+cargo_capacity = 108
+interaction_radius = 23.2795
+apparent_radius = 18.6236
+signature = 2327.95
 sensor_strength = 2.5
 tool_slots_small = 0
 tool_slots_medium = 0
@@ -28,27 +28,27 @@ module_slot_size = "large"
 equipped_tools = [ "preset_laser_heavy", "preset_harpoon" ]
 equipped_modules = [ "preset_lance_medium", "preset_thruster_medium", "preset_plating_heavy", "preset_sensor_medium", "preset_decoy_heavy", "preset_winch_heavy", "preset_cargo_pod_heavy", "preset_repairer_heavy" ]
 salvage_yield = {
-"commodity_intact_components": 21,
-"commodity_salvaged_parts": 37,
+"commodity_intact_components": 22,
+"commodity_salvaged_parts": 38,
 "commodity_scrap": 48
 }
-power_capacity = 367.13
-power_regen = 39.2203
-mass = 21836.8
-linear_thrust = 1.31513e+06
-angular_thrust = 2.24545e+06
+power_capacity = 386.987
+power_regen = 37.2193
+mass = 22428.4
+linear_thrust = 1.35636e+06
+angular_thrust = 2.33657e+06
 alignment_threshold_angle_deg = 45.0
-model_scale = 1.5382
+model_scale = 1.55197
 variant_type = 0
 law_genes = {
 "shares": {
-"capacitor": 0.0501796,
+"capacitor": 0.0511102,
 "engine": 0.18,
-"hold": 0.139914,
-"reactor": 0.124794,
+"hold": 0.142509,
+"reactor": 0.11377,
 "structure": 0.5
 },
-"size": 3.63946,
+"size": 3.73807,
 "tool_share": 0.351123,
 "type": 4
 }

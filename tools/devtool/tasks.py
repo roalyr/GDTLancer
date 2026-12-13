@@ -572,8 +572,8 @@ TASKS = [
          " With a scene, the editor opens at it (World and Models: e does that for the picked one).",
          lambda v: godot("-e", *([res(v["scene"])] if v.get("scene") else [])),
          [Ask("scene", "Open at this scene (empty: the project)", "file", "", globs=["scenes/**/*.tscn"], optional=True, fresh=True)]),
-    Task("apk", "Game", "Export the debug APK", "Android debug build to $GDTLANCER_APK (" + APK + "). About 25 s.",
-         lambda v: godot("--no-window", "--export-debug", "Android", APK)),
+    Task("apk", "Game", "Export the debug APK", "Android debug build to $GDTLANCER_APK (" + APK + "). Auto-provisions SDK, templates, and debug keystore if missing.",
+         lambda v: ["python3", "tools/devtool/android_setup.py", "--export", APK]),
     # Maintainer: evolution, releases, probes (docs/MAINTAINING.md); the menu hides these until m
     Task("selftest", "Maintainer", "Test the development tool", "The tool's own Python tests (its Godot side is in the GUT tests).",
          lambda v: ["python3", "tools/dev.py", "selftest"]),

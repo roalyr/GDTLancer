@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "drifter medium"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "merciful", "wary", "sneaky" ]
-lives = 23
-fitness = -0.124712
-origin = "courier_trade_medium_66 (era 80), tuned by hand"
+lives = 13
+fitness = 0.001462
+origin = "courier_trade_medium_21 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.133857,

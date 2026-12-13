@@ -27,8 +27,8 @@ You need **Linux**: the tools are only made and tested there. Install these:
 Godot 4 cannot open the project, and Godot's server or headless build crashes on its scenes. Use the x11 build, even for the command line.
 
 **Only to build the Android APK:**
-- Godot's export templates for 3.6.2: [Godot_v3.6.2-stable_export_templates.tpz](https://github.com/godotengine/godot/releases/download/3.6.2-stable/Godot_v3.6.2-stable_export_templates.tpz) (install them from the Godot editor: Editor, Manage Export Templates).
-- OpenJDK 17 ([Temurin 17](https://adoptium.net/temurin/releases/?version=17)) and the Android SDK ([command-line tools](https://developer.android.com/studio#command-tools)) with the parts Godot's guide lists: [Exporting for Android (Godot 3.6)](https://docs.godotengine.org/en/3.6/tutorials/export/exporting_for_android.html). Set their paths in the Godot editor (Editor Settings, Export, Android).
+- Run `python3 tools/dev.py apk` (or **apk** in the Tools tab): on a fresh Linux install it automatically downloads Godot 3.6 export templates, OpenJDK 17 (if no JDK is present), and Android SDK command-line tools (`platform-tools`, `build-tools;33.0.2`, `platforms;android-33`), generates `~/.android/debug.keystore`, and wires `~/.config/godot/editor_settings-3.tres` before exporting.
+- Manual reference (if you prefer to configure it yourself): [Exporting for Android (Godot 3.6)](https://docs.godotengine.org/en/3.6/tutorials/export/exporting_for_android.html).
 
 **Already included; nothing to install:**
 - **GUT 7.4.3**, the test framework, in `addons/gut/` (from [GUT v7.4.3](https://github.com/bitwes/Gut/releases/tag/v7.4.3)). GUT 7 is the line made for Godot 3: keep this one, since GUT 9 needs Godot 4.

@@ -34,9 +34,9 @@ default_role = "trade"
 archetype = "missile-fighter subcapital"
 temperament = "cautious"
 traits = [  ]
-lives = 11
-fitness = 0.107674
-origin = "epoch_trade_subcapital_42 (era 80)"
+lives = 19
+fitness = 0.0663661
+origin = "epoch_trade_subcapital_42 (era 81)"
 genome = {
 "behavior": {
 "burn": 0.3,
