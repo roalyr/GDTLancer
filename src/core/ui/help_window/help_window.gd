@@ -3,7 +3,7 @@ extends Control
 
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
-const TOPICS = ["overview", "flight", "hud", "combat", "fitting", "map", "factions", "mining"]
+const TOPICS = ["overview", "flight", "hud", "combat", "interactions", "fitting", "map", "factions", "mining"]
 
 var topic: String = "overview"
 

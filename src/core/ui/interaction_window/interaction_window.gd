@@ -64,19 +64,24 @@ func refresh() -> void:
 			child.queue_free()
 	var player = GlobalRefs.player_agent_body
 	_note.text = Strings.t("interact.note.ask")
-	if not Interactions.is_npc_ship(target):
+	if not Interactions.is_askable(target):
 		_title.text = Strings.t("hud.button.interact")
 		_side.text = Strings.t("interact.no_ship")
 		return
 	_title.text = Interactions.name_of(target).to_upper()
 	var side: String = TargetKinds.side_of(target, player)
-	var activity: String = ""
-	var ai = Interactions.ai_of(target)
-	if ai != null and ai.has_method("get_activity_label"):
-		activity = Strings.word(ai.get_activity_label())
-	_side.text = Strings.word(side).to_upper() + ((" · " + activity) if activity != "" else "")
-	_side.add_color_override("font_color", TargetKinds.side_color(side))
-	_fill_pilot(player)
+	if Interactions.is_station(target):
+		_side.text = Strings.word(side).to_upper()
+		_side.add_color_override("font_color", TargetKinds.side_color(side))
+		_fill_station(target)
+	else:
+		var activity: String = ""
+		var ai = Interactions.ai_of(target)
+		if ai != null and ai.has_method("get_activity_label"):
+			activity = Strings.word(ai.get_activity_label())
+		_side.text = Strings.word(side).to_upper() + ((" · " + activity) if activity != "" else "")
+		_side.add_color_override("font_color", TargetKinds.side_color(side))
+		_fill_pilot(player)
 	var options: Array = Interactions.options(player, target)
 	for option in options:
 		var card: PanelContainer = _card_pattern.duplicate()
@@ -99,6 +104,28 @@ func refresh() -> void:
 		_options.add_child(note)
 
 
+func _fill_station(station) -> void:
+	var faction: String = str(station.get("faction")) if station.get("faction") != null else ""
+	var fname: String = TemplateDatabase.factions.get(faction, {}).get("name", faction)
+	var pays: bool = TemplateDatabase.factions.get(faction, {}).get("patrol_wages", false)
+	var rows := [
+		["STATION", str(station.get("station_name")) if station.get("station_name") != null else str(station.name)],
+		["FACTION", fname if fname != "" else "NO ONE"],
+		["PATROL WAGES", "YES" if pays else "NO"],
+	]
+	for row in rows:
+		var key: Label = _key_pattern.duplicate()
+		key.name = "Key_%s" % str(row[0]).replace(" ", "_")
+		key.text = Strings.word(str(row[0]))
+		key.visible = true
+		_pilot.add_child(key)
+		var value: Label = _value_pattern.duplicate()
+		value.name = "Value_%s" % str(row[0]).replace(" ", "_")
+		value.text = Strings.word(str(row[1]))
+		value.visible = true
+		_pilot.add_child(value)
+
+
 # The PILOT tab: one row per public fact, its name dim on the left.
 func _fill_pilot(player) -> void:
 	for row in PilotLevel.public_record(player, target):
@@ -117,7 +144,8 @@ func _fill_pilot(player) -> void:
 # The reasons the interactions give for not applying (hostile, not allied...), each once.
 func _why_nothing(player) -> String:
 	var reasons: Array = []
-	for kind in Interactions.KINDS:
+	var kinds: Array = Interactions.STATION_KINDS if Interactions.is_station(target) else Interactions.KINDS
+	for kind in kinds:
 		var why: String = Interactions.why_not(player, target, kind)
 		if why != "" and not why in reasons:
 			reasons.append(why)
@@ -129,4 +157,6 @@ func _on_option_pressed(kind: String) -> void:
 	var line: String = Interactions.toggle(GlobalRefs.player_agent_body, target, kind)
 	if Interactions.is_active(GlobalRefs.player_agent_body, target, kind) == was and line != "":
 		EventBus.emit_signal("attack_action_feedback", false, line)  # Refused: why (the button shows the rest)
+	elif line != "":
+		EventBus.emit_signal("announcement", line, "info")
 	refresh()

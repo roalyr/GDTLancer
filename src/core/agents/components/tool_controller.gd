@@ -775,13 +775,26 @@ func friend_in_the_way(target: Spatial) -> bool:
 		return false
 	var direction: Vector3 = line / length
 	var is_player_side: bool = _agent_body.has_method("is_player") and _agent_body.is_player()
+	var self_ai = _agent_body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME) if not is_player_side else null
+	var self_player_role: String = self_ai.player_role() if self_ai != null and self_ai.has_method("player_role") else ""
+	var player_controller = _agent_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_player_side else null
+	var player_ward = player_controller.get("escort_ward") if player_controller != null else null
 	for body in StepCache.group(_agent_body.get_tree(), "agent_body"):
 		if not is_instance_valid(body) or body == _agent_body or body == target or body.get("is_wreck") != false or body.get("is_docked"):
 			continue
 		var same_side: bool = body.get("faction") == faction
 		if not same_side and is_player_side:
-			var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			same_side = body_ai != null and body_ai.has_method("player_role") and body_ai.player_role() != ""
+			if body == player_ward:
+				same_side = true
+			else:
+				var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				same_side = body_ai != null and body_ai.has_method("player_role") and (body_ai.player_role() != "" or (body_ai.has_method("has_player_mate") and body_ai.has_player_mate()))
+		elif not same_side and self_player_role != "":
+			if body.has_method("is_player") and body.is_player():
+				same_side = true
+			else:
+				var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				same_side = body_ai != null and body_ai.has_method("player_role") and body_ai.player_role() != ""
 		if not same_side:
 			continue
 		var along: float = (body.global_transform.origin - from).dot(direction)

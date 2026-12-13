@@ -196,6 +196,8 @@ func lose_ship() -> void:
 	GameState.player_hull_scars = []
 	GameState.player_bounties = {}  # Lapse with the ship (a killer has collected them)
 	GameState.player_patrol_time = {}
+	GameState.player_patrol_factions = []
+	GameState.player_wing = []
 	GameState.player_docked_at = GameState.home_location_id
 	GameState.current_sector_id = home_sector_id()  # The home port's sector
 	GameState.player_position = Vector3.ZERO
@@ -328,6 +330,8 @@ func _capture_player_transform() -> void:
 
 func _capture_active_sector() -> void:
 	var spawner = GlobalRefs.agent_spawner
+	if is_instance_valid(spawner) and spawner.has_method("capture_player_wing"):
+		spawner.capture_player_wing()
 	if is_instance_valid(spawner) and spawner.has_method("capture_active_sector"):
 		spawner.capture_active_sector()
 
@@ -348,6 +352,8 @@ func _serialize_game_state() -> Dictionary:
 		"player_standing": GameState.player_standing.duplicate(),
 		"player_bounties": GameState.player_bounties.duplicate(),
 		"player_patrol_time": GameState.player_patrol_time.duplicate(),
+		"player_patrol_factions": GameState.player_patrol_factions.duplicate(),
+		"player_wing": GameState.player_wing.duplicate(true),
 		"travelers": GameState.travelers.duplicate(true),
 		"traffic_replacements": GameState.traffic_replacements.duplicate(),
 		"traffic_next_id": GameState.traffic_next_id,
@@ -418,6 +424,13 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 			for id in saved:
 				values[str(id)] = float(saved[id])
 		GameState.set(key, values)
+	var saved_patrol_factions = save_data.get("player_patrol_factions", [])
+	GameState.player_patrol_factions = []
+	if saved_patrol_factions is Array:
+		for f in saved_patrol_factions:
+			GameState.player_patrol_factions.append(str(f))
+	var saved_wing = save_data.get("player_wing", [])
+	GameState.player_wing = saved_wing.duplicate(true) if saved_wing is Array else []
 	var saved_rocks = save_data.get("rock_deposits", {})
 	GameState.rock_deposits = {}
 	if saved_rocks is Dictionary:

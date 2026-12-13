@@ -9,6 +9,7 @@ const Fitting = preload("res://src/core/systems/fitting.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
+const Interactions = preload("res://src/core/systems/interactions.gd")
 
 const BAR_SIZE = Vector2(240, 10)
 const BAR_BACK = Color(1, 1, 1, 0.12)
@@ -109,12 +110,36 @@ func _fill_work() -> void:
 	add_heading(Strings.t("pilot.work"))
 	var ship = GlobalRefs.player_agent_body
 	var any: bool = false
-	var controller = ship.get_node_or_null("PlayerInputHandler") if is_instance_valid(ship) else null
+	var wings: Array = Interactions.wingmen(ship)
+	if not wings.empty():
+		any = true
+		var share_pct: int = int(round(100.0 / float(wings.size() + 1)))
+		for w in wings:
+			add_row(Strings.t("pilot.wingman", [Interactions.name_of(w)]), Strings.t("pilot.wingman_note", [share_pct]))
+	var hires: Array = Interactions.hired_escorts(ship)
+	if not hires.empty():
+		any = true
+		var cut_pct: int = int(Constants.HIRE_ESCORT_SHARE * 100)
+		for h in hires:
+			add_row(Strings.t("pilot.hired_escort", [Interactions.name_of(h)]), Strings.t("pilot.hired_escort_note", [cut_pct]))
+	var controller = ship.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_instance_valid(ship) else null
 	var ward = controller.get("escort_ward") if controller != null else null
 	if is_instance_valid(ward):
 		any = true
-		add_row(Strings.t("pilot.escorting", [Strings.name_of(str(ward.ship_template.ship_model_name)) if is_instance_valid(ward.get("ship_template")) else str(ward.name)]),
+		add_row(Strings.t("pilot.escorting", [Interactions.name_of(ward)]),
 			Strings.t("pilot.escorting_note"))
+	for partner in Interactions.partners(ship):
+		if Interactions.is_active(ship, partner, "caravan"):
+			any = true
+			var ai = Interactions.ai_of(partner)
+			var dest = ai.bound_for() if ai != null and ai.has_method("bound_for") else null
+			var where: String = str(dest.get("station_name")) if is_instance_valid(dest) and dest.get("station_name") != null else ""
+			add_row(Strings.t("pilot.caravan", [Interactions.name_of(partner)]),
+				Strings.t("pilot.caravan_to", [where]) if where != "" else Strings.t("pilot.caravan_note"))
+	for pf in GameState.player_patrol_factions:
+		any = true
+		var p_spec: Dictionary = TemplateDatabase.factions.get(pf, {})
+		add_row(Strings.t("pilot.patrol_duty", [p_spec.get("name", pf)]), Strings.t("pilot.patrol_duty_note"))
 	var time: Dictionary = ship.get_meta("patrol_time") if is_instance_valid(ship) and ship.has_meta("patrol_time") else {}
 	for faction in time:
 		var seconds: float = float(time[faction])

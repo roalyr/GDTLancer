@@ -408,14 +408,24 @@ static func _short_distance(metres: float) -> String:
 	return "%.1fk" % (metres / 1000.0) if metres >= 1000.0 else "%d" % int(round(metres))
 
 
-# INTERACT opens the interaction window on the selected ship (Interactions); it reads INTERACTING
-# while that ship is in an interaction with the player.
+# INTERACT opens the interaction window on the selected ship or station (Interactions); it reads
+# INTERACTING while that target is in an interaction with the player.
 func _update_interact_button_label() -> void:
 	if not is_instance_valid(label_button_interact):
 		return
-	var text := Strings.t("hud.button.interacting") if _current_target != null and is_partner(_current_target) else Strings.t("hud.button.interact")
+	var askable: bool = _current_target != null and Interactions.is_askable(_current_target)
+	var interacting: bool = false
+	if askable:
+		if Interactions.is_station(_current_target):
+			var st_faction: String = str(_current_target.get("faction")) if _current_target.get("faction") != null else ""
+			interacting = Interactions.is_patrol_active(st_faction)
+		else:
+			interacting = is_partner(_current_target)
+	var text := Strings.t("hud.button.interacting") if interacting else Strings.t("hud.button.interact")
 	if label_button_interact.text != text:
 		label_button_interact.text = text
+	if is_instance_valid(button_interact):
+		button_interact.modulate = Constants.UI_SWITCH_ON_MODULATE if interacting else Color(1, 1, 1, 1)
 
 
 func open_interactions(ship) -> void:
@@ -473,6 +483,7 @@ func _on_Player_Target_Selected(target_node):
 		if is_instance_valid(camera) and camera.get_camera_mode() == 1 and target_node is Spatial:  # TARGET_TRACKING
 			camera.set_look_at_target(target_node)
 		_refresh_toggle_button_states()
+		_update_interact_button_label()
 	else:
 		_on_Player_Target_Deselected()
 
@@ -491,6 +502,7 @@ func _on_Player_Target_Deselected():
 	if is_instance_valid(camera) and camera.get_camera_mode() == 1:  # TARGET_TRACKING
 		camera.set_camera_mode(0)  # ORBIT
 	_refresh_toggle_button_states()
+	_update_interact_button_label()
 
 
 func _on_agent_despawning(agent_body) -> void:
@@ -526,12 +538,22 @@ func _on_new_game_requested() -> void:
 	# World is about to be reset; clear any stale targeting UI and open modals.
 	_close_modals()
 	_on_Player_Target_Deselected()
+	_clear_radio_logs()
 
 
 func _on_game_state_loaded() -> void:
 	# After load, clear stale targeting UI and open modals.
 	_close_modals()
 	_on_Player_Target_Deselected()
+	_clear_radio_logs()
+
+
+func _clear_radio_logs() -> void:
+	radio_lines.clear()
+	radio_history.clear()
+	if is_instance_valid(awareness_zone) and awareness_zone.get("radio_lines") is Array:
+		awareness_zone.radio_lines.clear()
+		awareness_zone.update()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -666,19 +688,36 @@ func _on_ButtonDock_pressed():
 		return
 	if is_instance_valid(label_button_dock) and label_button_dock.text == Strings.t("hud.button.travel"):
 		if _jump_target_id != "":
-			EventBus.emit_signal("player_jump_requested", _jump_target_id)
+			_request_jump_or_prompt(_jump_target_id)
 		else:
 			EventBus.emit_signal("player_dock_pressed")
 		return
 
 	if _current_target != null and is_instance_valid(_current_target) and (_is_route_target(_current_target) or _current_target.is_in_group("jump_point")):
 		if _jump_target_id != "":
-			EventBus.emit_signal("player_jump_requested", _jump_target_id)
+			_request_jump_or_prompt(_jump_target_id)
 		else:
 			EventBus.emit_signal("player_dock_pressed")
 		return
 
 	EventBus.emit_signal("player_dock_pressed")
+
+
+func _request_jump_or_prompt(target_sector_id: String) -> void:
+	var player = GlobalRefs.player_agent_body
+	var ending: Array = Interactions.non_wing_partners(player)
+	if ending.empty():
+		EventBus.emit_signal("player_jump_requested", target_sector_id)
+		return
+	var wing_count: int = Interactions.wingmen(player).size()
+	var body_text: String = Strings.t("jump.confirm.wing_stays", [ending.size(), wing_count]) if wing_count > 0 else Strings.t("jump.confirm.body", [ending.size()])
+	var prompt = preload("res://src/core/ui/helpers/prompt_dialog.gd").ask(self, Strings.t("jump.confirm.title"), body_text, [["jump", Strings.t("jump.confirm.go")], ["cancel", Strings.t("common.cancel")]])
+	prompt.connect("chosen", self, "_on_jump_prompt_chosen", [target_sector_id])
+
+
+func _on_jump_prompt_chosen(choice, target_sector_id: String) -> void:
+	if choice == "jump":
+		EventBus.emit_signal("player_jump_requested", target_sector_id)
 
 
 func _on_ButtonInteract_pressed():
@@ -1550,6 +1589,9 @@ func _hud_parts() -> Array:
 
 func _on_zone_unloading(_zone_node) -> void:
 	_close_modals()
+	_partners.clear()
+	_partner_ids.clear()
+	_escort_ward = null
 	_clear_route_target_overlay()
 	_clear_world_target_overlay()
 
@@ -1694,6 +1736,7 @@ func _watch_own_wreck() -> void:
 func _on_language_changed(_language) -> void:
 	apply_hud_preset()
 	_update_dock_button_label()
+	_update_interact_button_label()
 
 
 func _update_dock_button_label() -> void:

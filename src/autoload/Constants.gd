@@ -1201,6 +1201,7 @@ const BEACON_HEAT_RADIUS = 6000.0  # m
 const BEACON_HEAT_PER_KILL = 1.0
 const BEACON_HEAT_HALF_LIFE = 300.0  # s
 const BEACON_TRAFFIC_RADIUS = 3000.0  # m
+const BEACON_TRAFFIC_EXIT_RADIUS = 3300.0  # m: hysteresis exit radius so border crossing does not spam patrol announcements
 const BEACON_TRAFFIC_HALF_LIFE = 600.0  # s
 const BEACON_FIELD_VALUE_INTERVAL = 10.0  # s between recounts of a field's ore
 const BEACON_LOITER_RADIUS = 1500.0  # m round a beacon a ship picks points to go to while there
@@ -1307,8 +1308,10 @@ const SUBCAPITAL_SKILL = 0.85  # AI skill for unranked sub-capital crews
 # Wages (Wages): escorts take ESCORT_SHARE of their ward's sales; factions that pay patrol wages pay
 # armed ships PATROL_WAGE_SHARE_PER_HOUR of their value an hour spent at their pickets, up to
 # PATROL_WAGE_MAX_TIME between dockings.
-const ESCORT_SHARE = 0.2
+const ESCORT_SHARE = 0.2  # Share of an NPC worker's cargo sales split among its escorts
+const HIRE_ESCORT_SHARE = 0.1  # Share per hired escort (of player cargo sales and bounties within ESCORT_PAY_RANGE)
 const ESCORT_PAY_RANGE = 3000.0  # m from the ward, when it sells, to be paid
+const ESCORT_LEASH_RANGE = 2500.0  # m: hard combat leash for hired escorts guarding the player
 const ESCORT_RADIUS = 600.0  # m an escort orbits its ward at
 const ESCORT_PICK_RANGE = 4000.0  # m within which an NPC takes a ward
 const ESCORTS_PER_WARD = 1  # NPC escorts a ward takes (the player escorts besides)
@@ -1577,6 +1580,7 @@ const COLOR_UI_TARGET_SELECTED = Color(1.0, 0.9, 0.35, 1.0)  # Yellow: the selec
 # whatever their mood. Everything else by its kind.
 const COLOR_UI_TARGET_HOSTILE = Color(1.0, 0.22, 0.12, 1.0)  # Red
 const COLOR_UI_TARGET_ALLIED = Color(0.35, 1.0, 0.45, 1.0)  # Green
+const COLOR_UI_WING = Color(1.0, 0.84, 0.25, 1.0)  # Gold: player's wingmen (filled diamonds, arrows, map icons)
 const COLOR_UI_TARGET_SIDE_NEUTRAL = Color(0.88, 0.9, 0.92, 1.0)  # White-grey
 const COLOR_UI_XENOHIVE = Color(0.72, 0.38, 1.0, 1.0)  # Purple: the xenohive (XENOHIVE_FACTION)
 const XENOHIVE_FACTION = "xenohive"

@@ -735,23 +735,34 @@ func is_enemy_of(other) -> bool:
 		return true
 	if other.faction == "player":
 		return Standing.is_hostile(faction)
-	return other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
+	if faction == "player":
+		return Standing.is_hostile(other.faction)
+	return (
+		other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
+		or faction in TemplateDatabase.factions.get(other.faction, {}).get("enemies", [])
+	)
 
 
 # True when `attacker` is defending itself against a non-hostile faction's ship that attacked
 # first (hit `attacker` or has an active weapon on `attacker`). Standing-hostile factions like
 # raiders are not excused.
 func is_self_defence_for(attacker) -> bool:
-	if not is_instance_valid(attacker) or Standing.is_hostile(faction):
+	if not is_instance_valid(attacker):
 		return false
-	if _provoked_player and attacker.has_method("is_player") and attacker.is_player():
+	var attacker_is_player: bool = attacker.has_method("is_player") and attacker.is_player()
+	if attacker_is_player:
+		if Standing.is_hostile(faction):
+			return false
+	elif Standing.at_war(faction, attacker.get("faction")):
+		return false
+	if _provoked_player and attacker_is_player:
 		return true
 	if attacker.get("_grudges") is Dictionary and attacker._grudges.has(get_instance_id()):
 		return true
 	var tools = get_node_or_null("ToolController")
 	if is_instance_valid(tools) and tools.has_method("get_tool_count"):
 		for i in range(tools.get_tool_count()):
-			if tools.get_target(i) == attacker:
+			if tools.is_active(i) and tools.get_target(i) == attacker:
 				return true
 	return false
 
@@ -778,12 +789,30 @@ func get_faction_name() -> String:
 	return TemplateDatabase.factions.get(faction, {}).get("name", "")
 
 
-# Shot by another ship: it is now an enemy. Stray fire from its own side is forgiven.
-func _hold_grudge(source) -> void:
+var _friendly_player_damage: float = 0.0
+
+
+func _is_player_partner_of(player) -> bool:
+	if not (is_instance_valid(player) and player.has_method("is_player") and player.is_player()):
+		return false
+	var ai = get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+	if ai != null and ai.has_method("player_role"):
+		if ai.player_role() != "" or (ai.has_method("has_player_mate") and ai.has_player_mate()):
+			return true
+	var controller = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
+	return controller != null and controller.get("escort_ward") == self
+
+
+# Shot by another ship: it is now an enemy. Stray fire from its own side or partners is forgiven.
+func _hold_grudge(source, damage_amount: float = 0.0) -> void:
 	if not (is_instance_valid(source) and source != self and source.get("faction") != null):
 		return
 	if source.faction != "" and source.faction == faction:
 		return
+	if _is_player_partner_of(source) and not Standing.is_hostile(faction):
+		_friendly_player_damage += damage_amount
+		if _friendly_player_damage < max(hull_max * 0.15, 1.0):
+			return
 	_grudges[source.get_instance_id()] = true
 
 
@@ -796,15 +825,18 @@ func apply_damage(amount: float, source: Node = null) -> void:
 	var self_def: bool = is_self_defence_for(source)
 	hull = max(0.0, hull - amount)
 	_update_damage_trails()
-	_hold_grudge(source)
+	_hold_grudge(source, amount)
 	if is_instance_valid(source) and source != self:
 		_last_hit_by = weakref(source)
-		if not _hit_by_player and source.has_method("is_player") and source.is_player():
+		var partner_forgiven: bool = _is_player_partner_of(source) and not _grudges.has(source.get_instance_id())
+		if not _hit_by_player and not partner_forgiven and source.has_method("is_player") and source.is_player():
 			_hit_by_player = true
 			if self_def:
 				_provoked_player = true
 			else:
 				Standing.on_player_attacked(faction)
+	else:
+		_last_hit_by = null
 	if is_player():
 		GameState.player_hull = hull
 	EventBus.emit_signal("agent_damaged", self, amount, source)
@@ -816,6 +848,8 @@ func become_wreck(silent: bool = false) -> void:
 	if is_wreck:
 		return
 	is_wreck = true
+	repairer_active = false
+	_repair_buffer = 0.0
 	_engine_activity = 0.0
 	_engine_loudness = 0.0
 	_engine_thrust = Vector3.ZERO

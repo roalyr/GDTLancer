@@ -92,6 +92,13 @@ func check() -> void:
 func _can_abstract(body: Node) -> bool:
 	if body.get("is_docked"):
 		return false  # Out of the physics already; its AI undocks it on time
+	var player = GlobalRefs.player_agent_body
+	var controller = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_instance_valid(player) else null
+	if controller != null and controller.get("escort_ward") == body:
+		return false
+	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+	if ai != null and ai.has_method("player_role") and (ai.player_role() != "" or (ai.has_method("has_player_mate") and ai.has_player_mate())):
+		return false  # Keep player interaction partners flown
 	var tools = body.get_node_or_null("ToolController")
 	return not (is_instance_valid(tools) and not tools.get("_tethers").empty())  # Towing: let the tow finish flown
 
@@ -346,7 +353,7 @@ func _nearest_enemy(body: RigidBody) -> Node:
 	var best_distance: float = INF
 	var here: Vector3 = body.global_transform.origin
 	for other in StepCache.group(get_tree(), "agent_body"):
-		if not is_instance_valid(other) or other == body or other.get("is_wreck") != false or other.get("is_docked") or not other.has_method("apply_damage"):
+		if not is_instance_valid(other) or other == body or other.get("is_wreck") != false or other.get("is_docked") or other.get("is_platform") or not other.has_method("apply_damage"):
 			continue
 		var distance: float = here.distance_to(other.global_transform.origin)
 		if distance < best_distance and body.detects(other) and body.is_enemy_of(other):

@@ -34,11 +34,13 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 			item["core"] = float(hazard.get("core")) if hazard.get("core") != null else 0.0
 			out.append(item)
 	var belts := {}  # Parent node -> its rocks
+	var interactions = preload("res://src/core/systems/interactions.gd")
 	for target in targets:
 		if not is_instance_valid(target) or target == player:
 			continue
-		if is_instance_valid(player) and player.has_method("detects") and not player.detects(target):
-			continue  # As its bracket: an undetected ship is not shown
+		var is_wing: bool = interactions.is_wingman(target)
+		if not is_wing and is_instance_valid(player) and player.has_method("detects") and not player.detects(target):
+			continue  # As its bracket: an undetected ship is not shown (wingmen always visible)
 		var kind: String = TargetKinds.kind_of(target)
 		var at: Vector2 = _flat(to_sector, target, side)
 		var name: String = namer.call("_resolve_target_display_name", target) if namer != null else str(target.name)
@@ -59,11 +61,14 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 			var field := _item("belts", "belt", at, float(target.radius), TargetKinds.graded(Constants.COLOR_UI_ROCK), "", target)
 			field["field"] = name  # Its beacon carries the name
 			out.append(field)
-		var item := _item(FILTER_OF_KIND.get(kind, "other"), kind, at, 0.0, TargetKinds.color_of(target, player),
+		var item := _item(FILTER_OF_KIND.get(kind, "other"), kind, at, 0.0, Constants.COLOR_UI_WING if is_wing else TargetKinds.color_of(target, player),
 			"" if kind == "rock" else name, target)
 		if kind == "ship" or kind == "platform":
 			item.hostile = TargetKinds.side_of(target, player) == "hostile"
-			item.filled = not target.has_method("detects") or not is_instance_valid(player) or target.detects(player)  # Has seen the player
+			var is_partner: bool = kind == "ship" and (is_wing or interactions.is_active(player, target, "hire") or interactions.is_active(player, target, "escort") or interactions.is_active(player, target, "caravan"))
+			item["wing"] = is_wing
+			item["partner"] = is_partner
+			item.filled = is_wing or is_partner or not target.has_method("detects") or not is_instance_valid(player) or target.detects(player)
 		out.append(item)
 	for parent in belts:
 		if belts[parent].size() >= BELT_MIN_ROCKS and parent != zone:

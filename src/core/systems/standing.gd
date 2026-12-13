@@ -43,7 +43,8 @@ static func change(faction, amount: float) -> void:
 	var after: String = label(faction)
 	if after != before:
 		var name: String = TemplateDatabase.factions[faction].get("name", faction)
-		EventBus.emit_signal("announcement", "%s: %s" % [name, Strings.word(after)], "danger" if after == "HOSTILE" else "info")
+		var level: String = "danger" if after == "HOSTILE" else ("warning" if amount < 0.0 and before == "FRIENDLY" else "info")
+		EventBus.emit_signal("announcement", "%s: %s" % [name, Strings.word(after)], level)
 
 
 # Whether factions `a` and `b` are at war: either one's `enemies` names the other.

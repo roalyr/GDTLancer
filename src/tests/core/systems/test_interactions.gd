@@ -91,7 +91,7 @@ func test_what_is_offered_by_side_and_role():
 	var player = _player()
 	assert_eq(_kinds(player, _ship(Vector3(0, 0, 500), "freeport", true)), ["hire", "wing"], "An allied fighter: hire or lead it")
 	assert_eq(_kinds(player, _ship(Vector3(0, 0, 600), "freeport", false)), ["escort"], "An allied worker: escort it")
-	assert_eq(_kinds(player, _ship(Vector3(0, 0, 700), "verdant", true)), [], "A neutral fighter follows no one")
+	assert_eq(_kinds(player, _ship(Vector3(0, 0, 700), "verdant", true)), ["hire"], "A neutral fighter may be hired, but not led in a wing")
 	assert_eq(_kinds(player, _ship(Vector3(0, 0, 800), "verdant", false)), ["escort"], "A neutral worker may be escorted")
 	var raider = _ship(Vector3(0, 0, 900), "raiders", true)
 	assert_eq(_kinds(player, raider), [], "A hostile: nothing")
@@ -145,7 +145,7 @@ func test_hired_escorts_in_range_take_their_share_of_the_players_sales():
 	far.global_transform.origin = Vector3(0, 0, Constants.ESCORT_PAY_RANGE + 500.0)
 	GameState.player_bank = 1000
 	var paid: int = Wages.pay_player_escorts(player, 1000)
-	assert_eq(paid, int(1000 * Constants.ESCORT_SHARE), "The one in range takes the share")
+	assert_eq(paid, int(1000 * Constants.HIRE_ESCORT_SHARE), "The one in range takes the share")
 	assert_eq(GameState.player_bank, 1000 - paid, "from the bank")
 
 
@@ -198,3 +198,35 @@ func test_the_window_lists_the_options_as_toggles():
 	window.close()
 	assert_false(get_tree().paused)
 	GlobalRefs.player_agent_body = before
+
+
+func test_wing_shared_income_pool_splits_player_and_wingman_income():
+	var player = _player()
+	var wing_a = _ship(Vector3(0, 0, 500), "freeport", true)
+	var wing_b = _ship(Vector3(0, 0, 20000), "freeport", true)  # Distance-independent
+	Interactions.toggle(player, wing_a, "wing")
+	Interactions.toggle(player, wing_b, "wing")
+	assert_eq(_ai(wing_b).get_ward(), player, "Wingman stays distance-independent")
+	GameState.player_bank = 900
+	var paid: int = Wages.pay_player_escorts(player, 900)
+	assert_eq(paid, 600, "2 wingmen + player split 900 equally: 300 each, 600 paid out")
+	assert_eq(GameState.player_bank, 300)
+	var out: int = Wages.pay_wing_member_income(wing_a, 900)
+	assert_eq(out, 600, "Wingman income splits 300 to player, 300 to wing_b")
+	assert_eq(GameState.player_bank, 600)
+
+
+func test_collect_player_patrol_preserves_unpaid_time_when_neutral():
+	var player = _player()
+	player.set_meta("patrol_time", {"verdant": 1800.0})
+	GameState.player_patrol_time = {"verdant": 1800.0}
+	GameState.player_standing["verdant"] = 0.0  # Neutral
+	var res: Dictionary = Wages.collect_player_patrol(player, "verdant")
+	assert_eq(int(res.paid), 0)
+	assert_eq(str(res.reason), "not_friendly")
+	assert_gt(int(res.owed), 0)
+	assert_almost_eq(float(player.get_meta("patrol_time").get("verdant", 0.0)), 1800.0, 0.01, "Neutral dock must preserve accrued patrol time")
+	GameState.player_standing["verdant"] = Constants.STANDING_FRIENDLY
+	var res2: Dictionary = Wages.collect_player_patrol(player, "verdant")
+	assert_eq(int(res2.paid), int(res.owed), "Friendly dock pays the preserved patrol time")
+	assert_false(player.get_meta("patrol_time").has("verdant"))

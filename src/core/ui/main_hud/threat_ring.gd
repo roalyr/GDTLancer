@@ -74,11 +74,13 @@ func _process(delta: float) -> void:
 	var view_size: Vector2 = camera.get_viewport().size
 	var from: Vector3 = Interp.origin(player)
 	var arrows: Array = []
+	var interactions = preload("res://src/core/systems/interactions.gd")
 	for ship in partners:
 		if not _off_screen(camera, view_size, ship):
 			continue
-		var colour: Color = TargetKinds.side_color(TargetKinds.side_of(ship, player))
-		colour.a *= Constants.PARTNER_ARROW_ALPHA
+		var is_wing: bool = interactions.is_wingman(ship)
+		var colour: Color = Constants.COLOR_UI_WING if is_wing else TargetKinds.side_color(TargetKinds.side_of(ship, player))
+		colour.a *= 0.85 if is_wing else Constants.PARTNER_ARROW_ALPHA
 		arrows.append([screen_direction(camera.global_transform, Interp.origin(ship)), Constants.PARTNER_ARROW_SIZE, colour])
 	for ref in _threats:
 		var ship = ref.get_ref()

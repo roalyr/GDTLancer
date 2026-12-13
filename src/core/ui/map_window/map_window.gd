@@ -349,8 +349,29 @@ func describe(item: Dictionary) -> String:
 	var name: String = item.label if item.label != "" else item.get("field", "")
 	lines.append(name.to_upper() if name != "" else kind_name(item.kind))
 	var what: String = kind_name(item.kind)
-	if item.kind == "ship":
-		what = Strings.t("map.side_ship", [Strings.word(TargetKinds.side_of(item.ref, GlobalRefs.player_agent_body)).to_upper()]) if is_instance_valid(item.ref) else what
+	if item.kind == "ship" and is_instance_valid(item.ref):
+		var player = GlobalRefs.player_agent_body
+		what = Strings.t("map.side_ship", [Strings.word(TargetKinds.side_of(item.ref, player)).to_upper()])
+		var fname: String = item.ref.get_faction_name() if item.ref.has_method("get_faction_name") else ""
+		if fname != "":
+			what = "%s · %s" % [fname.to_upper(), what]
+		var interactions = preload("res://src/core/systems/interactions.gd")
+		if interactions.is_active(player, item.ref, "wing"):
+			lines.append(Strings.t("map.partner.wing"))
+		elif interactions.is_active(player, item.ref, "hire"):
+			lines.append(Strings.t("map.partner.hire"))
+		elif interactions.is_active(player, item.ref, "escort"):
+			lines.append(Strings.t("map.partner.escort"))
+		elif interactions.is_active(player, item.ref, "caravan"):
+			var ai = interactions.ai_of(item.ref)
+			var dest = ai.bound_for() if ai != null and ai.has_method("bound_for") else null
+			var dname: String = str(dest.get("station_name")) if is_instance_valid(dest) and dest.get("station_name") != null else ""
+			lines.append(Strings.t("map.partner.caravan_to", [dname]) if dname != "" else Strings.t("map.partner.caravan"))
+	elif item.kind == "beacon" and is_instance_valid(item.ref) and str(item.ref.get("kind")) == "patrol":
+		var b_faction: String = str(item.ref.get("faction"))
+		var b_fname: String = TemplateDatabase.factions.get(b_faction, {}).get("name", b_faction)
+		if b_fname != "":
+			what = "%s · %s" % [b_fname.to_upper(), Strings.t("map.patrol_picket")]
 	elif item.kind == "belt":
 		what = Strings.t("map.rock_field") if item.has("field") else Strings.t("map.belt_rocks", [item.get("rocks", 0)])
 	if item.radius > 0.0:

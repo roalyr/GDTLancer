@@ -23,6 +23,8 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 		return result
 	var loc: String = location_id if location_id != "" else (GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id)
 	var loc_faction: String = Havens.faction_of(loc)
+	if loc_faction == "":
+		loc_faction = _station_faction(loc)
 	if Havens.offers(loc, "repair") and ship.has_method("repair_hull"):
 		result.repaired = ship.repair_hull()
 	if Havens.offers(loc, "rearm_utility"):
@@ -48,7 +50,12 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 			var kit_price: int = int(max(1, Market.price(float(Constants.LAW_REPAIRER_KIT_VALUE), loc, loc_faction)))
 			var afford_kits: int = int(min(want_kits, max(0, GameState.player_bank / kit_price)))
 			if afford_kits > 0:
-				ship.repair_kits += afford_kits
+				if ship.has_method("restock_repair_kits"):
+					var prev_kits: int = int(ship.get("repair_kits"))
+					ship.repair_kits = prev_kits + afford_kits
+					ship.set("_repair_buffer", 0.0)
+				else:
+					ship.repair_kits += afford_kits
 				if ship.has_method("is_player") and ship.is_player():
 					GameState.player_repair_kits = ship.repair_kits
 				result.repair_kits = afford_kits
@@ -71,3 +78,12 @@ static func service(ship: Node, location_id: String = "") -> Dictionary:
 				result.ammo_cost += take * price
 				GameState.player_bank -= take * price
 	return result
+
+
+static func _station_faction(loc: String) -> String:
+	var tree = Engine.get_main_loop()
+	if tree is SceneTree:
+		for station in tree.get_nodes_in_group("dockable_station"):
+			if station.get("location_id") == loc:
+				return str(station.get("faction")) if station.get("faction") != null else ""
+	return ""

@@ -8,7 +8,7 @@ extends Reference
 const Interp = preload("res://src/core/utils/interp.gd")
 
 
-static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platform_slots: Array, tree: SceneTree, traffic = null) -> Dictionary:
+static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platform_slots: Array, tree: SceneTree, traffic = null, skip_wing: bool = false) -> Dictionary:
 	var beacons := {}
 	var temp_beacons: Array = []
 	if is_instance_valid(layout) and is_instance_valid(layout.get("network")):
@@ -39,14 +39,17 @@ static func capture(layout: Node, haven_slots: Array, subcap_slots: Array, platf
 		for tid in live_bodies:
 			var body = live_bodies[tid]
 			if is_instance_valid(body) and body.is_inside_tree() and not body.get("is_wreck"):
+				var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				if skip_wing and ai != null and ai.has_method("player_role") and ai.player_role() == "wing":
+					continue  # Wingmen travel in GameState.player_wing
 				travelers[str(tid)] = _capture_ship_body(body, id_of)
 
 	return {
 		"saved_at": GameState.world_time,
 		"beacons": beacons,
 		"temp_beacons": temp_beacons,
-		"haven_slots": _capture_ship_slots(haven_slots, now, id_of),
-		"subcap_slots": _capture_ship_slots(subcap_slots, now, id_of),
+		"haven_slots": _capture_ship_slots(haven_slots, now, id_of, skip_wing),
+		"subcap_slots": _capture_ship_slots(subcap_slots, now, id_of, skip_wing),
 		"platform_slots": _capture_platform_slots(platform_slots, now, id_of),
 		"travelers": travelers,
 		"player": _capture_player_state(id_of),
@@ -128,8 +131,11 @@ static func _capture_ship_body(body, id_of: Dictionary) -> Dictionary:
 		"docked": bool(body.get("is_docked")),
 		"dock_left": dock_left,
 		"evo_uid": str(body.get("evo_uid")) if body.get("evo_uid") != null else "",
+		"faction": str(body.get("faction")) if body.get("faction") != null else "",
 		"bounties": bounties,
 		"grudges": _capture_grudges(body, id_of),
+		"hit_by_player": bool(body.get("_hit_by_player")),
+		"provoked_player": bool(body.get("_provoked_player")),
 		"decoys": int(body.get("decoys")) if body.get("decoys") != null else 0,
 		"repair_kits": int(body.get("repair_kits")) if body.get("repair_kits") != null else 0,
 		"lance_nails": lance_nails,
@@ -138,12 +144,16 @@ static func _capture_ship_body(body, id_of: Dictionary) -> Dictionary:
 	}
 
 
-static func _capture_ship_slots(slots: Array, now: float, id_of: Dictionary) -> Array:
+static func _capture_ship_slots(slots: Array, now: float, id_of: Dictionary, skip_wing: bool = false) -> Array:
 	var out: Array = []
 	for slot in slots:
 		var body = slot.get("body")
 		if is_instance_valid(body) and body.is_inside_tree() and not body.get("is_wreck"):
-			out.append(_capture_ship_body(body, id_of))
+			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if skip_wing and ai != null and ai.has_method("player_role") and ai.player_role() == "wing":
+				out.append({"alive": false, "respawn_in": 0.0})
+			else:
+				out.append(_capture_ship_body(body, id_of))
 		else:
 			out.append({
 				"alive": false,
@@ -249,8 +259,8 @@ static func restore(snapshot: Dictionary, spawner: Node, layout: Node, haven_slo
 				continue
 			var pos := Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
 			var b = null
-			if str(tb.get("kind", "")) == "distress" and net.has_method("mark_distress"):
-				b = net.mark_distress(pos, str(tb.get("faction", "")), str(tb.get("label", "")).trim_prefix("Mayday "))
+			if str(tb.get("kind", "")) == "distress" and net.has_method("call_distress"):
+				b = net.call_distress(str(tb.get("faction", "")), pos, str(tb.get("label", "")).trim_prefix("Mayday "))
 			elif str(tb.get("kind", "")) == "discovery" and net.has_method("mark_discovery"):
 				b = net.mark_discovery(pos, str(tb.get("label", "Wreck Signal")), true)
 			if is_instance_valid(b):
@@ -432,6 +442,10 @@ static func _apply_resources(body: RigidBody, entry: Dictionary) -> void:
 	var bounties = entry.get("bounties")
 	if bounties is Dictionary:
 		body.bounties = bounties.duplicate()
+	if entry.has("hit_by_player"):
+		body.set("_hit_by_player", bool(entry.get("hit_by_player", false)))
+	if entry.has("provoked_player"):
+		body.set("_provoked_player", bool(entry.get("provoked_player", false)))
 	if entry.has("decoys"):
 		body.decoys = int(entry.get("decoys", body.decoys))
 	if entry.has("repair_kits"):
@@ -500,3 +514,41 @@ static func _restore_links_and_player(link_entries: Array, player_data, by_id: D
 				ctrl.call_deferred("_set_selected_target", sel)
 	if interactions_active:
 		EventBus.emit_signal("player_interactions_changed")
+
+
+static func capture_player_wing(tree: SceneTree) -> Array:
+	var out: Array = []
+	if tree == null:
+		return out
+	for body in tree.get_nodes_in_group("agent_body"):
+		if not is_instance_valid(body) or not body.is_inside_tree() or body.get("is_wreck"):
+			continue
+		if body.has_method("is_player") and body.is_player():
+			continue
+		var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+		if ai == null or not ai.has_method("player_role") or ai.player_role() != "wing":
+			continue
+		var entry: Dictionary = _capture_ship_body(body, {})
+		var tmpl = body.get("ship_template")
+		entry["ship_template_id"] = str(tmpl.template_id) if is_instance_valid(tmpl) and tmpl.get("template_id") != null else ""
+		entry["fit"] = body.fit.duplicate(true) if body.get("fit") is Dictionary else {}
+		entry["skill"] = float(ai.get("skill")) if ai.get("skill") != null else 0.5
+		entry["judgement"] = float(ai.get("judgement")) if ai.get("judgement") != null else 0.5
+		out.append(entry)
+	return out
+
+
+static func apply_wing_snapshot(body: RigidBody, entry: Dictionary, player: Node) -> void:
+	if not is_instance_valid(body):
+		return
+	var hull_share: float = clamp(float(entry.get("hull", 1.0)), 0.05, 1.0)
+	body.hull = float(body.hull_max) * hull_share
+	var cargo = entry.get("cargo")
+	if cargo is Dictionary and body.get("cargo") is Dictionary:
+		body.cargo = cargo.duplicate()
+		if body.has_method("_update_mass"):
+			body._update_mass()
+	_apply_resources(body, entry)
+	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+	if ai != null and ai.has_method("follow_player"):
+		ai.follow_player(player, true)

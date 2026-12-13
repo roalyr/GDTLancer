@@ -28,6 +28,7 @@ var _queued_jump_selection_token: String = ""
 var _nearest_dock_node: Spatial = null   # Nearest station or jump point in prompt range
 var _nearest_dock_type: String = ""      # "station" or "jump"
 var escort_ward = null  # The worker it escorts (INTERACT on one: Wages), if any
+var _escort_out_of_pay_range_warned: bool = false
 
 const HomePort = preload("res://src/core/systems/home_port.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
@@ -140,8 +141,28 @@ func _physics_process(delta: float):
 		_set_selected_target(null)
 	elif is_instance_valid(_selected_target) and agent_body.has_method("detects") and not agent_body.detects(_selected_target):
 		_set_selected_target(null)
-	if escort_ward != null and (not is_instance_valid(escort_ward) or escort_ward.get("is_wreck")):
-		set_escort_ward(null)
+	if escort_ward != null:
+		if not is_instance_valid(escort_ward) or escort_ward.get("is_wreck") or escort_ward.get("is_docked"):
+			var ward_name: String = Interactions.name_of(escort_ward) if is_instance_valid(escort_ward) else ""
+			var reason_key: String = "msg.escort_ward_docked" if is_instance_valid(escort_ward) and escort_ward.get("is_docked") else "msg.escort_ward_lost"
+			set_escort_ward(null)
+			if ward_name != "":
+				EventBus.emit_signal("announcement", Strings.t(reason_key, [ward_name]), "warning")
+		elif escort_ward.has_method("is_enemy_of") and escort_ward.is_enemy_of(agent_body):
+			var ward_name: String = Interactions.name_of(escort_ward)
+			set_escort_ward(null)
+			EventBus.emit_signal("announcement", Strings.t("msg.escort_ward_hostile", [ward_name]), "warning")
+		else:
+			var ward_dist: float = escort_ward.global_transform.origin.distance_to(agent_body.global_transform.origin)
+			if ward_dist > Constants.ESCORT_PICK_RANGE * 2.0:
+				var ward_name: String = Interactions.name_of(escort_ward)
+				set_escort_ward(null)
+				EventBus.emit_signal("announcement", Strings.t("msg.escort_ward_far", [ward_name]), "warning")
+			elif ward_dist > Constants.ESCORT_PAY_RANGE and not _escort_out_of_pay_range_warned:
+				_escort_out_of_pay_range_warned = true
+				EventBus.emit_signal("announcement", Strings.t("msg.escort_out_of_range", [Interactions.name_of(escort_ward), Constants.ESCORT_PAY_RANGE / 1000.0]), "warning")
+			elif ward_dist <= Constants.ESCORT_PAY_RANGE:
+				_escort_out_of_pay_range_warned = false
 	_poll_docking_proximity()
 	_process_queued_jump()
 	_guard_lance()
@@ -234,8 +255,10 @@ func toggle_tool_for_selected() -> void:
 # HUD interact button: the interaction window on the selected ship (Interactions, InteractionWindow:
 # what it may be asked, each a toggle). Tools have their own buttons.
 func _on_interact_button_pressed() -> void:
+	if _is_jump_transition_active() or GameState.player_docked_at != "":
+		return
 	var target = _selected_target
-	if not Interactions.is_npc_ship(target):
+	if not Interactions.is_askable(target):
 		EventBus.emit_signal("attack_action_feedback", false, Strings.t("msg.select_ship_to_interact"))
 		return
 	if is_instance_valid(GlobalRefs.main_hud) and GlobalRefs.main_hud.has_method("open_interactions"):
@@ -247,7 +270,7 @@ func _on_interaction_ended(ship, kind: String) -> void:
 	if not is_instance_valid(ship):
 		return
 	var key: String = "msg.interaction_ended." + kind
-	EventBus.emit_signal("announcement", Strings.t(key if Strings.has(key) else "msg.interaction_ended.other", [Interactions.name_of(ship)]), "info")
+	EventBus.emit_signal("announcement", Strings.t(key if Strings.has(key) else "msg.interaction_ended.other", [Interactions.name_of(ship)]), "warning")
 	EventBus.emit_signal("player_interactions_changed")
 
 
@@ -270,8 +293,11 @@ func set_escort_ward(ward) -> void:
 		if old_ai != null and old_ai.has_method("remove_escort"):
 			old_ai.remove_escort(agent_body)
 	escort_ward = ward if is_instance_valid(ward) else null
+	_escort_out_of_pay_range_warned = false
 	if escort_ward != null:
-		escort_ward.get_node(Constants.AI_CONTROLLER_NODE_NAME).add_escort(agent_body)
+		var new_ai = escort_ward.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+		if new_ai != null and new_ai.has_method("add_escort"):
+			new_ai.add_escort(agent_body)
 	EventBus.emit_signal("player_escort_changed", escort_ward)
 	EventBus.emit_signal("player_interactions_changed")
 
@@ -1050,6 +1076,19 @@ func _notification(what):
 			EventBus.disconnect(
 				"player_ship_speed_changed", self, "_on_Player_Ship_Speed_Slider_Changed_By_HUD"
 			)
+		for pair in [
+			["player_docked", "_on_player_docked"],
+			["player_undocked", "_on_player_undocked"],
+			["player_dock_pressed", "_on_dock_button_pressed"],
+			["player_interact_pressed", "_on_interact_button_pressed"],
+			["player_interaction_ended", "_on_interaction_ended"],
+			["player_tool_pressed", "_on_tool_button_pressed"],
+			["player_lance_pressed", "_on_lance_button_pressed"],
+			["player_safety_pressed", "_on_safety_button_pressed"],
+			["player_afterburner_pressed", "_on_afterburner_button_pressed"],
+		]:
+			if EventBus.is_connected(pair[0], self, pair[1]):
+				EventBus.disconnect(pair[0], self, pair[1])
 
 # --- Proximity Polling (requires active target selection) ---
 func _poll_docking_proximity():
@@ -1126,8 +1165,9 @@ func _on_player_docked(location_id):
 		_tool_controller.deactivate_all("docked")
 	if is_instance_valid(agent_body) and not agent_body.get("is_wreck") and agent_body.has_method("dock_at"):
 		agent_body.dock_at(_find_station(location_id))
+	_collect_patrol_wage(_find_station(location_id))
 	var result: Dictionary = HomePort.service(agent_body, location_id)
-	if result.repaired > 0.0 or result.lances > 0 or result.rounds > 0 or result.decoys > 0:
+	if result.repaired > 0.0 or result.lances > 0 or result.rounds > 0 or result.decoys > 0 or result.repair_kits > 0:
 		var parts: Array = []
 		if result.repaired > 0.0:
 			parts.append(Strings.t("msg.home.repaired", [result.repaired]))
@@ -1137,8 +1177,9 @@ func _on_player_docked(location_id):
 			parts.append(Strings.t("msg.home.rounds", [result.rounds, result.ammo_cost]))
 		if result.decoys > 0:
 			parts.append(Strings.t("msg.home.decoys", [result.decoys, result.decoy_cost]))
+		if result.repair_kits > 0:
+			parts.append(Strings.t("msg.home.repair_kits", [result.repair_kits, result.kit_cost]))
 		EventBus.emit_signal("dock_action_feedback", true, PoolStringArray(parts).join(", "))
-	_collect_patrol_wage(_find_station(location_id))
 	set_process_unhandled_input(false)
 	set_physics_process(false)
 	# Stop the ship
@@ -1150,9 +1191,14 @@ func _collect_patrol_wage(station: Node) -> void:
 	var faction = station.get("faction") if is_instance_valid(station) else null
 	if faction == null or str(faction) == "":
 		return
-	var wage: int = Wages.pay_player_patrol(agent_body, str(faction), Wages.take_patrol_time(agent_body, str(faction)))
-	if wage > 0:
-		EventBus.emit_signal("announcement", Strings.t("msg.patrol_wage", [TemplateDatabase.factions[faction].get("name", faction), wage]), "info")
+	var res: Dictionary = Wages.collect_player_patrol(agent_body, str(faction))
+	var fname: String = TemplateDatabase.factions.get(faction, {}).get("name", faction)
+	if int(res.paid) > 0:
+		EventBus.emit_signal("announcement", Strings.t("msg.patrol_wage", [fname, int(res.paid)]), "info")
+	elif str(res.reason) == "not_friendly":
+		EventBus.emit_signal("announcement", Strings.t("msg.patrol_unpaid_standing", [fname, int(res.owed)]), "warning")
+	elif str(res.reason) == "unarmed":
+		EventBus.emit_signal("announcement", Strings.t("msg.patrol_unpaid_unarmed", [fname, int(res.owed)]), "warning")
 
 
 func _on_player_undocked():

@@ -115,5 +115,6 @@ static func sell_hold(ship: Node, location_id: String, faction: String = "") -> 
 		result.units += units
 		result.banked += units * commodity_sale_price(commodity_id, location_id, faction)
 		ship.remove_cargo(commodity_id, units)
-	GameState.player_bank += result.banked
+	if ship.has_method("is_player") and ship.is_player():
+		GameState.player_bank += result.banked
 	return result

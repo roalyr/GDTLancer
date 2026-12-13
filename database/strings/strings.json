@@ -147,6 +147,10 @@
     "en": "Too much cargo to fit in that hull",
     "uk": "Забагато вантажу для трюму цього корпусу"
   },
+  "fit.err.cargo_wont_fit": {
+    "en": "Hold is too full to remove that module",
+    "uk": "Трюм заповнений занадто сильно, щоб зняти цей модуль"
+  },
   "fit.err.dock_to_sell": {
     "en": "Dock to sell cargo",
     "uk": "Причальте, щоб продати вантаж"
@@ -374,6 +378,14 @@
   "help.topic.hud.title": {
     "en": "HUD & Targeting",
     "uk": "Інтерфейс і цілі"
+  },
+  "help.topic.interactions.body": {
+    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20% of its cargo sales plus patrol time.\n\nHIRE AN ESCORT: Neutral or better fighters guard you closely (within 2.5 km leash) for 10% each of your cargo sales and bounties within 3 km.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nCARAVANS: Join a friendly trader's caravan to travel together at your pace.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT). Dock at a faction station to collect. Check PILOT for active work, standings, and bounties.",
+    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20% від його продажів та час патрулювання.\n\nНАЙМ ЕСКОРТУ: Нейтральні або дружні бійці охороняють вас поруч (повідець 2.5 км) за 10% кожен від ваших продажів вантажу та нагород у межах 3 км.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nКАРАВАНИ: Приєднуйтесь до каравану дружнього торговця, щоб летіти разом у вашому темпі.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією). Стикуйтесь зі станцією фракції для оплати. Переглядайте активну роботу, репутацію та нагороди у вікні ПІЛОТ."
+  },
+  "help.topic.interactions.title": {
+    "en": "INTERACTIONS, WINGS & JOBS",
+    "uk": "ВЗАЄМОДІЇ, ЛАНКИ ТА РОБОТА"
   },
   "help.topic.map.body": {
     "en": "The Map window has four tabs:\n\n- SECTOR: live radar view of planets, belts, stations, ships, and wrecks; tap objects to inspect or target.\n- GLOBAL: connected sectors with adjacent routes highlighted. Select an adjacent sector and press TRAVEL to jump.\n- RADIO: scrollable log of the latest radio transmissions heard in range.\n- TRADES: filterable table of commodity buy/sell prices, sectors, stations, and your faction standing.",
@@ -612,12 +624,16 @@
     "uk": "Тримайтеся поруч і охороняйте: %d%% його продажів, поки ви в межах %.0f км"
   },
   "interact.about.hire": {
-    "en": "It keeps by you and guards you, for %d%% of your cargo sales while within %.0f km",
-    "uk": "Тримається поруч і охороняє вас за %d%% ваших продажів вантажу, поки в межах %.0f км"
+    "en": "It keeps close and guards you defensively: %d%% each of your cargo sales and bounties within %.0f km",
+    "uk": "Тримається поруч і захищає вас: %d%% від кожного продажу вантажу та нагород у межах %.0f км"
+  },
+  "interact.about.patrol": {
+    "en": "Accept %s Patrol Duty: earn hourly wages at its pickets and station perimeter",
+    "uk": "Прийняти патрулювання %s: погодинна платня на пікетах та поблизу станції"
   },
   "interact.about.wing": {
-    "en": "It keeps by you, guards you and joins the fights you start",
-    "uk": "Тримається поруч, охороняє вас і вступає в бої, які ви починаєте"
+    "en": "Joins your wing (equal shared pool of all cargo & bounty income, autonomous, jumps with you)",
+    "uk": "Приєднується до ланки (рівний спільний пул доходів з вантажу й нагород, автономна, стрибає з вами)"
   },
   "interact.ended": {
     "en": "%s: %s ended",
@@ -650,6 +666,10 @@
   "interact.option.hire": {
     "en": "HIRE AS ESCORT",
     "uk": "НАЙНЯТИ В ЕСКОРТ"
+  },
+  "interact.option.patrol": {
+    "en": "PATROL DUTY",
+    "uk": "ПАТРУЛЮВАННЯ"
   },
   "interact.option.wing": {
     "en": "LEAD IT IN YOUR WING",
@@ -700,16 +720,40 @@
     "uk": "Не робітник фракції, що приймає ескорт"
   },
   "interact.why.only_allies_caravan": {
-    "en": "Only allies take you in their caravan",
-    "uk": "До каравану беруть лише союзники"
+    "en": "Only FRIENDLY traders take you in their caravan",
+    "uk": "Лише ДРУЖНІ торговці беруть вас у свій караван"
   },
   "interact.why.only_allies_follow": {
-    "en": "Only allies follow you",
-    "uk": "За вами йдуть лише союзники"
+    "en": "Only FRIENDLY factions join your wing",
+    "uk": "Лише ДРУЖНІ фракції приєднуються до вашої ланки"
+  },
+  "interact.why.only_allies_patrol": {
+    "en": "Only FRIENDLY factions offer Patrol Duty",
+    "uk": "Лише ДРУЖНІ фракції пропонують патрулювання"
+  },
+  "interact.why.station_no_patrol": {
+    "en": "This station's faction does not pay patrol wages",
+    "uk": "Фракція цієї станції не платить за патрулювання"
   },
   "interact.why.unknown": {
     "en": "Unknown",
     "uk": "Невідомо"
+  },
+  "jump.confirm.body": {
+    "en": "Jumping will end %d sector-local interaction(s) (escorts, ward, or caravan). Proceed?",
+    "uk": "Стрибок завершить %d секторних взаємодій (ескорт, супровід або караван). Продовжити?"
+  },
+  "jump.confirm.go": {
+    "en": "JUMP",
+    "uk": "СТРИБОК"
+  },
+  "jump.confirm.title": {
+    "en": "ACTIVE INTERACTIONS",
+    "uk": "АКТИВНІ ВЗАЄМОДІЇ"
+  },
+  "jump.confirm.wing_stays": {
+    "en": "Jumping will end %d sector-local interaction(s). Your %d wingman(s) will jump with you. Proceed?",
+    "uk": "Стрибок завершить %d секторних взаємодій. Ваші ведені (%d) стрибнуть з вами. Продовжити?"
   },
   "kind.afterburner": {
     "en": "AFTERBURNER",
@@ -947,6 +991,30 @@
     "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. DRAG TO MOVE, WHEEL OR + AND − TO ZOOM, TAP TO PICK.",
     "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТЯГНІТЬ, ЩОБ РУХАТИ, КОЛЕСО АБО + І − ДЛЯ МАСШТАБУ, ТОРКНІТЬСЯ, ЩОБ ОБРАТИ."
   },
+  "map.partner.caravan": {
+    "en": "YOUR CARAVAN",
+    "uk": "ВАШ КАРАВАН"
+  },
+  "map.partner.caravan_to": {
+    "en": "YOUR CARAVAN TO %s",
+    "uk": "ВАШ КАРАВАН ДО %s"
+  },
+  "map.partner.escort": {
+    "en": "YOUR ESCORT WARD",
+    "uk": "ПІДОПІЧНИЙ СУПРОВОДУ"
+  },
+  "map.partner.hire": {
+    "en": "HIRED ESCORT",
+    "uk": "НАЙМАНИЙ ЕСКОРТ"
+  },
+  "map.partner.wing": {
+    "en": "YOUR WING (GOLD)",
+    "uk": "ВАША ЛАНКА (ЗОЛОТИЙ)"
+  },
+  "map.patrol_picket": {
+    "en": "PATROL PICKET",
+    "uk": "ПАТРУЛЬНИЙ ПІКЕТ"
+  },
   "map.radio.empty": {
     "en": "No radio transmissions logged yet.",
     "uk": "Радіопередач ще не зафіксовано."
@@ -1155,9 +1223,29 @@
     "en": "Too far to dock: %.0f m to the station, %.0f m needed",
     "uk": "Задалеко для причалювання: %.0f м до станції, треба %.0f м"
   },
+  "msg.escort_out_of_range": {
+    "en": "Out of pay range of %s (%.0f km)",
+    "uk": "Поза зоною оплати %s (%.0f км)"
+  },
   "msg.escort_pay": {
     "en": "Escort pay from %s: %d WP",
     "uk": "Плата за супровід від %s: %d WP"
+  },
+  "msg.escort_ward_docked": {
+    "en": "Escort ended: %s docked",
+    "uk": "Супровід завершено: %s пристикувався"
+  },
+  "msg.escort_ward_far": {
+    "en": "Escort ended: too far from %s",
+    "uk": "Супровід завершено: занадто далеко від %s"
+  },
+  "msg.escort_ward_hostile": {
+    "en": "Escort ended: %s turned hostile",
+    "uk": "Супровід завершено: %s став ворожим"
+  },
+  "msg.escort_ward_lost": {
+    "en": "Escort ended: %s was lost",
+    "uk": "Супровід завершено: %s втрачено"
   },
   "msg.escorts_share": {
     "en": "Your escorts' share: %d WP",
@@ -1207,6 +1295,10 @@
     "en": "%d lances for %d WP",
     "uk": "%d списів за %d WP"
   },
+  "msg.home.repair_kits": {
+    "en": "%d repair kits (%d WP)",
+    "uk": "%d ремкомплектів (%d WP)"
+  },
   "msg.home.repaired": {
     "en": "Home port: repaired %d hull",
     "uk": "Рідний порт: відремонтовано %d корпусу"
@@ -1224,8 +1316,8 @@
     "uk": "%s більше вас не супроводжує"
   },
   "msg.interaction_ended.other": {
-    "en": "%s has let go",
-    "uk": "%s відпустив вас"
+    "en": "%s ended the interaction",
+    "uk": "%s припинив взаємодію"
   },
   "msg.interaction_ended.wing": {
     "en": "%s has left your wing",
@@ -1283,6 +1375,10 @@
     "en": "A ship charging you with a lance!",
     "uk": "Корабель таранить вас списом!"
   },
+  "msg.left_patrol": {
+    "en": "Left %s patrol zone",
+    "uk": "Ви покинули зону патруля %s"
+  },
   "msg.missile_down": {
     "en": "Missile shot down",
     "uk": "Ракету збито"
@@ -1294,6 +1390,18 @@
   "msg.on_patrol": {
     "en": "%s: on %s patrol, paid at its havens",
     "uk": "%s: патруль %s, оплата в її притулках"
+  },
+  "msg.patrol_cap_reached": {
+    "en": "%s patrol time capped (1h): dock at a station to collect",
+    "uk": "Час патрулювання %s досяг межі (1 год): стикуйтесь зі станцією для оплати"
+  },
+  "msg.patrol_unpaid_standing": {
+    "en": "%s patrol wage (%d WP) held: requires FRIENDLY standing",
+    "uk": "Платню патруля %s (%d WP) притримано: потрібна ДРУЖНЯ репутація"
+  },
+  "msg.patrol_unpaid_unarmed": {
+    "en": "%s patrol wage (%d WP) held: requires weapons",
+    "uk": "Платню патруля %s (%d WP) притримано: потрібна зброя"
   },
   "msg.patrol_wage": {
     "en": "%s patrol wage: %d WP",
@@ -1394,6 +1502,14 @@
   "msg.undock_first": {
     "en": "Undock first",
     "uk": "Спершу відчальте"
+  },
+  "msg.wing_share_paid": {
+    "en": "Wing pool share paid: %d WP",
+    "uk": "Частка пулу ланки виплачена: %d WP"
+  },
+  "msg.wing_share_received": {
+    "en": "Wing pool share from %s: %d WP",
+    "uk": "Частка пулу ланки від %s: %d WP"
   },
   "msg.worked_out": {
     "en": "Worked out: ore back in %s; pick another rock",
@@ -2435,6 +2551,18 @@
     "en": "Hunters claim them by killing you; they lapse when your ship is lost.",
     "uk": "Мисливці отримують їх, убивши вас; вони згорають, коли ви втрачаєте корабель."
   },
+  "pilot.caravan": {
+    "en": "Caravan: %s",
+    "uk": "Караван: %s"
+  },
+  "pilot.caravan_note": {
+    "en": "Travelling together; it keeps your pace.",
+    "uk": "Спільний переліт; тримає ваш темп."
+  },
+  "pilot.caravan_to": {
+    "en": "Travelling together to %s.",
+    "uk": "Спільний переліт до %s."
+  },
   "pilot.escorting": {
     "en": "Escorting %s",
     "uk": "Супровід: %s"
@@ -2450,6 +2578,14 @@
   "pilot.friendly_pays": {
     "en": "Pays you for time at its pickets.",
     "uk": "Платить вам за час на її пікетах."
+  },
+  "pilot.hired_escort": {
+    "en": "Hired escort: %s",
+    "uk": "Найманий ескорт: %s"
+  },
+  "pilot.hired_escort_note": {
+    "en": "Guards you closely for %d%% of your cargo sales & bounties within 3 km.",
+    "uk": "Охороняє вас поруч за %d%% від продажу вантажу й нагород у межах 3 км."
   },
   "pilot.hostile_means": {
     "en": "Its ships attack you on sight; its stations refuse you.",
@@ -2470,6 +2606,14 @@
   "pilot.patrol": {
     "en": "%s patrol  %s",
     "uk": "Патруль %s  %s"
+  },
+  "pilot.patrol_duty": {
+    "en": "Patrol Duty: %s",
+    "uk": "Патрулювання: %s"
+  },
+  "pilot.patrol_duty_note": {
+    "en": "Accrues wages at its pickets and station perimeter.",
+    "uk": "Нараховує платню на пікетах та поблизу станції."
   },
   "pilot.patrol_note": {
     "en": "About %d WP, paid when you dock at one of its havens.",
@@ -2495,13 +2639,21 @@
     "en": "PILOT",
     "uk": "ПІЛОТ"
   },
+  "pilot.wingman": {
+    "en": "Wingman: %s",
+    "uk": "Ведений: %s"
+  },
+  "pilot.wingman_note": {
+    "en": "Equal wing pool (%d%% share of all cargo & bounties); jumps with you.",
+    "uk": "Рівний пул ланки (частка %d%% з усього вантажу й нагород); стрибає з вами."
+  },
   "pilot.work": {
     "en": "Work",
     "uk": "Робота"
   },
   "pilot.work_none": {
-    "en": "Nothing under way. Armed, friendly factions pay for time at their pickets; INTERACT a worker to escort it.",
-    "uk": "Нічого не триває. Озброєних друзів фракції платять за час на пікетах; ЗВ'ЯЗОК з робітником, щоб супроводжувати його."
+    "en": "Nothing under way. When armed, friendly factions pay for time at their pickets; INTERACT with a worker to escort it.",
+    "uk": "Нічого не виконується. Якщо ви озброєні, дружні фракції платять за час на їхніх пікетах; натисніть ЗВ'ЯЗОК на робітнику, щоб супроводжувати його."
   },
   "power.afterburner": {
     "en": "AFTERBURNER -%.1f/s at full thrust",

@@ -210,7 +210,11 @@ func _apply_bracket_style() -> void:
 	if is_instance_valid(_selected_bracket):
 		_selected_bracket.visible = _is_selected
 		_apply_selected_color()
-	var shows_mark_distance: bool = not _is_selected and mark_distance_allowed and _is_hostile_to_player()
+	var is_wing: bool = preload("res://src/core/systems/interactions.gd").is_wingman(target_ref)
+	var player = GlobalRefs.player_agent_body
+	var ctrl = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_instance_valid(player) else null
+	var is_ward: bool = ctrl != null and ctrl.get("escort_ward") == target_ref
+	var shows_mark_distance: bool = not _is_selected and mark_distance_allowed and (_is_hostile_to_player() or is_wing or is_ward)
 	if shows_mark_distance != _shows_mark_distance:
 		_shows_mark_distance = shows_mark_distance
 		_sync_distance_label()
@@ -241,6 +245,8 @@ func _hostile_color() -> Color:
 
 # Whether the target (a ship) has detected the player; true for anything that cannot tell.
 func _sees_player() -> bool:
+	if preload("res://src/core/systems/interactions.gd").is_wingman(target_ref):
+		return true
 	var player = GlobalRefs.player_agent_body
 	return not target_ref.has_method("detects") or not is_instance_valid(player) or target_ref.detects(player)
 
@@ -260,7 +266,11 @@ func refresh_style() -> void:
 # player, everything else by its kind. A ship's mark dims while it has not detected the player
 # (_awareness_shade); its label does not.
 func _get_ship_color() -> Color:
-	return TargetKinds.color_of(target_ref, GlobalRefs.player_agent_body) if is_instance_valid(target_ref) else Constants.COLOR_UI_TARGET_NEUTRAL
+	if not is_instance_valid(target_ref):
+		return Constants.COLOR_UI_TARGET_NEUTRAL
+	if preload("res://src/core/systems/interactions.gd").is_wingman(target_ref):
+		return Constants.COLOR_UI_WING
+	return TargetKinds.color_of(target_ref, GlobalRefs.player_agent_body)
 
 
 # `color` as it is if the ship detects the player, dimmed (Constants UI_UNAWARE_*) if not.

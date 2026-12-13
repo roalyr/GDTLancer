@@ -146,6 +146,7 @@ func spawn_player():
 		GlobalRefs.player_agent_body = _player_agent_body
 		EventBus.emit_signal("camera_set_target_requested", _player_agent_body)
 		EventBus.emit_signal("player_spawned", _player_agent_body)
+		_spawn_player_wing(player_spawn_pos)
 		
 		# On jump-in trigger camera aim at target origin (coord origin or Entry point)
 		if is_jump_in:
@@ -163,7 +164,23 @@ func spawn_player():
 # spawns, and docks, where the player is docked.
 func replace_player() -> void:
 	var old_body = _player_agent_body
+	var old_ward = null
+	var followers: Array = []
+	var caravan_mates: Array = []
 	if is_instance_valid(old_body):
+		var ctrl = old_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
+		if ctrl != null:
+			old_ward = ctrl.get("escort_ward")
+		for ship in get_tree().get_nodes_in_group("agent_body"):
+			if ship == old_body or not is_instance_valid(ship) or ship.get("is_wreck"):
+				continue
+			var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if ai != null and ai.has_method("player_role"):
+				var role: String = ai.player_role()
+				if role != "":
+					followers.append({"ship": ship, "wing": role == "wing"})
+				elif ai.has_method("has_player_mate") and ai.has_player_mate():
+					caravan_mates.append(ship)
 		EventBus.emit_signal("agent_despawning", old_body)
 		var old_root: Node = old_body.get_parent() if old_body.get_parent() != GlobalRefs.agent_container else old_body
 		old_root.get_parent().remove_child(old_root)
@@ -171,6 +188,22 @@ func replace_player() -> void:
 	_player_agent_body = null
 	GameState.player_position = Vector3.ZERO  # At the dock, not where the old body was
 	spawn_player()
+	if is_instance_valid(_player_agent_body):
+		if is_instance_valid(old_ward) and not old_ward.get("is_wreck"):
+			var new_ctrl = _player_agent_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
+			if new_ctrl != null and new_ctrl.has_method("set_escort_ward"):
+				new_ctrl.set_escort_ward(old_ward)
+		for entry in followers:
+			if is_instance_valid(entry.ship) and not entry.ship.get("is_wreck"):
+				var ai = entry.ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				if ai != null and ai.has_method("follow_player"):
+					ai.follow_player(_player_agent_body, entry.wing)
+		for mate in caravan_mates:
+			if is_instance_valid(mate) and not mate.get("is_wreck"):
+				var ai = mate.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				if ai != null and ai.has_method("admit_player"):
+					ai.admit_player(_player_agent_body)
+		EventBus.emit_signal("player_interactions_changed")
 	if GameState.player_docked_at != "":
 		EventBus.emit_signal("player_docked", GameState.player_docked_at)
 
@@ -178,18 +211,80 @@ func replace_player() -> void:
 # Respawns the player at home in the live sector without wiping NPCs, wrecks, or asteroid timers.
 # Converts the old player wreck to a non-player wreck so it remains salvageable and subject to clear_old_wrecks().
 func respawn_player_in_place() -> void:
+	GameState.player_wing.clear()
 	var old_body = _player_agent_body
 	if is_instance_valid(old_body):
+		for ship in get_tree().get_nodes_in_group("agent_body"):
+			if ship == old_body or not is_instance_valid(ship):
+				continue
+			var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if ai != null and ai.has_method("release_player"):
+				ai.release_player(true)
+			if ai != null and ai.has_method("dismiss_player"):
+				ai.dismiss_player(true)
 		old_body.agent_type = "npc"
 		var old_root: Node = old_body.get_parent() if old_body.get_parent() != GlobalRefs.agent_container else old_body
 		for holder in [old_root, old_body]:
 			if is_instance_valid(holder) and holder.has_node(Constants.PLAYER_INPUT_HANDLER_NAME):
 				holder.get_node(Constants.PLAYER_INPUT_HANDLER_NAME).free()
 	_player_agent_body = null
+	EventBus.emit_signal("player_escort_changed", null)
+	EventBus.emit_signal("player_interactions_changed")
 	GameState.player_position = Vector3.ZERO
 	spawn_player()
 	if GameState.player_docked_at != "":
 		EventBus.emit_signal("player_docked", GameState.player_docked_at)
+
+
+func capture_player_wing() -> void:
+	GameState.player_wing = SectorSnapshot.capture_player_wing(get_tree())
+
+
+func _spawn_player_wing(anchor_pos: Vector3) -> void:
+	if GameState.player_wing.empty() or not is_instance_valid(_player_agent_body):
+		return
+	var entries: Array = GameState.player_wing.duplicate(true)
+	GameState.player_wing.clear()
+	var base_pos: Vector3 = anchor_pos
+	if GameState.player_docked_at != "":
+		var st_pos = _get_dock_position_in_zone(GameState.player_docked_at)
+		if st_pos != null:
+			base_pos = st_pos + Vector3(300.0, 0.0, 300.0)
+	for i in range(entries.size()):
+		var entry: Dictionary = entries[i]
+		if not (entry is Dictionary):
+			continue
+		var angle: float = float(i) * TAU / max(entries.size(), 1)
+		var offset := Vector3(cos(angle) * 320.0, rand_range(-40.0, 40.0), sin(angle) * 320.0)
+		var spawn_pos: Vector3 = base_pos + offset
+		var npc_template = TemplateDatabase.get_template("npc_default")
+		if npc_template == null:
+			continue
+		var faction: String = str(entry.get("faction", ""))
+		var ship_id: String = str(entry.get("ship_template_id", ""))
+		if ship_id == "":
+			var arch: String = str(entry.get("archetype", ""))
+			if arch != "":
+				ship_id = "preset_ship_archetype_" + arch
+		var overrides := {
+			"agent_type": "npc",
+			"faction": faction,
+			"ship_template_id": ship_id,
+			"evo_uid": str(entry.get("evo_uid", "")),
+			"fit": entry.get("fit", {}),
+		}
+		var body = spawn_agent(Constants.NPC_AGENT_SCENE_PATH, spawn_pos, npc_template, overrides, _get_next_agent_uid())
+		if is_instance_valid(body):
+			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if ai != null and ai.has_method("initialize"):
+				ai.initialize({
+					"patrol_center": spawn_pos,
+					"home_point": spawn_pos,
+					"skill": float(entry.get("skill", 0.5)),
+					"judgement": float(entry.get("judgement", 0.5)),
+				})
+			SectorSnapshot.apply_wing_snapshot(body, entry, _player_agent_body)
+	EventBus.emit_signal("player_interactions_changed")
 
 
 func _get_dock_position_in_zone(location_id: String):
@@ -289,7 +384,7 @@ func capture_active_sector() -> void:
 		return
 	var layout = _find_layout()
 	if layout != null:
-		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic)
+		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic, not GameState.player_wing.empty())
 	if is_instance_valid(traffic) and traffic.has_method("sync_all"):
 		traffic.sync_all()
 
@@ -306,7 +401,7 @@ func _on_zone_unloading(zone) -> void:
 		return
 	var layout = _find_layout()
 	if layout != null:
-		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic)
+		GameState.sector_snapshots[_active_sector_id] = SectorSnapshot.capture(layout, _haven_slots, _subcapital_slots, _platform_slots, get_tree(), traffic, not GameState.player_wing.empty())
 	_haven_slots.clear()
 	_platform_slots.clear()
 	_subcapital_slots.clear()

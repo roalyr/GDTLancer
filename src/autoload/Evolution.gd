@@ -508,9 +508,13 @@ func on_docked(body: Node, location_id: String = "") -> bool:
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	var escorts: int = ai.get_escorts().size() if ai != null and ai.has_method("get_escorts") else 0
 	var escort_share: int = Wages.pay_escorts(body, int(max(value - goods_cost, 0.0)))  # Its escorts' share of the sale (a trader's: of its margin)
+	var is_wing: bool = ai != null and ai.has_method("player_role") and ai.player_role() == "wing"
+	var wing_share: int = 0
+	if is_wing:
+		wing_share = Wages.pay_wing_member_income(body, int(max(value - goods_cost - escort_share, 0.0)))
 	if record.has("cargo_cost"):
 		record.cargo_cost = max(float(record.cargo_cost) - goods_cost, 0.0)
-	value -= escort_share
+	value -= escort_share + wing_share
 	var wage: int = 0
 	if record.get("combat", false) and Havens.faction_of(location_id) == record.faction:
 		wage = Wages.patrol_wage(record.faction, body.get_value(), Wages.take_patrol_time(body, record.faction))
@@ -521,6 +525,8 @@ func on_docked(body: Node, location_id: String = "") -> bool:
 	record.spent = float(record.get("spent", 0.0)) + repair_cost
 	record.docks = int(record.docks) + 1
 	_log(2, "EVO DOCK %s sold %d units for %d WP (life total %d), repaired %.0f hull for %.0f WP, age %.0fs, escorts %d took %d, wage %d" % [uid, units, value, record.earned, repaired, repair_cost, game_time - float(record.born), escorts, escort_share, wage])
+	if is_wing:
+		return false  # Wingmen never retire while flying with the player
 	if game_time - float(record.born) >= lifetime_of(uid):
 		_end_life(uid, false, "")
 		return true

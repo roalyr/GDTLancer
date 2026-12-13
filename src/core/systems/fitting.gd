@@ -112,13 +112,19 @@ static func cargo_price(commodity_id: String) -> int:
 # What the docked (or home) station charges for a part or a hull (the player's standing with its faction counts).
 static func price(part_id: String) -> int:
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
-	return Market.price(_value(part_id), loc, Havens.faction_of(loc))
+	var faction: String = docked_faction() if GameState.player_docked_at != "" else ""
+	if faction == "":
+		faction = Havens.faction_of(loc)
+	return Market.price(_value(part_id), loc, faction)
 
 
 # What it pays for a part or a traded-in hull.
 static func sale_price(part_id: String) -> int:
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
-	return Market.part_sale_price(_value(part_id), loc, Havens.faction_of(loc))
+	var faction: String = docked_faction() if GameState.player_docked_at != "" else ""
+	if faction == "":
+		faction = Havens.faction_of(loc)
+	return Market.part_sale_price(_value(part_id), loc, faction)
 
 
 # What the station docked at pays for a unit of cargo (0: it does not buy it).
@@ -291,9 +297,13 @@ static func unfit(ship_body: Node, kind: String, slot: int) -> String:
 	var fit: Dictionary = ship_body.fit.duplicate(true)
 	if slot < 0 or slot >= fit[kind].size() or fit[kind][slot] == "":
 		return Strings.t("fit.err.slot_empty")
+	var next_fit: Dictionary = fit.duplicate(true)
+	next_fit[kind][slot] = ""
+	var next_stats: Dictionary = ShipFit.compute_stats(ship_body.ship_template, next_fit)
+	if ship_body.has_method("cargo_units") and ship_body.cargo_units() > float(next_stats.cargo_capacity):
+		return Strings.t("fit.err.cargo_wont_fit")
 	_add_to_storage(fit[kind][slot], 1)
-	fit[kind][slot] = ""
-	_apply(ship_body, fit)
+	_apply(ship_body, next_fit)
 	return ""
 
 

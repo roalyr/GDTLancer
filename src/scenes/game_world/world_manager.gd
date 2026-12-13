@@ -150,6 +150,11 @@ func _on_agent_disabled(agent_body) -> void:
 	if died_in_sector == GameState.current_sector_id and is_instance_valid(GlobalRefs.current_zone) and is_instance_valid(GlobalRefs.agent_spawner):
 		GlobalRefs.agent_spawner.respawn_player_in_place()
 	else:
+		GameState.player_wing.clear()
+		if is_instance_valid(GlobalRefs.player_agent_body):
+			preload("res://src/core/systems/interactions.gd").release_sector_local(GlobalRefs.player_agent_body)
+		if is_instance_valid(GlobalRefs.agent_spawner) and GlobalRefs.agent_spawner.has_method("suppress_next_unload_snapshot"):
+			GlobalRefs.agent_spawner.suppress_next_unload_snapshot()
 		_cleanup_all_agents()
 		_cleanup_current_zone()
 		yield(get_tree(), "idle_frame")
@@ -470,13 +475,12 @@ func _on_player_jump_requested(target_sector_id):
 	if _jump_transition_active or _respawning or not Constants.jumps_enabled or GameState.player_docked_at != "":
 		return
 	var ship = GlobalRefs.player_agent_body
-	if is_instance_valid(ship):
-		if ship.get("is_wreck") or ship.get("is_docked"):
-			return
-		var refusal: String = Fuel.burn_for_jump(ship)
-		if refusal != "":
-			EventBus.emit_signal("announcement", refusal, "warning")
-			return
+	if not is_instance_valid(ship) or ship.get("is_wreck") or ship.get("is_docked"):
+		return
+	var refusal: String = Fuel.burn_for_jump(ship)
+	if refusal != "":
+		EventBus.emit_signal("announcement", refusal, "warning")
+		return
 	travel_to_sector(target_sector_id)
 
 

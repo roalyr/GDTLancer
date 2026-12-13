@@ -376,6 +376,11 @@ func _send_off(record: Dictionary, body: Node) -> void:
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	if ai == null or ai.is_leaving():
 		return
+	if ai.has_method("player_role") and ai.player_role() != "":
+		record.until = GameState.world_time + Constants.TRAFFIC_DWELL_TIME[0] * 0.5
+		return  # Do not pull active player wingmen or hired escorts out of the sector
+	if ai.has_method("get_state") and ai.get_state() == ai.AIState.COMBAT:
+		return  # Let combat finish before departing
 	var exit_point: Vector3 = _departure_point(record.next)
 	if record.role in ["logistics", "industrial", "scavenger"] and not bool(record.get("visited_station", false)):
 		var station: Spatial = _station_to_visit(str(record.faction))
@@ -415,6 +420,8 @@ func _station_to_visit(faction: String) -> Spatial:
 func _sync(record: Dictionary, body: Node) -> void:
 	record.cargo = body.cargo.duplicate()
 	record.hull = float(body.hull) / max(float(body.hull_max), 1.0)
+	if body.get("wallet") != null:
+		record.bank = float(body.wallet)
 
 
 func _on_agent_despawning(body) -> void:

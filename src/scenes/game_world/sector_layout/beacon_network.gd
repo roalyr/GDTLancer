@@ -108,26 +108,58 @@ func _update(dt: float) -> void:
 		beacon.heat *= heat_keep
 		beacon.traffic *= traffic_keep
 		beacon.presence = {}
+	var active_ids := {}
 	for body in StepCache.group(get_tree(), "agent_body"):
 		if not is_instance_valid(body):
 			continue
 		if body.get("is_wreck") != false or body.get("is_docked") or not body.has_method("apply_damage"):
 			continue
-		var faction: String = str(body.get("faction"))
-		Wages.on_escort(body, dt)  # Escorting a worker is duty, paid as patrol time is
-		Evolution.on_position(body)  # Trespassing (the records)
-		var beacon = nearest(body.global_transform.origin, Constants.BEACON_TRAFFIC_RADIUS, true)
 		var id: int = body.get_instance_id()
+		active_ids[id] = true
+		var is_player: bool = body.has_method("is_player") and body.is_player()
+		var faction: String = str(body.get("faction"))
+		var escort_faction: String = Wages.on_escort(body, dt)  # Escorting a worker is duty, paid as patrol time is
+		Evolution.on_position(body)  # Trespassing (the records)
+		var pos: Vector3 = body.global_transform.origin
+		var beacon = nearest(pos, Constants.BEACON_TRAFFIC_RADIUS, true)
+		var prev = _at.get(id)
+		if beacon == null and is_instance_valid(prev) and prev in beacons and pos.distance_to(prev.global_transform.origin) <= Constants.BEACON_TRAFFIC_EXIT_RADIUS:
+			beacon = prev  # Hysteresis: stay at picket until past BEACON_TRAFFIC_EXIT_RADIUS
+		var patrol_credited_faction: String = escort_faction
 		if beacon == null:
+			if is_player and is_instance_valid(prev) and prev.kind == "patrol" and prev.get_meta("patrol_announced", false):
+				prev.set_meta("patrol_announced", false)
+				EventBus.emit_signal("announcement", Strings.t("msg.left_patrol", [prev.get_display_name()]), "info")
 			_at.erase(id)
-			continue
-		beacon.presence[faction] = int(beacon.presence.get(faction, 0)) + 1
-		beacon.last_visit[faction] = time
-		var arrived: bool = _at.get(id) != beacon
-		if arrived:
-			_at[id] = beacon
-			beacon.traffic += 1.0
-		Wages.on_patrol(body, beacon, dt, arrived)
+		else:
+			beacon.presence[faction] = int(beacon.presence.get(faction, 0)) + 1
+			beacon.last_visit[faction] = time
+			var arrived: bool = prev != beacon
+			if arrived:
+				_at[id] = beacon
+				beacon.traffic += 1.0
+				if is_player:
+					beacon.set_meta("patrol_announced", false)
+			var can_announce_patrol: bool = arrived or (is_player and beacon.kind == "patrol" and not beacon.get_meta("patrol_announced", false))
+			if beacon.kind != "patrol" or beacon.faction != escort_faction:
+				var before_time: float = float((body.get_meta("patrol_time") if body.has_meta("patrol_time") else {}).get(beacon.faction, 0.0))
+				Wages.on_patrol(body, beacon, dt, can_announce_patrol)
+				var after_time: float = float((body.get_meta("patrol_time") if body.has_meta("patrol_time") else {}).get(beacon.faction, 0.0))
+				if is_player and after_time > before_time:
+					beacon.set_meta("patrol_announced", true)
+					patrol_credited_faction = beacon.faction
+		if is_player and not GameState.player_patrol_factions.empty():
+			for station in StepCache.group(get_tree(), "dockable_station"):
+				if not is_instance_valid(station) or not station.is_inside_tree():
+					continue
+				var st_faction: String = str(station.get("faction")) if station.get("faction") != null else ""
+				if st_faction in GameState.player_patrol_factions and st_faction != patrol_credited_faction:
+					if pos.distance_to(station.global_transform.origin) <= Constants.BEACON_TRAFFIC_RADIUS:
+						Wages.on_station_patrol(body, station, dt)
+						patrol_credited_faction = st_faction
+	for old_id in _at.keys():
+		if not active_ids.has(old_id):
+			_at.erase(old_id)
 
 
 func _count_fields() -> void:

@@ -14,6 +14,7 @@
 extends Reference
 
 const Standing = preload("res://src/core/systems/standing.gd")
+const Wages = preload("res://src/core/systems/wages.gd")
 
 
 static func postings(ship) -> Dictionary:
@@ -89,10 +90,29 @@ static func on_kill(killer, victim) -> float:
 	if paid <= 0.0:
 		return 0.0
 	if killer.has_method("is_player") and killer.is_player():
-		GameState.player_bank += int(round(paid))
-		EventBus.emit_signal("announcement", Strings.t("msg.bounty_paid", [int(round(paid))]), "info")
-	elif str(killer.get("evo_uid")) == "" and killer.get("wallet") != null:
-		killer.wallet += paid  # Arena pilots are paid through Evolution (agent_disabled)
+		var amount: int = int(round(paid))
+		GameState.player_bank += amount
+		EventBus.emit_signal("announcement", Strings.t("msg.bounty_paid", [amount]), "info")
+		Wages.pay_player_escorts(killer, amount, "bounty")
+	else:
+		var ai = killer.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+		var role: String = ai.player_role() if ai != null and ai.has_method("player_role") else ""
+		var amount: int = int(round(paid))
+		var kept: float = paid
+		if role == "wing":
+			var shared_out: int = Wages.pay_wing_member_income(killer, amount)
+			kept = max(0.0, float(amount - shared_out))
+		elif role == "hire":
+			var player = Wages._live_player(killer.get_tree()) if killer.is_inside_tree() else null
+			if player != null and killer.global_transform.origin.distance_to(player.global_transform.origin) <= Constants.ESCORT_PAY_RANGE:
+				var player_cut: int = int(round(paid * (1.0 - Constants.HIRE_ESCORT_SHARE)))
+				if player_cut > 0:
+					GameState.player_bank += player_cut
+					EventBus.emit_signal("announcement", Strings.t("msg.bounty_paid", [player_cut]), "info")
+					kept = max(0.0, float(amount - player_cut))
+		if str(killer.get("evo_uid")) == "" and killer.get("wallet") != null:
+			killer.wallet += kept  # Arena pilots are paid through Evolution (agent_disabled)
+		return kept
 	return paid
 
 

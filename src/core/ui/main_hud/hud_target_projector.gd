@@ -58,7 +58,7 @@ func is_projected_target_overlay_enabled(overlay_kind: String) -> bool:
 # turns into one when it is wrecked: brackets re-check every refresh.
 func is_stellar_target(target_node: Node) -> bool:
 	if target_node.is_in_group("asteroid") or target_node.is_in_group("celestial") or target_node.is_in_group("beacon") or target_node.get("is_wreck"):
-		return true  # Beacons too, for now
+		return true
 	if not (target_node is StaticBody):
 		return false
 	if target_node.is_in_group("dockable_station") or target_node.is_in_group("jump_point"):
@@ -401,14 +401,17 @@ func _nearer(a: Array, b: Array) -> bool:
 # colours. Returns whether it shows.
 func _refresh_world_bracket(button, target_node) -> bool:
 	var player = GlobalRefs.player_agent_body
-	if is_instance_valid(player) and player.has_method("detects") and not player.detects(target_node):
-		return false  # Undetected ships get no bracket (same rule as for AI)
+	var is_wing: bool = preload("res://src/core/systems/interactions.gd").is_wingman(target_node)
+	if not is_wing and is_instance_valid(player) and player.has_method("detects") and not player.detects(target_node):
+		return false  # Undetected ships get no bracket (same rule as for AI); wingmen are always visible
 	if button.has_method("set_context_hint") and target_node.has_method("is_enemy_of"):
 		# Cues change as the fight does; only the selected (labelled) bracket shows them.
 		button.set_context_hint(get_projected_target_context_hint(target_node) if button.get("_is_selected") else "")
 		button.refresh_style()  # Colours too: a ship turns hostile, a ship becomes a wreck
-	elif button.has_method("refresh_style") and target_node.get("mineable") == true:
-		button.refresh_style()  # A rock worked out, or its ore grown back: its mark fades or comes back
+	elif button.has_method("refresh_style") and (target_node.get("mineable") == true or target_node.is_in_group("beacon")):
+		button.refresh_style()  # A rock worked out, or a patrol beacon's standing changed
+	if target_node.is_in_group("beacon") and str(target_node.get("kind")) in ["patrol", "distress"]:
+		return true
 	return is_projected_target_overlay_enabled(get_projected_target_overlay_kind(target_node))
 
 func get_route_target_selection_key() -> String:

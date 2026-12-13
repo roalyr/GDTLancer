@@ -190,7 +190,7 @@ func _labelled(item: Dictionary) -> bool:
 	if item.kind in ["rock", "area", "player"]:
 		return false
 	if item.kind in ["ship", "wreck", "pickup"]:
-		return item.get("ref") == selected.get("ref")
+		return bool(item.get("wing", false)) or item.get("ref") == selected.get("ref")
 	return true
 
 

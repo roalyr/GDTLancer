@@ -219,6 +219,10 @@ func _prepare_sector_travel_state(target_sector_id: String, old_sector_id: Strin
 	var old_sector = old_sector_id
 	if old_sector == "":
 		old_sector = _world_manager._resolve_known_sector_id(GameState.current_sector_id, "GameState.current_sector_id")
+	if is_instance_valid(GlobalRefs.agent_spawner) and GlobalRefs.agent_spawner.has_method("capture_player_wing"):
+		GlobalRefs.agent_spawner.capture_player_wing()
+	if is_instance_valid(GlobalRefs.player_agent_body):
+		preload("res://src/core/systems/interactions.gd").release_sector_local(GlobalRefs.player_agent_body)
 	_snapshot_player_state_for_sector_travel()
 	GameState.player_docked_at = ""
 	GameState.player_arrived_from_sector = old_sector
