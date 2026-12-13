@@ -16,6 +16,15 @@ import os
 import sys
 
 APPROACH_TIME = 30.0  # s at each stop slowing for the dock and lining up, besides the dock itself (a guess, not flown)
+MINING_REF_KM = 15.0  # km field-to-buyer haul when no positive-margin route exists
+MINING_SEC_PER_UNIT = 18.0  # s per unit of ore extracted (cracking, lasering, scooping)
+SALVAGE_IDS = (
+    "commodity_scrap",
+    "commodity_salvaged_parts",
+    "commodity_intact_components",
+    "commodity_biotech",
+    "commodity_relic",
+)
 DEFAULT_SECTOR = "sector_elace"
 DEFAULT_SHIP = "courier"
 
@@ -30,10 +39,10 @@ SCOPE = [
     ("Problems", "Stock that pays nowhere in the sector, and havens that pay as much as they charge: content problems in 0.x", "checked"),
     ("Travel times", "Each leg from the ship's top speed (thrust, fitted mass, cargo, drag) plus speeding up, slowing down and docking", "estimated"),
     ("WP an hour", "A full hold one way and back empty, at even markups; the best route per hull, and the hours it takes to earn the hull", "estimated"),
-    ("Mining", "Ore from the fields to the best ore buyer: needs a lance's yield an hour (rocks, chunks, scooping)", "to estimate"),
-    ("Salvage", "Scrap and tech from wrecks: comes with fights, so per fight, not per hour", "to estimate"),
-    ("Bounties and wages", "Pay per kill (bounties) and per hour of escort or patrol (Wages)", "to estimate"),
-    ("Running costs", "Repairs, rearming, lost cargo and hulls: what an hour of each kind of work costs", "to estimate"),
+    ("Mining", "Ore from the fields to the best ore buyer at an estimated yield per unit, plus flight and dock", "estimated"),
+    ("Salvage", "Best buyer price per unit for scrap, salvaged parts, intact components, xeno-biotech and relic alloys", "estimated"),
+    ("Bounties and wages", "Patrol pay per hour (of ship value) and war/posted bounties per equal-value kill", "estimated"),
+    ("Running costs", "Hull repair share, bounties needed to cover a half-hull repair, and trade-in hull loss", "estimated"),
     ("Between sectors", "Routes across jumps and their fuel; stock that pays only in another sector becomes a warning (SectorEconomy.STOCK_MUST_PAY_IN_SECTOR)", "after 0.x"),
 ]
 STATUS_COLOURS = {"shown": "green", "checked": "green", "estimated": "cyan", "to estimate": "yellow", "after 0.x": "dim"}
@@ -116,6 +125,87 @@ def names(economy):
     return out
 
 
+def best_buyer(economy, commodity_id):
+    """(haven_name, price) for the highest-paying haven in `economy`, or (None, 0)."""
+    best_name, best_price = None, 0
+    for haven in economy.get("havens", []):
+        price = int(haven.get("buys", {}).get(commodity_id, 0) or 0)
+        if price > best_price:
+            best_name, best_price = haven.get("name", haven.get("id", "")), price
+    return best_name, best_price
+
+
+def mining_estimate(entry, economy):
+    """Estimated ore-mining trip and WP/h for `entry` to the best ore buyer."""
+    buyer, price = best_buyer(economy, "commodity_ore")
+    ore_mass = next((float(item.get("mass", 50.0)) for item in economy.get("commodities", []) if item.get("id") == "commodity_ore"), 50.0)
+    pos_kms = sorted(float(r["km"]) for r in economy.get("routes", []) if r.get("sale", 0) > r.get("buy", 0) and r.get("km", 0) > 0)
+    haul_km = max(10.0, min(30.0, pos_kms[len(pos_kms) // 2])) if pos_kms else MINING_REF_KM
+    drag, units = economy["drag"], int(entry["hold"])
+    cargo_kg = units * ore_mass
+    loaded = leg_seconds(haul_km, top_speed(entry, drag, cargo_kg), drag)
+    empty = leg_seconds(haul_km, top_speed(entry, drag), drag)
+    stops = economy["dock_time"] + APPROACH_TIME
+    extract = units * MINING_SEC_PER_UNIT
+    trip_s = extract + loaded + empty + stops
+    trip_wp = units * price
+    wp_hour = trip_wp * 3600.0 / trip_s if units > 0 and price > 0 and math.isfinite(trip_s) and trip_s > 0 else 0.0
+    val = float(entry.get("value", 0.0))
+    return {
+        "commodity": "commodity_ore", "buyer": buyer, "unit_price": price, "units": units, "haul_km": haul_km,
+        "trip_s": trip_s, "trip_wp": trip_wp, "wp_hour": wp_hour,
+        "roi_hour": wp_hour / val if val > 0 else 0.0,
+        "payback_h": val / wp_hour if wp_hour > 0 else math.inf,
+    }
+
+
+def bounty_and_wage_estimate(entry, economy):
+    """Patrol wages and equal-value war/posted bounty rates for `entry`."""
+    patrol_share = float(economy.get("patrol_wage_share", 0.6))
+    war_share = float(economy.get("bounty_war_share", 0.2))
+    post_share = float(economy.get("bounty_post_share", 0.1))
+    escort_share = float(economy.get("escort_share", 0.2))
+    val = float(entry.get("value", 0.0))
+    patrol_wp_hour = val * patrol_share
+    return {
+        "patrol_wp_hour": patrol_wp_hour,
+        "patrol_roi_hour": patrol_share,
+        "patrol_payback_h": 1.0 / patrol_share if patrol_share > 0 else math.inf,
+        "war_bounty": val * war_share,
+        "post_bounty": val * post_share,
+        "kills_for_1h": 1.0 / war_share if war_share > 0 else math.inf,
+        "kills_for_patrol": patrol_share / war_share if war_share > 0 else math.inf,
+        "escort_share": escort_share,
+    }
+
+
+def salvage_estimate(economy):
+    """Best buyer prices for each salvageable commodity present in `economy`."""
+    label = names(economy)
+    out = []
+    for cid in SALVAGE_IDS:
+        buyer, price = best_buyer(economy, cid)
+        if price > 0:
+            out.append({"id": cid, "name": label.get(cid, cid), "buyer": buyer, "unit_price": price})
+    return out
+
+
+def running_costs_estimate(entry, economy):
+    """Hull repair and trade-in depreciation costs for `entry`."""
+    repair_share = float(economy.get("repair_cost_share", 0.5))
+    part_sell_share = float(economy.get("part_sell_share", 0.5))
+    war_share = float(economy.get("bounty_war_share", 0.2))
+    val = float(entry.get("value", 0.0))
+    full_repair_wp = val * repair_share
+    half_repair_wp = full_repair_wp * 0.5
+    return {
+        "full_repair_wp": full_repair_wp,
+        "half_repair_wp": half_repair_wp,
+        "half_repair_bounties": (0.5 * repair_share) / war_share if war_share > 0 else math.inf,
+        "trade_in_loss_wp": val * (1.0 - part_sell_share),
+    }
+
+
 def duration(seconds):
     if not math.isfinite(seconds):
         return "never"
@@ -152,6 +242,33 @@ def report(economy, ship_id=""):
         lines.append("  %-22s %4.0f m/s, hold %3d, %+7.0f WP/h, earns its %d WP in %s%s" % (
             row["ship"]["id"], row["speed"], row["ship"]["hold"], row["trip"]["wp_hour"] if row["trip"] else 0.0, row["ship"]["value"],
             duration(row["hours"] * 3600.0), " (%s, %s -> %s)" % (route["name"], route["from_name"], route["to_name"]) if route else ""))
+    if entry is not None:
+        val = float(entry.get("value", 0.0))
+        ranked = ranked_routes(economy, entry)
+        best_route, best_trip = ranked[0] if ranked and ranked[0][1]["wp_hour"] > 0 else (None, None)
+        trade_wph = best_trip["wp_hour"] if best_trip else 0.0
+        trade_roi = trade_wph / val if val > 0 else 0.0
+        trade_payback = val / trade_wph if trade_wph > 0 else math.inf
+        mine = mining_estimate(entry, economy)
+        bw = bounty_and_wage_estimate(entry, economy)
+        salv = salvage_estimate(economy)
+        costs = running_costs_estimate(entry, economy)
+        lines.append("Role estimates for %s (value %d WP, hold %d):" % (entry["id"], entry["value"], entry["hold"]))
+        lines.append("  Trading (best)    %+7.0f WP/h  (%.2fx val/h, payback %s%s)" % (
+            trade_wph, trade_roi, duration(trade_payback * 3600.0),
+            ", %s" % best_route["name"] if best_route else ""))
+        lines.append("  Mining (Ore)      %+7.0f WP/h  (%.2fx val/h, payback %s, %d WP/u at %s, %.1f km)" % (
+            mine["wp_hour"], mine["roi_hour"], duration(mine["payback_h"] * 3600.0),
+            mine["unit_price"], mine["buyer"] or "none", mine["haul_km"]))
+        lines.append("  Patrol wages      %+7.0f WP/h  (%.2fx val/h, payback %s, escort %.0f%%)" % (
+            bw["patrol_wp_hour"], bw["patrol_roi_hour"], duration(bw["patrol_payback_h"] * 3600.0),
+            bw["escort_share"] * 100.0))
+        lines.append("  Bounties (equal)   %6.0f WP/kill war (+%.0f posted); %.1f kills/h = patrol, %.1f = 1h payback" % (
+            bw["war_bounty"], bw["post_bounty"], bw["kills_for_patrol"], bw["kills_for_1h"]))
+        if salv:
+            lines.append("  Salvage buyers     %s" % ", ".join("%s %d WP (%s)" % (s["name"], s["unit_price"], s["buyer"]) for s in salv))
+        lines.append("  Running costs      full repair %.0f WP, 50%% hull %.0f WP (%.1f war kills), trade-in loss %.0f WP" % (
+            costs["full_repair_wp"], costs["half_repair_wp"], costs["half_repair_bounties"], costs["trade_in_loss_wp"]))
     lines.append("Scope (0.x):")
     for what, about, status in scope_lines(economy):
         lines.append("  %-18s %-12s %s" % (what, status, about))

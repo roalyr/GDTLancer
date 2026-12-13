@@ -758,7 +758,11 @@ func cmd_economy(args: Dictionary):
 		"practice": sector == Constants.EVO_SECTOR_ID, "ships": _economy_ships(),
 		"drag": Constants.LINEAR_DRAG, "dock_time": Constants.HAVEN_DOCK_TIME, "markup_max": Constants.PRICE_MARKUP_MAX,
 		"standing_share": Constants.PRICE_STANDING_SHARE, "sell_share": Constants.PRICE_CARGO_SELL_SHARE,
-		"min_margin": SectorEconomy.MIN_MARGIN_SHARE, "must_pay_in_sector": SectorEconomy.STOCK_MUST_PAY_IN_SECTOR}
+		"min_margin": SectorEconomy.MIN_MARGIN_SHARE, "must_pay_in_sector": SectorEconomy.STOCK_MUST_PAY_IN_SECTOR,
+		"patrol_wage_share": Constants.PATROL_WAGE_SHARE_PER_HOUR, "bounty_war_share": Constants.BOUNTY_WAR_SHARE,
+		"bounty_post_share": Constants.BOUNTY_POST_SHARE, "escort_share": Constants.ESCORT_SHARE,
+		"repair_cost_share": Constants.EVO_REPAIR_COST_SHARE, "part_sell_share": Constants.PRICE_PART_SELL_SHARE,
+		"mining_chunk_max": Constants.MINING_CHUNK_MAX}
 
 
 # Every archetype as the game flies it (its preset's fit, ShipFit): {id (the archetype, e.g.

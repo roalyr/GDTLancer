@@ -169,8 +169,8 @@ func new_era() -> void:
 	_rekey_cells()
 	for genome_id in genomes:
 		var entry: Dictionary = genomes[genome_id]
-		for key in ["lives", "kills", "deaths", "earned"]:
-			entry[key] = 0
+		for key in ["lives", "kills", "deaths", "earned", "bounty", "time", "spent"]:
+			entry[key] = 0.0 if key in ["bounty", "time", "spent"] else 0
 		entry.fitness_sum = 0.0
 		entry.fitness_sq = 0.0
 	_log(1, "EVO NEW ERA: %d genomes start over, %d seeds planted" % [genomes.size(), plant_seeds()])
@@ -800,6 +800,9 @@ func _end_life(uid: String, died: bool, killer: String) -> void:
 		entry.kills = int(entry.kills) + int(record.kills)
 		entry.deaths = int(entry.deaths) + (1 if died else 0)
 		entry.earned = int(entry.earned) + int(record.earned)
+		entry.bounty = float(entry.get("bounty", 0.0)) + float(record.get("bounty", 0.0))
+		entry.time = float(entry.get("time", 0.0)) + age
+		entry.spent = float(entry.get("spent", 0.0)) + float(record.get("spent", 0.0))
 		verdict = "archetype: not archived" if entry.get("archetype", false) else _place_in_archive(record.genome_id)
 	if pools.has(record.faction):  # Not the factions evolution leaves out (EVO_FACTIONS: the free port)
 		pools[record.faction].lives = int(pools[record.faction].lives) + 1
@@ -965,7 +968,7 @@ func archetype_genome(faction: String, name: String, variant: String = "") -> St
 	genome["model"] = name  # Its placeholder hull (Genome.build)
 	if variant != "":
 		genome["variant"] = variant
-	genomes[genome_id] = {"genome": genome, "faction": faction, "parent": "", "born": game_time, "lives": 0, "fitness_sum": 0.0, "kills": 0, "deaths": 0, "earned": 0, "archetype": true}
+	genomes[genome_id] = {"genome": genome, "faction": faction, "parent": "", "born": game_time, "lives": 0, "fitness_sum": 0.0, "kills": 0, "deaths": 0, "earned": 0, "bounty": 0.0, "time": 0.0, "spent": 0.0, "archetype": true}
 	return genome_id
 
 
@@ -1122,7 +1125,7 @@ func _add_genome(genome: Dictionary, faction: String, parent: String) -> String:
 		genome.behavior.trade = 0.0  # Nowhere to trade: no trader niche for this faction
 	var genome_id: String = "%s%d" % [faction.substr(0, 1).to_upper(), _next_genome] + ("i%d" % island if island > 0 else "")
 	_next_genome += 1
-	genomes[genome_id] = {"genome": genome, "faction": faction, "parent": parent, "born": game_time, "lives": 0, "fitness_sum": 0.0, "kills": 0, "deaths": 0, "earned": 0}
+	genomes[genome_id] = {"genome": genome, "faction": faction, "parent": parent, "born": game_time, "lives": 0, "fitness_sum": 0.0, "kills": 0, "deaths": 0, "earned": 0, "bounty": 0.0, "time": 0.0, "spent": 0.0}
 	return genome_id
 
 
@@ -1219,6 +1222,46 @@ func print_report() -> void:
 				print("[%s] EVO REPORT   #%d %-22s %s fit %+.2f n=%d kills=%d deaths=%d earned=%d  %s" % [_clock(), i + 1, ranked[i][1], ranked[i][2],
 					ranked[i][0], int(entry.lives), int(entry.kills), int(entry.deaths), int(entry.earned), Genome.describe(entry.genome)])
 		print("[%s] EVO REPORT   roles %s  parts %s" % [_clock(), to_json(roles), to_json(parts)])
+	_print_role_economy()
+
+
+func _print_role_economy() -> void:
+	var by_role := {}
+	for genome_id in genomes:
+		var entry: Dictionary = genomes[genome_id]
+		var lives: int = int(entry.get("lives", 0))
+		var t: float = float(entry.get("time", 0.0))
+		if lives <= 0 or t <= 0.0 or not (entry.get("genome") is Dictionary):
+			continue
+		var niche_parts: PoolStringArray = Genome.niche(entry.genome).split("|")
+		var role: String = niche_parts[1] if niche_parts.size() > 1 else str(entry.genome.get("job", "unknown"))
+		if not by_role.has(role):
+			by_role[role] = {"lives": 0, "deaths": 0, "time": 0.0, "earned": 0.0, "spent": 0.0, "cost_time": 0.0}
+		var bucket: Dictionary = by_role[role]
+		bucket.lives += lives
+		bucket.deaths += int(entry.get("deaths", 0))
+		bucket.time += t
+		bucket.earned += float(entry.get("earned", 0.0)) + float(entry.get("bounty", 0.0))
+		bucket.spent += float(entry.get("spent", 0.0))
+		bucket.cost_time += Genome.cost(entry.genome) * t
+	if by_role.empty():
+		return
+	print("[%s] EVO REPORT   role economy:" % _clock())
+	var keys: Array = by_role.keys()
+	keys.sort()
+	for role in keys:
+		var b: Dictionary = by_role[role]
+		var hours: float = b.time / 3600.0
+		if hours <= 0.0:
+			continue
+		var surv: float = 100.0 * float(b.lives - b.deaths) / float(max(b.lives, 1))
+		var avg_cost: float = b.cost_time / b.time
+		var gross_wph: float = b.earned / hours
+		var op_net_wph: float = (b.earned - b.spent) / hours
+		var roi_h: float = op_net_wph / avg_cost if avg_cost > 0.0 else 0.0
+		var payback: String = "%.1fh" % (avg_cost / op_net_wph) if op_net_wph > 0.0 else "never"
+		print("[%s] EVO REPORT     %-16s n=%d surv=%.0f%% cost=%.0f gross=%+.0f/h op_net=%+.0f/h (%.2fx/h, payback %s)" % [
+			_clock(), role, b.lives, surv, avg_cost, gross_wph, op_net_wph, roi_h, payback])
 
 
 func _fitter_first(a: Array, b: Array) -> bool:

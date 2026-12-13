@@ -28,9 +28,9 @@ module_slot_size = "large"
 equipped_tools = [ "preset_laser_heavy", "preset_laser_medium", "preset_cannon_heavy", "preset_missile_heavy", "preset_missile_heavy" ]
 equipped_modules = [ "preset_plating_heavy", "preset_power_cell_heavy", "preset_sensor_heavy", "preset_fire_control_heavy", "preset_rcs_heavy", "preset_repairer_heavy", "preset_decoy_heavy" ]
 salvage_yield = {
-"commodity_intact_components": 79,
-"commodity_salvaged_parts": 138,
-"commodity_scrap": 176
+"commodity_intact_components": 131,
+"commodity_salvaged_parts": 230,
+"commodity_scrap": 295
 }
 power_capacity = 1400.0
 power_regen = 126.701

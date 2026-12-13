@@ -616,8 +616,8 @@ const STANDING_KILL_ENEMY = 0.04  # Gained with each faction at war with the vic
 const STANDING_ATTACK_ENEMY = 0.01  # Gained with each of those the first time the player hits the ship
 
 # Bounties (Bounty): shares of the ship's value (Agent.get_value).
-const BOUNTY_WAR_SHARE = 0.2  # Paid by a faction for a ship of a faction it is at war with
-const BOUNTY_POST_SHARE = 0.1  # Posted by a faction on whoever kills one of its ships, per kill
+const BOUNTY_WAR_SHARE = 0.35  # Paid by a faction for a ship of a faction it is at war with
+const BOUNTY_POST_SHARE = 0.15  # Posted by a faction on whoever kills one of its ships, per kill
 const BOUNTY_HUNT_SHARE = 0.05  # Ships go after a ship carrying a claimable posting worth this much of their own value
 
 # Fuel (Fuel): a jump burns ceil(ship mass / FUEL_MASS_PER_UNIT) units from the hold.
@@ -773,8 +773,8 @@ const LAW_SLOT_SIZES = {"light": "small", "medium": "medium", "heavy": "large", 
 # value an hour, as patrol wages do (PATROL_WAGE_SHARE_PER_HOUR); commodities keep their own values.
 # 8x the first laws' (2026-11-13: a hull paid for itself in minutes of trading).
 const LAW_SHIP_VALUE_PER_KG = 8.0 / 6.0  # WP
-const LAW_SCRAP_PER_KG = 1.0 / 300.0  # Salvage units of scrap in a wreck, per kg of ship
-const LAW_TECH_PER_KG = 1.0 / 200.0  # and of tech, per kg of engines and reactor
+const LAW_SCRAP_PER_KG = 1.0 / 180.0  # Salvage units of scrap in a wreck, per kg of ship
+const LAW_TECH_PER_KG = 1.0 / 120.0  # and of tech, per kg of engines and reactor
 
 # Lasers: shot energy E (power spent per cycle) and mass m (aperture, cooling).
 #   damage = DAMAGE * (E/E0)^a, optimal = RANGE * (m/m0)^b * (E/E0)^c, tracking = TRACKING * (m/m0)^d,
@@ -1351,7 +1351,7 @@ const AI_FOLLOW_MIN_TEAMWORK = 0.5  # A loner (teamwork gene under this) patrols
 # best genome; a spawn picks a niche (softly by fitness, so near-equal ones all carry on), then
 # re-flies its genome or a mutant. Fitness is noisy, so it is shrunk toward 0 by EVO_PRIOR_LIVES.
 const EVO_WEAPON_ODDS = {"laser": 0.5, "missile": 0.25, "cannon": 0.25}  # A new weapon is of this kind this often
-const EVO_REPAIR_COST_SHARE = 0.5  # A full repair costs this share of the hull's value (less for less)
+const EVO_REPAIR_COST_SHARE = 0.35  # A full repair costs this share of the hull's value (less for less)
 const EVO_UPKEEP_PER_HOUR = 0.4  # Running costs: this share of the ship's value per hour alive (0.5 to era 57: most designs lost money)
 # Combat niches (fighters, raiders, lancers: Genome.is_combat_role) are judged on the exchange: the
 # value of enemy ships they destroyed counts toward fitness at this weight, next to what they earned

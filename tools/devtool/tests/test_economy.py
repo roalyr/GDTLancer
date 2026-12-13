@@ -72,7 +72,7 @@ class EconomyTest(unittest.TestCase):
         lines = economy.scope_lines(ECONOMY)
         self.assertIn("0..50%", dict((what, about) for what, about, _ in lines)["Markups"])
         statuses = {status for _, _, status in lines}
-        self.assertTrue({"shown", "estimated", "to estimate", "after 0.x"} <= statuses)
+        self.assertTrue({"shown", "estimated", "after 0.x"} <= statuses)
         self.assertTrue(statuses <= set(economy.STATUS_COLOURS))
 
     def test_the_report_names_problems_routes_and_hulls(self):
@@ -81,9 +81,30 @@ class EconomyTest(unittest.TestCase):
         self.assertIn("ERROR Port sells Ore", text)
         self.assertIn("Routes for hauler", text)
         self.assertIn("earns its 3000 WP", text)
+        self.assertIn("Role estimates for hauler", text)
         self.assertIn("after 0.x", text)
         self.assertEqual(economy.duration(75), "1:15")
         self.assertEqual(economy.duration(5400), "1.5 h")
+
+    def test_role_estimates_cover_mining_bounties_salvage_and_costs(self):
+        hauler = economy.ship(ECONOMY, "hauler")
+        mine = economy.mining_estimate(hauler, ECONOMY)
+        self.assertEqual(mine["buyer"], "Mill")
+        self.assertEqual(mine["unit_price"], 55)
+        self.assertGreater(mine["wp_hour"], 0.0)
+        bw = economy.bounty_and_wage_estimate(hauler, ECONOMY)
+        self.assertAlmostEqual(bw["patrol_wp_hour"], 3000.0 * 0.6)
+        self.assertAlmostEqual(bw["kills_for_patrol"], 3.0)
+        salv = economy.salvage_estimate(ECONOMY)
+        self.assertEqual(salv, [])
+        view_with_relic = dict(ECONOMY, havens=[
+            ECONOMY["havens"][0],
+            dict(ECONOMY["havens"][1], buys={"commodity_ore": 55, "commodity_relic": 125}),
+        ])
+        self.assertEqual(economy.salvage_estimate(view_with_relic)[0]["unit_price"], 125)
+        costs = economy.running_costs_estimate(hauler, ECONOMY)
+        self.assertAlmostEqual(costs["full_repair_wp"], 1500.0)
+        self.assertAlmostEqual(costs["half_repair_bounties"], 1.25)
 
 
 if __name__ == "__main__":

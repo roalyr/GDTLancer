@@ -28,8 +28,8 @@ module_slot_size = "medium"
 equipped_tools = [ "preset_harpoon" ]
 equipped_modules = [ "preset_thermal_shroud_medium", "preset_cargo_pod_medium" ]
 salvage_yield = {
-"commodity_salvaged_parts": 6,
-"commodity_scrap": 22
+"commodity_salvaged_parts": 9,
+"commodity_scrap": 37
 }
 power_capacity = 116.891
 power_regen = 5.76246

@@ -28,8 +28,8 @@ module_slot_size = "small"
 equipped_tools = [ "preset_laser_light", "preset_cannon_light" ]
 equipped_modules = [ "preset_power_cell_light", "preset_decoy_light" ]
 salvage_yield = {
-"commodity_salvaged_parts": 5,
-"commodity_scrap": 18
+"commodity_salvaged_parts": 8,
+"commodity_scrap": 31
 }
 power_capacity = 96.7348
 power_regen = 6.06182

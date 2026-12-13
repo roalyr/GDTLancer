@@ -28,8 +28,9 @@ module_slot_size = "medium"
 equipped_tools = [ "preset_cannon_medium", "preset_laser_medium" ]
 equipped_modules = [ "preset_power_cell_medium", "preset_repairer_medium" ]
 salvage_yield = {
-"commodity_salvaged_parts": 8,
-"commodity_scrap": 30
+"commodity_intact_components": 1,
+"commodity_salvaged_parts": 13,
+"commodity_scrap": 50
 }
 power_capacity = 136.661
 power_regen = 9.98119

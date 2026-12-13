@@ -476,6 +476,9 @@ func test_a_sector_economy_lists_its_market_routes_ships_and_problems():
 	assert_gt(ships.courier.thrust, 0.0)
 	assert_gt(ships.courier.value, load("res://database/compiled/archetypes/ships/preset_ship_archetype_courier.tres").base_value, "Hull and parts")
 	assert_eq(view.drag, Constants.LINEAR_DRAG)
+	assert_eq(view.patrol_wage_share, Constants.PATROL_WAGE_SHARE_PER_HOUR)
+	assert_eq(view.bounty_war_share, Constants.BOUNTY_WAR_SHARE)
+	assert_eq(view.repair_cost_share, Constants.EVO_REPAIR_COST_SHARE)
 	var arena: Dictionary = _ok(commands.handle("economy", {"sector": Constants.EVO_SECTOR_ID}))
 	assert_true(arena.practice)
 	for problem in arena.problems:

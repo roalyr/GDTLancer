@@ -34,6 +34,7 @@ asks to confirm). Nothing is ever deleted: a backup name that exists gets a numb
 import glob
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -339,8 +340,83 @@ def islands_detached(action, count="1", folder=None, start_process=start_detache
     return 0
 
 
+def latest_run_log(folder):
+    """Newest run_*.jsonl path under `folder`/logs, or None."""
+    paths = glob.glob(os.path.join(folder, "logs", "run_*.jsonl"))
+    return max(paths, key=os.path.getmtime) if paths else None
+
+
+def role_economy(jsonl_path):
+    """Aggregate WP/h, cost-normalized ROI/h, and payback hours by role from an evolution run_*.jsonl log."""
+    buckets = {}
+    with open(jsonl_path) as handle:
+        for raw in handle:
+            raw = raw.strip()
+            if not raw:
+                continue
+            row = json.loads(raw)
+            age = float(row.get("age", 0.0) or 0.0)
+            if age <= 0.0:
+                continue
+            niche = str(row.get("niche", ""))
+            role = niche.split("|")[1] if "|" in niche else (str(row.get("job", "")) or "unknown")
+            b = buckets.setdefault(role, {
+                "lives": 0, "deaths": 0, "time": 0.0, "earned": 0.0, "spent": 0.0, "died_cost": 0.0, "cost_time": 0.0,
+            })
+            cost = float(row.get("cost", 0.0) or 0.0)
+            died = bool(row.get("died", False))
+            b["lives"] += 1
+            b["deaths"] += 1 if died else 0
+            b["time"] += age
+            b["earned"] += float(row.get("earned", 0.0) or 0.0) + float(row.get("bounty", 0.0) or 0.0)
+            b["spent"] += float(row.get("spent", 0.0) or 0.0)
+            b["died_cost"] += cost if died else 0.0
+            b["cost_time"] += cost * age
+    out = []
+    for role, b in buckets.items():
+        hours = b["time"] / 3600.0
+        avg_cost = b["cost_time"] / b["time"] if b["time"] > 0 else 0.0
+        gross_wp_h = b["earned"] / hours if hours > 0 else 0.0
+        op_net_wp_h = (b["earned"] - b["spent"]) / hours if hours > 0 else 0.0
+        full_net_wp_h = (b["earned"] - b["spent"] - b["died_cost"]) / hours if hours > 0 else 0.0
+        out.append({
+            "role": role,
+            "lives": b["lives"],
+            "deaths": b["deaths"],
+            "survival_rate": (b["lives"] - b["deaths"]) / float(b["lives"]) if b["lives"] > 0 else 0.0,
+            "hours": hours,
+            "avg_cost": avg_cost,
+            "gross_wp_h": gross_wp_h,
+            "op_net_wp_h": op_net_wp_h,
+            "full_net_wp_h": full_net_wp_h,
+            "op_roi_h": op_net_wp_h / avg_cost if avg_cost > 0 else 0.0,
+            "full_roi_h": full_net_wp_h / avg_cost if avg_cost > 0 else 0.0,
+            "payback_h": avg_cost / op_net_wp_h if op_net_wp_h > 0 else math.inf,
+        })
+    return sorted(out, key=lambda r: -r["op_roi_h"])
+
+
+def format_role_economy(rows):
+    """Plain-text table of role_economy() rows."""
+    lines = ["Role              Lives  Surv%    Hours  AvgCost   Gross/h  OpNet/h  FullNet/h   OpROI   Payback"]
+    for r in rows:
+        payback = "%.1f h" % r["payback_h"] if math.isfinite(r["payback_h"]) else "never"
+        lines.append("%-16s  %5d  %4.0f%%  %7.1f  %7.0f  %+8.0f  %+7.0f  %+9.0f  %5.2fx  %8s" % (
+            r["role"][:16], r["lives"], r["survival_rate"] * 100.0, r["hours"], r["avg_cost"],
+            r["gross_wp_h"], r["op_net_wp_h"], r["full_net_wp_h"], r["op_roi_h"], payback))
+    return lines
+
+
 def main(argv):
     values = dict(arg.split("=", 1) for arg in argv if "=" in arg)
+    if argv[:1] == ["economy"]:
+        log_path = values.get("log") or latest_run_log(evolution_dir())
+        if not log_path or not os.path.exists(log_path):
+            print("No evolution run_*.jsonl log found.")
+            return 1
+        print("EVOLUTION ROLE ECONOMY (%s)" % os.path.basename(log_path))
+        print("\n".join(format_role_economy(role_economy(log_path))))
+        return 0
     if argv[:1] == ["islands"]:
         return islands_detached(values.get("action", "segment"), values.get("segments", "1"))
     if argv[:1] == ["go_on"]:

@@ -28,8 +28,8 @@ module_slot_size = "small"
 equipped_tools = [  ]
 equipped_modules = [ "preset_thermal_shroud_light" ]
 salvage_yield = {
-"commodity_salvaged_parts": 3,
-"commodity_scrap": 10
+"commodity_salvaged_parts": 4,
+"commodity_scrap": 18
 }
 power_capacity = 49.3922
 power_regen = 1.28273

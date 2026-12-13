@@ -216,5 +216,31 @@ class NewEraTest(unittest.TestCase):
         self.assertTrue(evolution.user_dir().endswith(os.path.join("godot", "app_userdata", "GDTLancer")))
 
 
+    def test_role_economy_aggregates_wp_per_hour_and_payback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = os.path.join(folder, "run_test.jsonl")
+            rows = [
+                {"niche": "light|prospector", "age": 1800.0, "cost": 10000.0, "earned": 6000, "spent": 1000.0, "died": False},
+                {"niche": "light|prospector", "age": 1800.0, "cost": 10000.0, "earned": 6000, "spent": 1000.0, "died": True},
+                {"niche": "light|fighter", "age": 3600.0, "cost": 10000.0, "earned": 0, "bounty": 5000.0, "spent": 0.0, "died": False},
+            ]
+            with open(log, "w") as handle:
+                for r in rows:
+                    handle.write(json.dumps(r) + "\n")
+            summary = evolution.role_economy(log)
+            self.assertEqual([r["role"] for r in summary], ["prospector", "fighter"])
+            prosp = summary[0]
+            self.assertEqual(prosp["lives"], 2)
+            self.assertAlmostEqual(prosp["survival_rate"], 0.5)
+            self.assertAlmostEqual(prosp["op_net_wp_h"], 10000.0)
+            self.assertAlmostEqual(prosp["op_roi_h"], 1.0)
+            self.assertAlmostEqual(prosp["payback_h"], 1.0)
+            fighter = summary[1]
+            self.assertAlmostEqual(fighter["op_net_wp_h"], 5000.0)
+            text = "\n".join(evolution.format_role_economy(summary))
+            self.assertIn("prospector", text)
+            self.assertIn("1.00x", text)
+
+
 if __name__ == "__main__":
     unittest.main()
