@@ -1253,6 +1253,9 @@ func test_the_radio_says_what_it_works():
 	autofree(wreck)
 	wreck.is_wreck = true
 	assert_eq(AIScript.work_line(wreck), "Stripping a wreck.")
+	var lance = load("res://src/core/agents/components/loose_lance.gd").new()
+	autofree(lance)
+	assert_eq(AIScript.work_line(lance), "Recovering a lance.")
 
 
 func test_xenohive_workers_and_roaming_patrols_roam_while_hive_guards_hold_territory():

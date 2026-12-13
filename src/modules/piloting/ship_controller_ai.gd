@@ -964,11 +964,13 @@ func _announce(state: int) -> void:
 
 
 # The radio's line for working `target`, named as the HUD names it: "Working a rock." / "Working a
-# derelict." (Asteroid.chunk_derelict) to mine; "Stripping a wreck." / "Stripping ore." / "Stripping
-# derelict alloy." (OreChunk, its derelict flag) to salvage.
+# derelict." (Asteroid.chunk_derelict) to mine; "Recovering a lance." (LooseLance) / "Stripping a
+# wreck." / "Stripping ore." / "Stripping derelict alloy." (OreChunk, its derelict flag) to salvage.
 static func work_line(target) -> String:
 	if not is_instance_valid(target):
 		return Strings.t("radio.working_rock")
+	if target.is_in_group("loose_lance") or target.has_method("can_be_scooped_by"):
+		return Strings.t("radio.recovering_lance")
 	if target.get("chunk_derelict") != null:  # A rock
 		return Strings.t("radio.working_derelict") if target.chunk_derelict else Strings.t("radio.working_rock")
 	if target.get("salvage") is Dictionary and target.get("derelict") != null:  # A chunk broken off one

@@ -2715,6 +2715,10 @@
     "en": "Patrolling %s.",
     "uk": "Патрулюю %s."
   },
+  "radio.recovering_lance": {
+    "en": "Recovering a lance.",
+    "uk": "Підбираю спис."
+  },
   "radio.responding": {
     "en": "Responding to %s.",
     "uk": "Відповідаю на %s."

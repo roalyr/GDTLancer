@@ -530,25 +530,40 @@ static func capture_player_wing(tree: SceneTree) -> Array:
 			continue
 		var entry: Dictionary = _capture_ship_body(body, {})
 		var tmpl = body.get("ship_template")
+		entry["sector"] = GameState.current_sector_id
 		entry["ship_template_id"] = str(tmpl.template_id) if is_instance_valid(tmpl) and tmpl.get("template_id") != null else ""
 		entry["fit"] = body.fit.duplicate(true) if body.get("fit") is Dictionary else {}
+		entry["ship_variant"] = str(body.get("ship_variant")) if body.get("ship_variant") != null else ""
+		entry["pilot_level"] = int(body.get("pilot_level")) if body.get("pilot_level") != null else -1
+		entry["wallet"] = float(body.get("wallet")) if body.get("wallet") != null else 0.0
 		entry["skill"] = float(ai.get("skill")) if ai.get("skill") != null else 0.5
 		entry["judgement"] = float(ai.get("judgement")) if ai.get("judgement") != null else 0.5
+		entry["behavior"] = ai.get("behavior").duplicate(true) if ai.get("behavior") is Dictionary else {}
+		entry["job_override"] = str(ai.get("job_override")) if ai.get("job_override") != null else ""
 		out.append(entry)
 	return out
 
 
-static func apply_wing_snapshot(body: RigidBody, entry: Dictionary, player: Node) -> void:
+static func apply_wing_snapshot(body: RigidBody, entry: Dictionary, player: Node, restore_pose: bool = false) -> void:
 	if not is_instance_valid(body):
 		return
 	var hull_share: float = clamp(float(entry.get("hull", 1.0)), 0.05, 1.0)
 	body.hull = float(body.hull_max) * hull_share
-	var cargo = entry.get("cargo")
-	if cargo is Dictionary and body.get("cargo") is Dictionary:
-		body.cargo = cargo.duplicate()
-		if body.has_method("_update_mass"):
-			body._update_mass()
 	_apply_resources(body, entry)
+	if restore_pose:
+		var pos_arr = entry.get("pos", [])
+		if pos_arr is Array and pos_arr.size() == 3:
+			body.global_transform.origin = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+		var rot_arr = entry.get("rot", [])
+		if rot_arr is Array and rot_arr.size() == 3:
+			body.rotation_degrees = Vector3(float(rot_arr[0]), float(rot_arr[1]), float(rot_arr[2]))
+		Interp.placed(body)
+		var vel_arr = entry.get("vel", [])
+		if vel_arr is Array and vel_arr.size() == 3:
+			body.linear_velocity = Vector3(float(vel_arr[0]), float(vel_arr[1]), float(vel_arr[2]))
+		var ang_arr = entry.get("ang_vel", [])
+		if ang_arr is Array and ang_arr.size() == 3:
+			body.angular_velocity = Vector3(float(ang_arr[0]), float(ang_arr[1]), float(ang_arr[2]))
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	if ai != null and ai.has_method("follow_player"):
 		ai.follow_player(player, true)

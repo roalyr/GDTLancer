@@ -24,6 +24,7 @@ var _platform_slots: Array = []  # [{"haven", "at", "body", "ready_at"}]: weapon
 var _subcapital_slots: Array = []  # [{"faction", "haven", "archetypes", "body", "ready_at"}]: 1-per-faction timed sub-capitals
 var _active_sector_id: String = ""
 var _suppress_snapshot_on_unload: bool = false
+var _last_spawn_was_jump_in: bool = false
 
 
 func _ready():
@@ -64,6 +65,8 @@ func _on_Zone_Loaded(_zone_instance, _zone_path, agent_container_node):
 		if populate_sectors:
 			_top_up_population(true)
 			_respawn_timer.start()
+		if is_instance_valid(_player_agent_body):
+			_spawn_player_wing(_player_agent_body.global_transform.origin, _last_spawn_was_jump_in)
 	else:
 		printerr("AgentSpawner Error: Agent container invalid. Cannot spawn agents.")
 
@@ -125,6 +128,7 @@ func spawn_player():
 			should_apply_spawn_rotation = true
 			GameState.player_arrived_from_sector = ""
 
+	_last_spawn_was_jump_in = is_jump_in
 	var player_overrides = {
 		"agent_type": "player",
 		"template_id": "player",
@@ -146,7 +150,6 @@ func spawn_player():
 		GlobalRefs.player_agent_body = _player_agent_body
 		EventBus.emit_signal("camera_set_target_requested", _player_agent_body)
 		EventBus.emit_signal("player_spawned", _player_agent_body)
-		_spawn_player_wing(player_spawn_pos)
 		
 		# On jump-in trigger camera aim at target origin (coord origin or Entry point)
 		if is_jump_in:
@@ -240,7 +243,7 @@ func capture_player_wing() -> void:
 	GameState.player_wing = SectorSnapshot.capture_player_wing(get_tree())
 
 
-func _spawn_player_wing(anchor_pos: Vector3) -> void:
+func _spawn_player_wing(anchor_pos: Vector3, is_jump_in: bool = false) -> void:
 	if GameState.player_wing.empty() or not is_instance_valid(_player_agent_body):
 		return
 	var entries: Array = GameState.player_wing.duplicate(true)
@@ -250,40 +253,62 @@ func _spawn_player_wing(anchor_pos: Vector3) -> void:
 		var st_pos = _get_dock_position_in_zone(GameState.player_docked_at)
 		if st_pos != null:
 			base_pos = st_pos + Vector3(300.0, 0.0, 300.0)
+	var layout = _find_layout()
+	var refuges := {}
+	if is_instance_valid(layout):
+		for other in TemplateDatabase.factions:
+			refuges[other] = layout.refuges_for(other)
 	for i in range(entries.size()):
 		var entry: Dictionary = entries[i]
 		if not (entry is Dictionary):
 			continue
-		var angle: float = float(i) * TAU / max(entries.size(), 1)
-		var offset := Vector3(cos(angle) * 320.0, rand_range(-40.0, 40.0), sin(angle) * 320.0)
-		var spawn_pos: Vector3 = base_pos + offset
-		var npc_template = TemplateDatabase.get_template("npc_default")
-		if npc_template == null:
-			continue
+		var pos_arr = entry.get("pos", [])
+		var same_sector_load: bool = (not is_jump_in) and str(entry.get("sector", "")) == GameState.current_sector_id and pos_arr is Array and pos_arr.size() == 3
+		var spawn_pos: Vector3
+		if same_sector_load:
+			spawn_pos = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
+		else:
+			var angle: float = float(i) * TAU / max(entries.size(), 1)
+			var offset := Vector3(cos(angle) * 320.0, rand_range(-40.0, 40.0), sin(angle) * 320.0)
+			spawn_pos = base_pos + offset
 		var faction: String = str(entry.get("faction", ""))
 		var ship_id: String = str(entry.get("ship_template_id", ""))
 		if ship_id == "":
 			var arch: String = str(entry.get("archetype", ""))
 			if arch != "":
 				ship_id = "preset_ship_archetype_" + arch
+		var evo_uid: String = str(entry.get("evo_uid", ""))
 		var overrides := {
-			"agent_type": "npc",
 			"faction": faction,
 			"ship_template_id": ship_id,
-			"evo_uid": str(entry.get("evo_uid", "")),
 			"fit": entry.get("fit", {}),
+			"evo_uid": evo_uid,
+			"ship_variant": str(entry.get("ship_variant", "")),
+			"skill": float(entry.get("skill", 0.5)),
+			"judgement": float(entry.get("judgement", 0.5)),
+			"pilot_level": int(entry.get("pilot_level", -1)),
+			"behavior": entry.get("behavior", {}) if entry.get("behavior") is Dictionary else {},
+			"job_override": str(entry.get("job_override", "")),
+			"wallet": float(entry.get("wallet", 0.0)),
+			"patrol_center": spawn_pos,
+			"home_point": spawn_pos,
 		}
-		var body = spawn_agent(Constants.NPC_AGENT_SCENE_PATH, spawn_pos, npc_template, overrides, _get_next_agent_uid())
+		if is_instance_valid(layout) and is_instance_valid(layout.get("network")):
+			overrides["havens"] = {
+				"zone_id": "",
+				"stations": refuges.get(faction, []),
+				"refuges": refuges,
+				"centre": layout.network.play_center,
+				"radius": layout.network.play_radius,
+				"territorial": TemplateDatabase.factions.get(faction, {}).has("territory"),
+			}
+		var body = spawn_npc_from_template(Constants.NPC_BASE_TEMPLATE_PATH, spawn_pos, overrides)
 		if is_instance_valid(body):
-			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			if ai != null and ai.has_method("initialize"):
-				ai.initialize({
-					"patrol_center": spawn_pos,
-					"home_point": spawn_pos,
-					"skill": float(entry.get("skill", 0.5)),
-					"judgement": float(entry.get("judgement", 0.5)),
-				})
-			SectorSnapshot.apply_wing_snapshot(body, entry, _player_agent_body)
+			if evo_uid != "":
+				var resumed: Dictionary = Evolution.resume_life(evo_uid)
+				if not resumed.empty():
+					Evolution.attach_body(evo_uid, body)
+			SectorSnapshot.apply_wing_snapshot(body, entry, _player_agent_body, same_sector_load)
 	EventBus.emit_signal("player_interactions_changed")
 
 

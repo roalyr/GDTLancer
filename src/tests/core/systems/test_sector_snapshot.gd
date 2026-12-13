@@ -416,3 +416,98 @@ func test_player_patrol_time_and_payout_survive_save_and_load():
 	assert_almost_eq(Wages.take_patrol_time(loaded_player, "freeport"), 1800.0, 0.01, "Payout time available at station after load")
 	assert_true(GameState.player_patrol_time.get("freeport", 0.0) == 0.0)
 	GlobalRefs.player_agent_body = null
+
+
+func test_player_wing_capture_and_agent_system_respawn_round_trip():
+	var AgentSys = load("res://src/core/systems/agent_system.gd")
+	var prev_container = GlobalRefs.agent_container
+	var prev_player = GlobalRefs.player_agent_body
+	var prev_zone = GlobalRefs.current_zone
+	var prev_spawner = GlobalRefs.agent_spawner
+	var prev_assets = GlobalRefs.asset_system
+	var had_preset: bool = TemplateDatabase.presets.has("preset_ship_archetype_basalt")
+	if not had_preset:
+		TemplateDatabase.presets["preset_ship_archetype_basalt"] = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_basalt.tres"))
+
+	var assets = load("res://src/core/systems/asset_system.gd").new()
+	add_child_autofree(assets)
+	GlobalRefs.asset_system = assets
+
+	var container := Spatial.new()
+	add_child_autofree(container)
+	GlobalRefs.agent_container = container
+	GlobalRefs.current_zone = container
+
+	var player := AgentScript.new()
+	player.agent_type = "player"
+	player.faction = "player"
+	add_child_autofree(player)
+	player.global_transform.origin = Vector3(100, 0, 100)
+	GlobalRefs.player_agent_body = player
+
+	var wing := _make_ai_ship("verdant", Vector3(-240, 15, 320), "patrol")
+	wing.ship_template.template_id = "preset_ship_archetype_basalt"
+	wing.cargo_capacity = 20
+	wing.hull = 150.0
+	wing.add_cargo("ore", 3)
+	var wing_ai = wing.get_node(Constants.AI_CONTROLLER_NODE_NAME)
+	wing_ai.follow_player(player, true)
+
+	GameState.current_sector_id = "sector_cob"
+	GameState.player_wing = SectorSnapshot.capture_player_wing(get_tree())
+	assert_eq(GameState.player_wing.size(), 1, "Captured one wingman")
+	wing.queue_free()
+	yield(get_tree(), "idle_frame")
+
+	var sys = AgentSys.new()
+	sys.populate_sectors = false
+	add_child_autofree(sys)
+	sys._player_agent_body = player
+
+	# Same-sector save/load: wingman spawns at exact saved position
+	sys._spawn_player_wing(player.global_transform.origin, false)
+	var restored_same: Array = []
+	for body in get_tree().get_nodes_in_group("agent_body"):
+		if not is_instance_valid(body) or body == player or body.get("is_wreck"):
+			continue
+		var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+		if ai != null and ai.has_method("player_role") and ai.player_role() == "wing":
+			restored_same.append(body)
+	assert_eq(restored_same.size(), 1, "Wingman respawned on same-sector load")
+	if restored_same.size() == 1:
+		var r_body = restored_same[0]
+		assert_almost_eq(r_body.global_transform.origin, Vector3(-240, 15, 320), Vector3.ONE * 0.1, "Same-sector load preserves wingman position")
+		assert_almost_eq(r_body.hull / max(r_body.hull_max, 1.0), 0.75, 0.02, "Hull share preserved")
+		assert_eq(int(r_body.cargo.get("ore", 0)), 3, "Wingman cargo preserved")
+		assert_eq(str(r_body.ship_template.template_id), "preset_ship_archetype_basalt", "Wingman ship template preserved")
+
+		# Cross-sector jump: wingman spawns near player's new anchor
+		GameState.current_sector_id = "sector_vidr"
+		GameState.player_wing = SectorSnapshot.capture_player_wing(get_tree())
+		r_body.get_parent().queue_free()
+		yield(get_tree(), "idle_frame")
+
+		var jump_anchor := Vector3(5000, 0, -5000)
+		player.global_transform.origin = jump_anchor
+		sys._spawn_player_wing(jump_anchor, true)
+		var restored_jump: Array = []
+		for body in get_tree().get_nodes_in_group("agent_body"):
+			if not is_instance_valid(body) or body == player or body.get("is_wreck"):
+				continue
+			var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+			if ai != null and ai.has_method("player_role") and ai.player_role() == "wing":
+				restored_jump.append(body)
+		assert_eq(restored_jump.size(), 1, "Wingman respawned after sector jump")
+		if restored_jump.size() == 1:
+			var j_body = restored_jump[0]
+			assert_lt(j_body.global_transform.origin.distance_to(jump_anchor), 500.0, "Jump-in spawns wingman in formation near player")
+			j_body.get_parent().queue_free()
+
+	GameState.player_wing.clear()
+	if not had_preset:
+		TemplateDatabase.presets.erase("preset_ship_archetype_basalt")
+	GlobalRefs.agent_container = prev_container
+	GlobalRefs.player_agent_body = prev_player
+	GlobalRefs.current_zone = prev_zone
+	GlobalRefs.agent_spawner = prev_spawner
+	GlobalRefs.asset_system = prev_assets
