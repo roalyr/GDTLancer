@@ -929,6 +929,8 @@ func _approach_selected() -> void:
 # Where an approach on `target` stops: the fighting range of the weapons switched on against it
 # (ToolController.fighting_range, as the HUD's HOLD shows it), 0 if it flies all the way in.
 func approach_hold(target) -> float:
+	if not preload("res://src/core/agents/components/navigation_system/command_approach.gd").is_live_ship(target):
+		return 0.0
 	var tools = agent_body.get_node_or_null("ToolController") if is_instance_valid(agent_body) else null
 	if tools == null or not tools.has_method("fighting_range"):
 		return 0.0

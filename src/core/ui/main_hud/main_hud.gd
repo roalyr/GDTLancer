@@ -396,7 +396,7 @@ func _update_approach_button_label() -> void:
 		var tools = player.get_node_or_null("ToolController")
 		if is_instance_valid(controller) and controller.has_method("is_charge_ready") and controller.is_charge_ready(_current_target):
 			text = Strings.t("hud.button.charge")
-		elif tools != null and tools.has_method("fighting_range"):
+		elif tools != null and tools.has_method("fighting_range") and preload("res://src/core/agents/components/navigation_system/command_approach.gd").is_live_ship(_current_target):
 			var hold: float = tools.fighting_range(_current_target) * Constants.NAV_APPROACH_WEAPON_SHARE
 			if hold > 0.0:
 				text = Strings.t("hud.button.hold", [_short_distance(hold)])

@@ -618,7 +618,7 @@ func _process_missile(index: int, target: Node) -> void:
 	if rock_in_the_way(target):
 		_hold(index)  # It would only fly into the rock
 		return
-	if friend_in_the_way(target):
+	if friend_in_the_way(target, tool_template.tool_type):
 		_hold(index)  # Holds fire: a friend is in the line
 		return
 	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
@@ -678,7 +678,7 @@ func _process_cannon(index: int, target: Node) -> void:
 	if rock_in_the_way(target):
 		_hold(index)  # The round would only hit the rock
 		return
-	if friend_in_the_way(target):
+	if friend_in_the_way(target, tool_template.tool_type):
 		_hold(index)  # Holds fire: a friend is in the line
 		return
 	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
@@ -717,7 +717,7 @@ func _process_laser(index: int, target: Node) -> void:
 	var distance: float = from_pos.distance_to(to_pos)
 	if distance > reach_on(index, target):
 		return  # Stays switched on; cycles resume once back in range (or near enough to lock through jamming).
-	if friend_in_the_way(target):
+	if friend_in_the_way(target, tool_template.tool_type):
 		_hold(index)  # Holds fire (and power) while a friend is in the line
 		return
 	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
@@ -764,7 +764,7 @@ func rock_in_the_way(target: Spatial) -> bool:
 
 # A live ship of this ship's faction near the line to `target` and nearer than it (Constants
 # SHOT_FRIEND_*): lasers, missiles and cannons hold fire, the player's as anyone's.
-func friend_in_the_way(target: Spatial) -> bool:
+func friend_in_the_way(target: Spatial, tool_type: String = "") -> bool:
 	var faction = _agent_body.get("faction")
 	if faction == null or str(faction) == "" or not _agent_body.is_inside_tree():
 		return false
@@ -774,6 +774,9 @@ func friend_in_the_way(target: Spatial) -> bool:
 	if length < 1.0:
 		return false
 	var direction: Vector3 = line / length
+	var target_radius: float = target.get_apparent_radius() if target.has_method("get_apparent_radius") else 0.0
+	var max_along: float = max(1.0, length - target_radius)
+	var is_laser: bool = tool_type == "laser"
 	var is_player_side: bool = _agent_body.has_method("is_player") and _agent_body.is_player()
 	var self_ai = _agent_body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME) if not is_player_side else null
 	var self_player_role: String = self_ai.player_role() if self_ai != null and self_ai.has_method("player_role") else ""
@@ -798,10 +801,11 @@ func friend_in_the_way(target: Spatial) -> bool:
 		if not same_side:
 			continue
 		var along: float = (body.global_transform.origin - from).dot(direction)
-		if along <= 0.0 or along >= length:
+		if along <= 0.0 or along >= max_along:
 			continue
 		var size: float = body.get_apparent_radius() if body.has_method("get_apparent_radius") else 10.0
-		if (from + direction * along).distance_to(body.global_transform.origin) < size + Constants.SHOT_FRIEND_CLEARANCE + along * Constants.SHOT_FRIEND_CONE:
+		var margin: float = size + (Constants.SHOT_FRIEND_LASER_CLEARANCE if is_laser else (Constants.SHOT_FRIEND_CLEARANCE + along * Constants.SHOT_FRIEND_CONE))
+		if (from + direction * along).distance_to(body.global_transform.origin) < margin:
 			return true
 	return false
 

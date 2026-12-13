@@ -117,6 +117,9 @@ const DEFAULT_ALIGNMENT_ANGLE_THRESHOLD = 45.0  # Degrees
 
 const NAV_APPROACH_DISTANCE_MULTIPLIER = 1.3
 const NAV_APPROACH_MIN_DISTANCE = 50.0  # m
+const NAV_APPROACH_CLEARANCE_MIN = 15.0  # m: minimum hull-to-hull clearance on approach
+const NAV_APPROACH_CLEARANCE_SCALE = 0.25  # Extra clearance as a share of target radius
+const NAV_APPROACH_CLEARANCE_MAX = 120.0  # m: cap on extra clearance for huge bodies/stations
 const NAV_ARRIVAL_DISTANCE_THRESHOLD = 20.0  # m
 const NAV_APPROACH_WEAPON_SHARE = 0.9  # The player's APPROACH with weapons on the target holds at this share of their range
 const NAV_APPROACH_RESUME_MARGIN = 30.0  # m past the hold distance before a holding approach closes in again
@@ -930,8 +933,9 @@ const POINT_DEFENCE_RANGE_SHARE = 0.6  # Lasers fire at missiles coming at their
 # A ship holds a laser, missile or cannon shot while a ship of its own faction is near the line to
 # its target and nearer than it: within its size plus SHOT_FRIEND_CLEARANCE m, plus SHOT_FRIEND_CONE
 # of the distance along the line (rounds lead and missiles turn, so the line is only roughly theirs).
-const SHOT_FRIEND_CLEARANCE = 30.0  # m
-const SHOT_FRIEND_CONE = 0.05
+const SHOT_FRIEND_CLEARANCE = 12.0  # m (projectiles: cannon rounds & missiles)
+const SHOT_FRIEND_CONE = 0.025
+const SHOT_FRIEND_LASER_CLEARANCE = 4.0  # m (instant hitscan lasers: tight beam clearance, no cone)
 const CANNON_AIM_SHARE = 0.6  # Fires when the round, aimed as the nose points, would pass within this share of the target's size
 const AMMO_RECOVER_SHARE = 0.1  # Cannon rounds a harpoon strip takes out of a wreck: this share of a magazine (missiles: one)
 const AMMO_RECOVER_MASS_TOLERANCE = 0.15  # A wreck's rounds fit a launcher whose round mass is within this share of theirs
@@ -1541,10 +1545,10 @@ const MSAA_MODES = {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x":
 const SHADOW_LEVELS = ["off", "low", "medium", "high"]  # Settings "shadows" (WorldRendering / SectorShadowLight)
 const SHADOW_STYLES = ["smooth", "dithered"]  # Settings "shadow_style" (solid_light ATTENUATION)
 const SHADOW_PRESETS = {
-	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
-	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 220.0, "bias": 0.08, "normal_bias": 0.6},
-	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "max_distance": 480.0, "bias": 0.1, "normal_bias": 0.8},
-	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_4_SPLITS, "max_distance": 850.0, "bias": 0.1, "normal_bias": 0.9},
+	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 200.0, "bias": 0.35, "normal_bias": 1.4},
+	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 200.0, "bias": 0.35, "normal_bias": 1.4},
+	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "max_distance": 420.0, "bias": 0.30, "normal_bias": 1.3},
+	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_4_SPLITS, "max_distance": 750.0, "bias": 0.22, "normal_bias": 1.1},
 }
 const FRAME_CAP_STEPS = [0, 60, 30]  # Settings "frame_cap": Engine.target_fps (0: none)
 const VOLUME_STEPS = [1.0, 0.75, 0.5, 0.25, 0.0]  # The music and effects volume buttons (Options) cycle through these (0: off)

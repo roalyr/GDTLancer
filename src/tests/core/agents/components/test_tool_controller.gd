@@ -99,6 +99,9 @@ func test_holds_fire_while_a_friend_is_in_the_line():
 	friend.faction = "raiders"
 	assert_false(controller.friend_in_the_way(target), "Anyone else in the way is no friend")
 	friend.faction = "verdant"
+	friend.global_transform.origin = Vector3(20, 0, -200)
+	assert_false(controller.friend_in_the_way(target, "laser"), "Laser uses tight clearance and does not expand with a projectile cone")
+	assert_true(controller.friend_in_the_way(target, "cannon"), "Cannon keeps wider projectile clearance")
 	friend.global_transform.origin = Vector3(300, 0, -200)
 	controller._physics_process(0.016)
 	assert_almost_eq(target.hull, 40.0, 0.001, "Clear line: fires")
@@ -907,6 +910,9 @@ class ShiftedTether:
 # The cable is drawn where the bodies are drawn (physics interpolation): its ends carried with each
 # body, the points between by their share along it, so the ship's end does not jitter at each step.
 func test_the_drawn_cable_follows_the_drawn_bodies():
+	var Interp = load("res://src/core/utils/interp.gd")
+	var was_interp: bool = Interp.enabled()
+	Interp.set_enabled(get_tree(), true)
 	var a = RigidBody.new()
 	var b = RigidBody.new()
 	add_child_autofree(a)
@@ -923,6 +929,7 @@ func test_the_drawn_cable_follows_the_drawn_bodies():
 	assert_eq(drawn[2], Vector3(0, 4, -100), "the far end with what it tows")
 	tether.launching = true
 	assert_eq(tether.drawn_points(points)[2], Vector3(0, 0, -100), "A flying hook's end moves with nothing")
+	Interp.set_enabled(get_tree(), was_interp)
 
 
 class InterpTether:
@@ -934,6 +941,9 @@ class InterpTether:
 
 
 func test_drawn_cable_interpolates_rope_between_physics_steps():
+	var Interp = load("res://src/core/utils/interp.gd")
+	var was_interp: bool = Interp.enabled()
+	Interp.set_enabled(get_tree(), true)
 	var a = RigidBody.new()
 	var b = RigidBody.new()
 	add_child_autofree(a)
@@ -954,3 +964,4 @@ func test_drawn_cable_interpolates_rope_between_physics_steps():
 	tether.shifts = {a: Vector3(2, 0, 0), b: Vector3(0, 4, 0)}
 	drawn = tether.drawn_points(points)
 	assert_eq(drawn[2], Vector3(0, 4, -100), "Attached end stays locked to shifted towed body")
+	Interp.set_enabled(get_tree(), was_interp)

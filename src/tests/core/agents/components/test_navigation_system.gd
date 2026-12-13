@@ -144,7 +144,8 @@ func test_approach_holds_on_arrival_and_closes_in_again():
 	signal_catcher.reset()
 	var target_node = TestAgentBody.new()
 	add_child_autofree(target_node)
-	var safe: float = Constants.NAV_APPROACH_MIN_DISTANCE
+	var clearance: float = clamp(Constants.NAV_APPROACH_CLEARANCE_MIN + 10.0 * Constants.NAV_APPROACH_CLEARANCE_SCALE, Constants.NAV_APPROACH_CLEARANCE_MIN, Constants.NAV_APPROACH_CLEARANCE_MAX)
+	var safe: float = 8.0 + 10.0 + clearance
 	target_node.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
 	nav_system.set_command_approach(target_node)
 	nav_system.update_navigation(0.1)
@@ -154,7 +155,7 @@ func test_approach_holds_on_arrival_and_closes_in_again():
 	signal_catcher.reset()
 	nav_system.update_navigation(0.1)
 	assert_null(signal_catcher.get_last_args(), "once.")
-	var hold: float = safe + Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD
+	var hold: float = safe + min(Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD, clearance * 0.5)
 	target_node.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -(hold + Constants.NAV_APPROACH_RESUME_MARGIN * 0.5))
 	nav_system.update_navigation(0.1)
 	assert_true(nav_system._current_command.get("holding", false), "A little drift: still holding")
@@ -166,11 +167,12 @@ func test_approach_holds_on_arrival_and_closes_in_again():
 
 func test_approach_stops_on_arrival_for_non_ship_targets():
 	stub(mock_movement_system, "request_velocity_pid").to_return(null)
-	var safe: float = Constants.NAV_APPROACH_MIN_DISTANCE
+	var clearance: float = clamp(Constants.NAV_APPROACH_CLEARANCE_MIN + 10.0 * Constants.NAV_APPROACH_CLEARANCE_SCALE, Constants.NAV_APPROACH_CLEARANCE_MIN, Constants.NAV_APPROACH_CLEARANCE_MAX)
+	var safe: float = 8.0 + 10.0 + clearance
 
 	var static_target = StaticBody.new()
 	add_child_autofree(static_target)
-	static_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	static_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -(8.0 + 1.0 + Constants.NAV_APPROACH_CLEARANCE_MIN))
 	signal_catcher.reset()
 	nav_system.set_command_approach(static_target)
 	nav_system.update_navigation(0.1)
@@ -189,7 +191,7 @@ func test_approach_stops_on_arrival_for_non_ship_targets():
 
 	var pickup_target = RigidBody.new()
 	add_child_autofree(pickup_target)
-	pickup_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -safe)
+	pickup_target.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -(8.0 + 1.0 + Constants.NAV_APPROACH_CLEARANCE_MIN))
 	signal_catcher.reset()
 	nav_system.set_command_approach(pickup_target)
 	nav_system.update_navigation(0.1)
@@ -203,6 +205,17 @@ func test_approach_stops_on_arrival_for_non_ship_targets():
 	nav_system.update_navigation(0.1)
 	assert_eq(nav_system._current_command.type, nav_system.CommandType.APPROACH, "Live ship stays in APPROACH")
 	assert_true(nav_system._current_command.get("holding", false), "Live ship holds range")
+
+
+func test_approach_ignores_weapon_hold_for_non_ship_targets():
+	var CommandApproach = load("res://src/core/agents/components/navigation_system/command_approach.gd")
+	var rock = StaticBody.new()
+	add_child_autofree(rock)
+	rock.global_transform.origin = agent_body.global_transform.origin + Vector3(0, 0, -25.0)
+	assert_false(CommandApproach.is_live_ship(rock), "Rock is not a live ship")
+	nav_system.set_command_approach(rock, true)
+	nav_system.update_navigation(0.1)
+	assert_eq(nav_system._current_command.type, nav_system.CommandType.STOPPING, "Approaches close to rock instead of holding at weapon range")
 
 
 func test_orbit_holds_the_distance_it_was_given_around_a_moving_target():

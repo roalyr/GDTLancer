@@ -24,7 +24,6 @@ const OPTIONS = {
 	"ButtonMsaa": ["msaa", "MSAA_LEVELS"],
 	"ButtonFxaa": ["fxaa", null],
 	"ButtonGlow": ["glow", null],
-	"ButtonSmoothMotion": ["smooth_motion", null],
 	"ButtonVsync": ["vsync", null],
 	"ButtonFrameCap": ["frame_cap", "FRAME_CAP_STEPS"],
 	"ButtonFullscreen": ["fullscreen", null],
@@ -51,7 +50,7 @@ const OPTIONS = {
 # the picture (resolution, smoothing, frame rate) to the effects that cost the most.
 const CATEGORIES = [
 	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera"]],
-	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow", "ButtonSmoothMotion",
+	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow",
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],

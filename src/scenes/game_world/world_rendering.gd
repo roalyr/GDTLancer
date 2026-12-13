@@ -72,7 +72,7 @@ func _process(_delta):
 
 
 # Options (Settings) that set up the picture, applied at start and as they change.
-const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "glow", "shadows", "shadow_style", "vsync", "frame_cap", "fullscreen", "smooth_motion", "jump_animation", "bracket_fade"]
+const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "glow", "shadows", "shadow_style", "vsync", "frame_cap", "fullscreen", "jump_animation", "bracket_fade"]
 
 
 func _apply_option(key: String, value) -> void:
@@ -105,8 +105,6 @@ func _apply_option(key: String, value) -> void:
 		"fullscreen":
 			if not OS.get_name() in ["Android", "iOS"]:  # Always full there
 				OS.window_fullscreen = bool(value)
-		"smooth_motion":
-			Interp.set_enabled(get_tree(), bool(value))
 		"jump_animation":
 			jump_transition_enabled = bool(value)
 		"bracket_fade":

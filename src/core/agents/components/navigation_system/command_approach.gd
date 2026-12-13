@@ -39,10 +39,12 @@ func execute(delta: float):
 		
 	var target_pos = target_node.global_transform.origin
 	var target_size = _nav_sys._get_target_effective_size(target_node)
-	var safe_distance = max(Constants.NAV_APPROACH_MIN_DISTANCE, target_size * Constants.NAV_APPROACH_DISTANCE_MULTIPLIER)
+	var own_size: float = _agent_body.get_apparent_radius() if _agent_body.has_method("get_apparent_radius") else 8.0
+	var clearance: float = clamp(Constants.NAV_APPROACH_CLEARANCE_MIN + target_size * Constants.NAV_APPROACH_CLEARANCE_SCALE, Constants.NAV_APPROACH_CLEARANCE_MIN, Constants.NAV_APPROACH_CLEARANCE_MAX)
+	var safe_distance = own_size + target_size + clearance
 	if target_node.is_in_group("loose_lance"):
 		safe_distance = min(safe_distance, Constants.LANCE_SCOOP_RANGE * 0.4)
-	if cmd.get("at_weapons", false):
+	if cmd.get("at_weapons", false) and is_live_ship(target_node):
 		var tools = _agent_body.get_node_or_null("ToolController")
 		if tools != null and tools.has_method("fighting_range"):
 			safe_distance = max(safe_distance, tools.fighting_range(target_node) * Constants.NAV_APPROACH_WEAPON_SHARE)
@@ -62,7 +64,8 @@ func execute(delta: float):
 	var direction = vector_to_target.normalized() if distance > 0.01 else Vector3.ZERO
 
 	# Arrived: stop for non-ship targets; hold and match velocity for live ships.
-	var hold_distance: float = safe_distance if target_node.is_in_group("loose_lance") else safe_distance + Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD
+	var arrival_pad: float = min(Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD, clearance * 0.5)
+	var hold_distance: float = safe_distance if target_node.is_in_group("loose_lance") else safe_distance + arrival_pad
 	var holding: bool = cmd.get("holding", false)
 	if distance < hold_distance or (holding and distance < hold_distance + Constants.NAV_APPROACH_RESUME_MARGIN):
 		if not is_live_ship(target_node):

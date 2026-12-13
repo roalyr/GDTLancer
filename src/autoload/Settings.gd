@@ -37,8 +37,6 @@
 #   "vsync"        (bool)  WorldRendering: OS.vsync_enabled
 #   "frame_cap"    (int)   WorldRendering: Engine.target_fps (0: no cap; Constants.FRAME_CAP_STEPS)
 #   "fullscreen"   (bool)  WorldRendering: OS.window_fullscreen (desktop; a phone is always full)
-#   "smooth_motion" (bool) WorldRendering: physics interpolation (off: things move in 30 Hz steps,
-#                          a little cheaper)
 #   "jump_animation" (bool) JumpOrchestrator (WorldRendering.jump_transition_enabled): the jump's
 #                          flight through the tunnel; off, a jump is a cut
 #   "bracket_fade" (bool)  MainHUD (WorldRendering.projected_target_center_fade_enabled): brackets
@@ -81,7 +79,6 @@ const DEFAULTS = {
 	"vsync": true,
 	"frame_cap": 0,
 	"fullscreen": false,
-	"smooth_motion": true,
 	"jump_animation": true,
 	"bracket_fade": true,
 	"wreck_lod": 0,
@@ -191,7 +188,6 @@ func apply_headless_profile() -> void:
 		"dynamic_lights": "off",
 		"shadows": "off",
 		"tether_rope": "simple",
-		"smooth_motion": false,
 		"render_scale": 0.25,
 		"pixel_smoothing": false,
 		"msaa": "off",

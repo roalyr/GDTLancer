@@ -2279,14 +2279,6 @@
     "en": "SLOW DOWN ON LAG",
     "uk": "СПОВІЛЬНЮВАТИ ПРИ ЛАГАХ"
   },
-  "options.smooth_motion.about": {
-    "en": "Draws moving things between the physics steps, so motion is smooth at any frame rate. Off, things move in visible steps; slightly cheaper.",
-    "uk": "Малює рухомі об'єкти між кроками фізики, тож рух плавний за будь-якої частоти кадрів. Вимкнено: рух помітними кроками, трохи дешевше."
-  },
-  "options.smooth_motion.name": {
-    "en": "SMOOTH MOTION",
-    "uk": "ПЛАВНИЙ РУХ"
-  },
   "options.tab.game": {
     "en": "GAME",
     "uk": "ГРА"
