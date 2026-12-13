@@ -78,24 +78,3 @@ script = ExtResource( 3 )
 min_camera_speed_threshold = 0.0
 max_camera_speed_for_effect = 10.0
 velocity_offset_scale = -1200.0
-
-[node name="VeryFarDustParticles" type="CPUParticles" parent="LocalSceneParticles"]
-amount = 512
-lifetime = 60.0
-local_coords = false
-mesh = ExtResource( 2 )
-emission_shape = 2
-emission_box_extents = Vector3( 500000, 500000, 500000 )
-direction = Vector3( 0, 0, 1 )
-spread = 180.0
-gravity = Vector3( 0, 0, 0 )
-initial_velocity = 1.0
-initial_velocity_random = 0.5
-damping = 0.5
-scale_amount = 1.8
-color_ramp = SubResource( 1 )
-hue_variation = 0.19
-hue_variation_random = 1.0
-script = ExtResource( 3 )
-min_camera_speed_threshold = 0.0
-max_camera_speed_for_effect = 1.0

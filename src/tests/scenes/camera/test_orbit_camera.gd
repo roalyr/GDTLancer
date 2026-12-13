@@ -258,3 +258,25 @@ func test_a_released_turn_glides_on_and_fades():
 	rotation._current_yaw_speed = 2.0
 	camera.stop_rotation()
 	assert_eq(rotation._current_yaw_speed, 0.0, "stop_rotation: at once")
+
+
+func test_space_dust_keeps_constant_apparent_size_across_fov():
+	var DustScript = load("res://src/scenes/camera/components/camera_particles_controller.gd")
+	var cam := Camera.new()
+	cam.fov = 70.0
+	add_child_autofree(cam)
+	var dust = DustScript.new()
+	dust.scale_amount = 1.2
+	cam.add_child(dust)
+	var expected_apparent: float = 1.2 / tan(deg2rad(70.0) * 0.5)
+	assert_almost_eq(dust.scale_amount, 1.2, 0.001, "Reference FoV keeps authored scale_amount")
+
+	cam.fov = 20.0
+	dust._sync_fov_scale()
+	assert_lt(dust.scale_amount, 1.2, "Zoomed in: scale_amount shrinks")
+	assert_almost_eq(dust.scale_amount / tan(deg2rad(cam.fov) * 0.5), expected_apparent, 0.001, "Zoomed in: apparent screen size stays constant")
+
+	cam.fov = 100.0
+	dust._sync_fov_scale()
+	assert_gt(dust.scale_amount, 1.2, "Zoomed out: scale_amount grows")
+	assert_almost_eq(dust.scale_amount / tan(deg2rad(cam.fov) * 0.5), expected_apparent, 0.001, "Zoomed out: apparent screen size stays constant")

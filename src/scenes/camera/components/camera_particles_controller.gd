@@ -3,6 +3,8 @@
 
 extends CPUParticles  # Use CPUParticles for GLES2
 
+const REFERENCE_FOV_DEG: float = 70.0  # Authored scale_amount matches this camera FoV
+
 # --- Tunable Parameters ---
 # Camera speed threshold below which particles stop emitting strongly
 export var min_camera_speed_threshold: float = 0.5
@@ -18,10 +20,13 @@ var _camera: Camera = null
 var _previous_camera_pos: Vector3 = Vector3.ZERO
 var _initialized: bool = false
 var _effect_active: bool = true
+var _base_scale_amount: float = 1.0
+var _ref_half_fov_tan: float = tan(deg2rad(REFERENCE_FOV_DEG) * 0.5)
 
 
 func _ready():
 	add_to_group("space_dust")
+	_base_scale_amount = scale_amount
 	if not Settings.is_connected("changed", self, "_on_settings_changed"):
 		Settings.connect("changed", self, "_on_settings_changed")
 	visible = _effect_active and bool(Settings.get_option("space_dust"))
@@ -40,6 +45,7 @@ func _ready():
 
 	# Defer setting previous position until the first process frame
 	# to ensure the camera has its initial position set.
+	_sync_fov_scale()
 	call_deferred("_initialize_position")
 
 
@@ -75,6 +81,8 @@ func _process(delta: float):
 	if not _initialized or not is_instance_valid(_camera):
 		_apply_idle_state(false)
 		return
+
+	_sync_fov_scale()
 
 	if not is_visible_in_tree():
 		_apply_idle_state(true)
@@ -114,6 +122,13 @@ func _process(delta: float):
 	else:
 		if self.emitting:
 			self.emitting = false
+
+
+func _sync_fov_scale() -> void:
+	if not is_instance_valid(_camera):
+		return
+	var cur_tan: float = tan(deg2rad(clamp(_camera.fov, 1.0, 179.0)) * 0.5)
+	scale_amount = _base_scale_amount * (cur_tan / _ref_half_fov_tan)
 
 
 func _apply_idle_state(reset_previous_position: bool) -> void:
