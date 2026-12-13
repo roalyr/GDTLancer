@@ -206,3 +206,33 @@ func test_wreck_lod_and_max_hull_marks_step_and_format():
 	assert_eq(Settings.get_option("max_hull_marks"), 128)
 	window.step("max_hull_marks")
 	assert_eq(Settings.get_option("max_hull_marks"), 1024)
+
+
+func test_space_dust_is_decoupled_from_particles():
+	var WorldRendering = load("res://src/scenes/game_world/world_rendering.gd")
+	var DustScript = load("res://src/scenes/camera/components/camera_particles_controller.gd")
+	var cam := Camera.new()
+	add_child_autofree(cam)
+	var dust = DustScript.new()
+	cam.add_child(dust)
+	var other_fx := CPUParticles.new()
+	add_child_autofree(other_fx)
+	var wr = WorldRendering.new()
+	add_child_autofree(wr)
+
+	assert_true(dust.visible, "Space dust starts visible")
+	assert_true(other_fx.visible, "Other FX particles start visible")
+
+	Settings.set_option("particles", false)
+	assert_true(dust.visible, "Disabling Particles leaves Space Dust visible")
+	assert_false(other_fx.visible, "Disabling Particles hides other FX particles")
+
+	Settings.set_option("space_dust", false)
+	assert_false(dust.visible, "Disabling Space Dust hides Space Dust")
+
+	Settings.set_option("particles", true)
+	assert_false(dust.visible, "Enabling Particles keeps Space Dust off while Space Dust is off")
+	assert_true(other_fx.visible, "Enabling Particles restores other FX particles")
+
+	Settings.set_option("space_dust", true)
+	assert_true(dust.visible, "Enabling Space Dust shows Space Dust again")

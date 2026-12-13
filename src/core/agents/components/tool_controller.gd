@@ -309,7 +309,7 @@ func fits(tool_template, target) -> bool:
 		"missile", "cannon":
 			return is_ship and not target.get("is_wreck")
 		"harpoon":
-			return is_ship and bool(target.get("is_wreck")) and not (target.has_method("is_ready_to_strip") and not target.is_ready_to_strip())
+			return is_ship and target.get("is_wreck") == true and not (target.has_method("is_ready_to_strip") and not target.is_ready_to_strip())
 	return false
 
 

@@ -1261,7 +1261,7 @@ func _is_projected_target_center_fade_enabled() -> bool:
 	var world_rendering = _get_world_rendering_node()
 	if not is_instance_valid(world_rendering):
 		return false
-	return bool(world_rendering.get("projected_target_center_fade_enabled"))
+	return world_rendering.get("projected_target_center_fade_enabled") == true
 
 
 # The debug overlay fills the gaps between the HUD's button rows, one block per category: ship and

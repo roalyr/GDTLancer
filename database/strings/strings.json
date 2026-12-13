@@ -2224,8 +2224,8 @@
     "uk": "ГРА НА ПАУЗІ, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТОРКНІТЬСЯ РЯДКА, ЩОБ ЗМІНИТИ ЙОГО."
   },
   "options.particles.about": {
-    "en": "Sparks, dust, smoke and debris. Off spares a slow processor their simulation.",
-    "uk": "Іскри, пил, дим та уламки. Вимкнення звільняє слабкий процесор від їх симуляції."
+    "en": "Sparks, smoke and debris. Off spares a slow processor their simulation.",
+    "uk": "Іскри, дим та уламки. Вимкнення звільняє слабкий процесор від їх симуляції."
   },
   "options.particles.name": {
     "en": "PARTICLES",
@@ -2278,6 +2278,14 @@
   "options.slow_down_on_lag.name": {
     "en": "SLOW DOWN ON LAG",
     "uk": "СПОВІЛЬНЮВАТИ ПРИ ЛАГАХ"
+  },
+  "options.space_dust.about": {
+    "en": "Speed-sensing dust particles around the camera. Independent of the Particles setting.",
+    "uk": "Частинки пилу навколо камери, що реагують на швидкість. Незалежно від налаштування Частинки."
+  },
+  "options.space_dust.name": {
+    "en": "SPACE DUST",
+    "uk": "КОСМІЧНИЙ ПИЛ"
   },
   "options.tab.game": {
     "en": "GAME",

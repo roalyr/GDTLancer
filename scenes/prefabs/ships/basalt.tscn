@@ -6,7 +6,7 @@
 [node name="basalt" type="Spatial"]
 script = ExtResource( 1 )
 
-[node name="basalt" type="Spatial" parent="." instance=ExtResource( 2 )]
+[node name="basalt" parent="." instance=ExtResource( 2 )]
 
 [node name="Module_001" type="Position3D" parent="."]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, 2.0 )
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, 2 )

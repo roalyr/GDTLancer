@@ -28,6 +28,7 @@ const OPTIONS = {
 	"ButtonFrameCap": ["frame_cap", "FRAME_CAP_STEPS"],
 	"ButtonFullscreen": ["fullscreen", null],
 	"ButtonParticles": ["particles", null],
+	"ButtonSpaceDust": ["space_dust", null],
 	"ButtonHitEffects": ["hit_effects", "HIT_EFFECTS_MODES"],
 	"ButtonMaxHullMarks": ["max_hull_marks", "HULL_SLAG_MAX_STEPS"],
 	"ButtonExhausts": ["engine_exhausts", "ENGINE_EXHAUST_MODES"],
@@ -51,7 +52,7 @@ const OPTIONS = {
 const CATEGORIES = [
 	["game", ["ButtonAutosave", "ButtonAutolevel", "ButtonSlowDown", "ButtonDynamicCamera"]],
 	["graphics", ["ButtonRenderScale", "ButtonPixelSmoothing", "ButtonMsaa", "ButtonFxaa", "ButtonGlow",
-		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
+		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonSpaceDust", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
 	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade"]],

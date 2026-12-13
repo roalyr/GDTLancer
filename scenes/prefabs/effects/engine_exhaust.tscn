@@ -1,50 +1,55 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=8 format=2]
 
 [ext_resource path="res://assets/models/fx/Exhaust_cone_expanding.glb" type="PackedScene" id=1]
 [ext_resource path="res://assets/models/fx/Exhaust_cone_expanding_cut.glb" type="PackedScene" id=2]
 [ext_resource path="res://assets/art/effects/engine_exhaust_plume_material.tres" type="Material" id=3]
 [ext_resource path="res://assets/art/effects/engine_exhaust_halo_material.tres" type="Material" id=4]
-[ext_resource path="res://assets/art/effects/engine_exhaust_nozzle_material.tres" type="Material" id=5]
+[ext_resource path="res://assets/art/shaders/fx_engine_exhaust.gdshader" type="Shader" id=5]
 [ext_resource path="res://assets/art/effects/engine_exhaust_core_material.tres" type="Material" id=6]
+
+[sub_resource type="ShaderMaterial" id=1]
+resource_name = "engine_exhaust_plume"
+shader = ExtResource( 5 )
+shader_param/albedo = Color( 0.670588, 0, 0.709804, 1 )
+shader_param/pulse_amount = 0.119
+shader_param/pulse_frequency = 5.0
+shader_param/power = 3.0
+shader_param/intensity = 0.9
+shader_param/boost = 1.0
+shader_param/posterization_levels = 16.0
+shader_param/dither_strength = 0.5
 
 [node name="EngineExhaust" type="Position3D"]
 
-[node name="NozzleShapes" type="Spatial" parent="."]
-
-[node name="Exhaust_cone_expanding2" parent="NozzleShapes" instance=ExtResource( 1 )]
-transform = Transform( 0.76, 0, 0, 0, -1.41188e-08, -0.76, 0, 0.323, -3.32207e-08, 0, 0, 0.402319 )
-
-[node name="Cone_expanding" parent="NozzleShapes/Exhaust_cone_expanding2" index="0"]
-material_override = ExtResource( 5 )
-
-[node name="Exhaust_cone_expanding_cut" parent="NozzleShapes" instance=ExtResource( 2 )]
-transform = Transform( 0.6, 0, 0, 0, -8.74228e-09, 0.6, 0, -0.2, -2.62268e-08, 0, 0, 0 )
-
-[node name="Cone_expanding_cut" parent="NozzleShapes/Exhaust_cone_expanding_cut" index="0"]
-material_override = ExtResource( 5 )
-
 [node name="PlumeShapes" type="Spatial" parent="."]
 
-[node name="Exhaust_cone_expanding_cut" parent="PlumeShapes" instance=ExtResource( 2 )]
-transform = Transform( 1, 0, 0, 0, -1.74846e-08, 1, 0, -0.4, -4.37114e-08, 0, 0, 0 )
+[node name="Exhaust_cone_expanding_cut-mid" parent="PlumeShapes" instance=ExtResource( 2 )]
+transform = Transform( 0.7, 0, 0, 0, -1.31134e-08, 0.7, 0, -0.3, -3.0598e-08, 0, 0, 0 )
 
-[node name="Cone_expanding_cut" parent="PlumeShapes/Exhaust_cone_expanding_cut" index="0"]
+[node name="Cone_expanding_cut" parent="PlumeShapes/Exhaust_cone_expanding_cut-mid" index="0"]
 material_override = ExtResource( 3 )
 
-[node name="Exhaust_cone_expanding_cut2" parent="PlumeShapes" instance=ExtResource( 2 )]
-transform = Transform( 1.1, 0, 0, 0, -4.37114e-08, 1.1, 0, -1, -4.80825e-08, 0, 0, 0 )
+[node name="Exhaust_cone_expanding_cut-rear" parent="PlumeShapes" instance=ExtResource( 2 )]
+transform = Transform( 0.7, 0, 0, 0, -2.62268e-08, 0.7, 0, -0.6, -3.0598e-08, 0, 0, 0 )
+visible = false
 
-[node name="Cone_expanding_cut" parent="PlumeShapes/Exhaust_cone_expanding_cut2" index="0"]
+[node name="Cone_expanding_cut" parent="PlumeShapes/Exhaust_cone_expanding_cut-rear" index="0"]
+material_override = SubResource( 1 )
+
+[node name="Exhaust_cone_expanding_cut2-front" parent="PlumeShapes" instance=ExtResource( 2 )]
+transform = Transform( 0.7, 0, 0, 0, -8.4363e-09, 0.7, 0, -0.193, -3.0598e-08, 0, 0, 0 )
+
+[node name="Cone_expanding_cut" parent="PlumeShapes/Exhaust_cone_expanding_cut2-front" index="0"]
 material_override = ExtResource( 4 )
 
-[node name="Exhaust_cone_expanding2" parent="PlumeShapes" instance=ExtResource( 1 )]
-transform = Transform( 0.8, 0, 0, 0, -4.37114e-10, -0.8, 0, 0.01, -3.49691e-08, 0, 0, 0.03 )
+[node name="Exhaust_cone_expanding2-core" parent="PlumeShapes" instance=ExtResource( 1 )]
+transform = Transform( 0.355, 0, 0, 0, -4.37114e-10, -0.355, 0, 0.01, -1.55175e-08, 0, 0, 0.0207993 )
 
-[node name="Cone_expanding" parent="PlumeShapes/Exhaust_cone_expanding2" index="0"]
+[node name="Cone_expanding" parent="PlumeShapes/Exhaust_cone_expanding2-core" index="0"]
+transform = Transform( 1, 0, 0, 0, 1, 1.13687e-13, 0, 1.11022e-16, 1, 0, 0, 0 )
 material_override = ExtResource( 6 )
 
-[editable path="NozzleShapes/Exhaust_cone_expanding2"]
-[editable path="NozzleShapes/Exhaust_cone_expanding_cut"]
-[editable path="PlumeShapes/Exhaust_cone_expanding_cut"]
-[editable path="PlumeShapes/Exhaust_cone_expanding_cut2"]
-[editable path="PlumeShapes/Exhaust_cone_expanding2"]
+[editable path="PlumeShapes/Exhaust_cone_expanding_cut-mid"]
+[editable path="PlumeShapes/Exhaust_cone_expanding_cut-rear"]
+[editable path="PlumeShapes/Exhaust_cone_expanding_cut2-front"]
+[editable path="PlumeShapes/Exhaust_cone_expanding2-core"]

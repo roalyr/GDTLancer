@@ -4,4 +4,4 @@
 
 [resource]
 material = ExtResource( 1 )
-size = Vector2( 0.002, 0.002 )
+size = Vector2( 0.004, 0.004 )

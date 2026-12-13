@@ -646,6 +646,18 @@ func test_dynamic_lights_cap_the_hits_that_light():
 	Settings.reset_to_defaults()
 
 
+func test_wreck_explosion_steps_on_physics_ticks_and_stays_interpolatable():
+	var explosion = load("res://scenes/prefabs/effects/wreck_explosion.tscn").instance()
+	explosion.velocity = Vector3(100, 0, 0)
+	add_child_autofree(explosion)
+	assert_ne(explosion.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "Explosion stays eligible for physics interpolation")
+	assert_true(explosion.is_physics_processing(), "Explosion steps on physics ticks")
+	assert_false(explosion.is_processing(), "Explosion does not step on render frames")
+	explosion._physics_process(0.5)
+	assert_gt(explosion.global_transform.origin.x, 0.0, "Explosion drifts along velocity")
+	assert_lt(explosion.velocity.x, 100.0, "Explosion slows under drag")
+
+
 # --- Tether cable ---
 
 func _make_tether(distance: float) -> Node:

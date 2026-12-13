@@ -4,7 +4,7 @@
 // follows the engine's thrust (EngineExhaust), so an idle engine barely glows. The brightness is
 // dithered and posterized, as in the other glows.
 shader_type spatial;
-render_mode blend_add, cull_disabled, depth_draw_opaque, unshaded;
+render_mode blend_add, cull_disabled, unshaded;
 
 uniform vec4 albedo : hint_color;
 uniform float pulse_amount : hint_range(0.0, 1.0) = 0.05;

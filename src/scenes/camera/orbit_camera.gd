@@ -246,10 +246,10 @@ func set_local_scene_particles_active(is_active: bool, clear_existing: bool = fa
 	for emitter in _local_scene_particle_emitters:
 		if not is_instance_valid(emitter):
 			continue
-		emitter.visible = is_active and WorldRendering.particles_allowed(get_tree())
 		if emitter.has_method("set_effect_active"):
 			emitter.call("set_effect_active", is_active, clear_existing)
 		else:
+			emitter.visible = is_active and WorldRendering.particles_allowed(get_tree())
 			emitter.emitting = false
 			if clear_existing and emitter.has_method("restart"):
 				emitter.restart()

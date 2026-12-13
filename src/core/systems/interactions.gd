@@ -45,7 +45,7 @@ static func is_npc_ship(ship) -> bool:
 
 
 static func is_station(target) -> bool:
-	return is_instance_valid(target) and target is Node and target.is_inside_tree() and target.is_in_group("dockable_station") and not bool(target.get("is_wreck"))
+	return is_instance_valid(target) and target is Node and target.is_inside_tree() and target.is_in_group("dockable_station") and target.get("is_wreck") != true
 
 
 static func is_askable(target) -> bool:

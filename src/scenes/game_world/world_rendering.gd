@@ -173,7 +173,7 @@ func set_particles_enabled(enabled: bool) -> void:
 	var stack: Array = [tree.root]
 	while not stack.empty():
 		var node: Node = stack.pop_back()
-		if node is CPUParticles:
+		if node is CPUParticles and not node.is_in_group("space_dust"):
 			node.visible = enabled
 		stack.append_array(node.get_children())
 
@@ -184,7 +184,7 @@ static func particles_allowed(tree: SceneTree) -> bool:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is CPUParticles:
+	if node is CPUParticles and not node.is_in_group("space_dust"):
 		node.visible = false
 
 

@@ -9,7 +9,6 @@
 
 extends Spatial
 
-const Interp = preload("res://src/core/utils/interp.gd")
 const ViewBand = preload("res://src/core/utils/view_band.gd")
 const PuffMaterial = preload("res://assets/art/effects/explosion_puff_material.tres")
 
@@ -28,7 +27,6 @@ onready var _fragments: CPUParticles = $Fragments
 
 
 func _ready() -> void:
-	Interp.keep_out(self)
 	var size_scale: float = radius / Constants.EXPLOSION_REFERENCE_RADIUS
 	scale = Vector3.ONE * size_scale
 	var camera = get_viewport().get_camera() if is_inside_tree() else null
@@ -58,7 +56,7 @@ func _ready() -> void:
 	_fragments.emitting = true
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_age += delta
 	velocity *= exp(-Constants.EXPLOSION_DRAG * delta)
 	global_transform.origin += velocity * delta

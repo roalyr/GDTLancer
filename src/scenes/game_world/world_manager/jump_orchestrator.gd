@@ -437,7 +437,7 @@ func _is_jump_transition_enabled() -> bool:
 	var world_rendering = _get_world_rendering_node()
 	if not is_instance_valid(world_rendering):
 		return false
-	return bool(world_rendering.get("jump_transition_enabled"))
+	return world_rendering.get("jump_transition_enabled") == true
 
 
 func _get_jump_transition_rig() -> Node:

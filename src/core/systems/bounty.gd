@@ -49,7 +49,7 @@ static func same_side(hunter, ship) -> bool:
 # Weapon platforms (Agent.is_platform) are no one's prey and no one's price: nothing is paid for one,
 # and none carries a posting (so no ship hunts one, and none is posted for the ships it kills).
 static func is_platform(ship) -> bool:
-	return is_instance_valid(ship) and bool(ship.get("is_platform"))
+	return is_instance_valid(ship) and ship.get("is_platform") == true
 
 
 # What `hunter` would be paid for killing `ship`: the postings it can claim plus the war bounty.

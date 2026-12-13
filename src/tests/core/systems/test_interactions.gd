@@ -230,3 +230,10 @@ func test_collect_player_patrol_preserves_unpaid_time_when_neutral():
 	var res2: Dictionary = Wages.collect_player_patrol(player, "verdant")
 	assert_eq(int(res2.paid), int(res.owed), "Friendly dock pays the preserved patrol time")
 	assert_false(player.get_meta("patrol_time").has("verdant"))
+
+
+func test_is_station_handles_nodes_without_is_wreck_property():
+	var station := Spatial.new()
+	station.add_to_group("dockable_station")
+	add_child_autofree(station)
+	assert_true(Interactions.is_station(station), "Dockable station without is_wreck property is valid")

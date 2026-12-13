@@ -128,7 +128,7 @@ static func mount_parts(root: Spatial, fit: Dictionary, paint: Material = null) 
 		var used := 0
 		for part_id in fit.get(group, []):
 			var part = _template(str(part_id))
-			if part == null or bool(part.get("internal")):
+			if part == null or part.get("internal") == true:
 				continue
 			if used >= free.size():
 				missing += 1

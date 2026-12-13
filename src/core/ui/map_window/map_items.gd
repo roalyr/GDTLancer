@@ -45,7 +45,7 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		var at: Vector2 = _flat(to_sector, target, side)
 		var name: String = namer.call("_resolve_target_display_name", target) if namer != null else str(target.name)
 		if kind == "body":
-			var star: bool = bool(target.get("is_star"))
+			var star: bool = target.get("is_star") == true
 			var moon: bool = not star and (str(target.name) + str(target.filename)).to_lower().find("moon") >= 0
 			var radius: float = target.get_apparent_radius() if target.has_method("get_apparent_radius") else 0.0
 			out.append(_item("stars" if star else ("moons" if moon else "planets"), "star" if star else ("moon" if moon else "planet"),

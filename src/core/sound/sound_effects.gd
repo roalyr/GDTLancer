@@ -214,7 +214,7 @@ func _mix(delta: float) -> void:
 		if ship[1] != null and is_instance_valid(ship[1]):
 			_drive_engine(ship[1], body, delta, on_air)
 		var live: bool = on_air and not body.get("is_wreck")
-		var lit: bool = live and bool(body.get("afterburner_lit"))
+		var lit: bool = live and body.get("afterburner_lit") == true
 		if lit and not ship[2]:
 			play("afterburner_ignite", body, body)
 		ship[2] = lit

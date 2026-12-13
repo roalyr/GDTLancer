@@ -141,7 +141,7 @@ func _burn(_delta: float) -> void:
 	var dead := false
 	var boost := false  # The afterburner lit
 	if is_instance_valid(_agent):
-		dead = bool(_agent.get("is_wreck"))
+		dead = _agent.get("is_wreck") == true
 		var basis: Basis = _agent.global_transform.basis.orthonormalized()
 		if _agent.has_method("get_engine_thrust"):
 			thrust = _agent.get_engine_thrust()

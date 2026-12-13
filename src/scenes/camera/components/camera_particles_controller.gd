@@ -3,8 +3,6 @@
 
 extends CPUParticles  # Use CPUParticles for GLES2
 
-const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
-
 # --- Tunable Parameters ---
 # Camera speed threshold below which particles stop emitting strongly
 export var min_camera_speed_threshold: float = 0.5
@@ -23,6 +21,11 @@ var _effect_active: bool = true
 
 
 func _ready():
+	add_to_group("space_dust")
+	if not Settings.is_connected("changed", self, "_on_settings_changed"):
+		Settings.connect("changed", self, "_on_settings_changed")
+	visible = _effect_active and bool(Settings.get_option("space_dust"))
+
 	# Resolve the owning camera even when emitters are grouped under a container.
 	_camera = _resolve_camera_ancestor()
 	if not _camera:
@@ -52,11 +55,19 @@ func _initialize_position():
 
 func set_effect_active(is_active: bool, clear_existing: bool = false) -> void:
 	_effect_active = is_active
-	visible = is_active and WorldRendering.particles_allowed(get_tree())
+	visible = is_active and bool(Settings.get_option("space_dust"))
 	_apply_idle_state(true)
 	if clear_existing and has_method("restart"):
 		restart()
 		emitting = false
+
+
+func _on_settings_changed(key: String, value) -> void:
+	if key != "space_dust":
+		return
+	visible = _effect_active and bool(value)
+	if not visible:
+		_apply_idle_state(true)
 
 
 func _process(delta: float):

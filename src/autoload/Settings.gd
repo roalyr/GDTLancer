@@ -2,6 +2,7 @@
 # Each option is a key of DEFAULTS; set_option() keeps it, saves the file and emits "changed".
 # Whoever an option concerns applies it on "changed" and on its own start:
 #   "particles"    (bool)  WorldRendering.set_particles_enabled
+#   "space_dust"   (bool)  CameraParticlesController: space dust particles attached to the camera
 #   "render_scale" (float) WorldRendering.set_downscale_factor (one of Constants.RENDER_SCALE_STEPS)
 #   "hit_effects"  (String) Agent: hull scars and slag, and the hit surface shots land on ("all",
 #                          "player", "off": Constants.HIT_EFFECTS_MODES; off: the convex hull,
@@ -55,6 +56,7 @@ const PATH = "user://settings.cfg"
 const SECTION = "options"
 const DEFAULTS = {
 	"particles": true,
+	"space_dust": true,
 	"render_scale": 1.0,
 	"hit_effects": "all",
 	"hud_preset": "standard",
