@@ -21,8 +21,8 @@ unrated_pilots = true
 salvage_as = "commodity_biotech"
 escorts = false
 patrol_wages = false
-hull_material = "res://assets/art/materials_generic/mat_hull_faction_xenohive.tres"
-station_material = "res://assets/art/materials_generic/mat_hull_faction_xenohive.tres"
+hull_material = "res://assets/art/materials_generic/paint_xenohive.tres"
+station_material = "res://assets/art/materials_generic/paint_xenohive.tres"
 ship_scene = "res://scenes/prefabs/ships/xenohive_vessel.tscn"
 traffic = {
 }

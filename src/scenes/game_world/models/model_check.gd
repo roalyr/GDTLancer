@@ -162,14 +162,14 @@ static func _instance(scene_path: String, problems: Array) -> Spatial:
 static func _material_problems(root: Node) -> Array:
 	var problems: Array = []
 	for tag in ModelLooks.unknown_tags(root):
-		problems.append("material \"%s\" is neither paint nor in %s (name it after a mat_<name>.tres there)" % [tag, ModelLooks.LIBRARY_DIR])
+		problems.append("material \"%s\" is neither paint nor in %s (name it after a <prefix>_<name>.tres there)" % [tag, ModelLooks.LIBRARY_DIR])
 	for node in ModelLooks._mesh_instances(root):
 		if node.name.begins_with(ModelLooks.PAINT_PREFIX) or node.material_override != null:
 			continue
 		for surface in range(node.mesh.get_surface_count()):
 			var mat: Material = node.mesh.surface_get_material(surface)
 			if mat == null or mat.resource_name.strip_edges() == "":
-				problems.append("mesh %s surface %d has an unnamed or missing material (name it paint or a mat_<name>)" % [node.name, surface])
+				problems.append("mesh %s surface %d has an unnamed or missing material (name it paint or a <prefix>_<name>)" % [node.name, surface])
 	return problems
 
 

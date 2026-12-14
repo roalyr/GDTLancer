@@ -22,8 +22,8 @@ patrol_wages = true
 open_havens = true
 subcapitals = true
 subcapital_families = [ "industrial" ]
-hull_material = "res://assets/art/materials_generic/mat_hull_faction_verdant.tres"
-station_material = "res://assets/art/materials_generic/mat_hull_faction_verdant.tres"
+hull_material = "res://assets/art/materials_generic/paint_verdant.tres"
+station_material = "res://assets/art/materials_generic/paint_verdant.tres"
 ship_scene = ""
 traffic = {
 "industrial": 2,

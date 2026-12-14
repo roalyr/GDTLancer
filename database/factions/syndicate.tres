@@ -21,8 +21,8 @@ salvage_as = ""
 escorts = true
 patrol_wages = false
 subcapitals = false
-hull_material = "res://assets/art/materials_generic/mat_hull_faction_syndicate.tres"
-station_material = "res://assets/art/materials_generic/mat_hull_faction_syndicate.tres"
+hull_material = "res://assets/art/materials_generic/paint_syndicate.tres"
+station_material = "res://assets/art/materials_generic/paint_syndicate.tres"
 ship_scene = ""
 traffic = {
 "logistics": 3,

@@ -1,20 +1,16 @@
-Asteroid Rock | albedo 0.2, 0.18, 0.16, 1 | emission 0, 0, 0, 1
-Cargo Container Amber | albedo 0.76, 0.52, 0.14, 1 | emission 0, 0, 0, 1
-Cargo Container Dark | albedo 0.16, 0.18, 0.2, 1 | emission 0, 0, 0, 1
-Cargo Container Teal | albedo 0.14, 0.42, 0.5, 1 | emission 0, 0, 0, 1
-Engine Dark Alloy | albedo 0.117647, 0.117647, 0.231373, 1 | emission 0, 0, 0, 1
-Engine Nozzle Glow | albedo 0.141176, 0.0431373, 0.0705882, 1 | emission 1, 0.42, 0.12, 1
-Habitat Ring Light | albedo 0.152941, 0.164706, 0.188235, 1 | emission 0, 0, 0, 1
-Hull Accent Orange | albedo 0.85, 0.42, 0.1, 1 | emission 0, 0, 0, 1
-Hull Accent Red | albedo 0.75, 0.14, 0.1, 1 | emission 0, 0, 0, 1
-Hull Accent Yellow | albedo 0.86, 0.7, 0.1, 1 | emission 0, 0, 0, 1
-Hull Dark Metal | albedo 0.14, 0.15, 0.17, 1 | emission 0, 0, 0, 1
-Hull Glow | albedo 0.55, 0.85, 1, 1 | emission 0, 0, 0, 1
-Hull Panel Dark | albedo 0.2, 0.22, 0.25, 1 | emission 0, 0, 0, 1
-Hull Panel Offwhite | albedo 0.36, 0.38, 0.41, 1 | emission 0, 0, 0, 1
-Megastructure Ancient | albedo 0.62, 0.58, 0.5, 1 | emission 0, 0, 0, 1
-Megastructure Middle | albedo 0.32, 0.24, 0.17, 1 | emission 0, 0, 0, 1
-Megastructure Recent | albedo 0.25, 0.3, 0.36, 1 | emission 0.05, 0.12, 0.16, 1
-Ore Bared | albedo 0.62, 0.47, 0.3, 1 | emission 0, 0, 0, 1
-Radiator Graphite | albedo 0.08, 0.08, 0.09, 1 | emission 0, 0, 0, 1
-Tanks Cryo Alloy | albedo 0.45, 0.48, 0.52, 1 | emission 0, 0, 0, 1
+accent_blue | albedo 0.113725, 0.247059, 0.427451, 1 | emission 0, 0, 0, 1
+accent_green | albedo 0.18, 0.62, 0.24, 1 | emission 0, 0, 0, 1
+accent_orange | albedo 1, 0.494118, 0, 1 | emission 0, 0, 0, 1
+accent_red | albedo 0.75, 0.14, 0.1, 1 | emission 0, 0, 0, 1
+accent_teal | albedo 0.14, 0.42, 0.5, 1 | emission 0, 0, 0, 1
+accent_yellow | albedo 0.86, 0.7, 0.1, 1 | emission 0, 0, 0, 1
+glow_hull | albedo 0, 0, 0, 1 | emission 0.490196, 0.490196, 0.490196, 1
+glow_nozzle | albedo 0, 0, 0, 1 | emission 0.137255, 0.0235294, 0.0627451, 1
+hull_dark | albedo 0.141176, 0.141176, 0.141176, 1 | emission 0, 0, 0, 1
+hull_light | albedo 0.835294, 0.835294, 0.835294, 1 | emission 0, 0, 0, 1
+hull_metal | albedo 0.419608, 0.419608, 0.419608, 1 | emission 0, 0, 0, 1
+mega_ancient | albedo 0.62, 0.58, 0.5, 1 | emission 0, 0, 0, 1
+mega_middle | albedo 0.32, 0.24, 0.17, 1 | emission 0, 0, 0, 1
+mega_recent | albedo 0.25, 0.3, 0.36, 1 | emission 0.05, 0.12, 0.16, 1
+rock_asteroid | albedo 0.145098, 0.145098, 0.145098, 1 | emission 0, 0, 0, 1
+rock_ore | albedo 0.62, 0.47, 0.3, 1 | emission 0, 0, 0, 1

@@ -60,9 +60,9 @@ KINDS = [
          "The sector graph."),
     Kind("agents", "Agents", "database/agents/*.tres", DEFINITIONS + "agent_template.gd",
          "The player's and NPCs' base templates."),
-    Kind("materials", "Material library", "assets/art/materials_generic/mat_*.tres", None,
-         "Models take these by name (a model's material mat_x becomes mat_x.tres). New: a copy of the one picked;"
-         " then rebuild the starters (Tools: starters).", copies=True, prefix="mat_"),
+    Kind("materials", "Material library", "assets/art/materials_generic/*.tres", None,
+         "Models take these by name (a model's material hull_dark becomes hull_dark.tres). New: a copy of the one picked;"
+         " then rebuild the starters (Tools: starters).", copies=True),
     Kind("sounds", "Sound bank", "database/sounds/sound_bank.tres", None,
          "One slot per game event; an empty slot is silent."),
     Kind("ui_theme", "UI theme", "assets/themes/*.tres", None,

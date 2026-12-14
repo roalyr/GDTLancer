@@ -42,7 +42,7 @@ func test_attached_levels_show_one_at_a_time():
 	add_child_autofree(root)
 	var model: Spatial = load(TEST_HULL).instance()
 	root.add_child(model)
-	var material: ShaderMaterial = load("res://assets/art/materials_generic/mat_engine_dark_alloy.tres")
+	var material: ShaderMaterial = load("res://assets/art/materials_generic/hull_metal.tres")
 	model.get_node("Body").material_override = material
 	var lods: Array = MeshLod.attach(root, null)
 	assert_eq(lods.size(), 1)

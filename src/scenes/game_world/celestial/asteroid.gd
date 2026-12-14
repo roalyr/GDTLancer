@@ -17,7 +17,7 @@ const ViewDetail = preload("res://src/core/agents/components/view_detail.gd")
 const CollisionHull = preload("res://src/core/agents/components/collision_hull.gd")
 const RockDustScene = preload("res://scenes/prefabs/effects/rock_dust.tscn")
 const RockDustEffect = preload("res://src/core/agents/effects/rock_dust_effect.gd")
-const RockMaterial = preload("res://assets/art/materials_generic/mat_asteroid_rock.tres")
+const RockMaterial = preload("res://assets/art/materials_generic/rock_asteroid.tres")
 const OreChunk = preload("res://src/scenes/game_world/celestial/ore_chunk.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 

@@ -76,7 +76,7 @@ func test_values_survive_encoding():
 	for value in [null, true, 3, 2.5, "text", Color(0.1, 0.2, 0.3, 0.4), Vector3(1, 2, 3), [1, "a", Color(1, 0, 0)], {"a": 1, "b": [2]}, {1: "x"}, PoolStringArray(["a", "b"])]:
 		var back = BridgeCommands.match_types(BridgeCommands.decode(JSON.parse(BridgeCommands.json(BridgeCommands.encode(value))).result), value)
 		assert_eq(var2str(back if not value is PoolStringArray else PoolStringArray(back)), var2str(value), var2str(value))
-	var material = load("res://assets/art/materials_generic/mat_hull_glow.tres")
+	var material = load("res://assets/art/materials_generic/glow_hull.tres")
 	var encoded: Dictionary = BridgeCommands.encode(material)
 	assert_eq(encoded.path, material.resource_path)
 	assert_eq(BridgeCommands.decode(encoded), material, "Resources travel by path")
@@ -159,7 +159,7 @@ func _text(path: String) -> String:
 
 func test_materials_show_their_shader_parameters_and_round_trip():
 	var library := "res://assets/art/materials_generic/"
-	var schema: Dictionary = _ok(commands.handle("schema", {"path": library + "mat_hull_dark_metal.tres"}))
+	var schema: Dictionary = _ok(commands.handle("schema", {"path": library + "hull_metal.tres"}))
 	var names: Array = []
 	for field in schema.fields:
 		names.append(field.name)
@@ -188,7 +188,7 @@ func test_materials_show_their_shader_parameters_and_round_trip():
 func test_a_new_material_is_a_copy():
 	var copy := "user://test_bridge_new_material.tres"
 	Directory.new().remove(copy)
-	var src_path := "res://assets/art/materials_generic/mat_hull_glow.tres"
+	var src_path := "res://assets/art/materials_generic/glow_hull.tres"
 	_ok(commands.handle("create", {"path": copy, "copy_from": src_path}))
 	var made = ResourceLoader.load(copy, "", true)
 	assert_true(made is ShaderMaterial)

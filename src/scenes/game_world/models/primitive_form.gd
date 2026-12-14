@@ -16,9 +16,9 @@ extends Reference
 
 const PAINT_PREFIX = "Paint"  # Parts named so take the owner's paint (ModelLooks.PAINT_PREFIX)
 const MATERIALS = {
-	"paint": preload("res://assets/art/materials_generic/mat_hull_panel_offwhite.tres"),
-	"metal": preload("res://assets/art/materials_generic/mat_hull_dark_metal.tres"),
-	"glow": preload("res://assets/art/materials_generic/mat_hull_glow.tres"),
+	"paint": preload("res://assets/art/materials_generic/hull_light.tres"),
+	"metal": preload("res://assets/art/materials_generic/hull_metal.tres"),
+	"glow": preload("res://assets/art/materials_generic/glow_hull.tres"),
 }
 const WEIGHTS = ["light", "medium", "heavy", "superheavy", "subcapital"]
 

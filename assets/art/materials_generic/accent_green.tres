@@ -4,7 +4,7 @@
 
 [resource]
 shader = ExtResource( 1 )
-shader_param/albedo = Color( 0.62, 0.58, 0.5, 1 )
+shader_param/albedo = Color( 0.18, 0.62, 0.24, 1 )
 shader_param/emission = Color( 0, 0, 0, 1 )
 shader_param/emission_strength = 1.0
 shader_param/detail_paint_scale = 1.0
@@ -15,13 +15,13 @@ shader_param/detail_normal_strength = 0.0
 shader_param/uv_triplanar_sharpness = 10.0
 shader_param/uv_scale = Vector3( 1, 1, 1 )
 shader_param/uv_offset = Vector3( 0, 0, 0 )
-shader_param/rim_strength = 0.9
-shader_param/rim_exponent = 3.2
-shader_param/rim_intensity = 0.25
+shader_param/rim_strength = 1.0
+shader_param/rim_exponent = 3.0
+shader_param/rim_intensity = 0.3
 shader_param/fade_start = 300000.0
 shader_param/fade_end_mul = 5.0
 shader_param/fade_power = 2.0
-shader_param/scale_start = 1e+09
+shader_param/scale_start = 100000.0
 shader_param/scale_end_mul = 100.0
 shader_param/scale_power = 1.0
-shader_param/scale_min = 1.0
+shader_param/scale_min = 0.5

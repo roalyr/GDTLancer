@@ -26,7 +26,7 @@ signal nails_changed(nails)
 signal launched(target)
 
 const LANCE_GROUP = "stuck_lance"  # Lances left in a hull (cleared on repair)
-const LanceMaterial = preload("res://assets/art/materials_generic/mat_engine_dark_alloy.tres")
+const LanceMaterial = preload("res://assets/art/materials_generic/hull_metal.tres")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const LanceShot = preload("res://src/core/agents/components/lance_shot.gd")
 const LooseLance = preload("res://src/core/agents/components/loose_lance.gd")

@@ -84,11 +84,11 @@ func test_hardpoints_come_in_scene_order():
 
 func test_materials_come_from_the_library_by_name():
 	var hull: Spatial = _hull()
-	var metal: Array = _surface_by_tag(hull, "hull_dark_metal")
-	assert_false(metal.empty(), "\"Hull Dark Metal\" reads as hull_dark_metal")
-	assert_eq(metal[0].get_surface_material(metal[1]), load(ModelLooks.LIBRARY_DIR + "mat_hull_dark_metal.tres"))
-	var glow: Array = _surface_by_tag(hull, "glow")
-	assert_eq(glow[0].get_surface_material(glow[1]), load(ModelLooks.LIBRARY_DIR + "mat_hull_glow.tres"), "an alias")
+	var metal: Array = _surface_by_tag(hull, "hull_metal")
+	assert_false(metal.empty(), "\"hull_metal\" reads as hull_metal")
+	assert_eq(metal[0].get_surface_material(metal[1]), load(ModelLooks.LIBRARY_DIR + "hull_metal.tres"))
+	var glow: Array = _surface_by_tag(hull, "glow_hull")
+	assert_eq(glow[0].get_surface_material(glow[1]), load(ModelLooks.LIBRARY_DIR + "glow_hull.tres"), "exact library name")
 	assert_eq(ModelLooks.unknown_tags(hull), [])
 
 
@@ -98,7 +98,7 @@ func test_paint_reaches_only_the_paint_surfaces():
 	hull.paint(paint)
 	var painted: Array = _surface_by_tag(hull, "paint")
 	assert_eq(painted[0].get_surface_material(painted[1]), paint)
-	var metal: Array = _surface_by_tag(hull, "hull_dark_metal")
+	var metal: Array = _surface_by_tag(hull, "hull_metal")
 	assert_ne(metal[0].get_surface_material(metal[1]), paint)
 	assert_true(ModelLooks.has_paint(hull))
 
@@ -164,7 +164,7 @@ func test_lod_children_do_not_duplicate_hardpoints():
 func test_dress_null_applies_offwhite_fallback_to_paint_surfaces():
 	var hull: Spatial = _hull()
 	ModelLooks.dress(hull, null)
-	var fallback: Material = ModelLooks.library_material("hull_panel_offwhite")
+	var fallback: Material = ModelLooks.library_material("hull_light")
 	assert_not_null(fallback)
 	var found := 0
 	for node in ModelLooks._mesh_instances(hull):

@@ -265,8 +265,7 @@ A model is made in Blender and imported with one key (Models, `i`). The game bui
 - **Ships can be any size.** Point the nose toward **+Y** and the top toward **+Z**. The import scales every ship to 17 m nose to tail (`Constants.SHIP_MODEL_LENGTH`), and the game sizes each ship from its preset (`model_scale`). Only the proportions count.
 - **Stations can be any size.** Ships undock above their top.
 - **Materials are picked by name.**
-  - Name a material after a file in `assets/art/materials_generic/`: `hull_dark_metal` for `mat_hull_dark_metal.tres`. Case and spaces do not matter.
-  - Short names also work: `glow`, `metal`, `dark`, `light`.
+  - Name a material after a file in `assets/art/materials_generic/`: `hull_metal` for `hull_metal.tres` (prefixed `hull_`, `accent_`, `glow_`, `rock_`, `mega_`). Case and spaces do not matter.
   - Name it **`paint`** for the surfaces that take the faction's paint.
   - Blender's colours do not reach the game: the library's materials replace them.
   - For a new look, copy a library material (Data, Material library, `ctrl+n`) and change its colours.

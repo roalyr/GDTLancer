@@ -652,16 +652,16 @@ const MINING_SLAG_COLOR = Color(1.0, 0.45, 0.15, 1.0)  # Hot slag's glow, fading
 const MINING_DEPOSIT = "commodity_ore"  # What rocks hold
 
 # Megastructures (Megastructure): clusters of remnants left by successive builders, one layer each,
-# in plain geometric shapes for now (to judge scale by eye). Per layer: its material (the solid
-# shader with NLP off), how many pieces, their size (m, longest side), how far out from the cluster's
+# in plain geometric shapes for now (to judge scale by eye). Per layer: its material,
+# how many pieces, their size (m, longest side), how far out from the cluster's
 # middle (times the first layer's size; 0: at the middle), and whether its pieces are mined (for what,
 # units per metre of radius).
 const MEGASTRUCTURE_LAYERS = [
-	{"name": "Ancient remnant", "material": "res://assets/art/materials_generic/mat_megastructure_ancient.tres",
+	{"name": "Ancient remnant", "material": "res://assets/art/materials_generic/mega_ancient.tres",
 		"count": [1, 2], "size": [1500.0, 4000.0], "spread": [0.0, 0.3], "mineable": false},
-	{"name": "Old structure", "material": "res://assets/art/materials_generic/mat_megastructure_middle.tres",
+	{"name": "Old structure", "material": "res://assets/art/materials_generic/mega_middle.tres",
 		"count": [5, 9], "size": [150.0, 600.0], "spread": [0.4, 0.7], "mineable": false},
-	{"name": "Derelict debris", "material": "res://assets/art/materials_generic/mat_megastructure_recent.tres",
+	{"name": "Derelict debris", "material": "res://assets/art/materials_generic/mega_recent.tres",
 		"count": [14, 22], "size": [15.0, 80.0], "spread": [0.8, 1.6], "mineable": true,
 		"deposit_id": "commodity_relic", "deposit_per_metre": 0.15},
 ]

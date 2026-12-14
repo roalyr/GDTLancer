@@ -3,8 +3,8 @@
 # imported material's name; Blender's ".001" suffixes, case and spaces aside) picks:
 #   "paint"   the owner's paint (FactionTemplate.hull_material for ships, station_material for
 #             stations), given at spawn;
-#   "<name>"  the library material LIBRARY_DIR/mat_<name>.tres, when there is one ("hull_dark_metal",
-#             "radiator_graphite", ...; ALIASES lists short names);
+#   "<name>"  the library material LIBRARY_DIR/<name>.tres, when there is one ("hull_metal",
+#             "hull_dark", ...);
 #   anything else keeps its imported material, which lacks the game's shader (unknown_tags lists
 #   those, and the content test fails on them).
 # Placeholder primitives (PrimitiveForm) mark painted parts by node name ("Paint...") instead.
@@ -15,7 +15,6 @@ extends Reference
 const LIBRARY_DIR = "res://assets/art/materials_generic/"
 const PAINT_TAG = "paint"
 const PAINT_PREFIX = "Paint"  # Placeholder parts named so take the paint too
-const ALIASES = {"glow": "hull_glow", "metal": "hull_dark_metal", "dark": "hull_panel_dark", "light": "hull_panel_offwhite"}
 const _LIBRARY := {}  # Tag -> library Material (null: none by that name)
 
 
@@ -31,7 +30,7 @@ static func dress(root: Node, paint: Material) -> void:
 			if tag == "":
 				continue
 			if tag == PAINT_TAG:
-				var chosen: Material = paint if paint != null else library_material("hull_panel_offwhite")
+				var chosen: Material = paint if paint != null else library_material("hull_light")
 				if chosen != null:
 					node.set_surface_material(surface, chosen)
 				continue
@@ -77,9 +76,8 @@ static func tag_of(material: Material) -> String:
 
 
 static func library_material(tag: String) -> Material:
-	tag = ALIASES.get(tag, tag)
 	if not _LIBRARY.has(tag):
-		var path: String = LIBRARY_DIR.plus_file("mat_%s.tres" % tag)
+		var path: String = LIBRARY_DIR.plus_file("%s.tres" % tag)
 		_LIBRARY[tag] = load(path) if ResourceLoader.exists(path) else null
 	return _LIBRARY[tag]
 

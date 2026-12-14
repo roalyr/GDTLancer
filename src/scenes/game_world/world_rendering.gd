@@ -220,7 +220,7 @@ func _apply_shadow_style(style: String) -> void:
 			dir.list_dir_begin(true, true)
 			var file_name: String = dir.get_next()
 			while file_name != "":
-				if file_name.begins_with("mat_") and file_name.ends_with(".tres"):
+				if file_name.ends_with(".tres"):
 					var mat = load("res://assets/art/materials_generic/" + file_name)
 					if mat is ShaderMaterial and (mat.shader == SOLID_SHADER or mat.shader == SOLID_FADING_SHADER):
 						_generic_materials.append(mat)

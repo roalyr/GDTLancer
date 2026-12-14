@@ -20,7 +20,7 @@
 
 extends Spatial
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
-const NOZZLE_GLOW_MATERIAL = preload("res://assets/art/materials_generic/mat_engine_nozzle_glow.tres")
+const NOZZLE_GLOW_MATERIAL = preload("res://assets/art/materials_generic/glow_nozzle.tres")
 
 var _groups: Array = []  # [{"push": Vector3 (ship space), "exhausts": [Spatial], "materials": [ShaderMaterial], "thrust", "speed"}]
 var _agent: Node = null

@@ -6,8 +6,8 @@
 
 extends Reference
 
-const BodyMaterial = preload("res://assets/art/materials_generic/mat_hull_faction_xenohive.tres")
-const GlowMaterial = preload("res://assets/art/materials_generic/mat_hull_glow.tres")
+const BodyMaterial = preload("res://assets/art/materials_generic/paint_xenohive.tres")
+const GlowMaterial = preload("res://assets/art/materials_generic/glow_hull.tres")
 
 
 # A Spatial of MeshInstances, `length` m nose to tail, built from `form` (a Constants XENO_FORMS entry).

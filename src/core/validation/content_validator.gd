@@ -804,15 +804,15 @@ static func part_ids() -> Array:
 
 # --- Materials ---
 
-# The material library: models take their materials from it by name (mat_<what>.tres; the model's
+# The material library: models take their materials from it by name (<prefix>_<what>.tres; the model's
 # material of that name is swapped for it), so each is a ShaderMaterial on a model shader, named so.
 static func materials() -> Array:
 	var out: Array = []
 	var name_regex := RegEx.new()
-	name_regex.compile("^mat_[a-z0-9_]+\\.tres$")
+	name_regex.compile("^(paint|hull|accent|glow|rock|mega)_[a-z0-9_]+\\.tres$")
 	for path in _files_in(MATERIALS_DIR, ".tres"):
 		if name_regex.search(path.get_file()) == null:
-			out.append(_problem(path, "Name it mat_<lower_case>.tres (models find it by that name)"))
+			out.append(_problem(path, "Name it <prefix>_<lower_case>.tres (paint_, hull_, accent_, glow_, rock_, mega_)"))
 		var material = _fresh(path)
 		if not material is ShaderMaterial:
 			out.append(_problem(path, "Not a ShaderMaterial"))

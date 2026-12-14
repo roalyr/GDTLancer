@@ -5,8 +5,8 @@ Writes the starter .blend files a modeller begins from (docs/CONTENT.md, "Models
 
 Each holds:
 - a small working model that imports as it is (tools/import_model.sh takes the .blend);
-- every library material (assets/art/materials_generic/mat_*.tres, the faction colours aside), named
-  the way the game looks them up and coloured like the game draws them, plus "Paint";
+- every library material (assets/art/materials_generic/*.tres, the faction colours aside), named
+  the way the game looks them up and coloured like the game draws them, plus "paint";
 - for ships, "Engine" empties at the nozzles, a set facing each way, and "Tool", "Module", and
   "Lance" hardpoint empties;
 - a "Guides" collection the export leaves out: a box of the game's ship length and a nose arrow
@@ -24,7 +24,7 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from material_library import MANIFEST, ROOT, library_materials, manifest  # noqa: E402
+from material_library import MANIFEST, ROOT, SHIP_SKIPPED_PREFIXES, SKIPPED_PREFIXES, library_materials, manifest  # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "assets", "models", "starters")
 SHIP_LENGTH = 17.0  # Constants.SHIP_MODEL_LENGTH
@@ -39,7 +39,7 @@ Full rules: docs/CONTENT.md, "Models". In short:
   (the Guides box) and the game sizes it from its preset; only the proportions count.
 - Stations can be any size; ships undock above their top. The guide box is one ship for scale.
 - Materials are picked by NAME. Use the ones in this file; Blender's colours here only preview the
-  game's. "Paint" takes the owner's faction paint. A new look = a new mat_<name>.tres in
+  game's. "paint" takes the owner's faction paint. A new look = a new <prefix>_<name>.tres in
   assets/art/materials_generic/, then re-run tools/make_starters.py.
 - Engines: ships fly at top speed in any direction, so they need a main nozzle facing each way.
   An empty named "Engine" at each rear nozzle, "EngineFront", "EngineTop", "EngineBottom",
@@ -70,10 +70,10 @@ def make_material(name, albedo, emission=(0.0, 0.0, 0.0, 1.0)):
     return material
 
 
-def reset():
+def reset(skip_prefixes=SKIPPED_PREFIXES):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    materials = {"Paint": make_material("Paint", PAINT_PREVIEW)}
-    for name, albedo, emission in library_materials():
+    materials = {"paint": make_material("paint", PAINT_PREVIEW)}
+    for name, albedo, emission in library_materials(skip_prefixes):
         materials[name] = make_material(name, albedo, emission)
     text = bpy.data.texts.new("README")
     text.write(README)
@@ -157,11 +157,11 @@ def guide_label(text, location, collection, size=1.0):
 
 def ship_starter(materials):
     half = SHIP_LENGTH * 0.5
-    box("Hull", (3.0, 13.0, 2.0), (0.0, 0.5, 0.0), materials["Paint"])
-    box("Nose", (1.6, 2.0, 1.2), (0.0, half - 1.0, -0.2), materials["Hull Dark Metal"])
-    box("Canopy", (1.0, 2.5, 0.4), (0.0, 4.0, 1.1), materials["Hull Glow"])
-    box("Engine Block", (2.8, 2.5, 1.6), (0.0, -half + 1.25, 0.0), materials["Engine Dark Alloy"])
-    box("Radiator", (6.0, 2.0, 0.15), (0.0, -3.0, 0.0), materials["Radiator Graphite"])
+    box("Hull", (3.0, 13.0, 2.0), (0.0, 0.5, 0.0), materials["paint"])
+    box("Nose", (1.6, 2.0, 1.2), (0.0, half - 1.0, -0.2), materials["hull_metal"])
+    box("Canopy", (1.0, 2.5, 0.4), (0.0, 4.0, 1.1), materials["glow_hull"])
+    box("Engine Block", (2.8, 2.5, 1.6), (0.0, -half + 1.25, 0.0), materials["hull_dark"])
+    box("Radiator", (6.0, 2.0, 0.15), (0.0, -3.0, 0.0), materials["hull_dark"])
     for idx, x in (("001", -0.7), ("002", 0.7)):
         empty("Engine.%s" % idx, (x, -half, 0.0), 0.8)
         empty("EngineFront.%s" % idx, (x * 1.65, 7.0, -0.4), 0.5)
@@ -182,12 +182,12 @@ def ship_starter(materials):
 
 
 def station_starter(materials):
-    cylinder("Core", 6.0, 30.0, (0.0, 0.0, 0.0), materials["Paint"])
-    torus("Ring", 22.0, 2.0, materials["Habitat Ring Light"])
-    box("Spoke X", (40.0, 1.5, 1.5), (0.0, 0.0, 0.0), materials["Hull Dark Metal"])
-    box("Spoke Y", (1.5, 40.0, 1.5), (0.0, 0.0, 0.0), materials["Hull Dark Metal"])
-    cylinder("Beacon", 1.0, 1.0, (0.0, 0.0, 15.5), materials["Hull Glow"])
-    box("Tanks", (8.0, 8.0, 6.0), (0.0, 0.0, -18.0), materials["Tanks Cryo Alloy"])
+    cylinder("Core", 6.0, 30.0, (0.0, 0.0, 0.0), materials["paint"])
+    torus("Ring", 22.0, 2.0, materials["hull_dark"])
+    box("Spoke X", (40.0, 1.5, 1.5), (0.0, 0.0, 0.0), materials["hull_metal"])
+    box("Spoke Y", (1.5, 40.0, 1.5), (0.0, 0.0, 0.0), materials["hull_metal"])
+    cylinder("Beacon", 1.0, 1.0, (0.0, 0.0, 15.5), materials["glow_hull"])
+    box("Tanks", (8.0, 8.0, 6.0), (0.0, 0.0, -18.0), materials["accent_blue"])
     guides = guides_collection()
     guide_box("Ship for scale (17 m)", (6.0, SHIP_LENGTH, 4.0), (35.0, 0.0, 0.0), guides)
     guide_label("ONE SHIP", (35.0, 0.0, 4.0), guides, 2.0)
@@ -203,9 +203,9 @@ def save(name):
 
 
 def main():
-    ship_starter(reset())
+    ship_starter(reset(SHIP_SKIPPED_PREFIXES))
     save("ship_starter.blend")
-    station_starter(reset())
+    station_starter(reset(SKIPPED_PREFIXES))
     save("station_starter.blend")
     with open(MANIFEST, "w") as handle:  # What they were built from (the development tool compares)
         handle.write(manifest())

@@ -13,8 +13,8 @@ extends RigidBody
 
 const LanceController = preload("res://src/core/agents/components/lance_controller.gd")
 const MeshLod = preload("res://src/core/agents/components/mesh_lod.gd")
-const RockMaterial = preload("res://assets/art/materials_generic/mat_asteroid_rock.tres")
-const OreMaterial = preload("res://assets/art/materials_generic/mat_ore_bared.tres")
+const RockMaterial = preload("res://assets/art/materials_generic/rock_asteroid.tres")
+const OreMaterial = preload("res://assets/art/materials_generic/rock_ore.tres")
 const ORE_LUMPS = 3  # Smooth lumps the bared ore is drawn as
 
 var is_wreck: bool = true
