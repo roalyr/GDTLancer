@@ -31,7 +31,6 @@ const ShipWindowScene = preload("res://scenes/ui/menus/ship_window.tscn")
 const PilotWindowScene = preload("res://scenes/ui/menus/pilot_window.tscn")
 const Interactions = preload("res://src/core/systems/interactions.gd")
 const FittingWindowScript = preload("res://src/core/ui/fitting_window/fitting_window.gd")
-const DebugMapScene = preload("res://scenes/ui/menus/debug_map.tscn")
 const MapWindowScene = preload("res://scenes/ui/menus/map_window.tscn")
 const HudDot = preload("res://src/core/ui/main_hud/hud_dot.gd")
 const DebugTools = preload("res://src/core/ui/debug_tools/debug_tools.gd")
@@ -61,14 +60,6 @@ onready var label_button_dock: Label = $ScreenControls/BottomCenterZone/ButtonDo
 onready var button_interact: TextureButton = $ScreenControls/BottomCenterZone/ButtonInteract
 onready var label_button_interact: Label = $ScreenControls/BottomCenterZone/ButtonInteract/LabelButtonInteract
 onready var label_button_approach: Label = $ScreenControls/BottomCenterZone/ButtonApproach/LabelButtonApproach
-onready var debug_overlay: Control = $ScreenControls/DebugOverlay
-onready var _debug_label_ship: Label = $ScreenControls/DebugOverlay/LeftColumn/LabelShip
-onready var _debug_label_tools: Label = $ScreenControls/DebugOverlay/LeftColumn/LabelTools
-onready var _debug_label_target: Label = $ScreenControls/DebugOverlay/RightColumn/LabelTarget
-onready var _debug_label_world: Label = $ScreenControls/DebugOverlay/RightColumn/LabelWorld
-onready var _debug_label_render: Label = $ScreenControls/DebugOverlay/LabelRender
-onready var _debug_label_frame: Label = $ScreenControls/DebugOverlay/LabelFrame
-onready var _debug_label_radio: Label = $ScreenControls/DebugOverlay/LabelRadio
 onready var button_hud_look: TextureButton = $ScreenControls/CenterRightZone/ButtonHudLook
 onready var label_hud_look: Label = $ScreenControls/CenterRightZone/ButtonHudLook/LabelButtonHudLook
 onready var tool_buttons: Array = _tool_button_nodes()
@@ -79,7 +70,6 @@ var fitting_window: Control = null
 var interaction_window: Control = null  # INTERACT: what the selected ship may be asked (InteractionWindow)
 var ship_window: Control = null  # SHIP: the ship flown, its fit and stats (ShipWindow)
 var pilot_window: Control = null  # PILOT: bank, standing, bounties, work (PilotWindow)
-var debug_map: Control = null
 var map_window: Control = null  # MAP: the sector and the sectors from above (MapWindow)
 var debug_tools: Control = null
 var radio_lines: Array = []  # The radio lines heard last (Radio), oldest first, with their time: the debug overlay's (the top strip keeps its own, fading)
@@ -215,13 +205,6 @@ func _ready():
 	if is_instance_valid(button_debug):
 		if not button_debug.is_connected("pressed", self, "_on_ButtonDebug_pressed"):
 			button_debug.connect("pressed", self, "_on_ButtonDebug_pressed")
-	if is_instance_valid(debug_overlay):
-		debug_overlay.visible = false  # Until the debug button shows it
-		# No drop shadow on its long texts: the theme's shadow is a second pass of every line, which
-		# about doubled the overlay's 2D draw calls.
-		for label in [_debug_label_ship, _debug_label_tools, _debug_label_target, _debug_label_world, _debug_label_render, _debug_label_frame, _debug_label_radio]:
-			if is_instance_valid(label):
-				label.add_color_override("font_color_shadow", Color(0, 0, 0, 0))
 	_make_fps_label()
 	if not EventBus.is_connected("radio_message", self, "_on_radio_message"):
 		EventBus.connect("radio_message", self, "_on_radio_message")
@@ -256,9 +239,6 @@ func _ready():
 	map_window = MapWindowScene.instance()
 	add_child(map_window)
 	$ScreenControls/CenterRightZone/ButtonMap.connect("pressed", map_window, "toggle")
-	debug_map = DebugMapScene.instance()
-	add_child(debug_map)
-	$ScreenControls/DebugOverlay/RightColumn/ButtonDebugMap.connect("pressed", debug_map, "open")
 	if is_instance_valid(projected_target_overlay):
 		projected_target_overlay.pause_mode = PAUSE_MODE_STOP
 	awareness_zone = AwarenessZoneScene.instance()
@@ -287,13 +267,8 @@ func _ready():
 	debug_tools = DebugTools.new()
 	debug_tools.name = "DebugTools"
 	add_child(debug_tools)
-	$ScreenControls/DebugOverlay/RightColumn/ButtonDebugJump.connect("pressed", debug_tools, "open_jump")
-	$ScreenControls/DebugOverlay/RightColumn/ButtonDebugGoTo.connect("pressed", debug_tools, "open_go_to")
-	$ScreenControls/DebugOverlay/RightColumn/ButtonDebugToTarget.connect("pressed", debug_tools, "go_to_target")
-	$ScreenControls/DebugOverlay/LeftColumn/ButtonDebugRefit.connect("pressed", debug_tools, "open_refit")
-	$ScreenControls/DebugOverlay/LeftColumn/ButtonDebugEvolution.connect("pressed", debug_tools, "open_evolution")
-	$ScreenControls/DebugOverlay/LeftColumn/ButtonDebugDev.connect("pressed", debug_tools, "open_dev")
 	_refresh_toggle_button_states()
+	_wire_hud_press_feedback($ScreenControls)
 
 	pause_mode = PAUSE_MODE_PROCESS
 
@@ -340,10 +315,6 @@ func _update_hud() -> void:
 				refresh_partners()
 			_update_interact_button_label()
 			_update_approach_button_label()
-	_debug_left -= dt
-	if _debug_left <= 0.0:
-		_debug_left = Constants.HUD_DEBUG_INTERVAL
-		_update_debug_overlay()
 	_fps_left -= dt
 	if _fps_left <= 0.0:
 		_fps_left = Constants.HUD_FPS_INTERVAL
@@ -529,7 +500,7 @@ func _on_debris_spawned(body) -> void:
 
 
 func _close_modals() -> void:
-	for window in [interaction_window, ship_window, pilot_window, map_window, debug_map, debug_tools]:
+	for window in [interaction_window, ship_window, pilot_window, map_window, debug_tools]:
 		if is_instance_valid(window) and window.visible and window.has_method("close"):
 			window.close()
 
@@ -593,24 +564,19 @@ func _on_ButtonMenu_pressed() -> void:
 		EventBus.emit_signal("main_menu_requested")
 
 
-# Shows or hides the debug overlay (ship, tools, target, world, render, frame time): off by default.
 func _on_ButtonDebug_pressed() -> void:
-	if not is_instance_valid(debug_overlay):
+	if not is_instance_valid(debug_tools):
 		return
-	debug_overlay.visible = not debug_overlay.visible
-	if debug_overlay.visible and not is_instance_valid(_frame_profiler):
+	var opening: bool = not debug_tools.visible
+	if opening and not is_instance_valid(_frame_profiler):
 		_frame_profiler = FrameProfiler.new()
 		_frame_profiler.name = "FrameProfiler"
 		add_child(_frame_profiler)
-	elif not debug_overlay.visible and is_instance_valid(_frame_profiler) and not WorldRendering.tool_run(get_tree()):
+	debug_tools.toggle()
+	if not debug_tools.visible and is_instance_valid(_frame_profiler) and not WorldRendering.tool_run(get_tree()):
 		remove_child(_frame_profiler)
 		_frame_profiler.queue_free()
 		_frame_profiler = null
-	if is_instance_valid(awareness_zone):
-		awareness_zone.suppressed = debug_overlay.visible  # The overlay's top rows sit where the strip does
-		awareness_zone.refresh()
-		get_tree().call_group("projected_target_bracket", "_sync_label")  # The name moves back under the bracket
-	_update_debug_overlay()
 
 
 func _on_ButtonCamera_pressed() -> void:
@@ -1140,8 +1106,6 @@ func _on_dock_unavailable():
 func _on_player_docked(_location_id):
 	if is_instance_valid(interaction_window) and interaction_window.visible:
 		interaction_window.close()
-	if is_instance_valid(debug_map) and debug_map.visible:
-		debug_map.close()
 	if hud_hidden:
 		set_hud_hidden(false)  # The station window is the HUD's: the dot would sit over it
 	if is_instance_valid(projected_target_overlay):
@@ -1247,7 +1211,36 @@ func _refresh_toggle_button_states() -> void:
 func _apply_button_toggle_state(button: TextureButton, is_active: bool, switch: bool = false) -> void:
 	if not is_instance_valid(button):
 		return
+	if button.has_meta("_pressed_feedback"):
+		button.modulate = BUTTON_ACTIVE_MODULATE
+		return
 	button.modulate = BUTTON_ACTIVE_MODULATE if is_active else (Constants.UI_SWITCH_OFF_MODULATE if switch else BUTTON_INACTIVE_MODULATE)
+
+
+func _wire_hud_press_feedback(node: Node) -> void:
+	if node is TextureButton:
+		if not node.is_connected("button_down", self, "_on_hud_button_down"):
+			node.connect("button_down", self, "_on_hud_button_down", [node])
+		if not node.is_connected("button_up", self, "_on_hud_button_up"):
+			node.connect("button_up", self, "_on_hud_button_up", [node])
+	for child in node.get_children():
+		_wire_hud_press_feedback(child)
+
+
+func _on_hud_button_down(button: TextureButton) -> void:
+	if not is_instance_valid(button) or button.disabled:
+		return
+	button.set_meta("_pressed_feedback", true)
+	button.modulate = BUTTON_ACTIVE_MODULATE
+
+
+func _on_hud_button_up(button: TextureButton) -> void:
+	if not is_instance_valid(button):
+		return
+	if button.has_meta("_pressed_feedback"):
+		button.remove_meta("_pressed_feedback")
+	button.modulate = BUTTON_INACTIVE_MODULATE
+	_refresh_toggle_button_states()
 
 
 func _get_world_rendering_node() -> Node:
@@ -1264,26 +1257,9 @@ func _is_projected_target_center_fade_enabled() -> bool:
 	return world_rendering.get("projected_target_center_fade_enabled") == true
 
 
-# The debug overlay fills the gaps between the HUD's button rows, one block per category: ship and
-# tools in the left column, target and world in the right, render and frame time along the top.
 # World-time seconds as the HUD says them: "40 S", "3 MIN".
 static func _game_minutes(seconds: float) -> String:
 	return "%d S" % int(ceil(seconds)) if seconds < 60.0 else "%d MIN" % int(ceil(seconds / 60.0))
-
-
-# Only worked out while shown (debug button).
-func _update_debug_overlay() -> void:
-	if not is_instance_valid(debug_overlay) or not debug_overlay.visible:
-		return
-	var player = GlobalRefs.player_agent_body
-	var has_player: bool = is_instance_valid(player) and player.get("hull_max") != null
-	_debug_label_ship.text = describe_ship_stats(player) if has_player else "SHIP\nno ship"
-	_debug_label_tools.text = describe_tool_stats(player) if has_player else "TOOLS\nno ship"
-	_debug_label_target.text = describe_target_stats(player) if has_player else "TARGET\nno ship"
-	_debug_label_world.text = describe_world_stats(player) if has_player else "WORLD\nno ship"
-	_debug_label_render.text = describe_render_stats()
-	_debug_label_frame.text = describe_frame_stats()
-	_debug_label_radio.text = PoolStringArray(["RADIO"] + radio_lines).join("\n")
 
 
 # A radio line said within RADIO_RANGE of the player: kept (the last RADIO_LOG_LINES), with the
@@ -1304,8 +1280,6 @@ func _on_radio_message(speaker, text: String) -> void:
 		awareness_zone.add_radio_line("%s: %s" % [RadioScript.call_sign(speaker), text])  # No clock: it fades instead
 	while radio_lines.size() > Constants.RADIO_LOG_LINES:
 		radio_lines.pop_front()
-	if is_instance_valid(debug_overlay) and debug_overlay.visible:
-		_debug_label_radio.text = PoolStringArray(["RADIO"] + radio_lines).join("\n")
 
 
 static func describe_ship_stats(player) -> String:

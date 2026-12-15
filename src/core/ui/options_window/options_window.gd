@@ -7,7 +7,7 @@
 # (Settings' header), a row in OPTIONS, its place in CATEGORIES, and its strings
 # (options.<key>.name, options.<key>.about).
 
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
 
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
@@ -64,7 +64,6 @@ const ODD_ROW_SHADE = 0.35  # Every other row's own fill this strong, so rows re
 
 var tab: String = CATEGORIES[0][0]
 var about: String = ""  # The row the right half tells of ("": the tab's own words)
-var _was_paused: bool = false
 
 onready var _layout: Control = $Panel/Overflow/Layout
 onready var _list: Control = $Panel/Overflow/Layout/Body/Scroll/List
@@ -72,8 +71,7 @@ onready var _info: Control = $Panel/Overflow/Layout/Body/Info
 
 
 func _ready() -> void:
-	pause_mode = PAUSE_MODE_PROCESS
-	$Panel/Overflow/Layout/Header/ButtonClose.connect("pressed", self, "close")
+	._ready()
 	for category in CATEGORIES:
 		var button := Button.new()
 		button.name = "Tab_" + category[0]
@@ -91,26 +89,8 @@ func _ready() -> void:
 	_refresh()
 
 
-func open() -> void:
-	if visible:
-		return
-	_was_paused = get_tree().paused
-	get_tree().paused = true
+func _on_open() -> void:
 	_refresh()
-	visible = true
-
-
-func close() -> void:
-	if not visible:
-		return
-	visible = false
-	get_tree().paused = _was_paused
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
 
 
 # The option's next value: on and off in turn, or the next of its steps. The right half tells of it.

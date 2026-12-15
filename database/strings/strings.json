@@ -356,8 +356,8 @@
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked at a home port or a faction Shipyard, use FITTING, MARKET, and TRADES. Faction Shipyards sell their own faction’s hulls alongside parts and cargo; other stations offer Cargo Market, TRADES, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, Active Scanners, and Fuel Processors. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
-    "uk": "На домашній станції або фракційній верфі доступні вкладки СПОРЯДЖЕННЯ, РИНОК і ТОРГІВЛЯ. Фракційні верфі продають корпуси своєї фракції разом із запчастинами та вантажами; інші станції пропонують ринок вантажів, ТОРГІВЛЮ та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни, активні сканери та паливні процесори. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
+    "en": "When docked, use YOUR SHIP (stats, fitted slots, and hold), STORAGE (home station only), TRADE (tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, Active Scanners, and Fuel Processors. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
+    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (характеристики, слоти та трюм), СКЛАД (лише домашня станція), ТОРГІВЛЯ (інструменти, модулі, кораблі й товари) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни, активні сканери та паливні процесори. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
@@ -3434,5 +3434,101 @@
   "word.wanted_by": {
     "en": "wanted by",
     "uk": "розшукує"
+  },
+  "fit.tab.your_ship": {
+    "en": "YOUR SHIP",
+    "uk": "ВАШ КОРАБЕЛЬ"
+  },
+  "fit.tab.storage": {
+    "en": "STORAGE",
+    "uk": "СКЛАД"
+  },
+  "fit.tab.trade": {
+    "en": "TRADE",
+    "uk": "ТОРГІВЛЯ"
+  },
+  "fit.tab.info": {
+    "en": "INFO",
+    "uk": "ІНФО"
+  },
+  "fit.trade.standing_note": {
+    "en": "FRIENDLY STANDING WITH THIS FACTION IS REQUIRED TO ACCESS SHIPS AND EQUIPMENT.",
+    "uk": "ДЛЯ ДОСТУПУ ДО КОРАБЛІВ ТА ОБЛАДНАННЯ ПОТРІБНА ДРУЖНЯ РЕПУТАЦІЯ З ЦІЄЮ ФРАКЦІЄЮ."
+  },
+  "fit.trade.your_tools": {
+    "en": "YOUR TOOLS",
+    "uk": "ВАШІ ІНСТРУМЕНТИ"
+  },
+  "fit.trade.market_tools": {
+    "en": "STATION TOOLS",
+    "uk": "ІНСТРУМЕНТИ СТАНЦІЇ"
+  },
+  "fit.trade.your_modules": {
+    "en": "YOUR MODULES",
+    "uk": "ВАШІ МОДУЛІ"
+  },
+  "fit.trade.market_modules": {
+    "en": "STATION MODULES",
+    "uk": "МОДУЛІ СТАНЦІЇ"
+  },
+  "fit.trade.your_ship": {
+    "en": "YOUR SHIP",
+    "uk": "ВАШ КОРАБЕЛЬ"
+  },
+  "fit.trade.market_ships": {
+    "en": "STATION SHIPS",
+    "uk": "КОРАБЛІ СТАНЦІЇ"
+  },
+  "fit.trade.your_cargo": {
+    "en": "YOUR CARGO",
+    "uk": "ВАШ ВАНТАЖ"
+  },
+  "fit.trade.market_cargo": {
+    "en": "STATION MARKET",
+    "uk": "РИНОК СТАНЦІЇ"
+  },
+  "fit.trade.none_owned": {
+    "en": "NONE IN THIS CATEGORY.",
+    "uk": "НЕМАЄ В ЦІЙ КАТЕГОРІЇ."
+  },
+  "fit.trade.current_ship_value": {
+    "en": "TRADE-IN VALUE: %d WP",
+    "uk": "ЦІНА ОБМІНУ: %d WP"
+  },
+  "fit.button.unfit": {
+    "en": "UNFIT",
+    "uk": "ЗНЯТИ"
+  },
+  "fit.info.routes": {
+    "en": "TRADE ROUTES",
+    "uk": "ТОРГОВІ МАРШРУТИ"
+  },
+  "fit.info.sector_map": {
+    "en": "SECTOR MAP",
+    "uk": "МАПА СЕКТОРА"
+  },
+  "fit.info.global_map": {
+    "en": "GALAXY MAP",
+    "uk": "МАПА ГАЛАКТИКИ"
+  },
+  "fit.confirm_ship.title": {
+    "en": "TRADE IN SHIP?",
+    "uk": "ОБМІНЯТИ КОРАБЕЛЬ?"
+  },
+  "fit.confirm_ship.body": {
+    "en": "SWITCH TO %s?\n%s\nFITTED PARTS MOVE TO STORAGE.",
+    "uk": "ПЕРЕЙТИ НА %s?\n%s\nВСТАНОВЛЕНЕ ОБЛАДНАННЯ ПЕРЕМІСТИТЬСЯ НА СКЛАД."
+  },
+  "fit.confirm_ship.cost": {
+    "en": "NET COST: %d WP",
+    "uk": "ЧИСТА ВАРТІСТЬ: %d WP"
+  },
+  "fit.confirm_ship.refund": {
+    "en": "NET REFUND: %d WP",
+    "uk": "ПОВЕРНЕННЯ: %d WP"
+  },
+  "fit.confirm_ship.yes": {
+    "en": "TRADE SHIP",
+    "uk": "ОБМІНЯТИ"
   }
 }

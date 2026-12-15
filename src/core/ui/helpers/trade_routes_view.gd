@@ -139,7 +139,7 @@ func refresh() -> void:
 		var label_text: String = Strings.t(header_keys[i])
 		var active_sort: bool = col_id == sort_col
 		if active_sort:
-			label_text += " +" if sort_asc else " -"
+			label_text += " ^" if sort_asc else " v"
 		_header_buttons[i].text = label_text
 		_header_buttons[i].modulate = Constants.UI_SWITCH_ON_MODULATE if active_sort else Color.white
 	_empty_label.text = Strings.t("trade.empty")
@@ -218,6 +218,7 @@ func refresh() -> void:
 			cells[5].modulate = Constants.COLOR_UI_TARGET_ALLIED
 		else:
 			cells[5].modulate = Color(0.85, 0.88, 0.92)
+		entry.card.theme_type_variation = "StoreRow" if idx % 2 == 0 else "StoreRowAlt"
 		entry.card.modulate = Color(1, 1, 1, 1) if row.welcome else Color(1, 1, 1, 0.65)
 		entry.card.visible = true
 

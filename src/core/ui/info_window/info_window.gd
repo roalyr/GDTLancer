@@ -4,13 +4,11 @@
 # pause back as it was; like every window that pauses the game, it fills the screen. A window fills
 # the list in fill(); open() and refresh() rebuild it.
 
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
 
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
 const RowScene = preload("res://scenes/ui/menus/fitting/fitting_row.tscn")
 const NoteScene = preload("res://scenes/ui/menus/fitting/fitting_note.tscn")
-
-var _was_paused: bool = false
 
 onready var _title: Label = $Panel/Overflow/Layout/Header/Title
 onready var _summary: Label = $Panel/Overflow/Layout/Summary
@@ -18,43 +16,12 @@ onready var _list: VBoxContainer = $Panel/Overflow/Layout/Scroll/List
 
 
 func _ready() -> void:
-	pause_mode = PAUSE_MODE_PROCESS
-	$Panel/Overflow/Layout/Header/ButtonClose.connect("pressed", self, "close")
-	EventBus.connect("player_docked", self, "_on_player_docked")
+	._ready()
 
 
-func open() -> void:
-	if not visible:
-		_was_paused = get_tree().paused
-		get_tree().paused = true
-		visible = true
+func _on_open() -> void:
 	refresh()
 	$Panel/Overflow/Layout/Scroll.scroll_vertical = 0
-
-
-func close() -> void:
-	if not visible:
-		return
-	visible = false
-	get_tree().paused = _was_paused
-
-
-# Docking covers the screen with the fitting window: nothing of this stays open under it.
-func _on_player_docked(_location_id) -> void:
-	close()
-
-
-func toggle() -> void:
-	if visible:
-		close()
-	else:
-		open()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
 
 
 func refresh() -> void:
@@ -85,8 +52,7 @@ func add_row(title: String, detail: String) -> Control:
 	var rows: int = 0
 	for child in _list.get_children():
 		rows = rows + 1 if child is PanelContainer else 0  # Shading starts over under each heading
-	if rows % 2 != 0:
-		panel.self_modulate = Color(1, 1, 1, 0)
+	stripe_row(panel, rows)
 	_list.add_child(panel)
 	panel.get_node("Row/Text/Name").text = title.to_upper()
 	var detail_label: Label = panel.get_node("Row/Text/Detail")

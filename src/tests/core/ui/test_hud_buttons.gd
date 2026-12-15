@@ -30,15 +30,17 @@ func test_button_debug_toggles_the_readout() -> void:
 	yield(get_tree(), "idle_frame")
 
 	var button_debug: TextureButton = hud.get_node("ScreenControls/CenterLeftZone/ButtonDebug")
-	assert_false(hud.debug_overlay.visible, "The debug overlay starts hidden.")
+	assert_false(hud.debug_tools.visible, "The debug window starts hidden.")
 
 	button_debug.emit_signal("pressed")
-	assert_true(hud.debug_overlay.visible, "The debug button shows it")
-	for block in ["LeftColumn/LabelShip", "LeftColumn/LabelTools", "RightColumn/LabelTarget", "RightColumn/LabelWorld", "LabelRender", "LabelFrame"]:
-		assert_ne(hud.debug_overlay.get_node(block).text, "", "Every block is filled: " + block)
+	assert_true(hud.debug_tools.visible, "The debug button opens it")
+	assert_true(get_tree().paused, "and pauses the game.")
+	for block in ["Block_Ship", "Block_Tools", "Block_Target", "Block_World", "Block_Render", "Block_Frame"]:
+		assert_ne(hud.debug_tools._list.get_node(block + "/Text").text, "", "Every block is filled: " + block)
 
-	button_debug.emit_signal("pressed")
-	assert_false(hud.debug_overlay.visible, "and hides it again.")
+	hud.debug_tools.get_node("Panel/Overflow/Layout/Header/ButtonClose").emit_signal("pressed")
+	assert_false(hud.debug_tools.visible, "CLOSE shuts it")
+	assert_false(get_tree().paused, "and unpauses the game.")
 
 
 func test_the_eye_button_hides_the_whole_hud_and_the_dot_brings_it_back() -> void:
@@ -115,18 +117,20 @@ func test_debug_overlay_opens_the_debug_map() -> void:
 	yield(get_tree(), "idle_frame")
 	GameState.current_sector_id = Constants.INITIAL_SECTOR_ID
 
-	assert_false(hud.debug_map.visible, "The debug map starts closed.")
-	hud.get_node("ScreenControls/DebugOverlay/RightColumn/ButtonDebugMap").emit_signal("pressed")
-	assert_true(hud.debug_map.visible, "The overlay's map button opens it")
-	var content: Spatial = hud.debug_map.get_node("Panel/Layout/MapArea/ViewportContainer/Viewport/MapContent")
+	assert_false(hud.debug_tools.visible, "The debug window starts closed.")
+	hud.debug_tools.open_map()
+	assert_true(hud.debug_tools.visible, "Opening the MAP tab shows the debug window")
+	var debug_map: Control = hud.debug_tools._debug_map
+	assert_true(debug_map.visible, "and embeds the debug map")
+	var content: Spatial = debug_map.get_node("MapArea/ViewportContainer/Viewport/MapContent")
 	for sector_id in TemplateDatabase.locations:
 		var marker: Spatial = content.get_node("Sector_" + sector_id)
 		assert_eq(marker.translation, TemplateDatabase.locations[sector_id].global_position - TemplateDatabase.locations[Constants.INITIAL_SECTOR_ID].global_position,
 			"Each sector sits at its global position, centred on the current one: " + sector_id)
 	assert_not_null(content.get_node_or_null("Routes"), "with the jump routes between them.")
 
-	hud.debug_map.get_node("Panel/Layout/Header/ButtonClose").emit_signal("pressed")
-	assert_false(hud.debug_map.visible, "Close shuts it")
+	hud.debug_tools.get_node("Panel/Overflow/Layout/Header/ButtonClose").emit_signal("pressed")
+	assert_false(hud.debug_tools.visible, "Close shuts it")
 	yield(get_tree(), "idle_frame")
 	assert_eq(content.get_child_count(), 0, "and clears the map.")
 

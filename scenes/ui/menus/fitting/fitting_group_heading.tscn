@@ -1,6 +1,6 @@
 [gd_scene format=2]
 
 [node name="GroupHeading" type="Button"]
-rect_min_size = Vector2( 0, 40 )
+rect_min_size = Vector2( 0, 52 )
 theme_type_variation = "HeadingButton"
 align = 0

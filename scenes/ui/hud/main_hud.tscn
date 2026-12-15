@@ -26,6 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 mouse_default_cursor_shape = 3
+theme = ExtResource( 9 )
 script = ExtResource( 1 )
 
 [node name="ProjectedTargetOverlay" type="Control" parent="."]
@@ -50,56 +51,6 @@ __meta__ = {
 "ui_scale_layout": true
 }
 
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_DoNotCoverWithUI" type="ColorRect" parent="ScreenControls"]
-visible = false
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -450.0
-margin_top = -300.0
-margin_right = 450.0
-margin_bottom = 300.0
-mouse_filter = 2
-color = Color( 0.219608, 0.619608, 0.172549, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
 [node name="CenterLeftZone" type="Control" parent="ScreenControls"]
 anchor_bottom = 1.0
 margin_right = 375.0
@@ -107,40 +58,6 @@ mouse_filter = 2
 __meta__ = {
 "_edit_lock_": true
 }
-
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/CenterLeftZone"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/CenterLeftZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/CenterLeftZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
 
 [node name="ButtonMenu" type="TextureButton" parent="ScreenControls/CenterLeftZone"]
 anchor_top = 1.0
@@ -214,7 +131,6 @@ margin_top = -250.0
 margin_right = 100.0
 margin_bottom = 250.0
 focus_mode = 0
-theme = ExtResource( 9 )
 tick_count = 10
 ticks_on_borders = true
 __meta__ = {
@@ -240,7 +156,6 @@ __meta__ = {
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme = ExtResource( 9 )
 text = "ZOOM"
 align = 1
 valign = 0
@@ -263,40 +178,6 @@ __meta__ = {
 "_edit_lock_": true
 }
 
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/BottomCenterZone"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/BottomCenterZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/BottomCenterZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
 [node name="ButtonOrbit" type="TextureButton" parent="ScreenControls/BottomCenterZone"]
 anchor_left = 0.5
 anchor_right = 0.5
@@ -312,7 +193,6 @@ __meta__ = {
 [node name="LabelButtonOrbit" type="Label" parent="ScreenControls/BottomCenterZone/ButtonOrbit"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "ORBIT"
 align = 1
 valign = 1
@@ -336,7 +216,6 @@ __meta__ = {
 [node name="LabelButtonStop" type="Label" parent="ScreenControls/BottomCenterZone/ButtonStop"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "STOP"
 align = 1
 valign = 1
@@ -360,7 +239,6 @@ __meta__ = {
 [node name="LabelButtonManualFlight" type="Label" parent="ScreenControls/BottomCenterZone/ButtonManualFlight"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "MANUAL"
 align = 1
 valign = 1
@@ -384,7 +262,6 @@ __meta__ = {
 [node name="LabelButtonApproach" type="Label" parent="ScreenControls/BottomCenterZone/ButtonApproach"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "APPROACH"
 align = 1
 valign = 1
@@ -408,7 +285,6 @@ __meta__ = {
 [node name="LabelButtonFlee" type="Label" parent="ScreenControls/BottomCenterZone/ButtonFlee"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "FLEE"
 align = 1
 valign = 1
@@ -432,7 +308,6 @@ __meta__ = {
 [node name="LabelButtonDock" type="Label" parent="ScreenControls/BottomCenterZone/ButtonDock"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "DOCK"
 align = 1
 valign = 1
@@ -456,7 +331,6 @@ __meta__ = {
 [node name="LabelButtonInteract" type="Label" parent="ScreenControls/BottomCenterZone/ButtonInteract"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "INTERACT"
 align = 1
 valign = 1
@@ -490,7 +364,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonTool1"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "TOOL 1"
 align = 1
 valign = 1
@@ -507,7 +380,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonTool2"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "TOOL 2"
 align = 1
 valign = 1
@@ -524,7 +396,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonTool3"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "TOOL 3"
 align = 1
 valign = 1
@@ -541,7 +412,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonTool4"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "TOOL 4"
 align = 1
 valign = 1
@@ -559,7 +429,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonLance"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "LANCE"
 align = 1
 valign = 1
@@ -577,7 +446,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonAfterburner"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "BURN"
 align = 1
 valign = 1
@@ -595,7 +463,6 @@ expand = true
 [node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonSafety"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "SAFETY"
 align = 1
 valign = 1
@@ -610,40 +477,6 @@ mouse_filter = 2
 __meta__ = {
 "_edit_lock_": true
 }
-
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/CenterRightZone"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/CenterRightZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/CenterRightZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
 
 [node name="ButtonHideHud" type="TextureButton" parent="ScreenControls/CenterRightZone"]
 anchor_left = 1.0
@@ -689,7 +522,6 @@ __meta__ = {
 [node name="LabelButtonHudLook" type="Label" parent="ScreenControls/CenterRightZone/ButtonHudLook"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource( 9 )
 text = "HUD
 STANDARD"
 align = 1
@@ -743,7 +575,6 @@ margin_right = 100.0
 margin_bottom = 750.0
 rect_rotation = 180.0
 focus_mode = 0
-theme = ExtResource( 9 )
 tick_count = 10
 ticks_on_borders = true
 __meta__ = {
@@ -751,37 +582,6 @@ __meta__ = {
 "_edit_lock_": true,
 "_editor_description_": "Speed"
 }
-
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/CenterRightZone/SliderControlRight"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/CenterRightZone/SliderControlRight/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/CenterRightZone/SliderControlRight/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
 
 [node name="LabelContainer" type="Control" parent="ScreenControls/CenterRightZone"]
 anchor_left = 1.0
@@ -802,7 +602,6 @@ __meta__ = {
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme = ExtResource( 9 )
 text = "THRUST"
 align = 1
 valign = 0
@@ -821,40 +620,6 @@ __meta__ = {
 "_edit_lock_": true
 }
 
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/TopLeftZone"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/TopLeftZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/TopLeftZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
 [node name="TopRightZone" type="Control" parent="ScreenControls"]
 anchor_left = 1.0
 anchor_right = 1.0
@@ -865,182 +630,6 @@ mouse_filter = 2
 __meta__ = {
 "_edit_lock_": true
 }
-
-[node name="_ScreenUIArea" type="ColorRect" parent="ScreenControls/TopRightZone"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color( 0.431373, 0.431373, 0.431373, 0.168627 )
-__meta__ = {
-"_edit_lock_": true
-}
-
-[node name="_CentralVerticalLine" type="ColorRect" parent="ScreenControls/TopRightZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -1.0
-margin_top = -540.0
-margin_right = 1.0
-margin_bottom = 540.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="_CentralHorizontalLine" type="ColorRect" parent="ScreenControls/TopRightZone/_ScreenUIArea"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -960.0
-margin_top = -1.0
-margin_right = 960.0
-margin_bottom = 1.0
-mouse_filter = 2
-color = Color( 1, 1, 1, 0.12549 )
-
-[node name="DebugOverlay" type="Control" parent="ScreenControls"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="LeftColumn" type="VBoxContainer" parent="ScreenControls/DebugOverlay"]
-anchor_bottom = 1.0
-margin_left = 120.0
-margin_top = 120.0
-margin_right = 375.0
-margin_bottom = -120.0
-mouse_filter = 2
-custom_constants/separation = 16
-
-[node name="ButtonDebugRefit" type="Button" parent="ScreenControls/DebugOverlay/LeftColumn"]
-margin_right = 255.0
-margin_bottom = 64.0
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "REFIT"
-
-[node name="ButtonDebugEvolution" type="Button" parent="ScreenControls/DebugOverlay/LeftColumn"]
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "EVOLUTION"
-
-[node name="ButtonDebugDev" type="Button" parent="ScreenControls/DebugOverlay/LeftColumn"]
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "DEV OPTIONS"
-
-[node name="LabelShip" type="Label" parent="ScreenControls/DebugOverlay/LeftColumn"]
-margin_top = 80.0
-margin_right = 255.0
-margin_bottom = 102.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-autowrap = true
-
-[node name="LabelTools" type="Label" parent="ScreenControls/DebugOverlay/LeftColumn"]
-margin_top = 118.0
-margin_right = 255.0
-margin_bottom = 140.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-autowrap = true
-
-[node name="RightColumn" type="VBoxContainer" parent="ScreenControls/DebugOverlay"]
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = -375.0
-margin_top = 120.0
-margin_right = -120.0
-margin_bottom = -120.0
-mouse_filter = 2
-custom_constants/separation = 16
-
-[node name="ButtonDebugMap" type="Button" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_right = 255.0
-margin_bottom = 64.0
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "MAP"
-
-[node name="ButtonDebugJump" type="Button" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_right = 255.0
-margin_bottom = 64.0
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "JUMP"
-
-[node name="ButtonDebugGoTo" type="Button" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_right = 255.0
-margin_bottom = 64.0
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "GO TO"
-
-[node name="ButtonDebugToTarget" type="Button" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_right = 255.0
-margin_bottom = 64.0
-rect_min_size = Vector2( 0, 64 )
-focus_mode = 0
-theme = ExtResource( 9 )
-text = "TO TARGET"
-
-[node name="LabelTarget" type="Label" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_right = 255.0
-margin_bottom = 22.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-align = 2
-autowrap = true
-
-[node name="LabelWorld" type="Label" parent="ScreenControls/DebugOverlay/RightColumn"]
-margin_top = 38.0
-margin_right = 255.0
-margin_bottom = 60.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-align = 2
-autowrap = true
-
-[node name="LabelRender" type="Label" parent="ScreenControls/DebugOverlay"]
-anchor_right = 0.5
-margin_left = 395.0
-margin_top = 64.0
-margin_right = -10.0
-margin_bottom = 195.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-autowrap = true
-
-[node name="LabelFrame" type="Label" parent="ScreenControls/DebugOverlay"]
-anchor_left = 0.5
-anchor_right = 1.0
-margin_left = 10.0
-margin_top = 64.0
-margin_right = -395.0
-margin_bottom = 195.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-align = 2
-autowrap = true
-
-[node name="LabelRadio" type="Label" parent="ScreenControls/DebugOverlay"]
-anchor_right = 1.0
-margin_left = 395.0
-margin_top = 210.0
-margin_right = -395.0
-margin_bottom = 420.0
-theme = ExtResource( 9 )
-theme_type_variation = "DebugLabel"
-autowrap = true
 
 [connection signal="pressed" from="ScreenControls/CenterLeftZone/ButtonMenu" to="." method="_on_ButtonMenu_pressed"]
 [connection signal="pressed" from="ScreenControls/CenterLeftZone/ButtonDebug" to="." method="_on_ButtonDebug_pressed"]

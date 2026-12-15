@@ -14,8 +14,8 @@ const MIN_METRES_PER_PX = 2.0
 const MAX_METRES_PER_PX = 5.0e7
 const FIT_MARGIN = 1.15  # Fit leaves this much room round everything
 const GRID_PX = 120.0  # About this many px between grid lines
-const PICK_PX = 36.0  # A tap picks the nearest item this close (a fingertip)
-const TAP_PX = 12.0  # A press that moves less than this is a tap, not a drag
+const PICK_PX = 36.0  # A tap picks the nearest item this close (a fingertip, at UI scale 1.0)
+const TAP_PX = Constants.POINTER_DRAG_THRESHOLD_PX  # A press that moves less than this is a tap, not a drag
 const MARK_SCALE = 0.8  # Of the brackets' marks
 const WRECK_SCALE = 1.4  # Wrecks' crosses, of the brackets' marks: thin lines, they want the size
 const ROCK_PX = 4.0  # A rock's dot (radius)
@@ -105,7 +105,7 @@ func to_metres(px: Vector2) -> Vector2:
 # The shown item nearest `px` within PICK_PX (a body's or a circle's edge counts as near), or {}.
 func item_at(px: Vector2) -> Dictionary:
 	var best: Dictionary = {}
-	var best_distance: float = PICK_PX
+	var best_distance: float = PICK_PX * UiScale.factor
 	for item in items:
 		if not is_shown(item) or item.kind in ["area", "player"]:
 			continue

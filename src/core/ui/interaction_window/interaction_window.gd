@@ -5,52 +5,40 @@
 # to start it (ON) or end it (OFF), with a note under each or why nothing is offered.
 # Open, it pauses the game, as the options window does; closing puts the pause back as it was.
 
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
 
 const Interactions = preload("res://src/core/systems/interactions.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 
 var target = null  # The ship asked
-var _was_paused: bool = false
 
-onready var _title: Label = $Center/Panel/Overflow/Layout/Header/Title
-onready var _side: Label = $Center/Panel/Overflow/Layout/Side
-onready var _options: VBoxContainer = $Center/Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options
-onready var _card_pattern: PanelContainer = $Center/Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options/OptionCard
-onready var _empty_note_pattern: Label = $Center/Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options/EmptyNote
-onready var _pilot: GridContainer = $Center/Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot
-onready var _key_pattern: Label = $Center/Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot/Key
-onready var _value_pattern: Label = $Center/Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot/Value
-onready var _note: Label = $Center/Panel/Overflow/Layout/Note
+onready var _title: Label = $Panel/Overflow/Layout/Header/Title
+onready var _side: Label = $Panel/Overflow/Layout/Side
+onready var _options: VBoxContainer = $Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options
+onready var _card_pattern: PanelContainer = $Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options/OptionCard
+onready var _empty_note_pattern: Label = $Panel/Overflow/Layout/Body/OptionsColumn/Scroll/Options/EmptyNote
+onready var _pilot: GridContainer = $Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot
+onready var _key_pattern: Label = $Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot/Key
+onready var _value_pattern: Label = $Panel/Overflow/Layout/Body/PilotColumn/Scroll/Pilot/Value
+onready var _note: Label = $Panel/Overflow/Layout/Note
 
 
 func _ready() -> void:
-	pause_mode = PAUSE_MODE_PROCESS
-	$Center/Panel/Overflow/Layout/Header/ButtonClose.connect("pressed", self, "close")
+	._ready()
 
 
-func open(ship) -> void:
+func open(ship = null) -> void:
 	target = ship
-	if not visible:
-		_was_paused = get_tree().paused
-		get_tree().paused = true
-		visible = true
+	.open()
+
+
+func _on_open() -> void:
 	refresh()
 
 
-func close() -> void:
-	if not visible:
-		return
-	visible = false
+func _on_close() -> void:
 	target = null
-	get_tree().paused = _was_paused
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
 
 
 func refresh() -> void:

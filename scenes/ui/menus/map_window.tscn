@@ -44,30 +44,6 @@ text = "MAP"
 autowrap = true
 theme_type_variation = "TitleLabel"
 
-[node name="TabSector" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-rect_min_size = Vector2( 200, 64 )
-focus_mode = 0
-text = "[SECTOR]"
-
-[node name="TabGlobal" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-rect_min_size = Vector2( 160, 64 )
-focus_mode = 0
-text = "GLOBAL"
-
-[node name="TabRadio" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-rect_min_size = Vector2( 160, 64 )
-focus_mode = 0
-text = "RADIO"
-
-[node name="TabTrades" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-rect_min_size = Vector2( 160, 64 )
-focus_mode = 0
-text = "TRADES"
-
 [node name="ButtonClose" type="Button" parent="Panel/Overflow/Layout/Header"]
 rect_min_size = Vector2( 160, 64 )
 focus_mode = 0
@@ -76,6 +52,37 @@ text = "CLOSE"
 __meta__ = {
 "str": "common.close"
 }
+
+[node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout"]
+custom_constants/separation = 6
+
+[node name="TabSector" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "[SECTOR]"
+
+[node name="TabGlobal" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "GLOBAL"
+
+[node name="TabRadio" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "RADIO"
+
+[node name="TabTrades" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "TRADES"
 
 [node name="Body" type="HBoxContainer" parent="Panel/Overflow/Layout"]
 size_flags_vertical = 3

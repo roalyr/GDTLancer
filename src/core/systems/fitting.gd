@@ -19,10 +19,19 @@ const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
 const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
+const Standing = preload("res://src/core/systems/standing.gd")
+
+
+static func is_home_storage_available() -> bool:
+	return HomePort.is_home(GameState.player_docked_at)
 
 
 static func is_available() -> bool:
-	return HomePort.is_home(GameState.player_docked_at) or Havens.offers(GameState.player_docked_at, "shipyard")
+	var loc: String = GameState.player_docked_at
+	if HomePort.is_home(loc) or Havens.offers(loc, "shipyard"):
+		return true
+	var faction: String = Havens.faction_of(loc)
+	return faction != "" and Standing.of(faction) >= Constants.STANDING_FRIENDLY
 
 
 # Docked anywhere: the hold can be sold.
@@ -71,7 +80,7 @@ static func ship_catalog() -> Array:
 	var loc: String = GameState.player_docked_at
 	var allowed := {}
 	var unrestricted := false
-	if Havens.offers(loc, "shipyard"):
+	if Havens.offers(loc, "shipyard") or is_available() and not (loc == "" or (HomePort.is_home(loc) and Havens.spec(loc).empty())):
 		var faction: String = Havens.faction_of(loc)
 		if faction == "" or faction == Constants.XENOHIVE_FACTION:
 			return ids

@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://src/core/ui/fitting_window/fitting_window.gd" type="Script" id=1]
 [ext_resource path="res://assets/themes/main_theme.tres" type="Theme" id=2]
 [ext_resource path="res://scenes/ui/menus/fitting/hull_preview.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scenes/ui/shared/your_ship_view.tscn" type="PackedScene" id=4]
+[ext_resource path="res://src/core/ui/map_window/map_view.gd" type="Script" id=5]
 
 [node name="FittingWindow" type="Control"]
 visible = false
@@ -11,7 +13,12 @@ anchor_bottom = 1.0
 theme = ExtResource( 2 )
 script = ExtResource( 1 )
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Shade" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = "Shade"
+
+[node name="Panel" type="PanelContainer" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 margin_left = 20.0
@@ -21,21 +28,22 @@ margin_bottom = -20.0
 
 [node name="Overflow" type="ScrollContainer" parent="Panel"]
 theme_type_variation = "OverflowScroll"
-anchor_right = 1.0
-anchor_bottom = 1.0
-margin_left = 16.0
-margin_top = 16.0
-margin_right = -16.0
-margin_bottom = -16.0
 scroll_horizontal_enabled = false
 
 [node name="Layout" type="VBoxContainer" parent="Panel/Overflow"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
-custom_constants/separation = 12
+custom_constants/separation = 16
 
 [node name="Header" type="HBoxContainer" parent="Panel/Overflow/Layout"]
-custom_constants/separation = 8
+custom_constants/separation = 16
+
+[node name="Title" type="Label" parent="Panel/Overflow/Layout/Header"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = "TitleLabel"
+text = "HOME STATION"
+autowrap = true
 
 [node name="ButtonMenu" type="Button" parent="Panel/Overflow/Layout/Header"]
 size_flags_vertical = 4
@@ -45,34 +53,6 @@ text = "MENU"
 __meta__ = {
 "str": "fit.button.menu"
 }
-
-[node name="TabFitting" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-size_flags_vertical = 4
-rect_min_size = Vector2( 200, 64 )
-focus_mode = 0
-text = "[FITTING]"
-
-[node name="TabMarket" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-size_flags_vertical = 4
-rect_min_size = Vector2( 200, 64 )
-focus_mode = 0
-text = "MARKET"
-
-[node name="TabTrades" type="Button" parent="Panel/Overflow/Layout/Header"]
-theme_type_variation = "TabButton"
-size_flags_vertical = 4
-rect_min_size = Vector2( 200, 64 )
-focus_mode = 0
-text = "TRADES"
-
-[node name="Title" type="Label" parent="Panel/Overflow/Layout/Header"]
-size_flags_horizontal = 3
-size_flags_vertical = 5
-text = "HOME STATION"
-valign = 1
-autowrap = true
 
 [node name="ButtonUndock" type="Button" parent="Panel/Overflow/Layout/Header"]
 size_flags_vertical = 4
@@ -84,93 +64,160 @@ __meta__ = {
 "str": "fit.button.undock"
 }
 
-[node name="Body" type="MarginContainer" parent="Panel/Overflow/Layout"]
-size_flags_vertical = 3
-custom_constants/margin_right = 16
-custom_constants/margin_top = 16
-custom_constants/margin_left = 16
-custom_constants/margin_bottom = 16
+[node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout"]
+custom_constants/separation = 6
 
-[node name="Content" type="VBoxContainer" parent="Panel/Overflow/Layout/Body"]
-custom_constants/separation = 14
-
-[node name="Columns" type="HBoxContainer" parent="Panel/Overflow/Layout/Body/Content"]
-size_flags_vertical = 3
-custom_constants/separation = 24
-
-[node name="Ship" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns"]
+[node name="TabYourShip" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
 size_flags_horizontal = 3
+focus_mode = 0
+text = "[YOUR SHIP]"
+
+[node name="TabStorage" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "STORAGE"
+
+[node name="TabTrade" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "TRADE"
+
+[node name="TabInfo" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "INFO"
+
+[node name="Body" type="VBoxContainer" parent="Panel/Overflow/Layout"]
+size_flags_vertical = 3
+custom_constants/separation = 12
+
+[node name="YourShipView" parent="Panel/Overflow/Layout/Body" instance=ExtResource( 4 )]
+
+[node name="StorageView" type="VBoxContainer" parent="Panel/Overflow/Layout/Body"]
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 3
 custom_constants/separation = 8
 
-[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship"]
-theme_type_variation = "HeadingLabel"
-text = "SHIP - tap a slot to unfit"
-__meta__ = {
-"str": "fit.ship.title"
-}
-
-[node name="Stats" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship"]
-custom_constants/separation = 4
-
-[node name="Ship" type="GridContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship/Stats"]
-mouse_filter = 2
-custom_constants/vseparation = 6
-custom_constants/hseparation = 30
-columns = 6
-
-[node name="Power" type="GridContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship/Stats"]
-mouse_filter = 2
-custom_constants/vseparation = 6
-custom_constants/hseparation = 30
-columns = 6
-
-[node name="ShipPreview" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship" instance=ExtResource( 3 )]
-size_flags_vertical = 3
-
-[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Ship"]
-
-[node name="Storage" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns"]
-size_flags_horizontal = 3
-
-[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/Content/Columns/Storage"]
+[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/StorageView"]
 theme_type_variation = "HeadingLabel"
 text = "STORAGE - fit or sell"
 __meta__ = {
 "str": "fit.storage.title"
 }
 
-[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Storage"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body/StorageView"]
 rect_min_size = Vector2( 0, 240 )
 size_flags_vertical = 3
 scroll_horizontal_enabled = false
 
-[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Storage/Scroll"]
+[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/StorageView/Scroll"]
 size_flags_horizontal = 3
-
-[node name="Store" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns"]
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 2.0
-
-[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/Content/Columns/Store"]
-theme_type_variation = "HeadingLabel"
-text = "STORE"
-__meta__ = {
-"str": "fit.store.title"
-}
-
-[node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Store"]
 custom_constants/separation = 4
 
-[node name="HullPreview" parent="Panel/Overflow/Layout/Body/Content/Columns/Store" instance=ExtResource( 3 )]
+[node name="TradeView" type="VBoxContainer" parent="Panel/Overflow/Layout/Body"]
 visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 12
 
-[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Store"]
+[node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView"]
+custom_constants/separation = 6
+
+[node name="Note" type="Label" parent="Panel/Overflow/Layout/Body/TradeView"]
+visible = false
+theme_type_variation = "NoteLabel"
+autowrap = true
+
+[node name="Split" type="HBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView"]
+size_flags_vertical = 3
+custom_constants/separation = 24
+
+[node name="YourSide" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.85
+custom_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/TradeView/Split/YourSide"]
+theme_type_variation = "HeadingLabel"
+text = "YOUR CARGO"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split/YourSide"]
 rect_min_size = Vector2( 0, 240 )
 size_flags_vertical = 3
 scroll_horizontal_enabled = false
 
-[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Content/Columns/Store/Scroll"]
+[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split/YourSide/Scroll"]
 size_flags_horizontal = 3
+custom_constants/separation = 4
 
-[node name="Status" type="Label" parent="Panel/Overflow/Layout/Body/Content"]
+[node name="MarketSide" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.15
+custom_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Overflow/Layout/Body/TradeView/Split/MarketSide"]
+theme_type_variation = "HeadingLabel"
+text = "STATION MARKET"
+
+[node name="HullPreview" parent="Panel/Overflow/Layout/Body/TradeView/Split/MarketSide" instance=ExtResource( 3 )]
+visible = false
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split/MarketSide"]
+rect_min_size = Vector2( 0, 240 )
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Scroll"]
+size_flags_horizontal = 3
+custom_constants/separation = 4
+
+[node name="InfoView" type="VBoxContainer" parent="Panel/Overflow/Layout/Body"]
+visible = false
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 12
+
+[node name="Tabs" type="HBoxContainer" parent="Panel/Overflow/Layout/Body/InfoView"]
+custom_constants/separation = 6
+
+[node name="TabRoutes" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 52 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "TRADE ROUTES"
+
+[node name="TabSectorMap" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 52 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "SECTOR MAP"
+
+[node name="TabGlobalMap" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 52 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "GALAXY MAP"
+
+[node name="MapView" type="Control" parent="Panel/Overflow/Layout/Body/InfoView"]
+visible = false
+rect_min_size = Vector2( 0, 320 )
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource( 5 )
+
+[node name="Status" type="Label" parent="Panel/Overflow/Layout"]
 autowrap = true

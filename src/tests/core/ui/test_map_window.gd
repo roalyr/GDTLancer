@@ -202,7 +202,7 @@ func test_the_hud_map_button_opens_and_closes_the_map():
 	button.emit_signal("pressed")
 	assert_true(hud.map_window.visible, "MAP opens the map")
 	assert_true(get_tree().paused, "and pauses the game")
-	hud.map_window.get_node("Panel/Overflow/Layout/Header/TabGlobal").emit_signal("pressed")
+	hud.map_window.get_node("Panel/Overflow/Layout/Tabs/TabGlobal").emit_signal("pressed")
 	assert_eq(hud.map_window.tab, "global", "GLOBAL shows the sectors")
 	assert_true(hud.map_window._view.units, "in UNITS")
 	button.emit_signal("pressed")

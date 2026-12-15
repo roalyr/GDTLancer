@@ -29,6 +29,7 @@ extends Node
 signal changed(factor)
 
 const MainTheme = preload("res://assets/themes/main_theme.tres")
+const TouchScroll = preload("res://src/core/ui/helpers/touch_scroll.gd")
 const LAYOUT = "ui_scale_layout"
 const AXES = "ui_scale_axes"  # "x": scaled across only (offsets left/right, min width)
 const OWN_FACTOR = "_ui_factor"  # set_subtree_factor's
@@ -64,6 +65,9 @@ func set_factor(value: float) -> void:
 	layout_factor = layout
 	for font in _font_sizes:
 		font.size = int(max(1, round(_font_sizes[font] * factor)))
+	for node in get_tree().get_nodes_in_group("ui_touch_scroll"):
+		if node is ScrollContainer:
+			node.scroll_deadzone = int(max(12, round(16.0 * factor)))
 	for node in get_tree().get_nodes_in_group(GROUP):
 		_apply(node)
 	emit_signal("changed", factor)
@@ -206,8 +210,20 @@ func _flush() -> void:
 	_pending = []
 	for node in nodes:
 		if is_instance_valid(node) and node.is_inside_tree():
+			if node is ScrollContainer:
+				_attach_touch_scroll(node)
 			_take(node)
 			clamp_words(node)
+
+
+func _attach_touch_scroll(scroll: ScrollContainer) -> void:
+	if not scroll.is_in_group("ui_touch_scroll"):
+		scroll.add_to_group("ui_touch_scroll")
+	scroll.scroll_deadzone = int(max(12, round(16.0 * factor)))
+	if scroll.get_node_or_null("TouchScroll") == null:
+		var handler := TouchScroll.new()
+		handler.name = "TouchScroll"
+		scroll.add_child(handler)
 
 
 # Keeps a control's words inside its button (see the header). Labels a container lays out are left

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=24 format=2]
+[gd_resource type="Theme" load_steps=33 format=2]
 
 [ext_resource path="res://assets/art/ui/controls/slider_vert.png" type="Texture" id=1]
 [ext_resource path="res://assets/art/ui/controls/slider_tick.png" type="Texture" id=2]
@@ -23,6 +23,15 @@
 [ext_resource path="res://assets/themes/font_large.tres" type="DynamicFont" id=21]
 [ext_resource path="res://assets/themes/style_scroll_area.tres" type="StyleBox" id=22]
 [ext_resource path="res://assets/themes/style_tab_button.tres" type="StyleBox" id=23]
+[ext_resource path="res://assets/themes/style_button_hover.tres" type="StyleBox" id=24]
+[ext_resource path="res://assets/themes/style_button_pressed.tres" type="StyleBox" id=25]
+[ext_resource path="res://assets/themes/style_button_disabled.tres" type="StyleBox" id=26]
+[ext_resource path="res://assets/themes/style_tab_button_open.tres" type="StyleBox" id=27]
+[ext_resource path="res://assets/themes/style_close_button.tres" type="StyleBox" id=28]
+[ext_resource path="res://assets/themes/style_close_button_hover.tres" type="StyleBox" id=29]
+[ext_resource path="res://assets/themes/style_close_button_pressed.tres" type="StyleBox" id=30]
+[ext_resource path="res://assets/themes/style_store_row_alt.tres" type="StyleBox" id=31]
+[ext_resource path="res://assets/themes/style_store_row_selected.tres" type="StyleBox" id=32]
 
 [resource]
 default_font = ExtResource( 3 )
@@ -31,12 +40,12 @@ Button/colors/font_color_disabled = Color( 1, 1, 1, 0.4 )
 Button/colors/font_color_hover = Color( 1, 1, 1, 1 )
 Button/colors/font_color_pressed = Color( 1, 1, 1, 1 )
 Button/fonts/font = ExtResource( 3 )
-Button/styles/disabled = ExtResource( 8 )
+Button/styles/disabled = ExtResource( 26 )
 Button/styles/focus = ExtResource( 9 )
-Button/styles/hover = ExtResource( 8 )
+Button/styles/hover = ExtResource( 24 )
 Button/styles/normal = ExtResource( 8 )
-Button/styles/pressed = ExtResource( 8 )
-HBoxContainer/constants/separation = 40
+Button/styles/pressed = ExtResource( 25 )
+HBoxContainer/constants/separation = 12
 HScrollBar/styles/grabber = ExtResource( 10 )
 HScrollBar/styles/grabber_highlight = ExtResource( 11 )
 HScrollBar/styles/grabber_pressed = ExtResource( 11 )
@@ -67,11 +76,16 @@ AnnouncementPanel/styles/panel = ExtResource( 16 )
 DebugLabel/base_type = "Label"
 DebugLabel/fonts/font = ExtResource( 5 )
 CloseButton/base_type = "Button"
-CloseButton/colors/font_color = Color( 1, 0.82, 0.45, 1 )
-CloseButton/colors/font_color_disabled = Color( 1, 0.82, 0.45, 0.4 )
-CloseButton/colors/font_color_hover = Color( 1, 0.82, 0.45, 1 )
-CloseButton/colors/font_color_pressed = Color( 1, 0.82, 0.45, 1 )
+CloseButton/colors/font_color = Color( 1, 0.45, 0.4, 1 )
+CloseButton/colors/font_color_disabled = Color( 1, 0.45, 0.4, 0.4 )
+CloseButton/colors/font_color_hover = Color( 1, 0.58, 0.54, 1 )
+CloseButton/colors/font_color_pressed = Color( 1, 0.72, 0.68, 1 )
 CloseButton/fonts/font = ExtResource( 21 )
+CloseButton/styles/disabled = ExtResource( 26 )
+CloseButton/styles/focus = ExtResource( 9 )
+CloseButton/styles/hover = ExtResource( 29 )
+CloseButton/styles/normal = ExtResource( 28 )
+CloseButton/styles/pressed = ExtResource( 30 )
 HeadingButton/base_type = "Button"
 HeadingButton/colors/font_color = Color( 1, 0.82, 0.45, 1 )
 HeadingButton/colors/font_color_hover = Color( 1, 0.82, 0.45, 1 )
@@ -84,27 +98,27 @@ LargeButton/base_type = "Button"
 LargeButton/fonts/font = ExtResource( 21 )
 LargeTabButton/base_type = "Button"
 LargeTabButton/fonts/font = ExtResource( 21 )
-LargeTabButton/styles/disabled = ExtResource( 23 )
+LargeTabButton/styles/disabled = ExtResource( 26 )
 LargeTabButton/styles/focus = ExtResource( 9 )
-LargeTabButton/styles/hover = ExtResource( 23 )
+LargeTabButton/styles/hover = ExtResource( 24 )
 LargeTabButton/styles/normal = ExtResource( 23 )
-LargeTabButton/styles/pressed = ExtResource( 23 )
+LargeTabButton/styles/pressed = ExtResource( 25 )
 LargeTabButtonOpen/base_type = "Button"
 LargeTabButtonOpen/colors/font_color = Color( 1, 0.82, 0.45, 1 )
 LargeTabButtonOpen/colors/font_color_hover = Color( 1, 0.82, 0.45, 1 )
 LargeTabButtonOpen/colors/font_color_pressed = Color( 1, 0.82, 0.45, 1 )
 LargeTabButtonOpen/fonts/font = ExtResource( 21 )
-LargeTabButtonOpen/styles/disabled = ExtResource( 23 )
+LargeTabButtonOpen/styles/disabled = ExtResource( 26 )
 LargeTabButtonOpen/styles/focus = ExtResource( 9 )
-LargeTabButtonOpen/styles/hover = ExtResource( 23 )
-LargeTabButtonOpen/styles/normal = ExtResource( 23 )
-LargeTabButtonOpen/styles/pressed = ExtResource( 23 )
+LargeTabButtonOpen/styles/hover = ExtResource( 27 )
+LargeTabButtonOpen/styles/normal = ExtResource( 27 )
+LargeTabButtonOpen/styles/pressed = ExtResource( 25 )
 LightButton/base_type = "Button"
-LightButton/styles/disabled = ExtResource( 23 )
+LightButton/styles/disabled = ExtResource( 26 )
 LightButton/styles/focus = ExtResource( 9 )
-LightButton/styles/hover = ExtResource( 23 )
-LightButton/styles/normal = ExtResource( 23 )
-LightButton/styles/pressed = ExtResource( 23 )
+LightButton/styles/hover = ExtResource( 24 )
+LightButton/styles/normal = ExtResource( 8 )
+LightButton/styles/pressed = ExtResource( 25 )
 LargeLabel/base_type = "Label"
 LargeLabel/fonts/font = ExtResource( 21 )
 LargeOffLabel/base_type = "Label"
@@ -153,29 +167,33 @@ StatWarning/colors/font_color = Color( 1, 0.45, 0.25, 1 )
 StatWarning/fonts/font = ExtResource( 20 )
 StoreRow/base_type = "PanelContainer"
 StoreRow/styles/panel = ExtResource( 17 )
+StoreRowAlt/base_type = "PanelContainer"
+StoreRowAlt/styles/panel = ExtResource( 31 )
+StoreRowSelected/base_type = "PanelContainer"
+StoreRowSelected/styles/panel = ExtResource( 32 )
 SymbolButton/base_type = "Button"
 SymbolButton/fonts/font = ExtResource( 6 )
-SymbolButton/styles/disabled = ExtResource( 23 )
+SymbolButton/styles/disabled = ExtResource( 26 )
 SymbolButton/styles/focus = ExtResource( 9 )
-SymbolButton/styles/hover = ExtResource( 23 )
-SymbolButton/styles/normal = ExtResource( 23 )
-SymbolButton/styles/pressed = ExtResource( 23 )
+SymbolButton/styles/hover = ExtResource( 24 )
+SymbolButton/styles/normal = ExtResource( 8 )
+SymbolButton/styles/pressed = ExtResource( 25 )
 TitleLabel/base_type = "Label"
 TitleLabel/fonts/font = ExtResource( 21 )
 OverflowScroll/base_type = "ScrollContainer"
 OverflowScroll/styles/bg = ExtResource( 9 )
 TabButton/base_type = "Button"
-TabButton/styles/disabled = ExtResource( 23 )
+TabButton/styles/disabled = ExtResource( 26 )
 TabButton/styles/focus = ExtResource( 9 )
-TabButton/styles/hover = ExtResource( 23 )
+TabButton/styles/hover = ExtResource( 24 )
 TabButton/styles/normal = ExtResource( 23 )
-TabButton/styles/pressed = ExtResource( 23 )
+TabButton/styles/pressed = ExtResource( 25 )
 TabButtonOpen/base_type = "Button"
 TabButtonOpen/colors/font_color = Color( 1, 0.82, 0.45, 1 )
 TabButtonOpen/colors/font_color_hover = Color( 1, 0.82, 0.45, 1 )
 TabButtonOpen/colors/font_color_pressed = Color( 1, 0.82, 0.45, 1 )
-TabButtonOpen/styles/disabled = ExtResource( 23 )
+TabButtonOpen/styles/disabled = ExtResource( 26 )
 TabButtonOpen/styles/focus = ExtResource( 9 )
-TabButtonOpen/styles/hover = ExtResource( 23 )
-TabButtonOpen/styles/normal = ExtResource( 23 )
-TabButtonOpen/styles/pressed = ExtResource( 23 )
+TabButtonOpen/styles/hover = ExtResource( 27 )
+TabButtonOpen/styles/normal = ExtResource( 27 )
+TabButtonOpen/styles/pressed = ExtResource( 25 )

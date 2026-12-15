@@ -61,16 +61,25 @@ func _player_ship() -> RigidBody:
 func _texts(window) -> String:
 	var lines: Array = [window.get_node("Panel/Overflow/Layout/Header/Title").text, window.get_node("Panel/Overflow/Layout/Summary").text]
 	var stats: Node = window.get_node_or_null("Panel/Overflow/Layout/Stats")
+	if stats == null:
+		stats = window.get_node_or_null("Panel/Overflow/Layout/YourShipView/Left/Stats")
 	if stats != null and stats.visible:
 		for grid in stats.get_children():
 			for cell in grid.get_children():
 				if not cell.is_queued_for_deletion():
 					lines.append("%s %s" % [cell.get_node("Caption").text, cell.get_node("Value").text])
-	for child in window.get_node("Panel/Overflow/Layout/Scroll/List").get_children():
-		if child is Label:
-			lines.append(child.text)
-		elif child.has_node("Row/Text/Name"):
-			lines.append(child.get_node("Row/Text/Name").text + " | " + child.get_node("Row/Text/Detail").text)
+	var list_node: Node = window.get_node_or_null("Panel/Overflow/Layout/Scroll/List")
+	if list_node == null:
+		list_node = window.get_node_or_null("Panel/Overflow/Layout/YourShipView/Right/Scroll/List")
+	if list_node != null:
+		for child in list_node.get_children():
+			if child is Label:
+				lines.append(child.text)
+			elif child.has_node("Row/Text/Name"):
+				lines.append(child.get_node("Row/Text/Name").text + " | " + child.get_node("Row/Text/Detail").text)
+	var refit_note: Node = window.get_node_or_null("Panel/Overflow/Layout/RefitNote")
+	if refit_note is Label and refit_note.visible:
+		lines.append(refit_note.text)
 	return PoolStringArray(lines).join("\n")
 
 

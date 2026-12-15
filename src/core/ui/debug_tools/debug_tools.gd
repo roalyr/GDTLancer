@@ -1,64 +1,86 @@
-# DebugTools: the debug overlay's quick tools, one panel with a page per tool, all by touch.
-# - JUMP: every sector; pick one to be there at once (no fuel, from anywhere, docked or not).
-# - GO TO: the current sector's places (stations, beacons, jump points, bodies, megastructures), or
-#   typed coordinates in km; the ship is put a standoff away, stopped (undocked first if need be).
-# - TO TARGET: straight to the selected target, TARGET_STANDOFF off its edge, at its speed.
-# - REFIT, two tabs. HULL: every hull the game flies (the archetypes, the stock hulls); pick one to
-#   fly it at once, where the ship is and as fast, its parts kept where they still fit, repaired.
-#   EQUIPMENT: every tool slot and module slot of the ship; pick one, then any part that fits it (or
-#   none). Both free and at once, without docking or storage.
-# - DEV OPTIONS: switches for testing (CHEATS, GameState.dev_cheats): what happens to the player's
-#   ship changes, what NPCs read of it does not (its threat to them stays its own).
-# - EVOLUTION (desktop, from the project: EvolutionRunner): pauses the game and runs evolution mode as
-#   a process of its own, writing only its own data, while the page shows how it goes; STOP has it
-#   save and end, then the game goes on. The page stays up while it runs.
+# DebugTools: unified modal debug window (pauses the game when open).
+# Tabs:
+# - INFO (default): scrollable telemetry for Ship, Tools, Target, World, Render, Frame, and Radio,
+#   plus quick actions (TO TARGET, REFRESH).
+# - JUMP: jump to any sector immediately.
+# - GO TO: current sector places, typed X/Y/Z coordinates in km, and TO TARGET.
+# - REFIT: swap hull or any tool/module slot without docking.
+# - MAP: embedded 3D DebugMap with compact camera controls.
+# - DEV: testing cheat switches.
+# - EVOLUTION: desktop evolution runner.
 
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
+
 const Interp = preload("res://src/core/utils/interp.gd")
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
-
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
 const Fitting = preload("res://src/core/systems/fitting.gd")
 const EvolutionRunner = preload("res://src/core/evolution/evolution_runner.gd")
 const MainTheme = preload("res://assets/themes/main_theme.tres")
+const DebugMapScene = preload("res://scenes/ui/menus/debug_map.tscn")
+
 const BUTTON_HEIGHT = 64
-const STANDOFF_MIN = 1500.0  # m off a place's edge the ship is put
-const TARGET_STANDOFF = 300.0  # m off the selected target's edge
+const STANDOFF_MIN = 1500.0
+const TARGET_STANDOFF = 300.0
 const CHEATS = [
 	["no_damage", "NO DAMAGE"],
-	["infinite_ammo", "INFINITE AMMO"],  # Rounds, missiles, lances, decoys
+	["infinite_ammo", "INFINITE AMMO"],
 	["infinite_energy", "INFINITE ENERGY"],
-	["invisible", "INVISIBILITY"],  # No NPC detects the player
-	["max_scanner", "MAXIMUM SCANNER STRENGTH"],  # The player detects everything
-	["speed_x5", "MAXIMUM SPEED X5"],  # Constants.DEV_SPEED_FACTOR
+	["invisible", "INVISIBILITY"],
+	["max_scanner", "MAXIMUM SCANNER STRENGTH"],
+	["speed_x5", "MAXIMUM SPEED X5"],
+]
+const TOP_TABS = [
+	["info", "INFO"],
+	["jump", "JUMP"],
+	["go_to", "GO TO"],
+	["refit", "REFIT"],
+	["map", "MAP"],
+	["dev", "DEV"],
+	["evolution", "EVOLUTION"],
 ]
 const REFIT_TABS = [["hull", "HULL"], ["equipment", "EQUIPMENT"]]
 const PLACE_GROUPS = [["dockable_station", "STATION"], ["beacon", "BEACON"], ["jump_point", "JUMP POINT"], ["celestial", "BODY"], ["megastructure", "MEGASTRUCTURE"]]
 
 var _title: Label = null
+var _top_tabs: HBoxContainer = null
 var _status: Label = null
 var _list: VBoxContainer = null
+var _scroll: ScrollContainer = null
 var _coords: HBoxContainer = null
-var _tabs: HBoxContainer = null  # REFIT's tabs (REFIT_TABS), shown on its pages only
+var _tabs: HBoxContainer = null  # REFIT sub-tabs
+var _info_actions: HBoxContainer = null
+var _to_target_btn: Button = null
+var _debug_map: Control = null
+
+var active_tab: String = "info"
 var refit_tab: String = "equipment"
-var _coord_edits: Array = []  # LineEdits: x, y, z in km
-var _target: WeakRef = weakref(null)  # The player's selected target
-var _evolution_pid: int = -1  # The evolution run started here, while it runs
+var _coord_edits: Array = []
+var _target: WeakRef = weakref(null)
+var _evolution_pid: int = -1
 var _evolution_label: Label = null
-var _evolution_stop_at: float = -1.0  # Ticks (s) STOP was pressed; -1 not yet
+var _evolution_stop_at: float = -1.0
 var _evolution_timer: Timer = null
 
 
 func _ready() -> void:
-	EventBus.connect("player_target_selected", self, "_on_target_selected")
-	EventBus.connect("player_target_deselected", self, "_on_target_selected", [null])
+	pauses_game = true
+	close_on_dock = true
 	theme = MainTheme
 	visible = false
 	anchor_right = 1.0
 	anchor_bottom = 1.0
-	pause_mode = PAUSE_MODE_PROCESS
-	var panel := Panel.new()
+
+	var shade := Panel.new()
+	shade.name = "Shade"
+	shade.anchor_right = 1.0
+	shade.anchor_bottom = 1.0
+	shade.theme_type_variation = "Shade"
+	add_child(shade)
+
+	var panel := PanelContainer.new()
+	panel.name = "Panel"
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
 	panel.margin_left = 20
@@ -66,24 +88,51 @@ func _ready() -> void:
 	panel.margin_right = -20
 	panel.margin_bottom = -20
 	add_child(panel)
+
+	var overflow := ScrollContainer.new()
+	overflow.name = "Overflow"
+	overflow.theme_type_variation = "OverflowScroll"
+	overflow.scroll_horizontal_enabled = false
+	panel.add_child(overflow)
+
 	var layout := VBoxContainer.new()
-	layout.anchor_right = 1.0
-	layout.anchor_bottom = 1.0
-	layout.margin_left = 16
-	layout.margin_top = 16
-	layout.margin_right = -16
-	layout.margin_bottom = -16
-	layout.add_constant_override("separation", 12)
-	panel.add_child(layout)
+	layout.name = "Layout"
+	layout.size_flags_horizontal = SIZE_EXPAND_FILL
+	layout.size_flags_vertical = SIZE_EXPAND_FILL
+	layout.add_constant_override("separation", 16)
+	overflow.add_child(layout)
+
 	var header := HBoxContainer.new()
-	header.add_constant_override("separation", 8)
+	header.name = "Header"
+	header.add_constant_override("separation", 16)
 	layout.add_child(header)
+
 	_title = Label.new()
+	_title.name = "Title"
+	_title.theme_type_variation = "TitleLabel"
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.valign = Label.VALIGN_CENTER
+	_title.text = "DEBUG"
 	header.add_child(_title)
-	header.add_child(_button("CLOSE", self, "close", [], 160))
+
+	var close_btn: Button = _button("CLOSE", self, "close", [], 160)
+	close_btn.name = "ButtonClose"
+	close_btn.theme_type_variation = "CloseButton"
+	header.add_child(close_btn)
+
+	_top_tabs = HBoxContainer.new()
+	_top_tabs.name = "Tabs"
+	_top_tabs.add_constant_override("separation", 6)
+	layout.add_child(_top_tabs)
+	for tab in TOP_TABS:
+		var tbtn: Button = _button(tab[1], self, "show_tab", [tab[0]])
+		tbtn.name = "Tab_" + tab[0]
+		tbtn.theme_type_variation = "TabButton"
+		tbtn.size_flags_horizontal = SIZE_EXPAND_FILL
+		_top_tabs.add_child(tbtn)
+
 	_tabs = HBoxContainer.new()
+	_tabs.name = "RefitTabs"
 	_tabs.add_constant_override("separation", 8)
 	layout.add_child(_tabs)
 	for tab in REFIT_TABS:
@@ -92,10 +141,23 @@ func _ready() -> void:
 		button.theme_type_variation = "TabButton"
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		_tabs.add_child(button)
+
+	_info_actions = HBoxContainer.new()
+	_info_actions.name = "InfoActions"
+	_info_actions.add_constant_override("separation", 8)
+	layout.add_child(_info_actions)
+	_to_target_btn = _button("TO TARGET", self, "go_to_target", [], 200)
+	_info_actions.add_child(_to_target_btn)
+	_info_actions.add_child(_button("REFRESH", self, "open_info", [], 180))
+
 	_status = Label.new()
+	_status.name = "Status"
+	_status.theme_type_variation = "NoteLabel"
 	_status.autowrap = true
 	layout.add_child(_status)
+
 	_coords = HBoxContainer.new()
+	_coords.name = "Coords"
 	_coords.add_constant_override("separation", 8)
 	layout.add_child(_coords)
 	for axis in ["X", "Y", "Z"]:
@@ -110,27 +172,60 @@ func _ready() -> void:
 		_coord_edits.append(edit)
 	_coords.add_child(_button("HERE", self, "_fill_coords_here", [], 140))
 	_coords.add_child(_button("GO", self, "_go_to_typed", [], 140))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.scroll_horizontal_enabled = false
-	layout.add_child(scroll)
+	_coords.add_child(_button("TO TARGET", self, "go_to_target", [], 180))
+
+	_scroll = ScrollContainer.new()
+	_scroll.name = "Scroll"
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.scroll_horizontal_enabled = false
+	layout.add_child(_scroll)
+
 	_list = VBoxContainer.new()
+	_list.name = "List"
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list.add_constant_override("separation", 8)
-	scroll.add_child(_list)
+	_scroll.add_child(_list)
+
+	_debug_map = DebugMapScene.instance()
+	_debug_map.name = "DebugMap"
+	_debug_map.visible = false
+	layout.add_child(_debug_map)
+
+	EventBus.connect("player_target_selected", self, "_on_target_selected")
+	EventBus.connect("player_target_deselected", self, "_on_target_selected", [null])
+	._ready()
+
+
+func _on_open() -> void:
+	show_tab(active_tab)
 
 
 func close() -> void:
 	if _evolution_pid > 0:
 		_status.text = "EVOLUTION IS RUNNING: STOP IT FIRST"
 		return
-	visible = false
+	if is_instance_valid(_debug_map) and _debug_map.visible:
+		_debug_map.close()
+	.close()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
+func show_tab(which: String) -> void:
+	active_tab = which
+	match which:
+		"info":
+			open_info()
+		"jump":
+			open_jump()
+		"go_to":
+			open_go_to()
+		"refit":
+			open_refit()
+		"map":
+			open_map()
+		"dev":
+			open_dev()
+		"evolution":
+			open_evolution()
 
 
 func _button(text: String, target: Object, method: String, binds: Array = [], width: int = 0) -> Button:
@@ -149,21 +244,77 @@ func _clear_list() -> void:
 		child.queue_free()
 
 
-func _show(title: String, with_coords: bool, with_tabs: bool = false) -> void:
-	_title.text = title
+func _show(tab_id: String, title: String, with_coords: bool, with_refit_tabs: bool = false, with_info_actions: bool = false, with_map: bool = false) -> void:
+	active_tab = tab_id
+	_title.text = "DEBUG - " + title
 	_status.text = ""
 	_coords.visible = with_coords
-	_tabs.visible = with_tabs
+	_tabs.visible = with_refit_tabs
+	_info_actions.visible = with_info_actions
+	_scroll.visible = not with_map
+	if is_instance_valid(_debug_map):
+		if with_map:
+			_debug_map.open()
+		elif _debug_map.visible:
+			_debug_map.close()
+	for tab in TOP_TABS:
+		TabLook.show(_top_tabs.get_node("Tab_" + tab[0]), tab[1], tab[0] == active_tab)
 	for tab in REFIT_TABS:
 		TabLook.show(_tabs.get_node("Tab_" + tab[0]), tab[1], tab[0] == refit_tab)
 	_clear_list()
-	visible = true
+	if not visible:
+		if pauses_game:
+			_was_paused = get_tree().paused
+			get_tree().paused = true
+		visible = true
+
+
+# --- INFO ---
+
+func open_info() -> void:
+	_show("info", "INFO", false, false, true, false)
+	var target = _target.get_ref()
+	var ship = GlobalRefs.player_agent_body
+	if is_instance_valid(_to_target_btn):
+		_to_target_btn.disabled = not (target is Spatial and is_instance_valid(target) and target.is_inside_tree()) or target == ship
+	var hud = GlobalRefs.main_hud
+	var has_player: bool = is_instance_valid(ship) and ship.get("hull_max") != null
+	var blocks: Array = []
+	if is_instance_valid(hud):
+		blocks.append(["Ship", hud.describe_ship_stats(ship) if has_player else "SHIP\nno ship"])
+		blocks.append(["Tools", hud.describe_tool_stats(ship) if has_player else "TOOLS\nno ship"])
+		blocks.append(["Target", hud.describe_target_stats(ship) if has_player else "TARGET\nno ship"])
+		blocks.append(["World", hud.describe_world_stats(ship) if has_player else "WORLD\nno ship"])
+		blocks.append(["Render", hud.describe_render_stats()])
+		blocks.append(["Frame", hud.describe_frame_stats()])
+		blocks.append(["Radio", PoolStringArray(["RADIO"] + hud.radio_lines).join("\n")])
+	else:
+		blocks.append(["Ship", "SHIP\nno hud"])
+	for i in range(blocks.size()):
+		var card := PanelContainer.new()
+		card.name = "Block_" + blocks[i][0]
+		stripe_row(card, i)
+		var lbl := Label.new()
+		lbl.name = "Text"
+		lbl.theme_type_variation = "DebugLabel"
+		lbl.autowrap = true
+		lbl.size_flags_horizontal = SIZE_EXPAND_FILL
+		lbl.text = blocks[i][1]
+		lbl.add_color_override("font_color_shadow", Color(0, 0, 0, 0))
+		card.add_child(lbl)
+		_list.add_child(card)
+
+
+# --- MAP ---
+
+func open_map() -> void:
+	_show("map", "MAP", false, false, false, true)
 
 
 # --- DEV OPTIONS ---
 
 func open_dev() -> void:
-	_show("DEV OPTIONS", false)
+	_show("dev", "DEV OPTIONS", false)
 	_status.text = "FOR TESTING. NPCS STILL JUDGE YOUR SHIP BY WHAT IT IS."
 	for cheat in CHEATS:
 		var on: bool = GameState.cheat(cheat[0])
@@ -183,7 +334,7 @@ func toggle_cheat(name: String) -> void:
 # --- JUMP ---
 
 func open_jump() -> void:
-	_show("JUMP", false)
+	_show("jump", "JUMP", false)
 	var ids: Array = []
 	for id in TemplateDatabase.locations:
 		if TemplateDatabase.locations[id].get("connections") != null:
@@ -210,13 +361,12 @@ func jump_to(sector_id: String) -> void:
 # --- GO TO ---
 
 func open_go_to() -> void:
-	_show("GO TO", true)
+	_show("go_to", "GO TO", true)
 	_fill_coords_here()
 	for place in places():
 		_list.add_child(_button("%s  %s  (%.0f KM)" % [place.kind, place.name.to_upper(), place.distance / 1000.0], self, "go_to_place", [place.node]))
 
 
-# The sector's places, nearest first: [{"node", "name", "kind", "distance"}].
 func places() -> Array:
 	var found: Array = []
 	var from: Vector3 = _ship_position()
@@ -252,7 +402,6 @@ func _on_target_selected(target) -> void:
 	_target = weakref(target)
 
 
-# Next to the selected target, moving with it. Returns false without one.
 func go_to_target() -> bool:
 	var target = _target.get_ref()
 	var ship = GlobalRefs.player_agent_body
@@ -279,7 +428,6 @@ func _fill_coords_here() -> void:
 		_coord_edits[index].text = "%.1f" % (at[index] / 1000.0)
 
 
-# Puts the player's ship at `position`, moving at `velocity` (undocked first if docked).
 func put_ship_at(position: Vector3, velocity: Vector3 = Vector3.ZERO) -> void:
 	var ship = GlobalRefs.player_agent_body
 	if not is_instance_valid(ship):
@@ -303,7 +451,6 @@ func _ship_position() -> Vector3:
 	return ship.global_transform.origin if is_instance_valid(ship) else Vector3.ZERO
 
 
-# Half the widest extent of a place's meshes, m.
 static func _size_of(node: Spatial) -> float:
 	for property in ["obstacle_radius", "radius"]:
 		var value = node.get(property)
@@ -327,7 +474,7 @@ static func _size_of(node: Spatial) -> float:
 # --- REFIT ---
 
 func open_refit() -> void:
-	_show("REFIT", false, true)
+	_show("refit", "REFIT", false, true)
 	var ship = GlobalRefs.player_agent_body
 	if not is_instance_valid(ship):
 		_status.text = "No ship"
@@ -348,8 +495,6 @@ func show_refit_tab(which: String) -> void:
 	open_refit()
 
 
-# --- REFIT: HULL ---
-
 func _list_hulls() -> void:
 	for ship_id in hulls():
 		var hull = TemplateDatabase.get_template(ship_id)
@@ -357,7 +502,6 @@ func _list_hulls() -> void:
 		_list.add_child(_button("%s%s" % [_hull_label(hull, ship_id), flying], self, "swap_hull", [ship_id]))
 
 
-# Every hull the game flies: the archetypes (as the store sells them), then the stock hulls.
 static func hulls() -> Array:
 	var ids: Array = Fitting.ship_catalog()
 	var stock: Array = TemplateDatabase.assets_ships.keys()
@@ -373,8 +517,6 @@ static func _hull_label(hull, ship_id: String) -> String:
 	return (str(name) if name != null and str(name) != "" else ship_id).to_upper()
 
 
-# Flies `ship_id` from now on, free: where the ship is, as fast and turned as it is (or docked, as it
-# was), repaired and unmarked, its parts kept in the slots that still take them.
 func swap_hull(ship_id: String) -> void:
 	var ship = GlobalRefs.player_agent_body
 	var spawner = GlobalRefs.agent_spawner
@@ -390,9 +532,9 @@ func swap_hull(ship_id: String) -> void:
 	var velocity: Vector3 = ship.linear_velocity
 	GameState.player_ship_template_id = ship_id
 	GameState.player_fit = ShipFit.normalized(hull, ship.fit)
-	GameState.player_hull = -1.0  # Full
+	GameState.player_hull = -1.0
 	GameState.player_hull_scars = []
-	spawner.replace_player()  # Frees the old body
+	spawner.replace_player()
 	var new_ship = GlobalRefs.player_agent_body
 	if not docked and is_instance_valid(new_ship):
 		new_ship.global_transform = Transform(at.basis.orthonormalized(), at.origin)
@@ -402,20 +544,17 @@ func swap_hull(ship_id: String) -> void:
 	_status.text = "NOW FLYING %s" % _hull_label(hull, ship_id)
 
 
-# --- REFIT: EQUIPMENT ---
-
 func _pick_part(kind: String, slot: int) -> void:
 	var ship = GlobalRefs.player_agent_body
 	if not is_instance_valid(ship):
 		return
-	_show("REFIT: %s %d" % ["TOOL" if kind == "tools" else "MODULE", slot + 1], false)
+	_show("refit", "REFIT: %s %d" % ["TOOL" if kind == "tools" else "MODULE", slot + 1], false)
 	_list.add_child(_button("< BACK", self, "open_refit"))
 	_list.add_child(_button("EMPTY", self, "refit", [kind, slot, ""]))
 	for part_id in parts_for(ship, kind, slot):
 		_list.add_child(_button(_part_label(part_id), self, "refit", [kind, slot, part_id]))
 
 
-# Every catalogue part that can go in the slot: tools that fit its size, any module.
 static func parts_for(ship: Node, kind: String, slot: int) -> Array:
 	var ids: Array = []
 	if kind == "tools":
@@ -450,7 +589,7 @@ static func _part_label(part_id: String) -> String:
 # --- EVOLUTION ---
 
 func open_evolution() -> void:
-	_show("EVOLUTION", false)
+	_show("evolution", "EVOLUTION", false)
 	if _evolution_pid > 0:
 		_show_evolution()
 		return
@@ -521,7 +660,6 @@ func _evolution_ended(message: String) -> void:
 	_list.add_child(_button("START EVOLUTION", self, "start_evolution"))
 
 
-# Quitting the game while evolution runs ends the run too (it saves first).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _evolution_pid > 0:
 		EvolutionRunner.request_stop()

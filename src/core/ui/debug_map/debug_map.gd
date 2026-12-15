@@ -2,7 +2,7 @@
 # at their registry global_position, centred on the current one; routes are their connections.
 # Drag to orbit, wheel to zoom; the header buttons do the same for touch.
 
-extends Control
+extends VBoxContainer
 
 const Interp = preload("res://src/core/utils/interp.gd")
 
@@ -21,11 +21,11 @@ const COLOR_CURRENT = Color(1, 1, 1, 1)
 const COLOR_ROUTE = Color(0.5, 0.8, 0.5, 0.6)
 const GLOBAL_NEBULAS_SCENE = preload("res://scenes/starspheres/global_nebulas_starsphere/global_nebulas.tscn")
 
-onready var _viewport_container: ViewportContainer = $Panel/Layout/MapArea/ViewportContainer
-onready var _viewport: Viewport = $Panel/Layout/MapArea/ViewportContainer/Viewport
-onready var _camera: Camera = $Panel/Layout/MapArea/ViewportContainer/Viewport/MapCamera
-onready var _content: Spatial = $Panel/Layout/MapArea/ViewportContainer/Viewport/MapContent
-onready var _labels: Control = $Panel/Layout/MapArea/LabelOverlay
+onready var _viewport_container: ViewportContainer = $MapArea/ViewportContainer
+onready var _viewport: Viewport = $MapArea/ViewportContainer/Viewport
+onready var _camera: Camera = $MapArea/ViewportContainer/Viewport/MapCamera
+onready var _content: Spatial = $MapArea/ViewportContainer/Viewport/MapContent
+onready var _labels: Control = $MapArea/LabelOverlay
 
 var _yaw: float = 0.0
 var _pitch: float = DEFAULT_PITCH
@@ -39,19 +39,18 @@ var _dragging: bool = false
 func _ready() -> void:
 	Interp.keep_out(_camera)
 	_viewport.own_world = true
-	var header = $Panel/Layout/Header
-	header.get_node("ButtonClose").connect("pressed", self, "close")
-	header.get_node("ButtonRotLeft").connect("pressed", self, "orbit", [-ORBIT_STEP, 0.0])
-	header.get_node("ButtonRotRight").connect("pressed", self, "orbit", [ORBIT_STEP, 0.0])
-	header.get_node("ButtonRotUp").connect("pressed", self, "orbit", [0.0, ORBIT_STEP])
-	header.get_node("ButtonRotDown").connect("pressed", self, "orbit", [0.0, -ORBIT_STEP])
-	header.get_node("ButtonZoomIn").connect("pressed", self, "zoom", [1.0 / ZOOM_STEP])
-	header.get_node("ButtonZoomOut").connect("pressed", self, "zoom", [ZOOM_STEP])
-	header.get_node("ButtonPanLeft").connect("pressed", self, "pan", [Vector2(-1, 0)])
-	header.get_node("ButtonPanRight").connect("pressed", self, "pan", [Vector2(1, 0)])
-	header.get_node("ButtonPanUp").connect("pressed", self, "pan", [Vector2(0, 1)])
-	header.get_node("ButtonPanDown").connect("pressed", self, "pan", [Vector2(0, -1)])
-	header.get_node("ButtonReset").connect("pressed", self, "reset_camera")
+	var controls = $Controls
+	controls.get_node("ButtonRotLeft").connect("pressed", self, "orbit", [-ORBIT_STEP, 0.0])
+	controls.get_node("ButtonRotRight").connect("pressed", self, "orbit", [ORBIT_STEP, 0.0])
+	controls.get_node("ButtonRotUp").connect("pressed", self, "orbit", [0.0, ORBIT_STEP])
+	controls.get_node("ButtonRotDown").connect("pressed", self, "orbit", [0.0, -ORBIT_STEP])
+	controls.get_node("ButtonZoomIn").connect("pressed", self, "zoom", [1.0 / ZOOM_STEP])
+	controls.get_node("ButtonZoomOut").connect("pressed", self, "zoom", [ZOOM_STEP])
+	controls.get_node("ButtonPanLeft").connect("pressed", self, "pan", [Vector2(-1, 0)])
+	controls.get_node("ButtonPanRight").connect("pressed", self, "pan", [Vector2(1, 0)])
+	controls.get_node("ButtonPanUp").connect("pressed", self, "pan", [Vector2(0, 1)])
+	controls.get_node("ButtonPanDown").connect("pressed", self, "pan", [Vector2(0, -1)])
+	controls.get_node("ButtonReset").connect("pressed", self, "reset_camera")
 	_viewport_container.connect("gui_input", self, "_on_map_gui_input")
 	_viewport.render_target_update_mode = Viewport.UPDATE_DISABLED
 	set_process(false)
@@ -70,12 +69,6 @@ func close() -> void:
 	set_process(false)
 	_viewport.render_target_update_mode = Viewport.UPDATE_DISABLED
 	_clear()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:

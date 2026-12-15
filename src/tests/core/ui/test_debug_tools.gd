@@ -32,6 +32,7 @@ func before_each():
 
 
 func after_each():
+	get_tree().paused = false
 	for category in _saved:
 		TemplateDatabase.set(category, _saved[category])
 	GlobalRefs.player_agent_body = null

@@ -5,7 +5,7 @@
 # side bar describes it, TARGET makes a picked thing the HUD's target. Open, it pauses the game,
 # as the other windows do; docking closes it.
 
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
 
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
@@ -30,7 +30,6 @@ const FILTER_HEIGHT = 48.0
 
 var tab: String = SECTOR
 var side_view: bool = false
-var _was_paused: bool = false
 var _shown: Dictionary = {SECTOR: {}, GLOBAL: {}}  # Filter key -> on, per tab
 var _fit_pending: bool = false  # Fit the view once it has its size (laid out)
 
@@ -54,13 +53,12 @@ var _radio_source_override = null  # Optional Array or object with .radio_histor
 
 
 func _ready() -> void:
-	pause_mode = PAUSE_MODE_PROCESS
-	var header = $Panel/Overflow/Layout/Header
-	header.get_node("ButtonClose").connect("pressed", self, "close")
-	header.get_node("TabSector").connect("pressed", self, "show_tab", [SECTOR])
-	header.get_node("TabGlobal").connect("pressed", self, "show_tab", [GLOBAL])
-	header.get_node("TabRadio").connect("pressed", self, "show_tab", [RADIO])
-	header.get_node("TabTrades").connect("pressed", self, "show_tab", [TRADES])
+	._ready()
+	var tabs = $Panel/Overflow/Layout/Tabs
+	tabs.get_node("TabSector").connect("pressed", self, "show_tab", [SECTOR])
+	tabs.get_node("TabGlobal").connect("pressed", self, "show_tab", [GLOBAL])
+	tabs.get_node("TabRadio").connect("pressed", self, "show_tab", [RADIO])
+	tabs.get_node("TabTrades").connect("pressed", self, "show_tab", [TRADES])
 	var side = $Panel/Overflow/Layout/Body/Side
 	_travel = side.get_node("ButtonTravel")
 	_travel.connect("pressed", self, "travel_picked")
@@ -73,50 +71,21 @@ func _ready() -> void:
 	_target.connect("pressed", self, "target_picked")
 	_view.connect("picked", self, "_on_picked")
 	_view.connect("resized", self, "_on_view_resized")
-	EventBus.connect("player_docked", self, "_on_player_docked")
 
 
-func open() -> void:
-	if not visible:
-		_was_paused = get_tree().paused
-		get_tree().paused = true
-		visible = true
+func _on_open() -> void:
 	show_tab(tab)
-
-
-func close() -> void:
-	if not visible:
-		return
-	visible = false
-	get_tree().paused = _was_paused
-
-
-func toggle() -> void:
-	if visible:
-		close()
-	else:
-		open()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		close()
-		get_tree().set_input_as_handled()
-
-
-func _on_player_docked(_location_id) -> void:
-	close()
 
 
 # Shows `which` tab: its things read afresh, its filters, the view fitted to them (the sector
 # map: centred on the ship).
 func show_tab(which: String) -> void:
 	tab = which
-	var header = $Panel/Overflow/Layout/Header
-	TabLook.show(header.get_node("TabSector"), Strings.t("map.tab.sector"), tab == SECTOR)
-	TabLook.show(header.get_node("TabGlobal"), Strings.t("map.tab.global"), tab == GLOBAL)
-	TabLook.show(header.get_node("TabRadio"), Strings.t("map.tab.radio"), tab == RADIO)
-	TabLook.show(header.get_node("TabTrades"), Strings.t("map.tab.trades"), tab == TRADES)
+	var tabs = $Panel/Overflow/Layout/Tabs
+	TabLook.show(tabs.get_node("TabSector"), Strings.t("map.tab.sector"), tab == SECTOR)
+	TabLook.show(tabs.get_node("TabGlobal"), Strings.t("map.tab.global"), tab == GLOBAL)
+	TabLook.show(tabs.get_node("TabRadio"), Strings.t("map.tab.radio"), tab == RADIO)
+	TabLook.show(tabs.get_node("TabTrades"), Strings.t("map.tab.trades"), tab == TRADES)
 	var is_map: bool = tab == SECTOR or tab == GLOBAL
 	_view.visible = is_map
 	$Panel/Overflow/Layout/Body/Side.visible = is_map
@@ -279,12 +248,14 @@ func _build_extra_tabs() -> void:
 	body.add_child(_radio_panel)
 
 	_radio_title = Label.new()
+	_radio_title.theme_type_variation = "HeadingLabel"
 	_radio_title.text = Strings.t("map.radio.title")
 	_radio_panel.add_child(_radio_title)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.scroll_horizontal_enabled = false
 	_radio_panel.add_child(scroll)
 
 	_radio_box = VBoxContainer.new()
@@ -293,6 +264,7 @@ func _build_extra_tabs() -> void:
 	scroll.add_child(_radio_box)
 
 	_radio_empty = Label.new()
+	_radio_empty.theme_type_variation = "NoteLabel"
 	_radio_empty.text = Strings.t("map.radio.empty")
 	_radio_empty.visible = false
 	_radio_box.add_child(_radio_empty)

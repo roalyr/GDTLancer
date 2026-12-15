@@ -212,6 +212,7 @@ func _update_load_button_state() -> void:
 		btn_load_game.disabled = not GameStateManager.has_any_save()
 	else:
 		btn_load_game.disabled = true
+	btn_load_game.modulate.a = 0.35 if btn_load_game.disabled else 1.0
 
 
 # The row of big buttons at the menu's scale (its ScreenControls is a UiScale layout) while it fits
@@ -250,6 +251,7 @@ func _refresh_close_button_state() -> void:
 		btn_close.visible = _has_active_game_session()
 	if is_instance_valid(btn_save_game):
 		btn_save_game.disabled = not _has_active_game_session()
+		btn_save_game.modulate.a = 0.35 if btn_save_game.disabled else 1.0
 
 
 func _has_active_game_session() -> bool:

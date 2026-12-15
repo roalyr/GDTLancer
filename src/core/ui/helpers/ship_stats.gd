@@ -8,9 +8,29 @@
 extends Reference
 
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
+const Fitting = preload("res://src/core/systems/fitting.gd")
 
 const SLOT_SIZES = ["small", "medium", "large"]
 const HULL_LOW_SHARE = 0.35  # As the HUD's hull bar (awareness_zone.tscn Hull low_share)
+const STAT_LABELS = {
+	"hull": ["part.stat.hull", 1.0],
+	"power_capacity": ["part.stat.power_capacity", 1.0],
+	"power_regen": ["part.stat.power_regen", 1.0],
+	"cargo_capacity": ["part.stat.cargo_capacity", 1.0],
+	"linear_thrust": ["part.stat.linear_thrust", 0.001],
+	"angular_thrust": ["part.stat.angular_thrust", 0.001],
+	"signature": ["part.stat.signature", 1.0],
+	"sensor_strength": ["part.stat.sensor_strength", 1.0],
+	"decoy_charges": ["part.stat.decoy_charges", 1.0],
+	"afterburner_thrust": ["part.stat.afterburner_thrust", 0.001],
+	"fire_control": ["part.stat.fire_control", 100.0],
+	"repair_rate": ["part.stat.repair_rate", 1.0],
+	"repair_kits": ["part.stat.repair_kits", 1.0],
+	"winch_bonus": ["part.stat.winch_bonus", 100.0],
+	"lance_accel": ["part.stat.lance_accel", 100.0],
+	"engine_quiet": ["part.stat.engine_quiet", 100.0],
+	"pd_damage": ["part.stat.pd_damage", 1.0],
+}
 
 
 # The fitted numbers (`stats`: ShipFit.compute_stats) of `ship` (a ShipTemplate, for its slots;
@@ -131,3 +151,75 @@ static func text(items: Array) -> String:
 # `caption` in English: its Strings key is "stat." and it in lower case ("TOP SPEED": stat.top_speed).
 static func _entry(caption: String, value: String, look: String) -> Dictionary:
 	return {"caption": Strings.t("stat." + caption.to_lower().replace(" ", "_")), "value": value, "look": look}
+
+
+static func power_flow(ship_body) -> Array:
+	var flow: Dictionary = power_numbers(ship_body)
+	var reactor: String = Strings.t("power.reactor", [flow.regen + flow.shroud])
+	if flow.shroud > 0.0:
+		reactor += "  " + Strings.t("power.shroud", [flow.shroud])
+	var lines: Array = [reactor]
+	if flow.tools_draw > 0.0:
+		var net: float = flow.regen - flow.tools_draw
+		lines.append(Strings.t("power.tools_on", [flow.tools_draw, "+" if net >= 0.0 else "-", abs(net),
+			"" if net >= 0.0 else "  " + Strings.t("power.full_to_empty", [int(flow.power_max / -net)])]))
+	if flow.afterburner > 0.0:
+		lines.append(Strings.t("power.afterburner", [flow.afterburner]))
+	return lines
+
+
+static func power_numbers(ship_body) -> Dictionary:
+	var stats: Dictionary = ship_body.get("fit_stats") if ship_body.get("fit_stats") != null else {}
+	var tools_draw := 0.0
+	var tools = ship_body.get_node_or_null("ToolController")
+	if is_instance_valid(tools):
+		for index in range(tools.get_tool_count()):
+			var tool_template = tools.get_tool(index)
+			if tool_template != null and tool_template.tool_type != "harpoon" and tool_template.cycle_time > 0.0:
+				tools_draw += tool_template.power_per_cycle / tool_template.cycle_time
+	return {"regen": float(ship_body.power_regen),
+		"shroud": Constants.LAW_SHROUD_POWER_PER_KG * float(stats.get("shroud_mass", 0.0)) + Constants.LAW_LANCE_ACCEL_POWER_PER_KG * float(stats.get("lance_accel_mass", 0.0)),
+		"tools_draw": tools_draw, "power_max": float(ship_body.power_max),
+		"afterburner": float(stats.get("afterburner_thrust", 0.0)) / 1000.0 * Constants.LAW_AFTERBURNER_POWER_PER_KN}
+
+
+static func describe_stats(ship_body) -> String:
+	return text(entries(ship_body.fit_stats, ship_body.mass)) + "\n" + Strings.t("power.flow") + "   " + PoolStringArray(power_flow(ship_body)).join("   ")
+
+
+static func part_detail(part_id: String) -> String:
+	var part = TemplateDatabase.get_template(part_id)
+	if part is UtilityToolTemplate:
+		var size: String = Strings.t("size." + str(part.mount_size))
+		var mass_t: float = part.mass / 1000.0
+		var dps: float = part.damage / max(part.cycle_time, 0.001)
+		match part.tool_type:
+			"laser":
+				return Strings.t("part.tool_laser", [size, dps, part.optimal_range, part.get_max_range(), part.power_per_cycle / max(part.cycle_time, 0.001), mass_t])
+			"cannon":
+				return Strings.t("part.tool_cannon", [size, dps, part.optimal_range, part.get_max_range(), part.ammo, mass_t])
+			"missile":
+				return Strings.t("part.tool_missile", [size, part.damage, part.ammo, part.get_max_range(), mass_t])
+			"harpoon":
+				return Strings.t("part.tool_harpoon", [size, part.get_max_range(), mass_t])
+			"scanner":
+				return Strings.t("part.tool_scanner", [size, Constants.SCANNER_SENSOR_MULT, part.power_per_cycle / max(part.cycle_time, 0.001), mass_t])
+			"fuel_processor":
+				return Strings.t("part.tool_fuel_processor", [size, Constants.FUEL_PROC_ORE_PER_CYCLE, Constants.FUEL_PROC_FUEL_PER_CYCLE, part.power_per_cycle, mass_t])
+			_:
+				return Strings.t("part.tool_detail", [size, part.optimal_range, mass_t]) + "  " + Strings.t("part.no_use_yet")
+	if part is ModuleTemplate:
+		var effects: Array = []
+		if not part.lance.empty():
+			effects.append(Strings.t("part.stat.lance", [int(part.lance.get("count", 0)), int(round(float(part.lance.get("damage", 0.0))))]))
+		for stat in part.stat_modifiers:
+			if stat == "lance_accel_mass":
+				continue
+			if stat == "shroud_mass":
+				effects.append(Strings.t("part.stat.shroud", [
+					int(round(100.0 * ShipFit.shroud_share(part.stat_modifiers[stat], Constants.LAW_SHIP_REF_MASS))), Constants.LAW_SHROUD_POWER_PER_KG * part.stat_modifiers[stat]]))
+				continue
+			var label: Array = STAT_LABELS.get(stat, ["", 1.0])
+			effects.append(Strings.t(label[0], [part.stat_modifiers[stat] * label[1]]) if label[0] != "" else "%+d %s" % [part.stat_modifiers[stat], stat])
+		return Strings.t("part.module_detail", [Strings.t("size." + str(ShipFit.module_mount_size(part))), PoolStringArray(effects).join(", "), part.mass / 1000.0])
+	return ""

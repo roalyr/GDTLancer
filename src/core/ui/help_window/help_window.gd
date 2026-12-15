@@ -1,5 +1,5 @@
 # HelpWindow: main-menu reference manual with a topic sidebar and localized body text.
-extends Control
+extends "res://src/core/ui/helpers/modal_window.gd"
 
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
@@ -17,21 +17,15 @@ onready var _topic_body: Label = $Panel/Overflow/Layout/Body/TextScroll/TextBox/
 
 
 func _ready() -> void:
-	pause_mode = Node.PAUSE_MODE_PROCESS
-	_close_btn.connect("pressed", self, "close")
+	._ready()
 	if is_instance_valid(Strings) and Strings.has_signal("changed"):
 		Strings.connect("changed", self, "_on_language_changed")
 	_rebuild_topics()
 	refresh()
 
 
-func open() -> void:
+func _on_open() -> void:
 	refresh()
-	visible = true
-
-
-func close() -> void:
-	visible = false
 
 
 func select_topic(topic_id: String) -> void:
@@ -80,9 +74,3 @@ func _rebuild_topics() -> void:
 
 func _on_language_changed(_lang = null) -> void:
 	refresh()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		get_tree().set_input_as_handled()
-		close()

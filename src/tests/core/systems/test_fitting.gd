@@ -355,34 +355,32 @@ func test_station_window_is_shown_while_docked_at_home():
 	EventBus.emit_signal("player_docked", "elsewhere")
 	yield(get_tree(), "idle_frame")
 	assert_true(window.visible, "Other stations open it too, to sell the hold,")
-	assert_eq(window._tab, "cargo", "on the cargo tab only")
-	assert_false(window._slots.get_parent().visible, "with no refitting,")
-	assert_false(window.get_node("Panel/Overflow/Layout/Header/TabFitting").visible, "and no views to pick.")
+	assert_eq(window._tab, "cargo", "on the cargo trade category only")
+	assert_false(window.get_node("Panel/Overflow/Layout/Tabs/TabStorage").visible, "with no home storage tab.")
 	GlobalRefs.player_agent_body = null
 
 
-# At home, two views: FITTING (the ship and storage) and MARKET (storage and the store).
+# At home, four context tabs: YOUR SHIP, STORAGE, TRADE, INFO.
 func test_the_station_window_has_a_fitting_and_a_market_view():
 	GlobalRefs.player_agent_body = _player_ship()
 	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
 	add_child_autofree(window)
 	GameState.player_docked_at = "home"
 	window.open()
-	var ship_column: Control = window._slots.get_parent()
-	var storage_column: Control = window._storage.get_parent().get_parent()
-	var store_column: Control = window._store.get_parent().get_parent()
-	assert_eq(window.view, window.FITTING)
-	assert_true(ship_column.visible and storage_column.visible, "FITTING: the ship beside storage")
-	assert_false(store_column.visible, "and no store")
-	assert_gt(window._stats.get_node("Ship").get_child_count(), 0, "The ship's numbers")
-	assert_eq(window._ship_preview.ship_id, GameState.player_ship_template_id, "and its hull, turning")
-	window.get_node("Panel/Overflow/Layout/Header/TabMarket").emit_signal("pressed")
-	assert_eq(window.view, window.MARKET)
-	assert_true(storage_column.visible and store_column.visible, "MARKET: storage beside the store")
-	assert_false(ship_column.visible, "and no ship column")
-	assert_eq(window.get_node("Panel/Overflow/Layout/Header/TabMarket").text, "[MARKET]")
-	window.get_node("Panel/Overflow/Layout/Header/TabFitting").emit_signal("pressed")
-	assert_true(ship_column.visible, "and back")
+	assert_eq(window.view, window.YOUR_SHIP)
+	assert_true(window._your_ship_view.visible, "YOUR SHIP tab is shown by default")
+	assert_false(window._trade_view.visible, "and not TRADE")
+	assert_gt(window._your_ship_view.get_node("Left/Stats/Ship").get_child_count(), 0, "The ship's numbers")
+	assert_eq(window._your_ship_view.get_node("Left/ShipPreview").ship_id, GameState.player_ship_template_id, "and its hull, turning")
+	window.get_node("Panel/Overflow/Layout/Tabs/TabStorage").emit_signal("pressed")
+	assert_eq(window.view, window.STORAGE)
+	assert_true(window._storage_view.visible, "STORAGE tab shows storage")
+	window.get_node("Panel/Overflow/Layout/Tabs/TabTrade").emit_signal("pressed")
+	assert_eq(window.view, window.TRADE)
+	assert_true(window._trade_view.visible, "TRADE tab shows your cargo beside the market")
+	assert_eq(window.get_node("Panel/Overflow/Layout/Tabs/TabTrade").text, "[TRADE]")
+	window.get_node("Panel/Overflow/Layout/Tabs/TabYourShip").emit_signal("pressed")
+	assert_true(window._your_ship_view.visible, "and back")
 	GameState.player_docked_at = ""
 	GlobalRefs.player_agent_body = null
 
@@ -526,11 +524,12 @@ func test_store_tabs_match_hull_slots_tools_and_modules():
 func test_the_hull_preview_renders_only_while_seen():
 	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
 	add_child_autofree(window)
-	var preview = window.get_node("Panel/Overflow/Layout/Body/Content/Columns/Store/HullPreview")
+	var preview = window.get_node("Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/HullPreview")
 	var viewport: Viewport = preview.get_node("Viewport")
 	assert_false(window.visible)
 	assert_eq(viewport.render_target_update_mode, Viewport.UPDATE_DISABLED, "Window closed: not rendered")
 	window.visible = true
+	window._trade_view.visible = true
 	preview.visible = false
 	assert_eq(viewport.render_target_update_mode, Viewport.UPDATE_DISABLED, "Another tab: not rendered")
 	preview.visible = true
