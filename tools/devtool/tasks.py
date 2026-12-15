@@ -1,7 +1,7 @@
 """
 The development tool's tasks: every tool in tools/ (and the tests, the APK export, the editor) as a
 Task with its questions (Ask). Standard library only, so `tools/dev.py <task>` runs without the
-menu's packages. The menu (app.py) shows them on its Tasks tab. To add a tool: a Task in TASKS.
+menu's packages. The menu (app.py) shows them on its Tools tab. To add a tool: a Task in TASKS.
 """
 
 import functools

@@ -492,9 +492,9 @@ class FieldEditor(Vertical):
         field, value = self.field, self.original
         yield Label("%s  [dim]%s[/dim]" % (field["name"].replace("shader_param/", ""), self._type_label()), classes="field-name")
         if field.get("comment"):
-            yield Label(field["comment"], classes="field-about")
+            yield Label(escape(field["comment"]), classes="field-about")
         if self.notice:
-            yield Label("%s: %s" % (data.NOT_IN_GAME_TITLE, self.notice), classes="not-in-game")
+            yield Label("%s: %s" % (data.NOT_IN_GAME_TITLE, escape(self.notice)), classes="not-in-game")
         kind = field["type"]
         hint = field.get("hint_name", "")
         special = self.special
@@ -504,7 +504,7 @@ class FieldEditor(Vertical):
             path = value.get("path", "") if isinstance(value, dict) else ""
             choices = list(special.choices)
             if path not in [c for c, _ in choices]:
-                choices.insert(0, (path, "%s [red](not a station model)[/red]" % path if path else "(none)"))
+                choices.insert(0, (path, "%s [red](unknown)[/red]" % path if path else "(none)"))
             self.editor = Select([(label, choice) for choice, label in choices], value=path, allow_blank=False)
         elif special is not None and special.choices and kind == "String":
             choices = list(special.choices)
@@ -650,15 +650,31 @@ class Form(Vertical):
 
     def __init__(self, hint, **kwargs):
         super().__init__(**kwargs)
-        self.hint, self.fields = hint, []
+        self.hint, self._base_title, self.fields = hint, hint, []
 
     def compose(self) -> ComposeResult:
         yield Static(self.hint, classes="form-title")
         yield Static("", classes="form-status")
         yield VerticalScroll(classes="form-fields")
 
+    def is_dirty(self):
+        for editor in self.fields:
+            if not editor.display or editor.editor is None or not editor.editor.is_mounted:
+                continue
+            try:
+                if editor.changed():
+                    return True
+            except ValueError:
+                return True
+        return False
+
+    def _refresh_title(self):
+        suffix = "  [yellow](unsaved)[/yellow]" if self.is_dirty() else ""
+        self.query_one(".form-title", Static).update(self._base_title + suffix)
+
     def title(self, text):
-        self.query_one(".form-title", Static).update(text)
+        self._base_title = text
+        self._refresh_title()
 
     def show(self, title, fields, values, script=""):
         """`script`: the file's or node's script, for its special editors and not-in-game notices."""
@@ -680,6 +696,7 @@ class Form(Vertical):
         values = {editor.field["name"]: editor.current() for editor in self.fields if editor.field["name"] in others}
         for editor in ruled:
             editor.display = all(applies(values.get(other), rule) for other, rule in editor.field["when"].items())
+        self._refresh_title()
 
     def on_input_changed(self, _event):
         self.apply_when()
@@ -689,6 +706,9 @@ class Form(Vertical):
 
     def on_switch_changed(self, _event):
         self.apply_when()
+
+    def on_text_area_changed(self, _event):
+        self._refresh_title()
 
     def clear(self, title):
         self.query_one(".form-fields", VerticalScroll).remove_children()
@@ -706,7 +726,7 @@ class Form(Vertical):
         if result is None:
             status.update("")
         elif result["problems"]:
-            status.update("[red]Saved, but the rules find:[/red]\n" + "\n".join("- %s" % p["problem"] for p in result["problems"])
+            status.update("[red]Saved, but the rules find:[/red]\n" + "\n".join("- %s" % escape(p["problem"]) for p in result["problems"])
                           + "\n[dim]ctrl+u puts the file back as it was before this save.[/dim]")
         else:
             status.update("[green]Saved; every rule holds.[/green]")
@@ -719,7 +739,7 @@ class AskScreen(ModalScreen):
 
     DEFAULT_CSS = """
     AskScreen { align: center middle; }
-    AskScreen > Vertical { width: 90; height: auto; max-height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
+    AskScreen > Vertical { width: 90; max-width: 95%; height: auto; max-height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
     AskScreen Label { margin-top: 1; }
     AskScreen #ask-buttons { height: auto; margin-top: 1; }
     """
@@ -756,6 +776,7 @@ class AskScreen(ModalScreen):
                 yield Button("Run", variant="primary", id="run")
                 yield Button("Cancel", id="cancel")
 
+    @on(Input.Submitted)
     @on(Button.Pressed, "#run")
     def _run(self):
         answers = {}
@@ -780,7 +801,9 @@ class NameScreen(ModalScreen):
 
     DEFAULT_CSS = """
     NameScreen { align: center middle; }
-    NameScreen > Vertical { width: 70; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
+    NameScreen > Vertical { width: 70; max-width: 95%; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
+    NameScreen #name-buttons { height: auto; margin-top: 1; }
+    NameScreen #name-buttons Button { margin-right: 1; }
     """
     BINDINGS = [Binding("escape", "cancel", "Cancel")]
 
@@ -792,11 +815,16 @@ class NameScreen(ModalScreen):
         with Vertical():
             yield Label(self.title_)
             yield Input(placeholder=self.placeholder)
+            with Horizontal(id="name-buttons"):
+                yield Button("OK", variant="primary", id="name-ok")
+                yield Button("Cancel", id="name-cancel")
 
     @on(Input.Submitted)
-    def _done(self, event):
-        self.dismiss(event.value.strip() or None)
+    @on(Button.Pressed, "#name-ok")
+    def _done(self, _event=None):
+        self.dismiss(self.query_one(Input).value.strip() or None)
 
+    @on(Button.Pressed, "#name-cancel")
     def action_cancel(self):
         self.dismiss(None)
 
@@ -808,7 +836,7 @@ class BodyScreen(ModalScreen):
 
     DEFAULT_CSS = """
     BodyScreen { align: center middle; }
-    BodyScreen > Vertical { width: 96; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
+    BodyScreen > Vertical { width: 96; max-width: 95%; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
     BodyScreen Label { margin-top: 1; }
     BodyScreen #body-buttons { height: auto; margin-top: 1; }
     """
@@ -899,10 +927,10 @@ class ConfirmScreen(ModalScreen):
 
     DEFAULT_CSS = """
     ConfirmScreen { align: center middle; }
-    ConfirmScreen > Vertical { width: 70; height: auto; border: thick $warning; background: $surface; padding: 1 2; }
+    ConfirmScreen > Vertical { width: 70; max-width: 95%; height: auto; border: thick $warning; background: $surface; padding: 1 2; }
     ConfirmScreen Horizontal { height: auto; margin-top: 1; }
     """
-    BINDINGS = [Binding("escape", "no", "No"), Binding("y", "yes", "Yes")]
+    BINDINGS = [Binding("escape,n", "no", "No"), Binding("y", "yes", "Yes")]
 
     def __init__(self, question):
         super().__init__()
@@ -938,7 +966,8 @@ class ChangesScreen(ModalScreen):
     ChangesScreen #change-buttons { height: auto; }
     ChangesScreen #change-buttons Button { margin-right: 1; }
     """
-    BINDINGS = [Binding("escape", "cancel", "Close"), Binding("space", "tick", "Tick / untick")]
+    BINDINGS = [Binding("escape", "cancel", "Close"), Binding("space", "tick", "Tick / untick"),
+                Binding("a", "toggle_all", "Tick / untick all")]
 
     def __init__(self, git=changes):
         super().__init__()
@@ -979,6 +1008,15 @@ class ChangesScreen(ModalScreen):
             self.query_one("#change-text", Static).update("Nothing changed since the last commit.")
         else:
             self._show(0)
+        self._update_commit_button()
+
+    def _update_commit_button(self):
+        button = self.query_one("#change-commit", Button)
+        if not self.files:
+            button.label = "Commit ticked"
+            return
+        ticked = sum(1 for _, path in self.files if path not in self.unticked)
+        button.label = "Commit ticked (%d/%d)" % (ticked, len(self.files))
 
     def _tick(self, path):
         return "[ ]" if path in self.unticked else "[x]"
@@ -988,8 +1026,8 @@ class ChangesScreen(ModalScreen):
         return table.cursor_row if self.files and 0 <= table.cursor_row < len(self.files) else None
 
     def check_action(self, action, parameters):
-        if action == "tick" and isinstance(self.focused, Input):
-            return False  # A space typed in the commit message is a space
+        if action in ("tick", "toggle_all") and isinstance(self.focused, Input):
+            return False  # Typing in the commit message is typing
         return True
 
     def action_tick(self):
@@ -1000,6 +1038,20 @@ class ChangesScreen(ModalScreen):
         self.unticked.symmetric_difference_update({path})
         table = self.query_one("#change-list", DataTable)
         table.update_cell_at(Coordinate(index, 0), self._tick(path))
+        self._update_commit_button()
+
+    def action_toggle_all(self):
+        if not self.files:
+            return
+        all_paths = {path for _, path in self.files}
+        if len(self.unticked) == len(self.files):
+            self.unticked.clear()
+        else:
+            self.unticked = set(all_paths)
+        table = self.query_one("#change-list", DataTable)
+        for index, (_, path) in enumerate(self.files):
+            table.update_cell_at(Coordinate(index, 0), self._tick(path))
+        self._update_commit_button()
 
     @on(Button.Pressed, "#change-put-back")
     def _put_back(self, _event=None):
@@ -1115,6 +1167,8 @@ class EconomyScreen(ModalScreen):
             self.action_view(name)
 
     def _show(self):
+        for view, _title, _key in ECONOMY_VIEWS:
+            self.query_one("#economy-" + view, Button).variant = "primary" if view == self.kind else "default"
         view, label = self.economy, economy.names(self.economy)
         problems = view.get("problems", [])
         hard = sum(1 for problem in problems if problem["hard"])
@@ -1213,7 +1267,7 @@ class EconomyScreen(ModalScreen):
 
 HELP = """\
 [b]Keys, the same on every tab[/b]
-  1-9, 0      switch tabs                    ?          this help
+  1-8         switch tabs (again: sub-tab)    ?          this help
   tab         next box in a tab              shift+tab  the box before
   enter       open or run what is picked     q          quit (not while typing)
   ctrl+s      save                           ctrl+u     undo the last save (again: the one before)
@@ -1221,24 +1275,26 @@ HELP = """\
   Plain letters are a tab's own actions (only on tabs where nothing is typed); the footer lists them.
 
 [b]Tabs[/b]
-  1 Overview          every content rule, checked; enter opens a problem's file; a compiles parts, f compiles archetypes & catalog
+  1 Overview          every content rule, checked; enter opens a problem's file; a compiles parts,
+                      f compiles archetypes & catalog, y syncs stale shaders, g reviews & commits changes
   2 World             a sector: its scene's bodies and belts, its layout's markers, on a map (top or side,
-                      e opens the picked body's scene, or the layout, in the Godot editor; l opens its Location data;
-                      filters); New sector and Copy sector buttons; new and copied sectors and bodies are
-                      named by the rules; ctrl+n on a sector with no layout makes one; the Economy button:
-                      its market (m), routes timed for a ship (r; [ and ] change the ship), hulls (h),
-                      problems (p), the 0.x scope (o)
+                      +/-/0 zoom/fit, v side/top, m show/hide map; e opens the picked body's scene, or the
+                      layout, in the Godot editor; l opens its Location data; filters); New sector and
+                      Copy sector buttons; new and copied sectors and bodies are named by the rules;
+                      ctrl+n on a sector with no layout makes one; the Economy button: its market (m),
+                      routes timed for a ship (r; [ and ] change the ship), hulls (h), problems (p),
+                      the 0.x scope (o)
   3 Factions          wars (pick a cell, w), pilots and archetypes (e: edit in Data), traffic, havens (enter: World)
   4 Ships & Parts     sub-tabs: Archetypes (the nineteen canonical ship models: e edits ShipDesign, f recompiles, p prices, d duels)
                       and Parts & Economy (weapons w, modules m, commodities c, starting kits k, trade routes t; a compiles parts)
   5 Art & Audio       sub-tabs: Models (import i, Blender o, review sheet s, placeholder shape c, field rock f, scene e)
                       and Shaders, Paints & Music (y syncs shader blocks, g patterns, v pattern sheet, ctrl+s saves music)
   6 Data & Constants  sub-tabs: Data files (authored .tres forms; delete removes one nothing names) and Constants.gd
-  7 Strings           database/strings/strings.json: find, edit, add, delete, check missing/broken keys (ctrl+e)
+  7 Strings           database/strings/strings.json: find, edit, add, delete (delete key), check missing/broken keys (ctrl+e)
   8 Tools             every other tool (enter asks its questions and runs it); the APK and outputs;
                       g reviews the changes since the last commit and commits the ticked ones
-                (space unticks; Put back returns a file as committed); m shows the
-                maintainer tasks and evolution (x stops it, n starts a new era)
+                      (space unticks; a ticks/unticks all; Put back returns a file as committed);
+                      m shows the maintainer tasks and evolution (x stops it, n starts a new era)
 
 [b]Saving[/b]
   Godot writes every file and checks the content rules on each save: green means every rule holds,
@@ -1249,7 +1305,7 @@ HELP = """\
 class HelpScreen(ModalScreen):
     DEFAULT_CSS = """
     HelpScreen { align: center middle; }
-    HelpScreen > VerticalScroll { width: 110; height: auto; max-height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
+    HelpScreen > VerticalScroll { width: 110; max-width: 95%; height: auto; max-height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
     """
     BINDINGS = [Binding("escape,question_mark,q", "close", "Close")]
 
@@ -1277,7 +1333,9 @@ class OverviewPane(Vertical):
     BINDINGS = [Binding("ctrl+r", "app.check_all", "Check again"),
                 Binding("l", "app.fix_loops", "Fix sound loops"),
                 Binding("a", "app.fix('apply_laws')", "Compile parts"),
-                Binding("f", "app.fix('refit_archetypes')", "Compile archetypes")]
+                Binding("f", "app.fix('refit_archetypes')", "Compile archetypes"),
+                Binding("y", "app.look_task('shaders_sync')", "Sync shaders"),
+                Binding("g", "app.review_changes", "Review and commit")]
 
     def compose(self) -> ComposeResult:
         yield Static("Starting Godot...", id="summary")
@@ -1293,10 +1351,12 @@ class ModelsPane(Vertical):
         Binding("f", "app.toggle_field_rock", "Rock in fields"), Binding("c", "app.model('form')", "Placeholder shape"),
         Binding("e", "app.edit_model_scene", "Scene in Godot"),
         Binding("t", "app.cycle_model_sort", "Sort"),
+        Binding("ctrl+f", "app.find_models", "Find"),
         Binding("ctrl+r", "app.refresh_models", "Refresh"),
     ]
 
     def compose(self) -> ComposeResult:
+        yield Input(placeholder="Find: a model name, kind or status", id="models-filter")
         table = DataTable(id="models", cursor_type="row", zebra_stripes=True)
         table.add_columns("Model", "Kind", "Source", "Modified", "LODs", "Hit", "Used by", "Status")
         yield table
@@ -1306,18 +1366,22 @@ class ModelsPane(Vertical):
 class DataPane(Horizontal):
     BINDINGS = [
         Binding("ctrl+s", "app.save_file", "Save"), Binding("ctrl+r", "app.reload_file", "Refresh"),
-        Binding("ctrl+u", "app.undo_save", "Undo last save"), Binding("ctrl+n", "app.new_file", "New file"),
+        Binding("ctrl+n", "app.new_file", "New file"),
+        Binding("ctrl+f", "app.find_data", "Find"),
         Binding("delete", "app.delete_file", "Delete file"),
     ]
     DEFAULT_CSS = """
-    DataPane #data-tree { width: 42; }
+    DataPane #data-left { width: 42; }
+    DataPane #data-tree { height: 1fr; }
     DataPane #data-form { width: 1fr; }
     """
 
     def compose(self) -> ComposeResult:
-        tree = Tree("Data", id="data-tree")
-        tree.show_root = False
-        yield tree
+        with Vertical(id="data-left"):
+            yield Input(placeholder="Find: a data file", id="data-filter")
+            tree = Tree("Data", id="data-tree")
+            tree.show_root = False
+            yield tree
         yield Form("Pick a file on the left.", id="data-form")
 
 
@@ -1347,7 +1411,7 @@ class ArchetypesPane(Vertical):
 class FactionsPane(Horizontal):
     BINDINGS = [
         Binding("w", "app.toggle_war", "War / peace"),
-        Binding("e", "app.edit_faction", "Faction in Data"), Binding("ctrl+u", "app.undo_save", "Undo last save"),
+        Binding("e", "app.edit_faction", "Faction in Data"),
         Binding("ctrl+r", "app.refresh_views", "Refresh"),
     ]
     DEFAULT_CSS = """
@@ -1355,6 +1419,7 @@ class FactionsPane(Horizontal):
     FactionsPane #faction-right { width: 2fr; padding: 0 1; }
     FactionsPane #factions { height: auto; max-height: 12; }
     FactionsPane #wars { height: auto; max-height: 12; }
+    FactionsPane #roster-scroll { height: 1fr; min-height: 6; }
     FactionsPane #roster { height: auto; }
     FactionsPane #havens { height: auto; max-height: 14; }
     FactionsPane .caption { height: auto; margin-top: 1; color: $text-muted; }
@@ -1373,7 +1438,8 @@ class FactionsPane(Horizontal):
         with Vertical(id="faction-right"):
             yield Static("What its havens fly: pilots first, then a ship family, then the hull the pilot's level flies (e: edit in Data).",
                          classes="caption", id="roster-caption")
-            yield Static("", id="roster")
+            with VerticalScroll(id="roster-scroll"):
+                yield Static("", id="roster")
             yield Static("Havens (Enter opens one in World).", classes="caption")
             table = OpenTable(id="havens", cursor_type="row", zebra_stripes=True)
             table.add_columns("Sector", "Haven", "Name", "Ships")
@@ -1422,6 +1488,10 @@ def trade_detail(row, routes):
     return "\n".join(lines)
 
 
+PART_MODES = [("weapons", "Weapons", "w"), ("modules", "Modules", "m"), ("commodities", "Commodities", "c"),
+               ("starts", "Starting kit", "k"), ("trade", "Trade routes", "t")]
+
+
 class PartsPane(Vertical):
     BINDINGS = [
         Binding("w", "app.parts('weapons')", "Weapons"), Binding("m", "app.parts('modules')", "Modules"),
@@ -1431,11 +1501,21 @@ class PartsPane(Vertical):
         Binding("ctrl+r", "app.refresh_parts", "Refresh"),
     ]
     DEFAULT_CSS = """
+    PartsPane #parts-buttons { height: auto; }
+    PartsPane #parts-buttons Button { min-width: 10; margin-right: 1; }
     PartsPane #parts { height: 1fr; }
     PartsPane #parts-title, PartsPane #part-detail { height: auto; padding: 0 1; }
     """
 
     def compose(self) -> ComposeResult:
+        with Horizontal(id="parts-buttons"):
+            for kind, title, key in PART_MODES:
+                btn = Button("%s (%s)" % (title, key), id="parts-" + kind)
+                btn.can_focus = False
+                yield btn
+            eco = Button("Economy (e)", id="parts-economy")
+            eco.can_focus = False
+            yield eco
         yield Static("", id="parts-title")
         yield OpenTable(id="parts", cursor_type="row", zebra_stripes=True)
         yield Static("", id="part-detail")
@@ -1443,7 +1523,7 @@ class PartsPane(Vertical):
 
 class LookPane(Horizontal):
     BINDINGS = [
-        Binding("ctrl+s", "app.save_music", "Save music"), Binding("ctrl+u", "app.undo_save", "Undo last save"),
+        Binding("ctrl+s", "app.save_music", "Save music"),
         Binding("y", "app.look_task('shaders_sync')", "Sync shader blocks"), Binding("g", "app.look_task('paint_patterns')", "Remake patterns"),
         Binding("v", "app.view_pattern_sheet", "Pattern sheet"), Binding("ctrl+r", "app.refresh_look", "Refresh"),
     ]
@@ -1466,7 +1546,7 @@ class LookPane(Horizontal):
 class FilterChip(Static):
     """One line of the map's legend that is also its filter: a click (or enter) shows or hides that kind."""
 
-    can_focus = True
+    can_focus = False
     BINDINGS = [Binding("enter,space", "toggle", "Show/hide", show=False)]
 
     class Toggled(Message):
@@ -1492,9 +1572,14 @@ class FilterChip(Static):
 class WorldPane(Horizontal):
     BINDINGS = [
         Binding("ctrl+s", "app.save_node", "Save"), Binding("ctrl+r", "app.reload_sector", "Refresh"),
-        Binding("ctrl+u", "app.undo_save", "Undo last save"), Binding("ctrl+n", "app.new_marker", "New"),
+        Binding("ctrl+n", "app.new_marker", "New"),
         Binding("ctrl+d", "app.copy_marker", "Copy"), Binding("delete", "app.remove_marker", "Remove"),
         Binding("e", "app.edit_world_scene", "Scene in Godot"), Binding("l", "app.open_world_location", "Location in Data"),
+        Binding("plus,equal", "app.map_zoom_key('map-in')", "Zoom in", show=False),
+        Binding("minus", "app.map_zoom_key('map-out')", "Zoom out", show=False),
+        Binding("0", "app.map_zoom_key('map-fit')", "Whole sector", show=False),
+        Binding("v", "app.map_side_toggle", "Side / top", show=False),
+        Binding("m", "app.map_visibility_toggle", "Show / hide map", show=False),
     ]
     DEFAULT_CSS = """
     WorldPane #world-left { width: 42; }
@@ -1504,7 +1589,6 @@ class WorldPane(Horizontal):
     WorldPane #world-map { height: auto; }
     WorldPane #map-buttons { height: auto; }
     WorldPane #map-buttons Button { min-width: 14; margin-right: 1; }
-    WorldPane #map-filters { height: auto; }
     WorldPane #map-filters { height: auto; layout: grid; grid-size: 6; grid-gutter: 0 1; grid-rows: 1; }
     WorldPane .map-filter { width: 1fr; height: 1; background: $boost; padding: 0 1; }
     WorldPane .map-filter:hover { background: $accent 40%; }
@@ -1525,11 +1609,16 @@ class WorldPane(Horizontal):
             yield tree
         with Vertical(id="world-side"):
             with Horizontal(id="map-buttons"):
-                yield Button("Hide map", id="map-toggle", tooltip="Hide the map: the picked one's form gets the room")
-                yield Button("Zoom in", id="map-in")
-                yield Button("Zoom out", id="map-out")
-                yield Button("Whole sector", id="map-fit")
-                yield Button("Side view", id="map-side", tooltip="From the side (heights) or from above")
+                for label, btn_id, tip in (
+                    ("Hide map", "map-toggle", "Hide the map: the picked one's form gets the room"),
+                    ("Zoom in", "map-in", None),
+                    ("Zoom out", "map-out", None),
+                    ("Whole sector", "map-fit", None),
+                    ("Side view", "map-side", "From the side (heights) or from above"),
+                ):
+                    btn = Button(label, id=btn_id, tooltip=tip)
+                    btn.can_focus = False
+                    yield btn
             yield Static("", id="world-map")
             with Horizontal(id="map-filters"):
                 for key, symbol, label in worldmap.FILTERS:
@@ -1539,7 +1628,7 @@ class WorldPane(Horizontal):
 
 class ConstantsPane(Horizontal):
     BINDINGS = [
-        Binding("ctrl+s", "app.save_constant", "Save"), Binding("ctrl+u", "app.undo_save", "Undo last save"),
+        Binding("ctrl+s", "app.save_constant", "Save"),
         Binding("ctrl+r", "app.reload_constants", "Refresh"),
         Binding("ctrl+g", "app.group_constants", "By section / by kind"), Binding("ctrl+f", "app.find_constant", "Find"),
     ]
@@ -1571,8 +1660,8 @@ class StringsPane(Horizontal):
     its texts on the right, ctrl+s writes database/strings/strings.json. The running game reads the
     file when it starts (a language switch in Options needs no restart)."""
     BINDINGS = [
-        Binding("ctrl+s", "app.save_string", "Save"), Binding("ctrl+u", "app.undo_save", "Undo last save"),
-        Binding("ctrl+n", "app.new_string", "New key"), Binding("ctrl+d", "app.delete_string", "Delete key"),
+        Binding("ctrl+s", "app.save_string", "Save"),
+        Binding("ctrl+n", "app.new_string", "New key"), Binding("delete", "app.delete_string", "Delete key"),
         Binding("ctrl+e", "app.strings_problems_only", "Problems only / all"), Binding("ctrl+f", "app.find_string", "Find"),
         Binding("ctrl+r", "app.reload_strings", "Refresh"),
     ]
@@ -1605,6 +1694,7 @@ class TasksPane(Vertical):
                 Binding("x", "app.stop_evolution", "Stop evolution"), Binding("n", "app.new_era", "New era"),
                 Binding("g", "app.review_changes", "Review and commit"),
                 Binding("o", "app.open_output", "Open newest output"),
+                Binding("ctrl+f", "app.find_tasks", "Find"),
                 Binding("ctrl+r", "app.refresh_status", "Refresh")]
     DEFAULT_CSS = """
     TasksPane #tools-status { height: auto; padding: 0 1; border-bottom: solid $panel; }
@@ -1612,6 +1702,7 @@ class TasksPane(Vertical):
 
     def compose(self) -> ComposeResult:
         yield Static("", id="tools-status")
+        yield Input(placeholder="Find: a task or group", id="tasks-filter")
         table = RunTable(id="tasks", cursor_type="row", zebra_stripes=True)
         table.add_columns("Group", "Task", "tools/dev.py ...")
         yield table
@@ -1643,6 +1734,7 @@ class DevApp(App):
     TITLE = "GDTLancer"
     SUB_TITLE = "development tool"
     BINDINGS = [Binding("q", "quit", "Quit"), Binding("question_mark,f1", "help", "Help"),
+                Binding("ctrl+u", "undo_save", "Undo last save"),
                 Binding("tab", "app.focus_next", "Next box", show=False), Binding("shift+tab", "app.focus_previous", "Box before", show=False)] + [
         Binding(TAB_KEYS[index], "tab(%d)" % index, tab, show=False) for index, tab in enumerate(TABS)]
     CSS = """
@@ -1659,7 +1751,9 @@ class DevApp(App):
         self.setup = []  # What is missing to run the tools (tasks.setup_problems)
         self.maintainer = False  # The Tools tab shows the Maintainer tasks and evolution (m)
         self.catalog = None  # What CATALOG.md lacks (catalog_stale); None: not checked yet
+        self.stale_shaders = []  # Shaders out of date with shader_common.glsl
         self.model_rows = []
+        self._shown_model_rows = []
         self.model_sort = "kind"
         self._models_report = None
         self.problems = []
@@ -1744,15 +1838,76 @@ class DevApp(App):
             main.active = tab_id
 
     def action_tab(self, index):
-        self._activate_tab(TABS[index])
+        tab_id = TABS[index]
+        main = self.query_one("#main-tabs", TabbedContent)
+        if main.active == tab_id and tab_id in PARENT_SUB_TABS:
+            sub = self.query_one(PARENT_SUB_TABS[tab_id], TabbedContent)
+            panes = [sub_id for sub_id, (parent, _) in SUB_TABS.items() if parent == tab_id]
+            if panes:
+                next_id = panes[(panes.index(sub.active) + 1) % len(panes)] if sub.active in panes else panes[0]
+                sub.active = next_id
+                target = TAB_FOCUS.get(next_id)
+                if target:
+                    try:
+                        self.query_one(target).focus()
+                    except NoMatches:
+                        pass
+                return
+        self._activate_tab(tab_id)
 
     def check_action(self, action, parameters):
         """Typing a digit, q or ? into a field types it. Evolution's keys are there with the maintainer tasks only."""
-        if action in ("tab", "quit", "help") and isinstance(self.focused, (Input, TextArea)):
+        typing_blocked = (
+            "tab", "quit", "help", "review_changes", "toggle_maintainer", "stop_evolution", "new_era", "open_output",
+            "model", "toggle_field_rock", "edit_model_scene", "cycle_model_sort", "fix_loops", "fix", "look_task",
+            "view_pattern_sheet", "edit_world_scene", "open_world_location", "map_zoom_key", "map_side_toggle",
+            "map_visibility_toggle", "parts", "parts_economy", "play_start", "archetype", "toggle_war", "edit_faction",
+        )
+        if action in typing_blocked and isinstance(self.focused, (Input, TextArea)):
             return False
         if action in ("stop_evolution", "new_era") and not self.maintainer:
             return False
         return True
+
+    def has_unsaved_changes(self):
+        for selector in ("#data-form", "#world-form", "#music-form"):
+            try:
+                if self.query_one(selector, Form).is_dirty():
+                    return True
+            except NoMatches:
+                pass
+        if self.constant_picked:
+            entry = self._entry(self.constant_picked)
+            if entry is not None:
+                try:
+                    current = self.query_one("#const-text", TextArea).text if entry.multiline() else self.query_one("#const-value", Input).value
+                    if current != entry.value:
+                        return True
+                except NoMatches:
+                    pass
+        if self.string_picked is not None:
+            entry = self.strings_table.get(self.string_picked, {})
+            try:
+                for language in strings.LANGUAGES:
+                    if self.query_one("#string-" + language, TextArea).text != str(entry.get(language, "")):
+                        return True
+            except NoMatches:
+                pass
+        return False
+
+    def action_quit(self):
+        if self.has_unsaved_changes():
+            self.push_screen(ConfirmScreen("You have unsaved changes. Quit anyway?"), lambda yes: self.exit() if yes else None)
+        else:
+            self.exit()
+
+    def _set_loading(self, selector, value):
+        if not self.is_mounted:
+            return
+        try:
+            self.query_one(selector).loading = value
+        except NoMatches:
+            pass
 
     def action_help(self):
         self.push_screen(HelpScreen())
@@ -1906,6 +2061,7 @@ class DevApp(App):
         if self.outside_checks:
             self.setup = tasks.setup_problems()
             self.catalog = catalog_stale()
+            self.stale_shaders = self._stale_shaders()
             self.call_from_thread(self._show_problems, problems, changed)
 
     @staticmethod
@@ -1932,11 +2088,11 @@ class DevApp(App):
         table = self.query_one("#problems", DataTable)
         table.clear()
         for row in problems:
-            table.add_row(*row)
+            table.add_row(*[escape(str(cell)) for cell in row])
         stale = [row.name for row in self.model_rows if row.stale]
         lines = ["[green]Every content rule holds.[/green]" if not problems else "[red]%s[/red] (below)." % plural(len(problems), "problem")]
         if stale:
-            lines.append("[yellow]Changed in Blender since the last import:[/yellow] %s (Models tab: i)" % ", ".join(stale))
+            lines.append("[yellow]Changed in Blender since the last import:[/yellow] %s (5 Art & Audio > Models: i)" % ", ".join(stale))
         if any(section == "sounds" and "should" in problem and "loop" in problem for section, _, problem in problems):
             lines.append("[yellow]Sounds that loop wrong for their slot:[/yellow] l sets their import loop setting")
         if self._starters_stale():
@@ -1948,6 +2104,8 @@ class DevApp(App):
         if self.catalog:
             lines.append("[yellow]tools/data/CATALOG.md is out of date[/yellow] (%s): f compiles archetypes & catalog" % escape(
                 ", ".join(self.catalog[:2]) + (" ..." if len(self.catalog) > 2 else "")))
+        if self.stale_shaders:
+            lines.append("[yellow]Shaders out of date with shader_common.glsl:[/yellow] %s (y syncs shader blocks)" % escape(", ".join(self.stale_shaders)))
         for problem in self.setup:
             lines.append("[red]Setup:[/red] " + escape(problem))
         lines.append("Content changed since the last commit: %s%s" % (plural(len(changed), "file"),
@@ -2022,21 +2180,51 @@ class DevApp(App):
         labels = {"kind": "kind", "name": "name (A-Z)", "date": "date (newest first)"}
         self.notify("Models sorted by %s" % labels[self.model_sort])
 
+    def action_find_models(self):
+        self.query_one("#models-filter", Input).focus()
+
+    @on(Input.Changed, "#models-filter")
+    def _models_filtered(self, _event):
+        self._render_models()
+
+    @staticmethod
+    def _model_status_markup(status):
+        if status == "OK":
+            return "[green]OK[/green]"
+        if status in ("re-import", "not imported"):
+            return "[yellow]%s[/yellow]" % escape(status)
+        return "[red]%s[/red]" % escape(status)
+
     def _show_models(self, rows):
         self.model_rows = rows
+        self._render_models()
+
+    def _render_models(self):
+        try:
+            words = self.query_one("#models-filter", Input).value.lower().split()
+        except NoMatches:
+            words = []
+        shown = []
+        for row in self.model_rows:
+            haystack = " ".join((row.name, row.kind, row.source, row.status)).lower()
+            if words and not all(word in haystack for word in words):
+                continue
+            shown.append(row)
+        self._shown_model_rows = shown
         table = self.query_one("#models", DataTable)
         table.clear()
-        for row in rows:
+        for row in shown:
             modified = datetime.fromtimestamp(row.mtime).strftime("%Y-%m-%d %H:%M") if row.mtime > 0 else "-"
             table.add_row(row.name, row.kind, row.source, modified,
-                          str(row.lods) if row.glb else "-", "yes" if row.hit else "-", str(len(row.users)), row.status, key=row.row_key)
+                          str(row.lods) if row.glb else "-", "yes" if row.hit else "-", str(len(row.users)),
+                          self._model_status_markup(row.status), key=row.row_key)
         self._show_model_detail()
 
     def _current_model(self):
         table = self.query_one("#models", DataTable)
-        if not self.model_rows or table.cursor_row is None or table.cursor_row >= len(self.model_rows):
+        if not self._shown_model_rows or table.cursor_row is None or table.cursor_row >= len(self._shown_model_rows):
             return None
-        return self.model_rows[table.cursor_row]
+        return self._shown_model_rows[table.cursor_row]
 
     @on(DataTable.RowHighlighted, "#models")
     def _show_model_detail(self, _event=None):
@@ -2052,7 +2240,7 @@ class DevApp(App):
         if row.carries_line():
             lines.append(row.carries_line())
         for problem in row.problems:
-            lines.append("[red]- %s[/red]" % problem)
+            lines.append("[red]- %s[/red]" % escape(problem))
         self.query_one("#model-detail", Static).update("\n".join(lines))
 
     def open_placeholder_form(self, row):
@@ -2093,7 +2281,6 @@ class DevApp(App):
         else:
             listed.append(row.scene)
         self.constant_worker("FIELD_ROCK_MODELS", rock_list_text(sorted(listed)))
-        self.refresh_models_worker()
 
     def action_model(self, what):
         row = self._current_model()
@@ -2166,12 +2353,27 @@ class DevApp(App):
 
     # --- Data ---
 
+    def action_find_data(self):
+        self.query_one("#data-filter", Input).focus()
+
+    @on(Input.Changed, "#data-filter")
+    def _data_filtered(self, _event):
+        self._fill_data_tree()
+
     def _fill_data_tree(self):
+        try:
+            words = self.query_one("#data-filter", Input).value.lower().split()
+        except NoMatches:
+            words = []
         tree = self.query_one("#data-tree", Tree)
         tree.clear()
         for kind in data.KINDS:
             files = kind.files()
-            node = tree.root.add("%s (%d)" % (kind.title, len(files)), data={"kind": kind.key}, expand=False)
+            if words:
+                files = [path for path in files if all(word in (kind.title + " " + path).lower() for word in words)]
+                if not files:
+                    continue
+            node = tree.root.add("%s (%d)" % (kind.title, len(files)), data={"kind": kind.key}, expand=bool(words))
             for path in files:
                 node.add_leaf(os.path.basename(path)[:-len(".tres")], data={"kind": kind.key, "path": path})
 
@@ -2186,12 +2388,15 @@ class DevApp(App):
 
     @work(thread=True, exclusive=True, group="form")
     def load_file(self, path, result=None):
+        self.call_from_thread(self._set_loading, "#data-form", True)
         try:
             schema = self.ask("schema", path=path)
             read = self.ask("read", path=path)
         except BridgeError as error:
             self.call_from_thread(self.notify, "%s: %s" % (path, error), severity="error")
             return
+        finally:
+            self.call_from_thread(self._set_loading, "#data-form", False)
         self.call_from_thread(self._show_file, path, schema, read, result)
 
     def _show_file(self, path, schema, read, result):
@@ -2423,6 +2628,16 @@ class DevApp(App):
     def open_in_data(self, path):
         self._activate_tab("data")
         self.load_file(path)
+        try:
+            tree = self.query_one("#data-tree", Tree)
+            for group in tree.root.children:
+                for leaf in group.children:
+                    if (leaf.data or {}).get("path") == path:
+                        group.expand()
+                        self.call_after_refresh(tree.move_cursor, leaf)
+                        return
+        except NoMatches:
+            pass
 
     def _faction(self, faction_id):
         return next((f for f in self.faction_view["factions"] if f["id"] == faction_id), None)
@@ -2576,7 +2791,7 @@ class DevApp(App):
                 return "charges %d WP a unit (%d x %g), before markup and standing" % (round(row["value"] * factor), row["value"], factor) if row else ""
 
             def made(pairs):
-                return "Sells %d: the trade routes (Parts, t) show where they fetch more." % len(pairs) if pairs else "Sells nothing."
+                return "Sells %d: the trade routes (4 Ships & Parts > Parts & Economy, t) show where they fetch more." % len(pairs) if pairs else "Sells nothing."
 
             def summary(pairs):
                 if not pairs:
@@ -2657,10 +2872,23 @@ class DevApp(App):
             return
         self.call_from_thread(self._show_parts, view)
 
+    @on(Button.Pressed, "#parts-buttons Button")
+    def _parts_button(self, event):
+        name = event.button.id.replace("parts-", "")
+        if name == "economy":
+            self.action_parts_economy()
+        else:
+            self.action_parts(name)
+
     def _show_parts(self, view=None):
         if view is not None:
             self.parts_view = view
         kind = self.parts_kind
+        for mode_kind, _title, _key in PART_MODES:
+            try:
+                self.query_one("#parts-" + mode_kind, Button).variant = "primary" if mode_kind == kind else "default"
+            except NoMatches:
+                pass
         rows = self.parts_view.get(kind, [])
         if kind == "trade":
             rows = sorted(rows, key=lambda row: (not row["factions"], -(row["sale"] - row["buy"]), row["km"]))
@@ -2920,6 +3148,7 @@ class DevApp(App):
 
     @work(thread=True, exclusive=True, group="world")
     def load_sector(self, sector, path, picked=".", result=None):
+        self.call_from_thread(self._set_loading, "#world-form", True)
         try:
             nodes = self.ask("scene_nodes", path=path) if os.path.exists(file_path(path)) else [
                 {"node": ".", "name": sector, "parent": "", "script": "", "type": "Spatial", "fields": [], "values": {}, "missing": True}]
@@ -2928,6 +3157,8 @@ class DevApp(App):
         except BridgeError as error:
             self.call_from_thread(self.notify, "%s: %s" % (sector, error), severity="error")
             return
+        finally:
+            self.call_from_thread(self._set_loading, "#world-form", False)
         self.call_from_thread(self._show_sector, sector, path, nodes, items, picked, result, things)
 
     @staticmethod
@@ -3008,11 +3239,14 @@ class DevApp(App):
     def _sector_clone_pressed(self, _event):
         self.action_clone_sector()
 
-    @on(Button.Pressed, "#map-side")
-    def _map_side(self, event):
+    def action_map_side_toggle(self):
         self.map_side = not getattr(self, "map_side", False)
-        event.button.label = "Top view" if self.map_side else "Side view"
+        self.query_one("#map-side", Button).label = "Top view" if self.map_side else "Side view"
         self._redraw_map()
+
+    @on(Button.Pressed, "#map-side")
+    def _map_side(self, _event):
+        self.action_map_side_toggle()
 
     @on(FilterChip.Toggled)
     def _map_filter(self, event):
@@ -3025,20 +3259,26 @@ class DevApp(App):
         if self.world:
             self.query_one("#world-map", Static).update(self._map_text(self.world.get("picked", "")))
 
-    @on(Button.Pressed, "#map-toggle")
-    def _map_toggle(self, event):
+    def action_map_visibility_toggle(self):
         shown = not self.query_one("#world-map").display
         self.query_one("#world-map").display = shown
         self.query_one("#map-filters").display = shown
         for button_id in ("#map-in", "#map-out", "#map-fit", "#map-side"):
             self.query_one(button_id).display = shown
-        event.button.label = "Hide map" if shown else "Show map"
+        self.query_one("#map-toggle", Button).label = "Hide map" if shown else "Show map"
+
+    @on(Button.Pressed, "#map-toggle")
+    def _map_toggle(self, _event):
+        self.action_map_visibility_toggle()
+
+    def action_map_zoom_key(self, mode):
+        zoom = getattr(self, "map_zoom", 1)
+        self.map_zoom = {"map-in": min(zoom * 2, 64), "map-out": max(zoom // 2, 1), "map-fit": 1}[mode]
+        self._redraw_map()
 
     @on(Button.Pressed, "#map-in, #map-out, #map-fit")
     def _map_zoom(self, event):
-        zoom = getattr(self, "map_zoom", 1)
-        self.map_zoom = {"map-in": min(zoom * 2, 64), "map-out": max(zoom // 2, 1), "map-fit": 1}[event.button.id]
-        self._redraw_map()
+        self.action_map_zoom_key(event.button.id)
 
     def _map_text(self, node_path):
         colors = {}
@@ -3377,7 +3617,14 @@ class DevApp(App):
                 self._write_strings(table, key)
             self.query_one("#strings-filter", Input).value = ""
             self._fill_strings(key)
-            self.query_one("#strings", DataTable).focus()
+            self.string_picked = key
+            entry = self.strings_table.get(key, {})
+            for language in strings.LANGUAGES:
+                self.query_one("#string-" + language, TextArea).load_text(str(entry.get(language, "")))
+            problems = strings.entry_problems(entry) if entry else ["missing: not in the file yet (ctrl+s adds it)"]
+            self.query_one("#string-detail", Static).update("[b]%s[/b]%s" % (escape(key), "".join(
+                "\n[red]%s[/red]" % escape(problem) for problem in problems)))
+            self.query_one("#string-" + strings.LANGUAGES[0], TextArea).focus()
         self.push_screen(NameScreen("New string: its key (code reads it as Strings.t(\"key\"))", "section.what"), made)
 
     def action_delete_string(self):
@@ -3569,12 +3816,27 @@ class DevApp(App):
 
     # --- Tasks ---
 
+    def action_find_tasks(self):
+        self.query_one("#tasks-filter", Input).focus()
+
+    @on(Input.Changed, "#tasks-filter")
+    def _tasks_filtered(self, _event):
+        self._fill_tasks()
+
     def _fill_tasks(self):
+        try:
+            words = self.query_one("#tasks-filter", Input).value.lower().split()
+        except NoMatches:
+            words = []
         table = self.query_one("#tasks", DataTable)
         table.clear()
         for task in tasks.TASKS:
-            if self.maintainer or not task.maintainer:
-                table.add_row(task.group, task.title, task.key, key=task.key)
+            if not (self.maintainer or not task.maintainer):
+                continue
+            haystack = " ".join((task.group, task.title, task.key, task.about)).lower()
+            if words and not all(word in haystack for word in words):
+                continue
+            table.add_row(task.group, task.title, task.key, key=task.key)
 
     @on(DataTable.RowHighlighted, "#tasks")
     def _show_task(self, event):
@@ -3586,7 +3848,7 @@ class DevApp(App):
                 preview = "$ " + " ".join(str(part) for part in task.build(values))
             except Exception:  # A preview only
                 preview = ""
-        self.query_one("#task-detail", Static).update("[b]%s[/b]  %s\n%s" % (task.title, task.about, preview))
+        self.query_one("#task-detail", Static).update("[b]%s[/b]  %s\n%s" % (escape(task.title), escape(task.about), escape(preview)))
 
     @on(DataTable.RowSelected, "#tasks")
     def _task_picked(self, event):
@@ -3648,11 +3910,16 @@ class DevApp(App):
 
     @work(thread=True, exclusive=True, group="economy")
     def economy_worker(self, sector):
+        self.call_from_thread(self._set_loading, "#world-map", True)
+        self.call_from_thread(self._set_loading, "#parts", True)
         try:
             view = self.ask("economy", sector=sector)
         except BridgeError as error:
             self.call_from_thread(self.notify, "Economy: %s" % error, severity="error")
             return
+        finally:
+            self.call_from_thread(self._set_loading, "#world-map", False)
+            self.call_from_thread(self._set_loading, "#parts", False)
         self.call_from_thread(self.push_screen, EconomyScreen(view, self.economy_ship), lambda picked: self._economy_done(view, picked))
 
     def _economy_done(self, view, picked):
@@ -3689,9 +3956,13 @@ class DevApp(App):
         # Any task may change content (new_era, export_presets, pick_archetypes, release...): the
         # full check takes under 2 s, so every view is read again after every task.
         self._fill_data_tree()
+        self._fill_world_tree()
+        self._load_constants()
+        self._load_strings()
         self.refresh_models_worker()
         self.refresh_views_worker()
         self.refresh_parts_worker()
+        self.refresh_look_worker()
         self.check_all_worker()
 
 

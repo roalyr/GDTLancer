@@ -687,7 +687,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app.changes_source = git
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("8")
+            app._activate_tab("tasks-tab")
             await pilot.pause()
             await pilot.press("g")
             await pilot.pause()
@@ -711,7 +711,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app.changes_source = git
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
-            await pilot.press("8")
+            app._activate_tab("tasks-tab")
             await pilot.pause()
             await pilot.press("g")
             await pilot.pause()
@@ -762,7 +762,8 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
             called = []
-            for name in ("check_all_worker", "refresh_models_worker", "refresh_views_worker", "refresh_parts_worker", "_fill_data_tree"):
+            for name in ("check_all_worker", "refresh_models_worker", "refresh_views_worker", "refresh_parts_worker",
+                         "refresh_look_worker", "_fill_data_tree"):
                 setattr(app, name, lambda name=name: called.append(name))
             with tempfile.TemporaryDirectory() as folder:
                 app._undo_point([(os.path.join(folder, "x.txt"), "one")], lambda: None)
@@ -773,7 +774,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             with mock.patch.object(devapp.tasks, "run", lambda task, values: 0):
                 app.run_task(devapp.tasks.TASKS_BY_KEY["export_presets"], devapp.tasks.TASKS_BY_KEY["export_presets"].defaults({}), wait=False)
             self.assertEqual(set(called), {"check_all_worker", "refresh_models_worker", "refresh_views_worker", "refresh_parts_worker",
-                                           "_fill_data_tree"}, "A Maintainer task too")
+                                           "refresh_look_worker", "_fill_data_tree"}, "A Maintainer task too")
 
     async def test_archetypes_are_listed_in_family_and_weight_order(self):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
@@ -1164,6 +1165,140 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                     app.query_one("#strings-filter", Input).value = "один"
                     await pilot.pause()
                     self.assertEqual(table.row_count, 1, "Found by its Ukrainian text")
+
+    async def test_subtab_toggle_and_global_undo_and_overview_review(self):
+        app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
+        app.changes_source = FakeGit()
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            await pilot.press("1")
+            await pilot.pause()
+            await pilot.press("4")
+            await pilot.pause()
+            self.assertEqual(app.query_one("#ships-parts-tabs", devapp.TabbedContent).active, "archetypes-tab")
+            await pilot.press("4")
+            await pilot.pause()
+            self.assertEqual(app.query_one("#ships-parts-tabs", devapp.TabbedContent).active, "parts-tab")
+            await pilot.press("4")
+            await pilot.pause()
+            self.assertEqual(app.query_one("#ships-parts-tabs", devapp.TabbedContent).active, "archetypes-tab")
+            for index in range(len(devapp.TABS)):
+                await pilot.press(devapp.TAB_KEYS[index])
+                await pilot.pause()
+                keys = {binding.key for _, binding, _, _ in app.active_bindings.values() if binding.show}
+                self.assertIn("ctrl+u", keys, devapp.TABS[index])
+            await pilot.press("1")
+            await pilot.pause()
+            await pilot.press("g")
+            await pilot.pause()
+            self.assertIsInstance(app.screen, devapp.ChangesScreen)
+            app.screen.action_cancel()
+
+    async def test_open_in_data_syncs_tree_and_form_shows_unsaved(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(180, 60)) as pilot:
+            await self._started(pilot, app)
+            app.open_in_data(FILE)
+            await self._started(pilot, app)
+            tree = app.query_one("#data-tree")
+            self.assertIsNotNone(tree.cursor_node)
+            self.assertEqual((tree.cursor_node.data or {}).get("path"), FILE)
+            form = app.query_one("#data-form", devapp.Form)
+            self.assertNotIn("(unsaved)", str(form.query_one(".form-title").content))
+            by_name = {f.field["name"]: f for f in form.fields}
+            by_name["count"].editor.value = "9"
+            await pilot.pause()
+            self.assertIn("(unsaved)", str(form.query_one(".form-title").content))
+            self.assertTrue(app.has_unsaved_changes())
+            app.action_save_file()
+            await self._started(pilot, app)
+            self.assertNotIn("(unsaved)", str(form.query_one(".form-title").content))
+
+    async def test_parts_buttons_economy_active_and_changes_toggle_all(self):
+        app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
+        app.changes_source = FakeGit()
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            app._activate_tab("parts-tab")
+            await pilot.pause()
+            self.assertEqual(app.query_one("#parts-weapons", devapp.Button).variant, "primary")
+            app.query_one("#parts-modules", devapp.Button).press()
+            await pilot.pause()
+            self.assertEqual(app.parts_kind, "modules")
+            self.assertEqual(app.query_one("#parts-modules", devapp.Button).variant, "primary")
+            self.assertEqual(app.query_one("#parts-weapons", devapp.Button).variant, "default")
+            await pilot.press("e")
+            await self._started(pilot, app)
+            eco = app.screen
+            self.assertIsInstance(eco, devapp.EconomyScreen)
+            self.assertEqual(eco.query_one("#economy-" + eco.kind, devapp.Button).variant, "primary")
+            eco.action_cancel()
+            await pilot.pause()
+            app.action_review_changes()
+            await pilot.pause()
+            chg = app.screen
+            self.assertIsInstance(chg, devapp.ChangesScreen)
+            self.assertIn("(3/3)", str(chg.query_one("#change-commit", devapp.Button).label))
+            await pilot.press("a")
+            await pilot.pause()
+            self.assertIn("(0/3)", str(chg.query_one("#change-commit", devapp.Button).label))
+            await pilot.press("a")
+            await pilot.pause()
+            self.assertIn("(3/3)", str(chg.query_one("#change-commit", devapp.Button).label))
+            chg.action_cancel()
+
+    async def test_modals_and_ctrl_f_filters(self):
+        app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            # NameScreen OK & Cancel buttons
+            names = []
+            app.push_screen(devapp.NameScreen("Name"), names.append)
+            await pilot.pause()
+            app.screen.query_one(Input).value = "alpha"
+            app.screen.query_one("#name-ok", devapp.Button).press()
+            await pilot.pause()
+            self.assertEqual(names, ["alpha"])
+            # ConfirmScreen n key
+            confirmed = []
+            app.push_screen(devapp.ConfirmScreen("Sure?"), confirmed.append)
+            await pilot.pause()
+            await pilot.press("n")
+            await pilot.pause()
+            self.assertEqual(confirmed, [False])
+            # AskScreen Enter submit
+            asked = []
+            task = tasks.TASKS_BY_KEY["lance_duel"]
+            app.push_screen(devapp.AskScreen(task, task.defaults({})), asked.append)
+            await pilot.pause()
+            app.screen.widgets["duels"].focus()
+            await pilot.press("enter")
+            await pilot.pause()
+            self.assertEqual(len(asked), 1)
+            # DataPane, ModelsPane, TasksPane ctrl+f filters
+            app._activate_tab("data")
+            await pilot.pause()
+            await pilot.press("ctrl+f")
+            self.assertIs(app.focused, app.query_one("#data-filter", Input))
+            app.query_one("#data-filter", Input).value = "factions verdant"
+            await pilot.pause()
+            data_leaves = [leaf.data["path"] for g in app.query_one("#data-tree").root.children for leaf in g.children]
+            self.assertEqual(data_leaves, [FILE])
+            app._activate_tab("models-tab")
+            await pilot.pause()
+            await pilot.press("ctrl+f")
+            self.assertIs(app.focused, app.query_one("#models-filter", Input))
+            app.query_one("#models-filter", Input).value = "rock_01"
+            await pilot.pause()
+            self.assertEqual(app.query_one("#models", DataTable).row_count, 1)
+            app._activate_tab("tasks-tab")
+            await pilot.pause()
+            await pilot.press("ctrl+f")
+            self.assertIs(app.focused, app.query_one("#tasks-filter", Input))
+            app.query_one("#tasks-filter", Input).value = "validate"
+            await pilot.pause()
+            self.assertEqual(app.query_one("#tasks", DataTable).row_count, 1)
 
 
 if __name__ == "__main__":

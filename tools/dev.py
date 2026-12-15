@@ -3,7 +3,7 @@
 GDTLancer development tool: the project's content (models, data, sounds) and every tool and check
 in one place. Code is edited elsewhere; everything else goes through here.
 
-    tools/dev.py                      the menu (tabs 1-9 and 0: Overview ... Tools; keys in its footer, ? for help)
+    tools/dev.py                      the menu (tabs 1-8: Overview ... Tools; keys in its footer, ? for help)
     tools/dev.py list                 the tasks (the Maintainer group: evolution, releases, probes)
     tools/dev.py <task> [key=value]   one task, no menu (questions not given take their defaults)
     tools/dev.py <task> --dry         only print its command
@@ -65,7 +65,7 @@ def install():
         print("\nCould not %s (%s). Likely causes:\n"
               "  - Python's venv module is missing: on Debian or Ubuntu, sudo apt install python3-venv\n"
               "  - no network for pip\n"
-              "Ways on: fix that and run tools/dev.py (or tools/devtool/setup.sh --fresh) again; or pip install textual==8.2.8 into any Python and\n"
+              "Ways on: fix that and run tools/dev.py (or tools/devtool/setup.sh --fresh) again; or pip install -r tools/devtool/requirements.txt into any Python and\n"
               "run tools/dev.py with it; or use the tasks without the menu (tools/dev.py list), which need no\n"
               "Textual." % (step, error))
         sys.exit(1)
