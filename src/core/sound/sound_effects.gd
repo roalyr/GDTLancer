@@ -15,6 +15,7 @@
 extends Spatial
 
 const SoundBank = preload("res://src/core/sound/sound_bank.gd")
+const Interp = preload("res://src/core/utils/interp.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
 const ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
 const LanceScript = preload("res://src/core/agents/components/lance_controller.gd")
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_listener = Listener.new()
 	_listener.name = "Listener"
 	add_child(_listener)
+	Interp.keep_out(_listener)
 	_listener.make_current()
 	_connect(EventBus, "agent_damaged", "_on_agent_damaged")
 	_connect(EventBus, "agent_disabled", "_on_agent_disabled")
@@ -173,7 +175,7 @@ func _on_jump_transition_finished() -> void:
 # Where world sounds are heard from: the player's ship, else the camera.
 func hearing_point() -> Vector3:
 	if is_instance_valid(GlobalRefs.player_agent_body) and GlobalRefs.player_agent_body.is_inside_tree():
-		return GlobalRefs.player_agent_body.global_transform.origin
+		return Interp.origin(GlobalRefs.player_agent_body)
 	var camera: Camera = get_viewport().get_camera() if is_inside_tree() else null
 	return camera.global_transform.origin if camera != null else Vector3.ZERO
 

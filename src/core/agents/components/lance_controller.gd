@@ -28,6 +28,7 @@ signal launched(target)
 const LANCE_GROUP = "stuck_lance"  # Lances left in a hull (cleared on repair)
 const LanceMaterial = preload("res://assets/art/materials_generic/hull_metal.tres")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
+const Interp = preload("res://src/core/utils/interp.gd")
 const LanceShot = preload("res://src/core/agents/components/lance_shot.gd")
 const LooseLance = preload("res://src/core/agents/components/loose_lance.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
@@ -493,6 +494,7 @@ func _leave_lance(target: Spatial, point: Vector3, axis: Vector3) -> void:
 	target.add_child(mesh)
 	var centre: Vector3 = point - axis * length * (0.5 - Constants.LANCE_STUCK_DEPTH)
 	mesh.global_transform = Transform(_basis_along(axis), centre)
+	Interp.placed(mesh)
 
 
 func _axis() -> Vector3:

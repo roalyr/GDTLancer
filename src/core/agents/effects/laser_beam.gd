@@ -26,6 +26,7 @@ func setup(from_body: Spatial, to_body: Spatial, hit_point: Vector3, color: Colo
 
 
 func _ready() -> void:
+	Interp.keep_out(self)
 	set_as_toplevel(true)
 	global_transform = Transform.IDENTITY
 	material_override = BeamMaterial

@@ -22,7 +22,7 @@ static func enabled() -> bool:
 	return _STATE.on
 
 
-# Switches interpolation for the whole tree (Settings "smooth_motion", WorldRendering).
+# Switches interpolation for the whole tree (used by tests and headless tools).
 static func set_enabled(tree: SceneTree, on: bool) -> void:
 	_STATE["on"] = on
 	tree.physics_interpolation = on

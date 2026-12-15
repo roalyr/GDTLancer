@@ -29,8 +29,8 @@ func launch(launcher: Node, target: Spatial, tip: Vector3, p_velocity: Vector3, 
 	name = "LanceShot"
 	add_child(mesh)
 	global_transform = Transform(launcher._basis_along(direction), tip)  # The mesh hangs back from the tip
-	Interp.placed(self)
 	mesh.transform = Transform(Basis(), Vector3(0, -float(launcher.lance.length) * 0.5, 0))
+	Interp.placed(self)
 
 
 func _physics_process(delta: float) -> void:

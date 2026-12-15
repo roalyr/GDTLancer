@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 
 	var focus_pos: Vector3 = Vector3.ZERO
 	if is_instance_valid(GlobalRefs.player_agent_body) and GlobalRefs.player_agent_body.is_inside_tree():
-		focus_pos = GlobalRefs.player_agent_body.global_transform.origin
+		focus_pos = Interp.origin(GlobalRefs.player_agent_body)
 	elif is_instance_valid(GlobalRefs.main_camera) and GlobalRefs.main_camera.is_inside_tree():
 		focus_pos = GlobalRefs.main_camera.global_transform.origin
 

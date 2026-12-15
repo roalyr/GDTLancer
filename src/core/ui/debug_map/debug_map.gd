@@ -4,6 +4,8 @@
 
 extends Control
 
+const Interp = preload("res://src/core/utils/interp.gd")
+
 const DEFAULT_ZOOM = 1500000.0  # m from the pivot
 const MIN_ZOOM = 50000.0
 const MAX_ZOOM = 5000000.0
@@ -35,6 +37,7 @@ var _dragging: bool = false
 
 
 func _ready() -> void:
+	Interp.keep_out(_camera)
 	_viewport.own_world = true
 	var header = $Panel/Layout/Header
 	header.get_node("ButtonClose").connect("pressed", self, "close")

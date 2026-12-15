@@ -27,6 +27,7 @@ var _reach: float = 1.0  # The hull's radius (m), as framed
 
 func _ready() -> void:
 	Interp.keep_out(_pivot)  # Turned per frame (_process), so drawn as it is: no interpolation warnings
+	Interp.keep_out(_camera)
 	connect("gui_input", self, "_on_gui_input")
 	connect("resized", self, "_frame")
 	if Settings.has_signal("changed"):

@@ -206,15 +206,12 @@ func _get_world_position_for_sector(sector_id: String) -> Vector3:
 func _update_nebula_anchor_for_sector(sector_id: String) -> void:
 	if not is_instance_valid(_nebula_holder):
 		return
-	if sector_id == "":
-		_nebula_holder.transform.origin = Vector3.ZERO
-		return
-	var sector_template = TemplateDatabase.locations.get(sector_id)
-	if sector_template == null:
-		_nebula_holder.transform.origin = Vector3.ZERO
-		return
-	var sector_position = sector_template.get("global_position")
-	if sector_position is Vector3:
-		_nebula_holder.transform.origin = Constants.get_reference_origin_offset(sector_position)
-	else:
-		_nebula_holder.transform.origin = Vector3.ZERO
+	var offset := Vector3.ZERO
+	if sector_id != "":
+		var sector_template = TemplateDatabase.locations.get(sector_id)
+		if sector_template != null:
+			var sector_position = sector_template.get("global_position")
+			if sector_position is Vector3:
+				offset = Constants.get_reference_origin_offset(sector_position)
+	_nebula_holder.transform.origin = offset
+	Interp.placed(_nebula_holder)

@@ -6,7 +6,6 @@
 
 extends Node
 
-const Interp = preload("res://src/core/utils/interp.gd")
 const GlobalEnvironment = preload("res://assets/art/environments/global_environment.tres")
 const SectorShadowLight = preload("res://src/scenes/game_world/sector_shadow_light.gd")
 const SOLID_SHADER = preload("res://assets/art/shaders/solid.gdshader")

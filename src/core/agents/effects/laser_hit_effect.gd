@@ -42,7 +42,6 @@ func _ready() -> void:
 		Constants.HIT_FX_HOT_COLOR, clamp(_intensity / Constants.HIT_FX_HOT_INTENSITY, 0.0, 1.0)
 	)
 	_light = $Light
-	Interp.keep_out(_light)  # Placed each frame
 	_light.visible = false  # Decided once placed (_start_vapor)
 	_light.light_color = flash_color
 	_glow_material = _glow.material_override.duplicate()
@@ -82,6 +81,7 @@ func _start_vapor() -> void:
 		# Lifted off the contact point toward the shooter: hits land on the collision hull, and the
 		# full-detail mesh can bulge out past it (rocks most of all), which would bury the light.
 		_light.global_transform.origin = global_transform.origin + outward.normalized() * Constants.HIT_FX_LIGHT_LIFT
+		Interp.placed(_light)
 		_base_energy = _light.light_energy
 		_light.light_energy = _base_energy * _intensity
 		_light.visible = true
