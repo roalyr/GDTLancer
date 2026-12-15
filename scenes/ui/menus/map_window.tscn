@@ -61,7 +61,7 @@ theme_type_variation = "TabButton"
 rect_min_size = Vector2( 0, 64 )
 size_flags_horizontal = 3
 focus_mode = 0
-text = "[SECTOR]"
+text = "SECTOR"
 
 [node name="TabGlobal" type="Button" parent="Panel/Overflow/Layout/Tabs"]
 theme_type_variation = "TabButton"

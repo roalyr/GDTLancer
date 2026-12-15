@@ -39,19 +39,23 @@ const GROUP_OPEN_MAX = 12
 
 onready var _title: Label = $Panel/Overflow/Layout/Header/Title
 onready var _your_ship_view: HBoxContainer = $Panel/Overflow/Layout/Body/YourShipView
-onready var _storage_view: VBoxContainer = $Panel/Overflow/Layout/Body/StorageView
-onready var _storage: VBoxContainer = $Panel/Overflow/Layout/Body/StorageView/Scroll/List
+onready var _storage_view: HBoxContainer = $Panel/Overflow/Layout/Body/StorageView
+onready var _storage_ship_title: Label = $Panel/Overflow/Layout/Body/StorageView/ShipCargo/Title
+onready var _storage_ship_list: VBoxContainer = $Panel/Overflow/Layout/Body/StorageView/ShipCargo/Scroll/List
+onready var _storage_station_title: Label = $Panel/Overflow/Layout/Body/StorageView/StationStorage/Title
+onready var _storage: VBoxContainer = $Panel/Overflow/Layout/Body/StorageView/StationStorage/Scroll/List
 onready var _trade_view: VBoxContainer = $Panel/Overflow/Layout/Body/TradeView
 onready var _trade_tabs: HBoxContainer = $Panel/Overflow/Layout/Body/TradeView/Tabs
 onready var _trade_note: Label = $Panel/Overflow/Layout/Body/TradeView/Note
 onready var _your_title: Label = $Panel/Overflow/Layout/Body/TradeView/Split/YourSide/Title
+onready var _your_scroll: ScrollContainer = $Panel/Overflow/Layout/Body/TradeView/Split/YourSide/Scroll
 onready var _your_list: VBoxContainer = $Panel/Overflow/Layout/Body/TradeView/Split/YourSide/Scroll/List
 onready var _market_title: Label = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Title
 onready var _market_scroll: ScrollContainer = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Scroll
 onready var _store: VBoxContainer = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Scroll/List
-onready var _preview: Control = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/HullPreview
+onready var _preview: Control = $Panel/Overflow/Layout/Body/TradeView/Split/YourSide/HullPreview
 onready var _info_view: VBoxContainer = $Panel/Overflow/Layout/Body/InfoView
-onready var _info_map: Control = $Panel/Overflow/Layout/Body/InfoView/MapView
+onready var _info_map: Control = $Panel/Overflow/Layout/Body/InfoView/MapPanel
 onready var _status: Label = $Panel/Overflow/Layout/Status
 
 var view: String = YOUR_SHIP
@@ -74,6 +78,7 @@ func _ready() -> void:
 	$Panel/Overflow/Layout/Tabs/TabTrade.connect("pressed", self, "show_view", [TRADE])
 	$Panel/Overflow/Layout/Tabs/TabInfo.connect("pressed", self, "show_view", [INFO])
 	_your_ship_view.connect("unfit_requested", self, "_on_unfit")
+	_your_ship_view.connect("fit_requested", self, "_on_fit_from_cargo")
 	_trades_panel = TradeRoutesView.new()
 	_trades_panel.name = "TradesPanel"
 	_trades_panel.visible = false
@@ -145,16 +150,37 @@ func refresh() -> void:
 			_refresh_info()
 
 
-func _rebuild_storage(_ship_body) -> void:
+func _rebuild_storage(ship_body) -> void:
+	_storage_ship_title.text = Strings.t("fit.storage.ship_cargo_worth", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo)]).to_upper()
+	_storage_station_title.text = Strings.t("fit.storage.station_storage_worth", [Fitting.inventory_value(GameState.player_storage)]).to_upper()
+	_clear(_storage_ship_list)
 	_clear(_storage)
+	var ship_ids: Array = ship_body.cargo.keys()
+	ship_ids.sort()
+	var ship_idx := 0
+	for item_id in ship_ids:
+		var count: int = int(ship_body.cargo.get(item_id, 0))
+		if count <= 0:
+			continue
+		var detail: String = ShipStats.part_detail(item_id) if Fitting.is_part(item_id) else ""
+		var buttons: Array = [[Strings.t("fit.button.to_storage"), false, "_on_to_storage", [item_id, 1]]]
+		if count > 1:
+			buttons.append([Strings.t("fit.button.to_storage_all", [count]), false, "_on_to_storage", [item_id, -1]])
+		_add_row(_storage_ship_list, ship_idx, "%s  x%d" % [Fitting.part_name(item_id), count], detail, buttons, true)
+		ship_idx += 1
+	if ship_idx == 0:
+		_add_note(_storage_ship_list, Strings.t("fit.cargo.empty"))
+
 	var ids: Array = GameState.player_storage.keys()
 	ids.sort()
 	if ids.empty():
 		_add_note(_storage, Strings.t("fit.storage.empty"))
 	for i in range(ids.size()):
-		var part_id: String = ids[i]
-		_add_row(_storage, i, "%s  x%d" % [Fitting.part_name(part_id), GameState.player_storage[part_id]], ShipStats.part_detail(part_id),
-			[[Strings.t("fit.button.fit"), false, "_on_fit", [part_id]], [Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell", [part_id]]], true)
+		var item_id: String = ids[i]
+		var count: int = int(GameState.player_storage[item_id])
+		var detail: String = ShipStats.part_detail(item_id) if Fitting.is_part(item_id) else ""
+		var buttons: Array = [[Strings.t("fit.button.to_ship"), ship_body.get_free_cargo() <= 0, "_on_to_ship", [item_id, 1]]]
+		_add_row(_storage, i, "%s  x%d" % [Fitting.part_name(item_id), count], detail, buttons, true)
 
 
 func _rebuild_trade(ship_body, equip_ok: bool) -> void:
@@ -165,6 +191,7 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 	for tab in available_tabs:
 		var button: Button = _add_button(_trade_tabs, "", false, "_on_tab", [tab])
 		button.align = Button.ALIGN_CENTER
+		button.rect_min_size.y = 48
 		button.theme_type_variation = "TabButton"
 		TabLook.show(button, Strings.t("fit.store." + tab), tab == _tab)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -174,7 +201,16 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 	_clear(_your_list)
 	_clear(_store)
 	_ship_rows = {}
-	_preview.visible = _tab == "ships"
+	var ships_tab: bool = _tab == "ships"
+	_preview.visible = ships_tab
+	if ships_tab:
+		_your_scroll.size_flags_vertical = 0
+		_your_scroll.rect_min_size = Vector2(0, 180)
+		_preview.size_flags_vertical = SIZE_EXPAND_FILL
+		_preview.rect_min_size = Vector2(0, 260)
+	else:
+		_your_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+		_your_scroll.rect_min_size = Vector2(0, 240)
 	match _tab:
 		"tools":
 			_your_title.text = Strings.t("fit.trade.your_tools")
@@ -202,28 +238,43 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 
 func _fill_your_parts(ship_body, tools: bool) -> void:
 	var row_idx := 0
-	var equipped: Array = ship_body.fit.tools if tools else ship_body.fit.modules
-	for i in range(equipped.size()):
-		var part_id: String = str(equipped[i])
-		if part_id == "":
+	var ids: Array = ship_body.cargo.keys()
+	ids.sort()
+	for part_id in ids:
+		var count: int = int(ship_body.cargo.get(part_id, 0))
+		if count <= 0:
 			continue
-		var buttons: Array = [[Strings.t("fit.button.unfit"), false, "_on_unfit", ["tools" if tools else "modules", i]]]
-		_add_row(_your_list, row_idx, Fitting.part_name(part_id), ShipStats.part_detail(part_id), buttons, true)
+		var part = TemplateDatabase.get_template(part_id)
+		if not (part is UtilityToolTemplate or part is ModuleTemplate) or (part is UtilityToolTemplate) != tools:
+			continue
+		var buttons: Array = [
+			[Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell_part_cargo", [part_id]],
+		]
+		_add_row(_your_list, row_idx, "%s  x%d" % [Fitting.part_name(part_id), count], ShipStats.part_detail(part_id), buttons, true)
 		row_idx += 1
+	var storage_idx := 0
 	if Fitting.is_home_storage_available():
-		var ids: Array = GameState.player_storage.keys()
-		ids.sort()
-		for part_id in ids:
-			var part = TemplateDatabase.get_template(part_id)
-			if (part is UtilityToolTemplate) != tools:
+		var storage_ids: Array = GameState.player_storage.keys()
+		storage_ids.sort()
+		var stored_matches: Array = []
+		for part_id in storage_ids:
+			var count: int = int(GameState.player_storage.get(part_id, 0))
+			if count <= 0:
 				continue
-			var buttons: Array = [
-				[Strings.t("fit.button.fit"), false, "_on_fit", [part_id]],
-				[Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell", [part_id]],
-			]
-			_add_row(_your_list, row_idx, "%s  x%d" % [Fitting.part_name(part_id), GameState.player_storage[part_id]], ShipStats.part_detail(part_id), buttons, true)
-			row_idx += 1
-	if row_idx == 0:
+			var part = TemplateDatabase.get_template(part_id)
+			if (part is UtilityToolTemplate or part is ModuleTemplate) and (part is UtilityToolTemplate) == tools:
+				stored_matches.append([part_id, count])
+		if not stored_matches.empty():
+			_add_heading(_your_list, Strings.t("fit.trade.in_storage"))
+			for entry in stored_matches:
+				var part_id: String = entry[0]
+				var count: int = entry[1]
+				var buttons: Array = [
+					[Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell", [part_id]],
+				]
+				_add_row(_your_list, storage_idx, "%s  x%d" % [Fitting.part_name(part_id), count], ShipStats.part_detail(part_id), buttons, true)
+				storage_idx += 1
+	if row_idx == 0 and storage_idx == 0:
 		_add_note(_your_list, Strings.t("fit.trade.none_owned"))
 
 
@@ -245,7 +296,7 @@ func _fill_your_cargo(ship_body) -> void:
 	var row_idx := 0
 	for commodity_id in ids:
 		var held: int = int(ship_body.cargo.get(commodity_id, 0))
-		if held <= 0:
+		if held <= 0 or not (TemplateDatabase.get_template(commodity_id) is CommodityTemplate):
 			continue
 		var sale: int = Fitting.cargo_sale_price(commodity_id)
 		var buttons: Array = []
@@ -259,6 +310,28 @@ func _fill_your_cargo(ship_body) -> void:
 		row_idx += 1
 	if row_idx == 0:
 		_add_note(_your_list, Strings.t("fit.cargo.empty"))
+	if Fitting.is_home_storage_available():
+		var storage_ids: Array = GameState.player_storage.keys()
+		storage_ids.sort()
+		var stored_commodities: Array = []
+		for commodity_id in storage_ids:
+			var stored: int = int(GameState.player_storage.get(commodity_id, 0))
+			if stored > 0 and (TemplateDatabase.get_template(commodity_id) is CommodityTemplate):
+				stored_commodities.append([commodity_id, stored])
+		if not stored_commodities.empty():
+			_add_heading(_your_list, Strings.t("fit.trade.in_storage"))
+			for i in range(stored_commodities.size()):
+				var commodity_id: String = stored_commodities[i][0]
+				var stored: int = stored_commodities[i][1]
+				var sale: int = Fitting.cargo_sale_price(commodity_id)
+				var buttons: Array = []
+				if sale <= 0:
+					buttons.append([Strings.t("fit.button.not_bought"), true, "_on_sell_storage_cargo", [commodity_id, 1]])
+				else:
+					buttons.append([Strings.t("fit.button.sell", [sale]), false, "_on_sell_storage_cargo", [commodity_id, 1]])
+					if stored > 1:
+						buttons.append([Strings.t("fit.button.sell_all", [sale * stored]), false, "_on_sell_storage_cargo", [commodity_id, -1]])
+				_add_row(_your_list, i, "%s  x%d" % [Fitting.part_name(commodity_id), stored], "", buttons, true)
 
 
 func _store_cargo_market(ship_body) -> void:
@@ -284,19 +357,7 @@ func _refresh_info() -> void:
 	if _info_tab == "routes":
 		_trades_panel.refresh()
 		return
-	if _info_tab == "sector_map":
-		var hud = GlobalRefs.main_hud
-		var projector = hud.get("_target_projector") if hud != null else null
-		var targets: Array = projector.collect_world_projected_targets() if projector != null else []
-		var layout: Dictionary = TemplateDatabase.sector_layouts.get(GameState.current_sector_id, {})
-		var namer: Object = hud if hud != null and hud.has_method("_resolve_target_display_name") else null
-		_info_map.units = false
-		_info_map.set_items(MapItems.sector(GlobalRefs.current_zone, targets, GlobalRefs.player_agent_body, namer, float(layout.get("play_radius", INF)), false))
-	else:
-		var known: Dictionary = MapItems.global(TemplateDatabase.locations, GameState.current_sector_id)
-		_info_map.units = true
-		_info_map.set_items(known.sectors, known.routes)
-	_info_map.fit()
+	_info_map.show_mode("sector" if _info_tab == "sector_map" else "global")
 
 
 func _on_info_tab(which: String) -> void:
@@ -428,6 +489,7 @@ func _add_ship_stats(row: Control, ship_id: String) -> void:
 		return
 	var stats: Dictionary = ShipFit.compute_stats(ship, {"tools": ship.equipped_tools, "modules": ship.equipped_modules})
 	var strip: GridContainer = ShipStats.new_grid(STORE_STAT_COLUMNS)
+	strip.add_constant_override("hseparation", 12)
 	row.get_node("Row/Text").add_child_below_node(row.get_node("Row/Text/Name"), strip)
 	ShipStats.fill(strip, ShipStats.entries(stats, float(stats.get("mass", ship.mass)), ship, true))
 
@@ -560,7 +622,23 @@ func _on_tab(tab: String) -> void:
 
 
 func _on_buy(part_id: String) -> void:
-	_report(Fitting.buy(part_id), Strings.t("fit.done.bought", [Fitting.part_name(part_id)]))
+	_report(Fitting.buy_part_to_cargo(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.bought", [Fitting.part_name(part_id)]))
+
+
+func _on_sell_part_cargo(part_id: String) -> void:
+	_report(Fitting.sell_part_from_cargo(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.sold", [Fitting.part_name(part_id), Fitting.sale_price(part_id)]))
+
+
+func _on_to_storage(item_id: String, units: int) -> void:
+	_report(Fitting.move_to_storage(GlobalRefs.player_agent_body, item_id, units), Strings.t("fit.done.to_storage", [Fitting.part_name(item_id)]))
+
+
+func _on_to_ship(item_id: String, units: int) -> void:
+	_report(Fitting.move_from_storage(GlobalRefs.player_agent_body, item_id, units), Strings.t("fit.done.to_ship", [Fitting.part_name(item_id)]))
+
+
+func _on_fit_from_cargo(part_id: String) -> void:
+	_report(Fitting.fit_from_cargo(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.fitted", [Fitting.part_name(part_id)]))
 
 
 func _on_buy_ship_pressed(ship_id: String) -> void:
@@ -593,6 +671,13 @@ func _on_sell_cargo(commodity_id: String, units: int) -> void:
 	_report(Fitting.sell_cargo(body, commodity_id, units), Strings.t("fit.done.sold_cargo", [count, Fitting.part_name(commodity_id), count * price]))
 
 
+func _on_sell_storage_cargo(commodity_id: String, units: int) -> void:
+	var stored: int = int(GameState.player_storage.get(commodity_id, 0))
+	var count: int = stored if units < 0 else units
+	var price: int = Fitting.cargo_sale_price(commodity_id)
+	_report(Fitting.sell_storage_commodity(commodity_id, units), Strings.t("fit.done.sold_cargo", [count, Fitting.part_name(commodity_id), count * price]))
+
+
 func _on_sell_hold() -> void:
 	var sold: Dictionary = Fitting.sell_hold(GlobalRefs.player_agent_body)
 	_report("" if sold.units > 0 else Strings.t("fit.err.nothing_buys"), Strings.t("fit.done.sold_hold", [sold.units, sold.banked]))
@@ -608,4 +693,4 @@ func _on_fit(part_id: String) -> void:
 
 func _on_unfit(kind: String, slot: int) -> void:
 	var part_id: String = GlobalRefs.player_agent_body.fit[kind][slot]
-	_report(Fitting.unfit(GlobalRefs.player_agent_body, kind, slot), Strings.t("fit.done.unfitted", [Fitting.part_name(part_id)]))
+	_report(Fitting.unfit_to_cargo(GlobalRefs.player_agent_body, kind, slot), Strings.t("fit.done.unfitted", [Fitting.part_name(part_id)]))

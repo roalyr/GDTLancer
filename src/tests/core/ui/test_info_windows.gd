@@ -68,15 +68,24 @@ func _texts(window) -> String:
 			for cell in grid.get_children():
 				if not cell.is_queued_for_deletion():
 					lines.append("%s %s" % [cell.get_node("Caption").text, cell.get_node("Value").text])
-	var list_node: Node = window.get_node_or_null("Panel/Overflow/Layout/Scroll/List")
-	if list_node == null:
-		list_node = window.get_node_or_null("Panel/Overflow/Layout/YourShipView/Right/Scroll/List")
-	if list_node != null:
+	var list_nodes: Array = []
+	var single_list: Node = window.get_node_or_null("Panel/Overflow/Layout/Scroll/List")
+	if single_list != null:
+		list_nodes.append(single_list)
+	else:
+		for path in ["Panel/Overflow/Layout/YourShipView/Fitted/Scroll/List", "Panel/Overflow/Layout/YourShipView/Cargo/Scroll/List"]:
+			var n: Node = window.get_node_or_null(path)
+			if n != null:
+				list_nodes.append(n)
+	for list_node in list_nodes:
 		for child in list_node.get_children():
 			if child is Label:
 				lines.append(child.text)
 			elif child.has_node("Row/Text/Name"):
 				lines.append(child.get_node("Row/Text/Name").text + " | " + child.get_node("Row/Text/Detail").text)
+	var cargo_heading: Node = window.get_node_or_null("Panel/Overflow/Layout/YourShipView/Cargo/Heading")
+	if cargo_heading is Label:
+		lines.append(cargo_heading.text)
 	var refit_note: Node = window.get_node_or_null("Panel/Overflow/Layout/RefitNote")
 	if refit_note is Label and refit_note.visible:
 		lines.append(refit_note.text)

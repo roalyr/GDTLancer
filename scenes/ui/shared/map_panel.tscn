@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://src/core/ui/map_window/map_view.gd" type="Script" id=1]
+[ext_resource path="res://src/core/ui/map_window/map_panel.gd" type="Script" id=2]
+
+[node name="MapPanel" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 16
+script = ExtResource( 2 )
+
+[node name="View" type="Control" parent="."]
+rect_min_size = Vector2( 0, 320 )
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource( 1 )
+
+[node name="Side" type="VBoxContainer" parent="."]
+rect_min_size = Vector2( 320, 0 )
+custom_constants/separation = 8
+
+[node name="Filters" type="ScrollContainer" parent="Side"]
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="List" type="VBoxContainer" parent="Side/Filters"]
+size_flags_horizontal = 3
+custom_constants/separation = 4
+
+[node name="Zoom" type="HBoxContainer" parent="Side"]
+custom_constants/separation = 8
+
+[node name="ButtonZoomIn" type="Button" parent="Side/Zoom"]
+theme_type_variation = "SymbolButton"
+rect_min_size = Vector2( 0, 52 )
+focus_mode = 0
+size_flags_horizontal = 3
+text = "+"
+
+[node name="ButtonZoomOut" type="Button" parent="Side/Zoom"]
+theme_type_variation = "SymbolButton"
+rect_min_size = Vector2( 0, 52 )
+focus_mode = 0
+size_flags_horizontal = 3
+text = "−"
+
+[node name="ButtonFit" type="Button" parent="Side/Zoom"]
+rect_min_size = Vector2( 0, 52 )
+focus_mode = 0
+size_flags_horizontal = 3
+text = "FIT"
+__meta__ = {
+"str": "map.button.fit"
+}
+
+[node name="ButtonProjection" type="Button" parent="Side"]
+rect_min_size = Vector2( 0, 52 )
+focus_mode = 0
+text = "VIEW: TOP"
+__meta__ = {
+"str": "map.button.view_top"
+}
+
+[node name="ButtonCentre" type="Button" parent="Side"]
+rect_min_size = Vector2( 0, 52 )
+focus_mode = 0
+text = "CENTRE ON SHIP"
+__meta__ = {
+"str": "map.button.centre"
+}
+
+[node name="Info" type="Label" parent="Side"]
+rect_min_size = Vector2( 0, 100 )
+autowrap = true
+theme_type_variation = "NoteLabel"
+text = "TAP A THING TO SEE IT."

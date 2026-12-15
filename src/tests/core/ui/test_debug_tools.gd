@@ -168,10 +168,10 @@ class FakeSpawner:
 func test_refit_has_a_hull_tab_and_an_equipment_tab():
 	tools.open_refit()
 	assert_true(tools._tabs.visible, "REFIT shows its tabs")
-	assert_eq(tools._tabs.get_node("Tab_equipment").text, "[EQUIPMENT]", "Equipment first open: the slots, as before")
+	assert_eq(tools._tabs.get_node("Tab_equipment").text, "EQUIPMENT", "Equipment first open: the slots, as before")
 	assert_eq(tools._list.get_child_count(), 2, "A tool slot and a module slot")
 	tools.show_refit_tab("hull")
-	assert_eq(tools._tabs.get_node("Tab_hull").text, "[HULL]")
+	assert_eq(tools._tabs.get_node("Tab_hull").text, "HULL")
 	assert_eq(tools._tabs.get_node("Tab_hull").theme_type_variation, "TabButtonOpen")
 	assert_eq(tools._list.get_child_count(), DebugTools.hulls().size(), "A button a hull")
 	tools.open_jump()

@@ -356,8 +356,8 @@
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked, use YOUR SHIP (stats, fitted slots, and hold), STORAGE (home station only), TRADE (tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, Active Scanners, and Fuel Processors. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
-    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (характеристики, слоти та трюм), СКЛАД (лише домашня станція), ТОРГІВЛЯ (інструменти, модулі, кораблі й товари) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни, активні сканери та паливні процесори. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
+    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, Active Scanners, and Fuel Processors. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
+    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни, активні сканери та паливні процесори. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
@@ -3491,6 +3491,10 @@
     "en": "NONE IN THIS CATEGORY.",
     "uk": "НЕМАЄ В ЦІЙ КАТЕГОРІЇ."
   },
+  "fit.trade.in_storage": {
+    "en": "IN STATION STORAGE",
+    "uk": "НА СКЛАДІ СТАНЦІЇ"
+  },
   "fit.trade.current_ship_value": {
     "en": "TRADE-IN VALUE: %d WP",
     "uk": "ЦІНА ОБМІНУ: %d WP"
@@ -3530,5 +3534,49 @@
   "fit.confirm_ship.yes": {
     "en": "TRADE SHIP",
     "uk": "ОБМІНЯТИ"
+  },
+  "fit.your_ship.fitted": {
+    "en": "FITTED EQUIPMENT",
+    "uk": "ВСТАНОВЛЕНЕ ОБЛАДНАННЯ"
+  },
+  "fit.your_ship.cargo": {
+    "en": "SHIP CARGO",
+    "uk": "ВАНТАЖ КОРАБЛЯ"
+  },
+  "fit.storage.ship_cargo": {
+    "en": "SHIP CARGO",
+    "uk": "ВАНТАЖ КОРАБЛЯ"
+  },
+  "fit.storage.station_storage": {
+    "en": "STATION STORAGE",
+    "uk": "СКЛАД СТАНЦІЇ"
+  },
+  "fit.storage.ship_cargo_worth": {
+    "en": "SHIP CARGO  %d / %d  —  %d WP",
+    "uk": "ВАНТАЖ КОРАБЛЯ  %d / %d  —  %d WP"
+  },
+  "fit.storage.station_storage_worth": {
+    "en": "STATION STORAGE  —  %d WP",
+    "uk": "СКЛАД СТАНЦІЇ  —  %d WP"
+  },
+  "fit.button.to_storage": {
+    "en": "TO STORAGE",
+    "uk": "НА СКЛАД"
+  },
+  "fit.button.to_storage_all": {
+    "en": "ALL (%d)",
+    "uk": "УСІ (%d)"
+  },
+  "fit.button.to_ship": {
+    "en": "TO SHIP",
+    "uk": "НА КОРАБЕЛЬ"
+  },
+  "fit.done.to_storage": {
+    "en": "Moved %s to storage",
+    "uk": "Переміщено %s на склад"
+  },
+  "fit.done.to_ship": {
+    "en": "Moved %s to ship cargo",
+    "uk": "Переміщено %s у трюм"
   }
 }

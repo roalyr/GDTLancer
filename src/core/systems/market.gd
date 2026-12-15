@@ -95,12 +95,13 @@ static func hold_value(ship: Node, location_id: String) -> Dictionary:
 		if commodity_id == Constants.FUEL_COMMODITY or Havens.buys(location_id, commodity_id) <= 0.0:
 			continue
 		var commodity = TemplateDatabase.get_template(commodity_id)
+		if not (commodity is CommodityTemplate):
+			continue
 		var units: int = int(ship.cargo[commodity_id])
 		result.units += units
 		result.sold.append(commodity_id)
 		result.value += units * commodity_sale_price(commodity_id, location_id)
-		if commodity is CommodityTemplate:
-			result.mass += units * float(commodity.unit_mass)
+		result.mass += units * float(commodity.unit_mass)
 	return result
 
 
@@ -110,6 +111,9 @@ static func sell_hold(ship: Node, location_id: String, faction: String = "") -> 
 	var result := {"banked": 0, "units": 0}
 	for commodity_id in ship.cargo.keys():
 		if commodity_id == Constants.FUEL_COMMODITY or Havens.buys(location_id, commodity_id) <= 0.0:
+			continue
+		var commodity = TemplateDatabase.get_template(commodity_id)
+		if not (commodity is CommodityTemplate):
 			continue
 		var units: int = int(ship.cargo[commodity_id])
 		result.units += units

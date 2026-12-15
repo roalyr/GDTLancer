@@ -146,13 +146,11 @@ static func category_of(name: String) -> String:
 
 
 # A row: a button the width of the list, its option's name to the left, its value to the right.
-func _add_row(name: String, index: int) -> void:
+func _add_row(name: String, _index: int) -> void:
 	var button := Button.new()
 	button.name = name
 	button.focus_mode = Control.FOCUS_NONE
 	button.rect_min_size = Vector2(0, ROW_HEIGHT)
-	if index % 2 != 0:
-		button.self_modulate = Color(1, 1, 1, ODD_ROW_SHADE)  # Its fill only: not its words
 	button.connect("pressed", self, "step", [OPTIONS[name][0]])
 	var row := HBoxContainer.new()
 	row.name = "Row"

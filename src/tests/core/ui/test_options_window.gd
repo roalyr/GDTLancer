@@ -79,7 +79,7 @@ func test_every_option_is_in_one_tab_and_tabs_show_their_own():
 	window.show_tab("sound")
 	assert_true(window.get_node("Panel/Overflow/Layout/Body/Scroll/List/ButtonMusic").visible, "SOUND shows the music")
 	assert_false(window.get_node("Panel/Overflow/Layout/Body/Scroll/List/ButtonParticles").visible, "and not the particles")
-	assert_eq(window.get_node("Panel/Overflow/Layout/Tabs/Tab_sound").text, "[SOUND]")
+	assert_eq(window.get_node("Panel/Overflow/Layout/Tabs/Tab_sound").text, "SOUND")
 	assert_eq(window.row_text("ButtonHudLook"), "HUD LOOK: NORMAL", "The standard look reads NORMAL")
 
 
@@ -175,7 +175,7 @@ func test_the_open_tab_is_bracketed_and_amber():
 	var tabs: Node = window.get_node("Panel/Overflow/Layout/Tabs")
 	var open: Button = tabs.get_node("Tab_sound")
 	var shut: Button = tabs.get_node("Tab_game")
-	assert_eq(open.text, "[SOUND]")
+	assert_eq(open.text, "SOUND")
 	assert_eq(open.theme_type_variation, "LargeTabButtonOpen")
 	assert_eq(shut.text, "GAME")
 	assert_eq(shut.theme_type_variation, "LargeTabButton")

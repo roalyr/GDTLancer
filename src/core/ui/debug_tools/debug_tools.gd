@@ -183,7 +183,7 @@ func _ready() -> void:
 	_list = VBoxContainer.new()
 	_list.name = "List"
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
-	_list.add_constant_override("separation", 8)
+	_list.add_constant_override("separation", 6)
 	_scroll.add_child(_list)
 
 	_debug_map = DebugMapScene.instance()

@@ -146,6 +146,16 @@ static func _value(part_id: String) -> float:
 	return float(part.base_value) if part != null and "base_value" in part else 0.0
 
 
+# Total base value of everything stored in `stock` (commodities including fuel, tools, modules).
+static func inventory_value(stock: Dictionary) -> int:
+	var total: float = 0.0
+	for item_id in stock:
+		var units: int = int(stock[item_id])
+		if units > 0:
+			total += float(units) * _value(str(item_id))
+	return int(round(total))
+
+
 static func part_name(part_id: String) -> String:
 	var part = TemplateDatabase.get_template(part_id)
 	if part is UtilityToolTemplate:
@@ -320,6 +330,154 @@ static func _apply(ship_body: Node, fit: Dictionary) -> void:
 	ship_body.apply_fit(fit)
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
 	HomePort.service(ship_body, loc)
+
+
+static func is_part(item_id: String) -> bool:
+	var item = TemplateDatabase.get_template(item_id)
+	return item is UtilityToolTemplate or item is ModuleTemplate
+
+
+static func _add_cargo_unclamped(ship_body: Node, item_id: String, units: int) -> void:
+	var added: int = ship_body.add_cargo(item_id, units)
+	if added < units:
+		var remain: int = units - added
+		ship_body.cargo[item_id] = int(ship_body.cargo.get(item_id, 0)) + remain
+		if ship_body.has_method("is_player") and ship_body.is_player():
+			GameState.player_cargo = ship_body.cargo.duplicate()
+
+
+static func buy_part_to_cargo(ship_body: Node, part_id: String) -> String:
+	if not is_available():
+		return Strings.t("fit.err.home_to_buy")
+	if not is_instance_valid(ship_body):
+		return Strings.t("fit.err.cannot_change_ship")
+	var cost: int = price(part_id)
+	if cost <= 0 or not part_id in catalog():
+		return Strings.t("fit.err.not_for_sale")
+	if GameState.player_bank < cost:
+		return Strings.t("fit.err.not_enough", [cost])
+	if ship_body.get_free_cargo() <= 0:
+		return Strings.t("fit.err.hold_full")
+	GameState.player_bank -= cost
+	ship_body.add_cargo(part_id, 1)
+	EventBus.emit_signal("player_traded", "part")
+	return ""
+
+
+static func sell_part_from_cargo(ship_body: Node, part_id: String) -> String:
+	if not is_available():
+		return Strings.t("fit.err.home_to_sell")
+	if not is_instance_valid(ship_body) or not is_part(part_id):
+		return Strings.t("fit.err.unknown_part")
+	if int(ship_body.cargo.get(part_id, 0)) <= 0:
+		return Strings.t("fit.err.none_in_hold")
+	ship_body.remove_cargo(part_id, 1)
+	GameState.player_bank += sale_price(part_id)
+	EventBus.emit_signal("player_traded", "part")
+	return ""
+
+
+static func fit_from_cargo(ship_body: Node, part_id: String) -> String:
+	if not is_available():
+		return Strings.t("fit.err.home_to_refit")
+	if not is_instance_valid(ship_body) or int(ship_body.cargo.get(part_id, 0)) <= 0:
+		return Strings.t("fit.err.none_in_hold")
+	var ship = ship_body.ship_template
+	var fit: Dictionary = ship_body.fit.duplicate(true)
+	var part = TemplateDatabase.get_template(part_id)
+	if part is UtilityToolTemplate:
+		var slot: int = ShipFit.free_tool_slot(ship, fit, part_id)
+		if slot < 0:
+			return Strings.t("fit.err.no_tool_slot", [Strings.t("size." + str(part.mount_size))])
+		fit.tools[slot] = part_id
+	elif part is ModuleTemplate:
+		if not ShipFit.module_fits_slot(part, ShipFit.module_slot_size(ship)):
+			return Strings.t("fit.err.too_big", [Strings.t("size." + str(ShipFit.module_slot_size(ship)))])
+		var slot: int = ShipFit.free_module_slot(fit)
+		if slot < 0:
+			return Strings.t("fit.err.no_module_slot")
+		fit.modules[slot] = part_id
+	else:
+		return Strings.t("fit.err.unknown_part")
+	ship_body.remove_cargo(part_id, 1)
+	_apply(ship_body, fit)
+	return ""
+
+
+static func unfit_to_cargo(ship_body: Node, kind: String, slot: int) -> String:
+	if not is_available():
+		return Strings.t("fit.err.home_to_refit")
+	var fit: Dictionary = ship_body.fit.duplicate(true)
+	if slot < 0 or slot >= fit[kind].size() or fit[kind][slot] == "":
+		return Strings.t("fit.err.slot_empty")
+	var part_id: String = str(fit[kind][slot])
+	var next_fit: Dictionary = fit.duplicate(true)
+	next_fit[kind][slot] = ""
+	var next_stats: Dictionary = ShipFit.compute_stats(ship_body.ship_template, next_fit)
+	if ship_body.get_cargo_units() + 1 > int(next_stats.cargo_capacity):
+		return Strings.t("fit.err.hold_full")
+	_apply(ship_body, next_fit)
+	_add_cargo_unclamped(ship_body, part_id, 1)
+	return ""
+
+
+static func move_to_storage(ship_body: Node, item_id: String, units: int = 1) -> String:
+	if not is_home_storage_available():
+		return Strings.t("fit.err.home_to_sell")
+	if not is_instance_valid(ship_body):
+		return Strings.t("fit.err.cannot_change_ship")
+	var held: int = int(ship_body.cargo.get(item_id, 0))
+	if held <= 0:
+		return Strings.t("fit.err.none_in_hold")
+	var take: int = held if units < 0 else int(min(units, held))
+	var removed: int = ship_body.remove_cargo(item_id, take)
+	if removed <= 0:
+		return Strings.t("fit.err.none_in_hold")
+	_add_to_storage(item_id, removed)
+	return ""
+
+
+static func move_from_storage(ship_body: Node, item_id: String, units: int = 1) -> String:
+	if not is_home_storage_available():
+		return Strings.t("fit.err.home_to_sell")
+	if not is_instance_valid(ship_body):
+		return Strings.t("fit.err.cannot_change_ship")
+	var stored: int = int(GameState.player_storage.get(item_id, 0))
+	if stored <= 0:
+		return Strings.t("fit.err.not_in_storage")
+	var free: int = ship_body.get_free_cargo()
+	if free <= 0:
+		return Strings.t("fit.err.hold_full")
+	var want: int = stored if units < 0 else int(min(units, stored))
+	var move: int = int(min(want, free))
+	var added: int = ship_body.add_cargo(item_id, move)
+	if added <= 0:
+		return Strings.t("fit.err.hold_full")
+	_add_to_storage(item_id, -added)
+	return ""
+
+
+static func sell_storage_commodity(commodity_id: String, units: int = 1) -> String:
+	if not is_home_storage_available():
+		return Strings.t("fit.err.home_to_sell")
+	if not (TemplateDatabase.get_template(commodity_id) is CommodityTemplate):
+		return Strings.t("fit.err.not_bought_here")
+	var stored: int = int(GameState.player_storage.get(commodity_id, 0))
+	if stored <= 0:
+		return Strings.t("fit.err.not_in_storage")
+	var unit_price: int = cargo_sale_price(commodity_id)
+	if unit_price <= 0:
+		return Strings.t("fit.err.not_bought_here")
+	var take: int = stored if units < 0 else int(min(units, stored))
+	if take <= 0:
+		return Strings.t("fit.err.not_in_storage")
+	_add_to_storage(commodity_id, -take)
+	var earned: int = take * unit_price
+	GameState.player_bank += earned
+	if is_instance_valid(GlobalRefs.player_agent_body):
+		Wages.pay_player_escorts(GlobalRefs.player_agent_body, earned)
+	EventBus.emit_signal("player_traded", "cargo")
+	return ""
 
 
 static func _add_to_storage(part_id: String, units: int) -> void:

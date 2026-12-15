@@ -48,6 +48,7 @@ var _dragged: bool = false
 func _ready() -> void:
 	rect_clip_content = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_meta("touch_scroll_ignore", true)
 
 
 func set_items(new_items: Array, new_routes: Array = []) -> void:

@@ -68,5 +68,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_cancel()
 
 
-static func stripe_row(row: Control, index: int) -> void:
-	row.theme_type_variation = "StoreRow" if index % 2 == 0 else "StoreRowAlt"
+static func stripe_row(row: Control, _index: int = 0) -> void:
+	row.theme_type_variation = "StoreRow"

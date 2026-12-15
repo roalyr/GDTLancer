@@ -1,10 +1,12 @@
-# YourShipView: unified single-page Diablo-like ship overview (3D hull preview, stats,
-# fitted tool/module slots, carried stores, and cargo hold) used by both ShipWindow (read-only
-# in flight) and FittingWindow's YOUR SHIP tab (editable when docked at home/station).
+# YourShipView: self-sufficient 3-column Diablo-like ship view:
+# - Left: 3D hull preview + live/fitted ship stats & power flow.
+# - Fitted: tool & module slots (UNFIT when editable, read-only with ammo/stores in flight).
+# - Cargo: unified ship hold (equipment parts + commodities; FIT button on parts when editable).
 
 extends HBoxContainer
 
 signal unfit_requested(kind, slot)
+signal fit_requested(part_id)
 
 const Fitting = preload("res://src/core/systems/fitting.gd")
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
@@ -13,15 +15,17 @@ const ModalWindow = preload("res://src/core/ui/helpers/modal_window.gd")
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
 const RowScene = preload("res://scenes/ui/menus/fitting/fitting_row.tscn")
 const NoteScene = preload("res://scenes/ui/menus/fitting/fitting_note.tscn")
-const ButtonScene = preload("res://scenes/ui/menus/fitting/fitting_button.tscn")
+const RowButtonScene = preload("res://scenes/ui/menus/fitting/fitting_row_button.tscn")
 
 onready var _preview: Control = $Left/ShipPreview
-onready var _stats: VBoxContainer = $Left/Stats
 onready var _now_grid: GridContainer = $Left/Stats/Now
 onready var _ship_grid: GridContainer = $Left/Stats/Ship
 onready var _power_grid: GridContainer = $Left/Stats/Power
-onready var _scroll: ScrollContainer = $Right/Scroll
-onready var _list: VBoxContainer = $Right/Scroll/List
+onready var _fitted_scroll: ScrollContainer = $Fitted/Scroll
+onready var _fitted_list: VBoxContainer = $Fitted/Scroll/List
+onready var _cargo_heading: Label = $Cargo/Heading
+onready var _cargo_scroll: ScrollContainer = $Cargo/Scroll
+onready var _cargo_list: VBoxContainer = $Cargo/Scroll/List
 
 
 func populate(ship_body, editable: bool = false, show_now: bool = false) -> void:
@@ -38,19 +42,22 @@ func populate(ship_body, editable: bool = false, show_now: bool = false) -> void
 	ShipStats.fill(_ship_grid, ShipStats.entries(ship_body.fit_stats, ship_body.mass, ship_body.get("ship_template")))
 	var flow: Dictionary = ShipStats.power_numbers(ship_body)
 	ShipStats.fill(_power_grid, ShipStats.power_entries(flow.regen, flow.shroud, flow.tools_draw, flow.power_max, flow.afterburner))
-	_clear_list()
+	_clear_list(_fitted_list)
+	_clear_list(_cargo_list)
 	_fill_tools(ship_body, editable)
 	_fill_modules(ship_body, editable)
-	_fill_hold(ship_body)
+	_fill_hold(ship_body, editable)
 
 
 func reset_scroll() -> void:
-	if is_instance_valid(_scroll):
-		_scroll.scroll_vertical = 0
+	if is_instance_valid(_fitted_scroll):
+		_fitted_scroll.scroll_vertical = 0
+	if is_instance_valid(_cargo_scroll):
+		_cargo_scroll.scroll_vertical = 0
 
 
 func _fill_tools(ship_body, editable: bool) -> void:
-	_add_heading(Strings.t("ship.tools"))
+	_add_heading(_fitted_list, Strings.t("ship.tools"))
 	var sizes: Array = ShipFit.tool_slot_sizes(ship_body.ship_template)
 	var tools = ship_body.get_node_or_null("ToolController")
 	var fitted_index: int = 0
@@ -60,33 +67,35 @@ func _fill_tools(ship_body, editable: bool) -> void:
 		var size_word: String = Strings.t("size." + size_key) if size_key != "" else ""
 		if editable:
 			var label: String = Strings.t("fit.slot.tool", [size_word, Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")])
-			_add_slot_button(label, part_id == "", "tools", i)
+			var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
+			_add_slot_row(label, detail, part_id == "", "tools", i)
 			continue
 		if part_id == "":
-			_add_row(Strings.t("ship.slot", [size_word.capitalize(), Strings.t("fit.slot.empty")]), "")
+			_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Strings.t("fit.slot.empty")]), "")
 			continue
 		var detail: String = ShipStats.part_detail(part_id)
 		if is_instance_valid(tools) and fitted_index < tools.get_tool_count() and tools.has_magazine(fitted_index):
 			detail += "\n" + Strings.t("ship.rounds", [tools.get_ammo(fitted_index), tools.get_capacity(fitted_index)])
 		fitted_index += 1
-		_add_row(Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id)]), detail)
+		_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id)]), detail)
 	if ship_body.fit.tools.empty():
-		_add_note(Strings.t("ship.no_tool_slots"))
+		_add_note(_fitted_list, Strings.t("ship.no_tool_slots"))
 
 
 func _fill_modules(ship_body, editable: bool) -> void:
-	_add_heading(Strings.t("ship.modules"))
+	_add_heading(_fitted_list, Strings.t("ship.modules"))
 	var size_word: String = Strings.t("size." + str(ShipFit.module_slot_size(ship_body.ship_template)))
 	for i in range(ship_body.fit.modules.size()):
 		var part_id: String = ship_body.fit.modules[i]
 		if editable:
 			var label: String = Strings.t("fit.slot.module", [size_word, Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")])
-			_add_slot_button(label, part_id == "", "modules", i)
+			var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
+			_add_slot_row(label, detail, part_id == "", "modules", i)
 		else:
-			_add_row(Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")]),
+			_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")]),
 				ShipStats.part_detail(part_id) if part_id != "" else "")
 	if ship_body.fit.modules.empty():
-		_add_note(Strings.t("ship.no_module_slots"))
+		_add_note(_fitted_list, Strings.t("ship.no_module_slots"))
 	var stores: Array = []
 	for lance in ship_body.get_lances():
 		stores.append(Strings.t("ship.lances", [lance.nails, int(lance.lance.count)]))
@@ -95,50 +104,64 @@ func _fill_modules(ship_body, editable: bool) -> void:
 	if ship_body.has_method("get_repair_kit_capacity") and ship_body.get_repair_kit_capacity() > 0:
 		stores.append(Strings.t("ship.repair_kits", [ship_body.repair_kits, ship_body.get_repair_kit_capacity()]))
 	if not stores.empty():
-		_add_note(Strings.t("ship.carried", [PoolStringArray(stores).join(", ")]))
+		_add_note(_fitted_list, Strings.t("ship.carried", [PoolStringArray(stores).join(", ")]))
 
 
-func _fill_hold(ship_body) -> void:
-	_add_heading(Strings.t("ship.hold", [ship_body.get_cargo_units(), ship_body.cargo_capacity, int(ship_body.get_cargo_value())]))
+func _fill_hold(ship_body, editable: bool) -> void:
+	_cargo_heading.text = Strings.t("ship.hold", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo)]).to_upper()
 	var ids: Array = ship_body.cargo.keys()
 	ids.sort()
-	for commodity_id in ids:
-		if int(ship_body.cargo[commodity_id]) > 0:
-			_add_row("%s  x%d" % [Fitting.part_name(commodity_id), int(ship_body.cargo[commodity_id])], "")
-	if ship_body.get_cargo_units() <= 0:
-		_add_note(Strings.t("fit.cargo.empty"))
+	var any := false
+	for item_id in ids:
+		var count: int = int(ship_body.cargo[item_id])
+		if count <= 0:
+			continue
+		any = true
+		var is_equip: bool = Fitting.is_part(item_id)
+		var detail: String = ShipStats.part_detail(item_id) if is_equip else ""
+		var panel: Control = _add_row(_cargo_list, "%s  x%d" % [Fitting.part_name(item_id), count], detail)
+		if editable and is_equip:
+			var btn: Button = RowButtonScene.instance()
+			btn.text = Strings.t("fit.button.fit").to_upper()
+			btn.focus_mode = FOCUS_NONE
+			btn.connect("pressed", self, "_on_fit_pressed", [item_id])
+			panel.get_node("Row").add_child(btn)
+	if not any:
+		_add_note(_cargo_list, Strings.t("fit.cargo.empty"))
 
 
-func _add_heading(text: String) -> void:
-	if _list.get_child_count() > 0:
+func _add_heading(container: VBoxContainer, text: String) -> void:
+	if container.get_child_count() > 0:
 		var gap := Control.new()
-		gap.rect_min_size = Vector2(0, 10)
-		_list.add_child(gap)
+		gap.rect_min_size = Vector2(0, 8)
+		container.add_child(gap)
 	var heading: Label = HeadingScene.instance()
 	heading.text = text.to_upper()
-	_list.add_child(heading)
+	container.add_child(heading)
 
 
-func _add_slot_button(text: String, disabled: bool, kind: String, slot: int) -> void:
-	var btn: Button = ButtonScene.instance()
-	btn.text = text.to_upper()
-	btn.disabled = disabled
-	btn.focus_mode = FOCUS_NONE
-	btn.connect("pressed", self, "_on_slot_pressed", [kind, slot])
-	_list.add_child(btn)
+func _add_slot_row(title: String, detail: String, empty: bool, kind: String, slot: int) -> void:
+	var panel: Control = _add_row(_fitted_list, title, detail)
+	if not empty:
+		var btn: Button = RowButtonScene.instance()
+		btn.text = Strings.t("fit.button.unfit").to_upper()
+		btn.focus_mode = FOCUS_NONE
+		btn.connect("pressed", self, "_on_slot_pressed", [kind, slot])
+		panel.get_node("Row").add_child(btn)
 
 
 func _on_slot_pressed(kind: String, slot: int) -> void:
 	emit_signal("unfit_requested", kind, slot)
 
 
-func _add_row(title: String, detail: String) -> Control:
+func _on_fit_pressed(part_id: String) -> void:
+	emit_signal("fit_requested", part_id)
+
+
+func _add_row(container: VBoxContainer, title: String, detail: String) -> Control:
 	var panel: PanelContainer = RowScene.instance()
-	var rows: int = 0
-	for child in _list.get_children():
-		rows = rows + 1 if child is PanelContainer else 0
-	ModalWindow.stripe_row(panel, rows)
-	_list.add_child(panel)
+	ModalWindow.stripe_row(panel, 0)
+	container.add_child(panel)
 	panel.get_node("Row/Text/Name").text = title.to_upper()
 	var detail_label: Label = panel.get_node("Row/Text/Detail")
 	detail_label.text = detail
@@ -146,13 +169,13 @@ func _add_row(title: String, detail: String) -> Control:
 	return panel
 
 
-func _add_note(text: String) -> void:
+func _add_note(container: VBoxContainer, text: String) -> void:
 	var note: Label = NoteScene.instance()
 	note.text = text
-	_list.add_child(note)
+	container.add_child(note)
 
 
-func _clear_list() -> void:
-	for child in _list.get_children():
-		_list.remove_child(child)
+func _clear_list(container: VBoxContainer) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
 		child.queue_free()

@@ -70,7 +70,7 @@ scroll_horizontal_enabled = false
 
 [node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/Scroll"]
 size_flags_horizontal = 3
-custom_constants/separation = 0
+custom_constants/separation = 6
 
 [node name="Info" type="VBoxContainer" parent="Panel/Overflow/Layout/Body"]
 size_flags_horizontal = 3

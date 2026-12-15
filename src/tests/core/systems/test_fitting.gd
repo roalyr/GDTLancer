@@ -5,6 +5,7 @@ extends GutTest
 
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
 const Fitting = preload("res://src/core/systems/fitting.gd")
+const Market = preload("res://src/core/systems/market.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
 const ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
@@ -378,7 +379,7 @@ func test_the_station_window_has_a_fitting_and_a_market_view():
 	window.get_node("Panel/Overflow/Layout/Tabs/TabTrade").emit_signal("pressed")
 	assert_eq(window.view, window.TRADE)
 	assert_true(window._trade_view.visible, "TRADE tab shows your cargo beside the market")
-	assert_eq(window.get_node("Panel/Overflow/Layout/Tabs/TabTrade").text, "[TRADE]")
+	assert_eq(window.get_node("Panel/Overflow/Layout/Tabs/TabTrade").text, "TRADE")
 	window.get_node("Panel/Overflow/Layout/Tabs/TabYourShip").emit_signal("pressed")
 	assert_true(window._your_ship_view.visible, "and back")
 	GameState.player_docked_at = ""
@@ -519,12 +520,49 @@ func test_store_tabs_match_hull_slots_tools_and_modules():
 	assert_false(mod_kinds.empty(), "Modules tab includes modules")
 
 
+func test_ship_cargo_fit_unfit_storage_transfer_and_market_isolation():
+	_with_ships_and_cargo()
+	var body = _player_ship()
+	body.cargo_capacity = 5
+	body.add_cargo(Constants.FUEL_COMMODITY, 1)
+	GameState.player_docked_at = GameState.home_location_id
+	GameState.player_bank = 1000
+
+	assert_eq(Fitting.buy_part_to_cargo(body, "preset_laser_light"), "", "Buys part directly into ship cargo")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 1)
+	assert_eq(GameState.player_bank, 900)
+
+	var sold: Dictionary = Market.sell_hold(body, GameState.home_location_id)
+	assert_eq(sold.units, 0, "SELL HOLD ignores equipment parts and fuel in ship cargo")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 1, "Equipment part remains in ship cargo")
+
+	assert_eq(Fitting.fit_from_cargo(body, "preset_laser_light"), "", "Fits part from ship cargo")
+	assert_eq(body.fit.tools[0], "preset_laser_light")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 0)
+
+	assert_eq(Fitting.unfit_to_cargo(body, "tools", 0), "", "Unfits part back into ship cargo")
+	assert_eq(body.fit.tools[0], "")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 1)
+
+	assert_eq(Fitting.move_to_storage(body, "preset_laser_light", 1), "", "Moves part from ship cargo to station storage")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 0)
+	assert_eq(int(GameState.player_storage.get("preset_laser_light", 0)), 1)
+
+	assert_eq(Fitting.move_from_storage(body, "preset_laser_light", 1), "", "Moves part from station storage back to ship cargo")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 1)
+	assert_eq(int(GameState.player_storage.get("preset_laser_light", 0)), 0)
+
+	assert_eq(Fitting.sell_part_from_cargo(body, "preset_laser_light"), "", "Sells part from ship cargo")
+	assert_eq(int(body.cargo.get("preset_laser_light", 0)), 0)
+	assert_gt(GameState.player_bank, 900)
+
+
 # The hull preview's viewport renders only while it is seen: off on another tab or with the window
 # closed, on in the ships tab.
 func test_the_hull_preview_renders_only_while_seen():
 	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
 	add_child_autofree(window)
-	var preview = window.get_node("Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/HullPreview")
+	var preview = window.get_node("Panel/Overflow/Layout/Body/TradeView/Split/YourSide/HullPreview")
 	var viewport: Viewport = preview.get_node("Viewport")
 	assert_false(window.visible)
 	assert_eq(viewport.render_target_update_mode, Viewport.UPDATE_DISABLED, "Window closed: not rendered")
@@ -577,3 +615,63 @@ func test_home_shipyard_only_sells_its_factions_hulls_and_excludes_xenohive():
 	assert_has(home_ships, "preset_ship_archetype_tiger", "Home shipyard sells Freeport's Tiger")
 	assert_does_not_have(home_ships, "preset_ship_archetype_condor", "Home shipyard does not sell non-Freeport Condor")
 	assert_does_not_have(home_ships, "preset_ship_archetype_xeno_drone", "Home shipyard excludes Xenohive hulls")
+
+
+func test_inventory_value_counts_fuel_parts_and_commodities():
+	_with_ships_and_cargo()
+	var fuel := CommodityTemplate.new()
+	fuel.template_id = Constants.FUEL_COMMODITY
+	fuel.commodity_name = "Fuel"
+	fuel.base_value = 25.0
+	TemplateDatabase.assets_commodities[Constants.FUEL_COMMODITY] = fuel
+	var stock := {
+		Constants.FUEL_COMMODITY: 2,
+		"c_fuel": 3,
+		"preset_laser_light": 1,
+		"preset_plating_heavy": 1,
+	}
+	# 2*25 + 3*25 + 1*100 + 1*120 = 345 (only what's in `stock`).
+	assert_eq(Fitting.inventory_value(stock), 345)
+
+
+func test_sell_storage_commodity():
+	_with_ships_and_cargo()
+	GameState.player_bank = 100
+	GameState.player_storage["c_fuel"] = 4
+	GameState.player_docked_at = "elsewhere"
+	assert_ne(Fitting.sell_storage_commodity("c_fuel", 1), "", "Cannot sell from storage away from home")
+	assert_eq(int(GameState.player_storage.get("c_fuel", 0)), 4)
+
+	GameState.player_docked_at = GameState.home_location_id
+	var unit_price: int = Fitting.cargo_sale_price("c_fuel")
+	assert_true(unit_price > 0)
+	assert_eq(Fitting.sell_storage_commodity("c_fuel", 1), "")
+	assert_eq(int(GameState.player_storage.get("c_fuel", 0)), 3)
+	assert_eq(GameState.player_bank, 100 + unit_price)
+	assert_eq(Fitting.sell_storage_commodity("c_fuel", -1), "")
+	assert_false(GameState.player_storage.has("c_fuel"))
+	assert_eq(GameState.player_bank, 100 + unit_price * 4)
+
+
+func test_trade_commodities_excludes_parts_and_lists_storage():
+	_with_ships_and_cargo()
+	var body = _player_ship()
+	body.cargo_capacity = 20
+	body.add_cargo("preset_laser_light", 1)
+	GameState.player_storage["c_fuel"] = 2
+	GameState.player_docked_at = GameState.home_location_id
+	GlobalRefs.player_agent_body = body
+	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
+	add_child_autofree(window)
+	window.open()
+	window.show_view(window.TRADE)
+	window._on_tab("cargo")
+	var names: Array = []
+	for child in window._your_list.get_children():
+		if child.has_node("Row/Text/Name"):
+			names.append(child.get_node("Row/Text/Name").text)
+	var joined: String = PoolStringArray(names).join("\n")
+	assert_false(Fitting.part_name("preset_laser_light").to_upper() in joined, "Tools must not appear in TRADE > COMMODITIES")
+	assert_true(Fitting.part_name("c_fuel").to_upper() in joined, "Stored commodity should be listed for sale from station storage")
+	GameState.player_docked_at = ""
+	GlobalRefs.player_agent_body = null
