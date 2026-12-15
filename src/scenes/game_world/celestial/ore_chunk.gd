@@ -12,6 +12,7 @@
 extends RigidBody
 
 const LanceController = preload("res://src/core/agents/components/lance_controller.gd")
+const Interp = preload("res://src/core/utils/interp.gd")
 const MeshLod = preload("res://src/core/agents/components/mesh_lod.gd")
 const RockMaterial = preload("res://assets/art/materials_generic/rock_asteroid.tres")
 const OreMaterial = preload("res://assets/art/materials_generic/rock_ore.tres")
@@ -29,6 +30,9 @@ var derelict: bool = false  # A piece of a derelict: structure debris, bared to 
 var _radius: float = 1.0
 var _slag_material: ShaderMaterial = null
 var _surface: Material = RockMaterial
+var _interp_prev: Transform = Transform.IDENTITY
+var _interp_curr: Transform = Transform.IDENTITY
+var _interp_ready: bool = false
 
 
 # `model`: a rock mesh scene; `radius`: m. `derelict_surface`: a derelict's piece, in this material
@@ -70,6 +74,10 @@ func setup(units: Dictionary, model: PackedScene, radius: float, derelict_surfac
 	var model_radius: float = max(bounds.size.x, max(bounds.size.y, bounds.size.z)) * 0.5 if found else 1.0
 	holder.scale = Vector3.ONE * _radius / max(model_radius, 0.001)
 	hull_bounds = AABB(-Vector3.ONE * _radius, Vector3.ONE * _radius * 2.0)
+
+
+func _integrate_forces(state: PhysicsDirectBodyState) -> void:
+	Interp.track_step(self, state.transform)
 
 
 func _ready() -> void:

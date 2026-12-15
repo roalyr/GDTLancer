@@ -291,7 +291,6 @@ func update_world_target_overlay(full: bool = true) -> void:
 	var viewport_rect = _hud.get_viewport_rect()
 	var fade_on: bool = _hud._is_projected_target_center_fade_enabled()
 	var screen_scale: Vector2 = ScreenSpace._scale(camera)  # ScreenSpace.world_to_screen's scale, read once
-	var interpolated: bool = Interp.enabled()
 	for button in _hud._world_target_buttons.values():
 		if not is_instance_valid(button):
 			continue
@@ -302,8 +301,7 @@ func update_world_target_overlay(full: bool = true) -> void:
 			if button.visible or button.wanted_since >= 0:  # Else already hidden: nothing to do
 				_hide_world_bracket(button)
 			continue
-		# Interp.origin and ScreenSpace.world_to_screen, inlined: this runs for every shown bracket
-		var target_world_position: Vector3 = target_node.get_global_transform_interpolated().origin if interpolated and target_node.is_inside_tree() else target_node.global_transform.origin
+		var target_world_position: Vector3 = Interp.origin(target_node)
 		var wanted: bool = (target_world_position - camera_origin).dot(camera_fwd) >= 0.0
 		var screen_pos := Vector2.ZERO
 		if wanted:

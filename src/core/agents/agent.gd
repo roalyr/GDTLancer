@@ -88,6 +88,9 @@ var _smoulders: Array = []  # HullSmoulder spots, oldest first
 var _hull_scars = null  # HullScars under the visual root
 var _mesh_lods: Array = []  # MeshLod nodes attached to the ship's model
 var _pending_hull: CollisionShape = null  # The collision shape until it is added (deferred); freed with the body if it never was
+var _interp_prev: Transform = Transform.IDENTITY
+var _interp_curr: Transform = Transform.IDENTITY
+var _interp_ready: bool = false
 var _damage_trails: Array = []  # DamageTrail nodes: one per Constants.DAMAGE_TRAIL_HULL_STEP of hull lost
 var _last_hit: Array = []  # [world point, outward] of the latest hit: where a new damage trail starts
 
@@ -1633,6 +1636,7 @@ func _apply_leak_thrust() -> void:
 
 # --- RigidBody Physics Integration ---
 func _integrate_forces(state: PhysicsDirectBodyState):
+	Interp.track_step(self, state.transform)
 	if is_docked:
 		state.linear_velocity = Vector3.ZERO
 		state.angular_velocity = Vector3.ZERO

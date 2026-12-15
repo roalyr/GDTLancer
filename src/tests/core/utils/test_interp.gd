@@ -51,6 +51,26 @@ func test_render_frame_nodes_are_kept_out():
 	assert_eq(shadow_light.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "SectorShadowLight opts out of physics interpolation")
 
 
+func test_tracked_body_interpolates_single_tick_span_across_multi_tick_frames():
+	var LooseLance = load("res://src/core/agents/components/loose_lance.gd")
+	var body = LooseLance.new()
+	add_child_autofree(body)
+	body.global_transform.origin = Vector3.ZERO
+	Interp.placed(body)
+	# Simulate 2 physics ticks in one render frame: x = 0 -> 10 -> 20
+	Interp.track_step(body, Transform(Basis(), Vector3(10, 0, 0)))
+	Interp.track_step(body, Transform(Basis(), Vector3(20, 0, 0)))
+	body.global_transform.origin = Vector3(20, 0, 0)
+	assert_almost_eq(body._interp_prev.origin.x, 10.0, 0.001, "Previous transform is from the last tick (x=10), not 2 ticks ago (x=0)")
+	assert_almost_eq(body._interp_curr.origin.x, 20.0, 0.001, "Current transform is x=20")
+	var expected_x: float = lerp(10.0, 20.0, Engine.get_physics_interpolation_fraction())
+	assert_almost_eq(Interp.origin(body).x, expected_x, 0.001, "Interp.origin spans only the last 1 tick")
+	# Teleport / placed() snaps both prev and curr
+	body.global_transform.origin = Vector3(100, 0, 0)
+	Interp.placed(body)
+	assert_almost_eq(Interp.origin(body).x, 100.0, 0.001, "Interp.placed snaps tracked body to new origin")
+
+
 func test_process_transform_writers_opt_out_of_interpolation():
 	var files: Array = []
 	_collect_gd_files("res://src", files)

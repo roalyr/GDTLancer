@@ -33,17 +33,38 @@ static func physics_rate() -> int:
 	return int(ProjectSettings.get_setting("physics/common/physics_fps"))
 
 
+# RigidBody nodes track their own 1-tick previous transform via track_step() in _integrate_forces()
+# because Godot 3.6's get_global_transform_interpolated() spans 2 ticks on multi-tick low-FPS frames
+# while VisualServer renders a 1-tick span, causing camera/HUD jitter along the velocity vector.
+static func track_step(node: Spatial, current: Transform) -> void:
+	if node._interp_ready:
+		node._interp_prev = node._interp_curr
+	else:
+		node._interp_prev = current
+		node._interp_ready = true
+	node._interp_curr = current
+
+
 static func transform(node: Spatial) -> Transform:
 	if enabled() and node.is_inside_tree():
+		if node.get("_interp_ready") == true:
+			return node._interp_prev.interpolate_with(node.global_transform, Engine.get_physics_interpolation_fraction())
 		return node.get_global_transform_interpolated()
 	return node.global_transform
 
 
 static func origin(node: Spatial) -> Vector3:
+	if enabled() and node.is_inside_tree() and node.get("_interp_ready") == true:
+		return node._interp_prev.origin.linear_interpolate(node.global_transform.origin, Engine.get_physics_interpolation_fraction())
 	return transform(node).origin
 
 
 static func placed(node: Node) -> void:
+	if is_instance_valid(node) and node.get("_interp_ready") != null:
+		var current: Transform = node.global_transform if node.is_inside_tree() else node.transform
+		node._interp_prev = current
+		node._interp_curr = current
+		node._interp_ready = true
 	if enabled() and is_instance_valid(node) and node.is_inside_tree():
 		node.reset_physics_interpolation()
 

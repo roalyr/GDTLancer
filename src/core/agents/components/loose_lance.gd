@@ -22,6 +22,9 @@ var wreck_time_ms: int = 0
 var hull_bounds: AABB = AABB(Vector3(-1, -1, -1), Vector3(2, 2, 2))
 var _length: float = 10.0
 var _scoop_left: float = 0.0
+var _interp_prev: Transform = Transform.IDENTITY
+var _interp_curr: Transform = Transform.IDENTITY
+var _interp_ready: bool = false
 
 
 # `mesh`: the lance (LanceController._lance_mesh), placed along `axis` with its middle at `centre`;
@@ -53,6 +56,10 @@ func _ready() -> void:
 	wreck_time_ms = OS.get_ticks_msec()
 	EventBus.emit_signal("debris_spawned", self)
 	trim(get_tree(), Constants.LANCE_LOOSE_MAX)
+
+
+func _integrate_forces(state: PhysicsDirectBodyState) -> void:
+	Interp.track_step(self, state.transform)
 
 
 func _physics_process(delta: float) -> void:
