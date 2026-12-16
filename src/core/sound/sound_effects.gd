@@ -180,6 +180,9 @@ func hearing_point() -> Vector3:
 	return camera.global_transform.origin if camera != null else Vector3.ZERO
 
 
+var _npc_sound_accum: float = 0.0
+
+
 # Timed as the profiler's "sound" section (FrameProfiler; free when none runs).
 func _process(delta: float) -> void:
 	var tree: SceneTree = get_tree()
@@ -204,6 +207,12 @@ func _mix(delta: float) -> void:
 		_next_carriers = now + int(Constants.SOUND_CARRIER_INTERVAL * 1000.0)
 		_heard = loop_carriers()
 	var heard: Dictionary = _heard
+	_npc_sound_accum += delta
+	var update_npcs: bool = _npc_sound_accum >= 0.05
+	var npc_dt: float = _npc_sound_accum
+	if update_npcs:
+		_npc_sound_accum = 0.0
+	var player_body = GlobalRefs.player_agent_body
 	var index := 0
 	while index < _ships.size():
 		var ship: Array = _ships[index]
@@ -212,9 +221,13 @@ func _mix(delta: float) -> void:
 			continue
 		index += 1
 		var body: Spatial = ship[0]
+		var is_player_ship: bool = body == player_body
+		if not is_player_ship and not update_npcs:
+			continue
+		var step_dt: float = delta if is_player_ship else npc_dt
 		var on_air: bool = heard.has(body.get_instance_id())
 		if ship[1] != null and is_instance_valid(ship[1]):
-			_drive_engine(ship[1], body, delta, on_air)
+			_drive_engine(ship[1], body, step_dt, on_air)
 		var live: bool = on_air and not body.get("is_wreck")
 		var lit: bool = live and body.get("afterburner_lit") == true
 		if lit and not ship[2]:
@@ -222,12 +235,13 @@ func _mix(delta: float) -> void:
 		ship[2] = lit
 		if not live and ship[3].empty():
 			continue  # Off the air and no loop of its own fading: nothing to drive
-		_drive_loop(body, "laser_hum", LASER_HUM_NAME, live and laser_on(body), Constants.SOUND_LASER_HUM_GAIN, delta, ship[3])
-		_drive_loop(body, "harpoon_reel", REEL_NAME, live and winching(body), Constants.SOUND_REEL_GAIN, delta, ship[3])
-		_drive_loop(body, "fuel_leak", LEAK_NAME, live and leaking(body), Constants.SOUND_LEAK_GAIN, delta, ship[3])
-	for missile in _missiles.duplicate():
+		_drive_loop(body, "laser_hum", LASER_HUM_NAME, live and laser_on(body), Constants.SOUND_LASER_HUM_GAIN, step_dt, ship[3])
+		_drive_loop(body, "harpoon_reel", REEL_NAME, live and winching(body), Constants.SOUND_REEL_GAIN, step_dt, ship[3])
+		_drive_loop(body, "fuel_leak", LEAK_NAME, live and leaking(body), Constants.SOUND_LEAK_GAIN, step_dt, ship[3])
+	for i in range(_missiles.size() - 1, -1, -1):
+		var missile: Array = _missiles[i]
 		if not is_instance_valid(missile[0]) or not is_instance_valid(missile[1]):
-			_missiles.erase(missile)
+			_missiles.remove(i)
 		elif heard.has(missile[0].get_instance_id()) != missile[1].playing:
 			if missile[1].playing:
 				missile[1].stop()

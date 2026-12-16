@@ -78,6 +78,11 @@ func setup(units: Dictionary, model: PackedScene, radius: float, derelict_surfac
 
 func _integrate_forces(state: PhysicsDirectBodyState) -> void:
 	Interp.track_step(self, state.transform)
+	if state.linear_velocity.length_squared() < 0.01 and state.angular_velocity.length_squared() < 0.0001:
+		state.linear_velocity = Vector3.ZERO
+		state.angular_velocity = Vector3.ZERO
+		can_sleep = true
+		sleeping = true
 
 
 func _ready() -> void:

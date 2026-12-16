@@ -10,6 +10,7 @@ const Interp = preload("res://src/core/utils/interp.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 const LanceController = preload("res://src/core/agents/components/lance_controller.gd")
+const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 
 signal hit(projectile, body, damage)  # body: the ship or rock it met
@@ -84,7 +85,8 @@ func _first_ship_on(from: Vector3, to: Vector3, delta: float) -> Dictionary:
 	var step: float = from.distance_to(to)
 	for ship in hittable_ships(get_tree()):
 		var body = ship[0]
-		if body == shooter or from.distance_to(ship[1]) > ship[2] + step + ship[3] * delta + Constants.PROJECTILE_FUSE_MARGIN:
+		var reach: float = ship[2] + step + ship[3] * delta + Constants.PROJECTILE_FUSE_MARGIN
+		if body == shooter or from.distance_squared_to(ship[1]) > reach * reach:
 			continue
 		if not is_instance_valid(body) or body.get("is_wreck") != false or body.get("is_docked"):
 			continue  # Wrecked or docked earlier this step
@@ -126,6 +128,8 @@ static func hittable_ships(tree: SceneTree) -> Array:
 
 func _first_rock_on(from: Vector3, to: Vector3) -> Dictionary:
 	if not is_inside_tree() or from.distance_squared_to(to) < 0.0001:
+		return {}
+	if StepCache.active() and not NavigationSystem.segment_near_asteroid(from, to, NavigationSystem.get_obstacle_index(get_tree()).tree):
 		return {}
 	var exclude: Array = [shooter] if is_instance_valid(shooter) else []
 	var hit: Dictionary = get_world().direct_space_state.intersect_ray(from, to, exclude, Constants.SHOT_BLOCK_MASK)

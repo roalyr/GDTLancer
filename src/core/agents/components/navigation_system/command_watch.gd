@@ -2,7 +2,7 @@
 # ship does while it makes up its mind about it (ShipControllerAI's HESITATE state). Slows with a
 # share of its thrust (Constants.NAV_WATCH_BRAKE_SHARE), so it settles rather than stops dead.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

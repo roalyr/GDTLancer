@@ -1,6 +1,6 @@
 # Navigation command: fly to a point and stop there (MovementSystem.arrival_speed: no flip to brake).
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

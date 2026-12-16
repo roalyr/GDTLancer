@@ -52,6 +52,16 @@ func _ready():
 
 
 var _cached_inverse_inertia: Vector3 = Vector3.ZERO
+var _basis_frame: int = -1
+var _basis_cache: Basis = Basis.IDENTITY
+
+
+func _ortho_basis() -> Basis:
+	var frame: int = Engine.get_physics_frames()
+	if frame != _basis_frame:
+		_basis_frame = frame
+		_basis_cache = agent_body.global_transform.basis.orthonormalized()
+	return _basis_cache
 
 
 func initialize_movement_params(params: Dictionary):
@@ -100,7 +110,7 @@ func apply_facing(delta: float) -> void:
 func _course_forward() -> Vector3:
 	if facing != Vector3.ZERO and _heading != Vector3.ZERO:
 		return _heading
-	return -agent_body.global_transform.basis.z.normalized()
+	return -_ortho_basis().z
 
 
 # --- Called by AgentBody in _integrate_forces ---
@@ -151,18 +161,22 @@ func _autolevel_torque() -> Vector3:
 func _velocity_align_torque(state: PhysicsDirectBodyState) -> Vector3:
 	if not align_to_velocity or facing != Vector3.ZERO or agent_body.get("is_wreck") == true:
 		return Vector3.ZERO
-	return VelocityAlign.torque(agent_body.global_transform.basis, state.linear_velocity, state.angular_velocity, state.inverse_inertia, angular_thrust)
+	return VelocityAlign.torque(_ortho_basis(), state.linear_velocity, state.angular_velocity, state.inverse_inertia, angular_thrust, true)
 
 
 # Force from outside the ship's own engines (e.g. a tether), applied on the next physics step.
 func add_external_force(force: Vector3) -> void:
 	_external_force += force
+	if force.length_squared() > 0.0 and is_instance_valid(agent_body) and agent_body.sleeping:
+		agent_body.sleeping = false
 
 
 # A force acting at a world point: pushes the centre of mass and turns the ship about it.
 func add_external_force_at(force: Vector3, world_point: Vector3) -> void:
 	_external_force += force
 	_external_torque += (world_point - agent_body.global_transform.origin).cross(force)
+	if force.length_squared() > 0.0 and is_instance_valid(agent_body) and agent_body.sleeping:
+		agent_body.sleeping = false
 
 
 # --- Public Methods Called by NavigationSystem Commands ---
@@ -326,7 +340,7 @@ func request_spin(target_spin: Vector3, response: float, roll_axis: Vector3 = Ve
 # of spin a second. Godot 3 gives the inertia along the body's own axes.
 func _inertia_times(world: Vector3) -> Vector3:
 	var inverse_inertia: Vector3 = _inverse_inertia()
-	var basis: Basis = agent_body.global_transform.basis.orthonormalized()
+	var basis: Basis = _ortho_basis()
 	var local: Vector3 = basis.xform_inv(world)
 	for axis in range(3):
 		local[axis] = local[axis] / inverse_inertia[axis] if inverse_inertia[axis] > 1e-12 else 0.0
@@ -336,7 +350,7 @@ func _inertia_times(world: Vector3) -> Vector3:
 # Angular acceleration (rad/s²) full angular thrust gives about world `axis`.
 func _turn_acceleration(axis: Vector3) -> float:
 	var inverse_inertia: Vector3 = _inverse_inertia()
-	var local: Vector3 = agent_body.global_transform.basis.orthonormalized().xform_inv(axis.normalized())
+	var local: Vector3 = _ortho_basis().xform_inv(axis.normalized())
 	return angular_thrust * (local.x * local.x * inverse_inertia.x + local.y * local.y * inverse_inertia.y + local.z * local.z * inverse_inertia.z)
 
 
@@ -388,13 +402,14 @@ func _rotate_pid(target_direction: Vector3, _delta: float, gain: float) -> void:
 	if not is_instance_valid(agent_body) or target_direction.length_squared() < 0.001:
 		return
 	var target_dir: Vector3 = target_direction.normalized()
-	var forward: Vector3 = -agent_body.global_transform.basis.z.normalized()
+	var ortho: Basis = _ortho_basis()
+	var forward: Vector3 = -ortho.z
 	var angle: float = forward.angle_to(target_dir)
 	var axis: Vector3 = forward.cross(target_dir)
 	if axis.length_squared() > 1e-12:
 		axis = axis.normalized()
 	else:
-		axis = Vector3.ZERO if angle < 0.1 else agent_body.global_transform.basis.y.normalized()  # On it, or right behind it
+		axis = Vector3.ZERO if angle < 0.1 else ortho.y  # On it, or right behind it
 	var rate: float = angle * POINT_GAIN * gain
 	if axis != Vector3.ZERO:
 		var acceleration: float = _turn_acceleration(axis)

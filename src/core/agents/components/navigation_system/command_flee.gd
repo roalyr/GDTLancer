@@ -1,6 +1,6 @@
 # Navigation command: thrust directly away from a target.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

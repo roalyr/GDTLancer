@@ -164,7 +164,9 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 					ship_visual.visible = true
 				_add_collision_hull(ship_visual, model_node.transform * ship_visual.transform)
 				_measure_hull_bounds(ship_visual)
-				_mesh_lods = MeshLod.attach(ship_visual, ViewDetail.attach(self, get_apparent_radius()))  # One view band for the model, scars and effects
+				var detail = ViewDetail.attach(self, get_apparent_radius())
+				detail.connect("band_changed", self, "_on_view_band_changed")
+				_mesh_lods = MeshLod.attach(ship_visual, detail)  # One view band for the model, scars and effects
 				var hit_fx_on: bool = Settings.hit_effects_shown_for(self)
 				if hit_fx_on:  # Off (Options): shots land on the convex hull, no scars
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
@@ -362,7 +364,12 @@ func _init_hull_and_power() -> void:
 	_update_mass()
 
 
+var _cached_value: float = -1.0
+var _cached_cargo_value: float = -1.0
+
+
 func _apply_fit_stats() -> void:
+	_cached_value = -1.0
 	hull_max = float(fit_stats.get("hull", 100.0))
 	power_max = float(fit_stats.get("power_capacity", 100.0))
 	power_regen = float(fit_stats.get("power_regen", 10.0))
@@ -623,13 +630,25 @@ func get_lance() -> Node:
 	return get_node_or_null("LanceController")
 
 
+var _lances_cache: Array = []
+var _lances_child_count: int = -1
+
+
 # Every lance launcher, in mount order.
 func get_lances() -> Array:
-	var found: Array = []
-	for child in get_children():
-		if child is LanceController and not child.is_queued_for_deletion():
-			found.append(child)
-	return found
+	var count: int = get_child_count()
+	if count != _lances_child_count:
+		_lances_cache = []
+		for child in get_children():
+			if child is LanceController and not child.is_queued_for_deletion():
+				_lances_cache.append(child)
+		_lances_child_count = count
+		return _lances_cache
+	for lance in _lances_cache:
+		if not is_instance_valid(lance) or lance.is_queued_for_deletion():
+			_lances_child_count = -1
+			return get_lances()
+	return _lances_cache
 
 
 # Lances left in all its launchers.
@@ -712,7 +731,7 @@ func undock() -> void:
 	if is_docked:
 		mode = MODE_RIGID
 		sleeping = false
-	_set_hit_surface_enabled(true)
+	_set_hit_surface_enabled(Settings.hit_effects_shown_for(self) and (is_player() or _view_band <= Constants.VIEW_MID))
 	is_docked = false
 	visible = true
 	set_physics_process(true)
@@ -734,16 +753,28 @@ func is_enemy_of(other) -> bool:
 		return false
 	if _grudges.has(other.get_instance_id()):
 		return true
-	if Bounty.is_worth_hunting(self, other) or in_territory(other):
-		return true
 	if other.faction == "player":
-		return Standing.is_hostile(faction)
-	if faction == "player":
-		return Standing.is_hostile(other.faction)
-	return (
-		other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
-		or faction in TemplateDatabase.factions.get(other.faction, {}).get("enemies", [])
-	)
+		if Standing.is_hostile(faction):
+			return true
+	elif faction == "player":
+		if Standing.is_hostile(other.faction):
+			return true
+	else:
+		if (
+			other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
+			or faction in TemplateDatabase.factions.get(other.faction, {}).get("enemies", [])
+		):
+			return true
+	return Bounty.is_worth_hunting(self, other) or in_territory(other)
+
+
+var _tools_cache: Node = null
+
+
+func _tools_node() -> Node:
+	if not is_instance_valid(_tools_cache):
+		_tools_cache = get_node_or_null("ToolController")
+	return _tools_cache
 
 
 # True when `attacker` is defending itself against a non-hostile faction's ship that attacked
@@ -762,7 +793,7 @@ func is_self_defence_for(attacker) -> bool:
 		return true
 	if attacker.get("_grudges") is Dictionary and attacker._grudges.has(get_instance_id()):
 		return true
-	var tools = get_node_or_null("ToolController")
+	var tools = _tools_node()
 	if is_instance_valid(tools) and tools.has_method("get_tool_count"):
 		for i in range(tools.get_tool_count()):
 			if tools.is_active(i) and tools.get_target(i) == attacker:
@@ -1032,12 +1063,24 @@ func _ember_point(point: Vector3) -> Vector3:
 	return point.linear_interpolate(to_global(hull_bounds.position + hull_bounds.size * 0.5), Constants.EMBER_INSET_SHARE)
 
 
+var _view_band: int = Constants.VIEW_CLOSE
+
+
+func _on_view_band_changed(band: int) -> void:
+	_view_band = band
+	if not is_docked and mode != MODE_STATIC:
+		_set_hit_surface_enabled(Settings.hit_effects_shown_for(self) and (is_player() or band <= Constants.VIEW_MID))
+
+
 func _set_hit_surface_enabled(enabled: bool) -> void:
 	if not has_meta(CollisionHull.HIT_SURFACE_NAME):
 		return
 	var hit_surface = get_meta(CollisionHull.HIT_SURFACE_NAME)
 	if is_instance_valid(hit_surface) and hit_surface is CollisionObject:
 		hit_surface.collision_layer = Constants.HIT_SURFACE_LAYER if enabled else 0
+		for child in hit_surface.get_children():
+			if child is CollisionShape:
+				child.disabled = not enabled
 
 
 # Hit effects (Settings "hit_effects") on or off for this ship as it is: its scars and slag shown or
@@ -1045,7 +1088,7 @@ func _set_hit_surface_enabled(enabled: bool) -> void:
 func set_hit_effects(on: bool) -> void:
 	if on and not has_meta(CollisionHull.HIT_SURFACE_NAME) and is_instance_valid(_hull_scars) and is_instance_valid(_hull_scars.get_parent()):
 		CollisionHull.add_hit_surface(self, _hull_scars.get_parent())
-	_set_hit_surface_enabled(on and not is_docked)
+	_set_hit_surface_enabled(on and not is_docked and (is_player() or _view_band <= Constants.VIEW_MID))
 	if is_instance_valid(_hull_scars):
 		if _hull_scars.has_method("set_enabled"):
 			_hull_scars.set_enabled(on)
@@ -1179,7 +1222,7 @@ func _compute_signature() -> float:
 		return max(Constants.SIG_MIN, base * Constants.SIG_WRECK_FACTOR)
 	var quiet_share: float = 1.0 - min(Constants.LAW_THRUSTER_QUIET_MAX, float(fit_stats.get("engine_quiet", 0.0)))
 	var signature: float = base + Constants.SIG_ENGINE_FULL * quiet_share * _engine_loudness
-	var tools = get_node_or_null("ToolController")
+	var tools = _tools_node()
 	if is_instance_valid(tools) and tools.has_method("get_firing_activity"):
 		signature += Constants.SIG_TOOL_FIRING * tools.get_firing_activity()
 	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
@@ -1324,7 +1367,8 @@ func detects(other) -> bool:
 			return false
 		if GameState.cheat("max_scanner") and is_player():
 			return true
-	return global_transform.origin.distance_to(other.global_transform.origin) <= other.get_signature() * get_sensor_strength()
+	var max_range: float = other.get_signature() * get_sensor_strength()
+	return global_transform.origin.distance_squared_to(other.global_transform.origin) <= max_range * max_range
 
 
 # --- Wealth (desperation; Constants AI block) ---
@@ -1340,11 +1384,15 @@ func get_wallet() -> float:
 
 # What the ship and its fitted parts are worth (WP).
 func get_value() -> float:
+	if StepCache.in_world() and _cached_value >= 0.0:
+		return _cached_value
 	var value: float = float(ship_template.base_value) if is_instance_valid(ship_template) else 0.0
 	for part_id in fit.get("tools", []) + fit.get("modules", []):
 		var part = TemplateDatabase.get_template(str(part_id)) if str(part_id) != "" else null
 		if part != null and part.get("base_value") != null:
 			value += float(part.base_value)
+	if StepCache.in_world():
+		_cached_value = value
 	return value
 
 
@@ -1357,7 +1405,7 @@ func get_desperation() -> float:
 # Weapons' damage per second (ToolController: lasers, missiles, cannons), plus a lance with lances left at this ship's top speed, over
 # Constants AI_CHARGE_PASS_TIME between strikes (or its reload, if longer).
 func get_damage_per_second() -> float:
-	var tools = get_node_or_null("ToolController")
+	var tools = _tools_node()
 	var dps: float = tools.get_damage_per_second() if is_instance_valid(tools) and tools.has_method("get_damage_per_second") else 0.0
 	var accel: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) if fit_stats is Dictionary else 0.0)
 	for lance in get_lances():
@@ -1368,11 +1416,15 @@ func get_damage_per_second() -> float:
 
 # What its hold is worth (WP of base value), all but the fuel.
 func get_cargo_value() -> float:
+	if StepCache.in_world() and _cached_cargo_value >= 0.0:
+		return _cached_cargo_value
 	var value := 0.0
 	for commodity_id in cargo:
 		var commodity = TemplateDatabase.get_template(commodity_id)
 		if commodity_id != Constants.FUEL_COMMODITY and commodity is CommodityTemplate:
 			value += int(cargo[commodity_id]) * float(commodity.base_value)
+	if StepCache.in_world():
+		_cached_cargo_value = value
 	return value
 
 
@@ -1508,6 +1560,7 @@ func get_cargo_mass() -> float:
 # Hull and parts (the fit, less lances spent) plus cargo; drag scales with mass, so a loaded ship is
 # slower and heavier to turn.
 func _update_mass() -> void:
+	_cached_cargo_value = -1.0
 	var base_mass: float = float(fit_stats.get("mass", ship_template.mass if is_instance_valid(ship_template) else Constants.DEFAULT_SHIP_MASS))
 	for lance in get_lances():
 		base_mass -= lance.spent_mass()
@@ -1596,7 +1649,8 @@ func _step(delta: float) -> void:
 		return
 	var pushed: Vector3 = Vector3.ZERO
 	if thrust > 0.0:
-		pushed = global_transform.basis.orthonormalized().xform_inv(movement_system.last_thrust_vector)
+		var basis: Basis = movement_system._ortho_basis() if is_instance_valid(movement_system) and movement_system.has_method("_ortho_basis") else global_transform.basis.orthonormalized()
+		pushed = basis.xform_inv(movement_system.last_thrust_vector)
 	_engine_thrust = _engine_thrust.linear_interpolate(pushed, smoothing)
 
 
@@ -1643,19 +1697,37 @@ func _integrate_forces(state: PhysicsDirectBodyState):
 		return
 	if not is_instance_valid(navigation_system) or not is_instance_valid(movement_system):
 		return
+	var tree: SceneTree = get_tree()
 	# Wrecks have no thrust but obey the same drag as everything else, so they come to rest. Their
 	# spin is damped directly at Constants.ANGULAR_DRAG per second: MovementSystem's drag torque
 	# scales with mass, not the moment of inertia, so on a ship's hull it barely slows a spin.
 	if is_wreck:
+		var has_ext: bool = movement_system._external_force.length_squared() >= 0.0001 or movement_system._external_torque.length_squared() >= 0.0001
+		FrameProfiler.begin(tree, "move")
 		movement_system.integrate_forces(state)
+		FrameProfiler.end(tree, "move")
 		state.angular_velocity *= exp(-Constants.ANGULAR_DRAG * state.step)
+		if not has_ext and state.linear_velocity.length_squared() < 0.01 and state.angular_velocity.length_squared() < 0.0001:
+			state.linear_velocity = Vector3.ZERO
+			state.angular_velocity = Vector3.ZERO
+			can_sleep = true
+			sleeping = true
+		return
+
+	if is_platform and navigation_system.get_current_command_type() == navigation_system.CommandType.IDLE and state.linear_velocity.length_squared() < 0.01 and state.angular_velocity.length_squared() < 0.0001 and movement_system._external_force.length_squared() < 0.0001 and movement_system._external_torque.length_squared() < 0.0001:
+		state.linear_velocity = Vector3.ZERO
+		state.angular_velocity = Vector3.ZERO
+		can_sleep = true
+		sleeping = true
 		return
 
 	# Update navigation logic (determines what forces/torques to apply)
 	navigation_system.update_navigation(state.step)
 	
 	# Apply forces and drag via movement system
+	FrameProfiler.begin(tree, "move")
 	movement_system.integrate_forces(state)
+	FrameProfiler.end(tree, "move")
 
 
 # --- Public Command API (Delegates to NavigationSystem) ---
@@ -1719,6 +1791,8 @@ func command_orbit(target: Spatial, distance: float = -1.0):
 
 # Nose on `target`, easing off to a drift (an NPC making up its mind about it).
 func command_watch(target: Spatial):
+	if sleeping:
+		sleeping = false
 	if is_instance_valid(navigation_system):
 		navigation_system.set_command_watch(target)
 	else:

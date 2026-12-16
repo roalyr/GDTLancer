@@ -118,13 +118,17 @@ static func on_kill(killer, victim) -> float:
 
 # Whether `hunter` goes after `ship` for its price.
 static func is_worth_hunting(hunter, ship) -> bool:
-	if not is_instance_valid(ship) or ship.get("is_wreck") or same_side(hunter, ship) or is_platform(ship) or is_platform(hunter):
+	if not is_instance_valid(ship):
+		return false
+	var on_ship: Dictionary = postings(ship)
+	if on_ship.empty():
+		return false
+	if ship.get("is_wreck") or same_side(hunter, ship) or is_platform(ship) or is_platform(hunter):
 		return false
 	var own = hunter.get("faction") if is_instance_valid(hunter) else null
 	if own is String and TemplateDatabase.factions.get(own, {}).get("no_standing", false):
 		return false
 	var posted := 0.0
-	var on_ship: Dictionary = postings(ship)
 	for faction in on_ship:
 		if pays(faction, hunter):
 			posted += float(on_ship[faction])

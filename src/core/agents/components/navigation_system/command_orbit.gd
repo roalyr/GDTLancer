@@ -5,7 +5,7 @@
 # pushed off it, whichever way the target goes. Orbit speed is a share of top speed, less on tight
 # orbits, where the turn would take more thrust than the ship has.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody
@@ -38,7 +38,9 @@ func execute(delta: float):
 		target_velocity = Vector3.ZERO  # Stations, rocks
 	var relative_velocity: Vector3 = _movement_system.get_velocity() - target_velocity
 
-	var radius: float = get_orbit_radius(cmd, current_radius, _nav_sys._get_target_effective_size(target_node))
+	if not cmd.has("target_size"):
+		cmd["target_size"] = _nav_sys._get_target_effective_size(target_node)
+	var radius: float = get_orbit_radius(cmd, current_radius, float(cmd["target_size"]))
 	var normal: Vector3 = cmd.get("normal", Vector3.ZERO)
 	if normal == Vector3.ZERO or abs(normal.dot(radial_dir)) > 0.95:
 		normal = pick_orbit_normal(radial_dir, relative_velocity, cmd.get("clockwise", false))

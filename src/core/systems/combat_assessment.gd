@@ -54,15 +54,30 @@ static func assess(own, target) -> Dictionary:
 	}
 
 
+const _SIDE_CACHE := {"frame": -1, "map": {}}
+
+
 # A ship and its friends as one side: {"hull", "dps", "ships"} summed over `body` and the live,
 # undocked ships of its faction within Constants.AI_TEAM_RADIUS of it (the player flies alone).
 static func side_of(body) -> Dictionary:
+	var cache_on: bool = StepCache.active()
+	var body_id: int = body.get_instance_id() if cache_on else 0
+	if cache_on:
+		var frame: int = Engine.get_physics_frames()
+		if _SIDE_CACHE.frame != frame:
+			_SIDE_CACHE.frame = frame
+			_SIDE_CACHE.map = {}
+		elif _SIDE_CACHE.map.has(body_id):
+			return _SIDE_CACHE.map[body_id]
 	var side := {"hull": float(body.hull), "dps": float(body.get_damage_per_second()), "ships": 1}
 	var faction = body.get("faction")
 	var is_player_ship: bool = body.has_method("is_player") and body.is_player()
 	if (not (faction is String) or faction == "" or (faction == "player" and not is_player_ship)) or not body.is_inside_tree():
+		if cache_on:
+			_SIDE_CACHE.map[body_id] = side
 		return side
 	var here: Vector3 = body.global_transform.origin
+	var radius_sq: float = Constants.AI_TEAM_RADIUS * Constants.AI_TEAM_RADIUS
 	for other in StepCache.group(body.get_tree(), "agent_body"):
 		if other == body or other.get("is_wreck") != false or other.get("is_docked"):
 			continue
@@ -72,11 +87,13 @@ static func side_of(body) -> Dictionary:
 			same_side = other_ai != null and other_ai.has_method("player_role") and other_ai.player_role() != ""
 		if not same_side:
 			continue
-		if other.global_transform.origin.distance_to(here) > Constants.AI_TEAM_RADIUS:
+		if other.global_transform.origin.distance_squared_to(here) > radius_sq:
 			continue
 		side.hull += float(other.hull)
 		side.dps += float(other.get_damage_per_second())
 		side.ships += 1
+	if cache_on:
+		_SIDE_CACHE.map[body_id] = side
 	return side
 
 

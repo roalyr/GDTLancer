@@ -32,7 +32,7 @@ var _viewport: Viewport = null  # Where it is drawn (its camera judges it), set 
 
 # Every ViewDetail in the tree; the one that runs them; the clock their checks are due on (the
 # frames' deltas summed); each viewport in use (id -> [viewport, field of view last seen]).
-const _ALL := {"list": [], "leader": null, "clock": 0.0, "viewports": {}}
+const _ALL := {"list": [], "leader": null, "clock": 0.0, "viewports": {}, "cursor": 0}
 
 
 func _set_timer(value: float) -> void:
@@ -134,15 +134,32 @@ func _check_all(delta: float) -> void:
 			seen[1] = fov
 			zoomed = true
 	var due_list: Array = []
-	for detail in _ALL.list:
-		if not is_instance_valid(detail) or (detail._due > clock and not zoomed):
-			continue
-		if not detail.is_inside_tree() or not is_instance_valid(detail._host):
-			continue
-		if not detail._host.visible:
-			detail._due = -1.0  # Re-judge at once when it becomes visible again
-			continue
-		due_list.append(detail)
+	if zoomed or delta <= 0.0:
+		for detail in _ALL.list:
+			if not is_instance_valid(detail) or (detail._due > clock and not zoomed):
+				continue
+			if not detail.is_inside_tree() or not is_instance_valid(detail._host):
+				continue
+			if not detail._host.visible:
+				detail._due = -1.0  # Re-judge at once when it becomes visible again
+				continue
+			due_list.append(detail)
+	else:
+		var total: int = _ALL.list.size()
+		if total > 0:
+			var budget: int = int(min(total, max(1.0, ceil(float(total) * delta / Constants.VIEW_CHECK_INTERVAL))))
+			var start: int = _ALL.cursor % total
+			for offset in range(budget):
+				var detail = _ALL.list[(start + offset) % total]
+				if not is_instance_valid(detail) or detail._due > clock:
+					continue
+				if not detail.is_inside_tree() or not is_instance_valid(detail._host):
+					continue
+				if not detail._host.visible:
+					detail._due = -1.0  # Re-judge at once when it becomes visible again
+					continue
+				due_list.append(detail)
+			_ALL.cursor = (start + budget) % total
 	for detail in due_list:
 		if not (is_instance_valid(detail) and detail.is_inside_tree() and is_instance_valid(detail._host)):
 			continue

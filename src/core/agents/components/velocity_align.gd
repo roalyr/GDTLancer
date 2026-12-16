@@ -6,12 +6,12 @@
 extends Reference
 
 
-static func torque(basis: Basis, velocity: Vector3, angular_velocity: Vector3, inverse_inertia: Vector3, turning_torque: float) -> Vector3:
+static func torque(basis: Basis, velocity: Vector3, angular_velocity: Vector3, inverse_inertia: Vector3, turning_torque: float, already_ortho: bool = false) -> Vector3:
 	var speed: float = velocity.length()
 	if speed <= Constants.VELOCITY_ALIGN_MIN_SPEED or turning_torque <= 0.0:
 		return Vector3.ZERO
 	var speed_scale: float = clamp((speed - Constants.VELOCITY_ALIGN_MIN_SPEED) / max(Constants.VELOCITY_ALIGN_FULL_SPEED - Constants.VELOCITY_ALIGN_MIN_SPEED, 0.001), 0.0, 1.0)
-	var ortho: Basis = basis.orthonormalized()
+	var ortho: Basis = basis if already_ortho else basis.orthonormalized()
 	var forward: Vector3 = -ortho.z
 	var vel_dir: Vector3 = velocity / speed
 	var angle: float = forward.angle_to(vel_dir)

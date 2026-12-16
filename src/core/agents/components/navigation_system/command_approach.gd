@@ -5,7 +5,7 @@
 # Constants.NAV_APPROACH_RESUME_MARGIN behind (so a pursuit does not end on arrival). For non-ship
 # targets (stations, rocks, beacons, wrecks, ore chunks, loose lances), it stops on arrival.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody
@@ -38,7 +38,9 @@ func execute(delta: float):
 		return
 		
 	var target_pos = target_node.global_transform.origin
-	var target_size = _nav_sys._get_target_effective_size(target_node)
+	if not cmd.has("target_size"):
+		cmd["target_size"] = _nav_sys._get_target_effective_size(target_node)
+	var target_size: float = float(cmd["target_size"])
 	var own_size: float = _agent_body.get_apparent_radius() if _agent_body.has_method("get_apparent_radius") else 8.0
 	var clearance: float = clamp(Constants.NAV_APPROACH_CLEARANCE_MIN + target_size * Constants.NAV_APPROACH_CLEARANCE_SCALE, Constants.NAV_APPROACH_CLEARANCE_MIN, Constants.NAV_APPROACH_CLEARANCE_MAX)
 	var safe_distance = own_size + target_size + clearance

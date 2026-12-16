@@ -24,6 +24,7 @@ const NOZZLE_GLOW_MATERIAL = preload("res://assets/art/materials_generic/glow_no
 
 var _groups: Array = []  # [{"push": Vector3 (ship space), "exhausts": [Spatial], "materials": [ShaderMaterial], "thrust", "speed"}]
 var _agent: Node = null
+var _view_detail: Node = null
 var _nozzle_glow_mat: ShaderMaterial = null
 var _nozzle_glow_base: float = 0.0
 var _nozzle_glow_last: float = -1.0
@@ -37,12 +38,17 @@ func _ready() -> void:
 		var exhaust: Vector3 = (transform.basis * engine.transform.basis).z.normalized()
 		var key: String = "%.2f,%.2f,%.2f" % [exhaust.x, exhaust.y, exhaust.z]
 		if not by_direction.has(key):
-			by_direction[key] = {"push": -exhaust, "exhausts": [], "materials": [], "copies": {}, "thrust": -2.0, "speed": -1.0, "boost": false}
+			by_direction[key] = {"push": -exhaust, "exhausts": [], "plumes": [], "nozzles": [], "materials": [], "copies": {}, "thrust": -2.0, "speed": -1.0, "boost": false}
 			by_direction[key]["plume_materials"] = []
 			_groups.append(by_direction[key])
 		var group: Dictionary = by_direction[key]
 		group.exhausts.append(engine)
 		var plume_shapes = engine.get_node_or_null("PlumeShapes")
+		if plume_shapes != null:
+			group.plumes.append(plume_shapes)
+		var nozzle_shapes = engine.get_node_or_null("NozzleShapes")
+		if nozzle_shapes != null:
+			group.nozzles.append(nozzle_shapes)
 		for node in _all_nodes(engine):
 			if node is MeshInstance:
 				node.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
@@ -58,6 +64,8 @@ func _ready() -> void:
 	for group in _groups:
 		group.erase("copies")
 	_agent = _find_agent()
+	if is_instance_valid(_agent):
+		_view_detail = _agent.get_node_or_null("ViewDetail")
 	_bind_hull_nozzle_glow()
 	for group in _groups:
 		_apply(group, 0.0, 0.0, false)
@@ -129,6 +137,10 @@ func _show_setting() -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	if _view_detail == null and is_instance_valid(_agent):
+		_view_detail = _agent.get_node_or_null("ViewDetail")
+	if is_instance_valid(_view_detail) and _view_detail.get("_last_fov") != null and float(_view_detail._last_fov) > 0.0 and _view_detail.band >= Constants.VIEW_DOT:
+		return
 	var tree: SceneTree = get_tree()
 	FrameProfiler.begin(tree, "exhaust")
 	_burn(_delta)
@@ -178,14 +190,11 @@ func _apply(group: Dictionary, thrust: float, speed: float, boost: bool) -> void
 	if boost:
 		length *= 1.0 + Constants.ENGINE_PLUME_AFTERBURNER_STRETCH * t  # Only where it pushes
 	var width: float = lerp(Constants.ENGINE_PLUME_MIN_WIDTH, Constants.ENGINE_PLUME_MAX_WIDTH, t) * (1.0 - Constants.ENGINE_PLUME_SPEED_SLIM * speed)
-	for engine in group.exhausts:
-		var plume = engine.get_node_or_null("PlumeShapes")
-		if plume != null:
-			plume.visible = not dead and t > 0.0
-			plume.scale = Vector3(width, width, length)
-		var nozzle = engine.get_node_or_null("NozzleShapes")
-		if nozzle != null:
-			nozzle.visible = not dead
+	for plume in group.plumes:
+		plume.visible = not dead and t > 0.0
+		plume.scale = Vector3(width, width, length)
+	for nozzle in group.nozzles:
+		nozzle.visible = not dead
 	var glow: float = 0.0 if dead else lerp(Constants.ENGINE_GLOW_IDLE, 1.0, t * lerp(Constants.ENGINE_GLOW_STANDSTILL_SHARE, 1.0, speed))
 	if boost:
 		glow *= 1.0 + Constants.ENGINE_GLOW_AFTERBURNER_BOOST * t

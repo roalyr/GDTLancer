@@ -1,6 +1,6 @@
 # Navigation command: no thrust; drag slows the ship.
 
-extends Node
+extends Reference
 
 var _movement_system: Node
 

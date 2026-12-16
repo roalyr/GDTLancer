@@ -28,6 +28,7 @@ var _command_handlers = {}
 var _tools: Node = null  # The ship's ToolController, looked up once (it may come after this)
 
 const TARGET_COMMANDS = {CommandType.APPROACH: true, CommandType.ORBIT: true, CommandType.FLEE: true, CommandType.WATCH: true, CommandType.CHARGE: true}
+const NO_VELOCITY_ALIGN_COMMANDS = {CommandType.CHARGE: true, CommandType.ALIGN_TO: true, CommandType.WATCH: true, CommandType.STOPPING: true}
 
 
 # --- Initialization ---
@@ -67,7 +68,6 @@ func _initialize_command_handlers():
 	}
 
 	for handler_script in _command_handlers.values():
-		add_child(handler_script)
 		if handler_script.has_method("initialize"):
 			handler_script.initialize(self)
 
@@ -190,14 +190,15 @@ func _update_navigation(delta: float):
 		_tools = agent_body.get_node_or_null("ToolController")
 	var cannon_ok: bool = cmd_type != CommandType.CHARGE and _tools != null and _tools.has_method("cannon_facing")
 	movement_system.facing = _tools.cannon_facing() if cannon_ok else Vector3.ZERO
-	movement_system.align_to_velocity = movement_system.facing == Vector3.ZERO and not (cmd_type in [CommandType.CHARGE, CommandType.ALIGN_TO, CommandType.WATCH, CommandType.STOPPING])
+	movement_system.align_to_velocity = movement_system.facing == Vector3.ZERO and not NO_VELOCITY_ALIGN_COMMANDS.has(cmd_type)
 
 	var handler = _command_handlers.get(cmd_type)
 	if handler == null:
 		handler = _command_handlers[CommandType.IDLE]
 	handler.execute(delta)
 
-	if cmd_type != CommandType.IDLE and cmd_type != CommandType.MOVE_DIRECTION:
+	var skip_avoidance: bool = cmd_type == CommandType.IDLE or cmd_type == CommandType.MOVE_DIRECTION or cmd_type == CommandType.WATCH or (cmd_type == CommandType.STOPPING and agent_body.linear_velocity.length_squared() < Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED)
+	if not skip_avoidance:
 		_apply_obstacle_avoidance(target_node, delta, cmd_type == CommandType.CHARGE and is_straight_charge(target_node))
 	movement_system.apply_facing(delta)
 
@@ -218,35 +219,58 @@ static func is_straight_charge(target) -> bool:
 # Constants.NAV_AVOID_INTERVAL (ships staggered) and used every step in between: it looks seconds
 # ahead, so a fresher one would barely differ, and it was the costliest part of a physics step.
 func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false) -> void:
+	var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
 	_avoid_timer -= delta
 	if _avoid_timer <= 0.0:
 		_avoid_timer += Constants.NAV_AVOID_INTERVAL
-		var index: Dictionary = get_obstacle_index(get_tree())
+		var tree: SceneTree = get_tree()
+		var index: Dictionary = get_obstacle_index(tree)
 		var avoid_hazards: bool = not (agent_body.has_method("is_player") and agent_body.is_player() and not GameState.weapons_safe)
-		var hazards: Array = get_tree().get_nodes_in_group("hazard") if avoid_hazards else []
+		var hazards: Array = StepCache.group(tree, "hazard") if avoid_hazards else []
 		var own_radius: float = agent_body.get_apparent_radius() if agent_body.has_method("get_apparent_radius") else 10.0
-		var requested = movement_system.get_requested_force() if movement_system.has_method("get_requested_force") else null
-		var intent: Vector3 = requested if requested is Vector3 else Vector3.ZERO
 		var position: Vector3 = agent_body.global_transform.origin
-		_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
+		if not (wanted is Vector3):
+			var requested = movement_system.get_requested_force() if movement_system.has_method("get_requested_force") else null
+			var intent: Vector3 = requested if requested is Vector3 else Vector3.ZERO
+			_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
+		else:
+			_avoid_push = Vector3.ZERO
 		_avoid_celestial_contacts = contacts(position, own_radius, index.celestials)
-		_avoid_contacts = _avoid_celestial_contacts + (hazard_contacts(position, own_radius, hazards) if avoid_hazards else [])
+		var haz_contacts: Array = hazard_contacts(position, own_radius, hazards) if avoid_hazards and not hazards.empty() else []
+		if haz_contacts.empty():
+			_avoid_contacts = _avoid_celestial_contacts
+		elif _avoid_celestial_contacts.empty():
+			_avoid_contacts = haz_contacts
+		else:
+			_avoid_contacts = _avoid_celestial_contacts + haz_contacts
 		_avoid_threats = []
 		_hazard_threats_cache = []
-		var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
+		var vel: Vector3 = agent_body.linear_velocity
+		var vel_sq: float = vel.length_squared()
 		var wanted_speed: float = wanted.length() if wanted is Vector3 else 0.0
-		var speed: float = max(max(agent_body.linear_velocity.length(), wanted_speed), Constants.NAV_AVOID_MIN_SPEED)
+		var vel_speed: float = sqrt(vel_sq) if vel_sq > 0.0 else 0.0
+		var speed: float = max(max(vel_speed, wanted_speed), Constants.NAV_AVOID_MIN_SPEED)
 		var lookahead: float = speed * Constants.NAV_AVOID_LOOKAHEAD_TIME
-		for heading in [agent_body.linear_velocity, wanted if wanted is Vector3 else Vector3.ZERO]:
-			if heading.length() > Constants.NAV_AVOID_MIN_SPEED:
-				_threats_along(position, heading.normalized(), lookahead, own_radius, index.tree, target_node, _avoid_threats)
+		var min_spd_sq: float = Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED
+		var vel_dir := Vector3.ZERO
+		var checked_vel := false
+		if vel_sq > min_spd_sq:
+			vel_dir = vel / vel_speed
+			checked_vel = true
+			_threats_along(position, vel_dir, lookahead, own_radius, index.tree, target_node, _avoid_threats)
+			if avoid_hazards:
+				_hazard_threats(position, vel_dir, lookahead, own_radius, hazards, _hazard_threats_cache)
+		if wanted is Vector3 and wanted_speed > Constants.NAV_AVOID_MIN_SPEED:
+			var wanted_dir: Vector3 = wanted / wanted_speed
+			if not checked_vel or vel_dir.dot(wanted_dir) < 0.985:
+				_threats_along(position, wanted_dir, lookahead, own_radius, index.tree, target_node, _avoid_threats)
 				if avoid_hazards:
-					_hazard_threats(position, heading.normalized(), lookahead, own_radius, hazards, _hazard_threats_cache)
+					_hazard_threats(position, wanted_dir, lookahead, own_radius, hazards, _hazard_threats_cache)
 		for celestial in index.celestials:
 			if target_node != null and celestial[2] == target_node:
 				continue
 			var cel_clearance: float = (celestial[1] + own_radius) * Constants.NAV_AVOID_CLEARANCE
-			if position.distance_to(celestial[0]) < cel_clearance:
+			if position.distance_squared_to(celestial[0]) < cel_clearance * cel_clearance:
 				var duplicate := false
 				for known in _avoid_threats:
 					if known[0] == celestial[0]:
@@ -256,8 +280,15 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 					_avoid_threats.append([celestial[0], cel_clearance])
 		if avoid_hazards and _hazard_threats_cache.empty():
 			_hazard_threats(position, Vector3.FORWARD, 0.0, own_radius, hazards, _hazard_threats_cache)
-	var wanted = movement_system.get_wanted_velocity() if movement_system.has_method("get_wanted_velocity") else null
-	var threats: Array = _hazard_threats_cache if straight else (_avoid_threats + _hazard_threats_cache)
+	var threats: Array
+	if straight:
+		threats = _hazard_threats_cache
+	elif _hazard_threats_cache.empty():
+		threats = _avoid_threats
+	elif _avoid_threats.empty():
+		threats = _hazard_threats_cache
+	else:
+		threats = _avoid_threats + _hazard_threats_cache
 	if wanted is Vector3:
 		var steered: Vector3 = wanted
 		if threats.empty():
@@ -375,17 +406,49 @@ static func compute_avoidance(position: Vector3, velocity: Vector3, own_radius: 
 
 
 # compute_avoidance over obstacles and clusters of them (get_obstacle_index's "tree"), leaving out
-# the obstacle `exclude` (the command's own target, e.g. the station being approached).
-static func _avoidance(position: Vector3, velocity: Vector3, own_radius: float, items: Array, intent: Vector3, exclude) -> Vector3:
+# the obstacle `exclude` (the command's own target, e.g. the station being approached) and any
+# obstacle surrounding `dest_point` when provided.
+static func avoidance_for_point(position: Vector3, velocity: Vector3, own_radius: float, items: Array, dest_point: Vector3, exclude = null) -> Vector3:
+	return _avoidance(position, velocity, own_radius, items, Vector3.ZERO, exclude, dest_point)
+
+
+static func _avoidance(position: Vector3, velocity: Vector3, own_radius: float, items: Array, intent: Vector3, exclude, dest_point = null) -> Vector3:
 	var push := Vector3.ZERO
 	var speed: float = velocity.length()
 	if speed >= Constants.NAV_AVOID_MIN_SPEED:
-		push = _push_along(position, velocity / speed, speed * Constants.NAV_AVOID_LOOKAHEAD_TIME, own_radius, items, exclude)
+		push = _push_along(position, velocity / speed, speed * Constants.NAV_AVOID_LOOKAHEAD_TIME, own_radius, items, exclude, dest_point)
 	if intent.length_squared() > 0.001 and (speed < Constants.NAV_AVOID_MIN_SPEED or intent.normalized().dot(velocity / speed) < Constants.NAV_AVOID_INTENT_DOT):
-		var pushing: Vector3 = _push_along(position, intent.normalized(), max(speed, Constants.NAV_AVOID_MIN_SPEED) * Constants.NAV_AVOID_LOOKAHEAD_TIME, own_radius, items, exclude)
+		var pushing: Vector3 = _push_along(position, intent.normalized(), max(speed, Constants.NAV_AVOID_MIN_SPEED) * Constants.NAV_AVOID_LOOKAHEAD_TIME, own_radius, items, exclude, dest_point)
 		if pushing.length_squared() > push.length_squared():
 			push = pushing
 	return push
+
+
+# True when the segment `from..to` passes within 2 m of any asteroid in `items` (cluster tree).
+static func segment_near_asteroid(from: Vector3, to: Vector3, items: Array) -> bool:
+	var seg: Vector3 = to - from
+	var seg_len_sq: float = seg.length_squared()
+	if seg_len_sq < 1e-8:
+		return false
+	var seg_len: float = sqrt(seg_len_sq)
+	return _segment_near_asteroid(from, seg / seg_len, seg_len, items)
+
+
+static func _segment_near_asteroid(from: Vector3, dir: Vector3, seg_len: float, items: Array) -> bool:
+	for item in items:
+		if item.size() > 3:
+			var to_c: Vector3 = item[0] - from
+			var t: float = clamp(to_c.dot(dir), 0.0, seg_len)
+			var keep: float = item[1] + item[2] + 2.0
+			if (to_c - dir * t).length_squared() <= keep * keep and _segment_near_asteroid(from, dir, seg_len, item[3]):
+				return true
+		elif is_instance_valid(item[2]) and item[2].is_in_group("asteroid"):
+			var to_c: Vector3 = item[0] - from
+			var t: float = clamp(to_c.dot(dir), 0.0, seg_len)
+			var keep: float = item[1] + 2.0
+			if (to_c - dir * t).length_squared() <= keep * keep:
+				return true
+	return false
 
 
 # `velocity` turned, its speed kept, so its path clears all `threats` ([centre, clearance] or
@@ -402,7 +465,11 @@ static func steer_round(position: Vector3, velocity: Vector3, threats: Array, pr
 	if threats.size() == 1:
 		return _single_pass_steer(position, desired, threats, preferred_side) * speed
 	var sorted: Array = threats.duplicate()
-	sorted.sort_custom(_SurfaceFirst.new(position), "less")
+	if _SURFACE_SORT.cmp == null:
+		_SURFACE_SORT.cmp = _SurfaceFirst.new(position)
+	else:
+		_SURFACE_SORT.cmp.from = position
+	sorted.sort_custom(_SURFACE_SORT.cmp, "less")
 	var heading: Vector3 = _single_pass_steer(position, desired, sorted, preferred_side)
 	if _clears_all(position, heading, sorted):
 		return heading * speed
@@ -529,6 +596,9 @@ static func _outward_fallback(position: Vector3, desired: Vector3, threats: Arra
 	return push.normalized() if push.length_squared() > 0.0001 else -desired
 
 
+const _SURFACE_SORT := {"cmp": null}
+
+
 class _SurfaceFirst:
 	var from: Vector3
 	func _init(at: Vector3) -> void:
@@ -566,8 +636,9 @@ static func _threats_along(position: Vector3, heading: Vector3, reach: float, ow
 
 # The push off `items` (obstacles and clusters) of a path from `position` along `heading`, `reach` m
 # ahead (the look-ahead at its speed).
-static func _push_along(position: Vector3, heading: Vector3, reach: float, own_radius: float, items: Array, exclude) -> Vector3:
+static func _push_along(position: Vector3, heading: Vector3, reach: float, own_radius: float, items: Array, exclude, dest_point = null) -> Vector3:
 	var push := Vector3.ZERO
+	var has_dest: bool = dest_point is Vector3
 	for item in items:
 		if item.size() > 3:  # A cluster
 			# An obstacle counts only within its clearance of the path's first reach + clearance
@@ -578,10 +649,14 @@ static func _push_along(position: Vector3, heading: Vector3, reach: float, own_r
 			var nearest: float = clamp(to_cluster.dot(heading), 0.0, reach + widest)
 			var keep: float = item[1] + widest
 			if (to_cluster - heading * nearest).length_squared() < keep * keep:
-				push += _push_along(position, heading, reach, own_radius, item[3], exclude)
+				push += _push_along(position, heading, reach, own_radius, item[3], exclude, dest_point)
 			continue
 		if exclude != null and item[2] == exclude:
 			continue
+		if has_dest:
+			var dest_keep: float = item[1] + own_radius
+			if dest_point.distance_squared_to(item[0]) <= dest_keep * dest_keep:
+				continue
 		var to_centre: Vector3 = item[0] - position
 		var clearance: float = (item[1] + own_radius) * Constants.NAV_AVOID_CLEARANCE
 		var along: float = to_centre.dot(heading)
@@ -647,7 +722,9 @@ static func contacts(position: Vector3, own_radius: float, obstacles: Array) -> 
 		if not (is_instance_valid(obstacle[2]) and obstacle[2].is_in_group("celestial")):
 			continue
 		var to_centre: Vector3 = obstacle[0] - position
-		if to_centre.length() < obstacle[1] + own_radius + Constants.NAV_CONTACT_MARGIN and to_centre.length_squared() > 0.01:
+		var keep: float = obstacle[1] + own_radius + Constants.NAV_CONTACT_MARGIN
+		var dist_sq: float = to_centre.length_squared()
+		if dist_sq < keep * keep and dist_sq > 0.01:
 			found.append(to_centre.normalized())
 	return found
 

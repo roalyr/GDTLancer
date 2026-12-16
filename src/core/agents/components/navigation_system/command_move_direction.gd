@@ -1,6 +1,6 @@
 # Navigation command: align with and thrust along a direction.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

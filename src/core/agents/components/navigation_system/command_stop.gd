@@ -1,7 +1,7 @@
 # Navigation command: stop in place ("How a ship is flown", MovementSystem): hold still, the thrust
 # straight against the motion, the spin let go of over SPIN_DAMP_TIME. The nose stays where it was.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

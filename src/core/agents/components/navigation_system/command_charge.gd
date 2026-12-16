@@ -26,7 +26,7 @@
 # off the surface and holds there, facing it, to throw from. A target running away is chased, never
 # run from.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody

@@ -83,9 +83,18 @@ func _physics_process(delta: float) -> void:
 		_tools.deactivate_all("retarget")
 		_target = target
 		if target == null:
-			agent_script.command_stop()
+			if agent_script.linear_velocity.length_squared() < 0.01 and agent_script.angular_velocity.length_squared() < 0.0001:
+				agent_script.command_idle()
+			else:
+				agent_script.command_stop()
 		else:
+			if agent_script.sleeping:
+				agent_script.sleeping = false
 			agent_script.command_watch(target)
+	elif target == null and agent_script.linear_velocity.length_squared() < 0.01 and agent_script.angular_velocity.length_squared() < 0.0001:
+		var nav = agent_script.get("navigation_system")
+		if is_instance_valid(nav) and nav.get_current_command_type() != nav.CommandType.IDLE:
+			agent_script.command_idle()
 	if target != null:
 		if clear_shot(target):
 			_fire_at(target)

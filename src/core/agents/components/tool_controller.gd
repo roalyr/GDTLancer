@@ -570,7 +570,7 @@ func _point_defence() -> void:
 			break
 	if not free_laser:
 		return
-	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP).duplicate()
+	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP)
 	if missiles.empty():
 		return
 	var from_pos: Vector3 = _agent_body.global_transform.origin
@@ -599,8 +599,6 @@ func _point_defence() -> void:
 		emit_signal("missile_intercepted", index, best, destroyed)
 		if destroyed and _agent_body.has_method("is_player") and _agent_body.is_player():
 			EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
-		if destroyed:
-			missiles.erase(best)
 
 
 func _process_missile(index: int, target: Node) -> void:

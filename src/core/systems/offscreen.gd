@@ -31,6 +31,8 @@ const NavigationSystem = preload("res://src/core/agents/components/navigation_sy
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
 
+const MARKET_CACHE_TTL = 15.0  # s between full Dijkstra market re-evaluations for an offscreen trader
+
 var enabled: bool = true
 var _entries: Dictionary = {}  # Instance id -> {"body": WeakRef, "velocity": Vector3, "tick_left": s to its next resolution}
 var _check_left: float = 0.0
@@ -104,8 +106,16 @@ func _can_abstract(body: Node) -> bool:
 
 
 func abstract(body: RigidBody) -> void:
-	_entries[body.get_instance_id()] = {"body": weakref(body), "velocity": body.linear_velocity, "tick_left": randf() * Constants.OFFSCREEN_TICK}
+	_entries[body.get_instance_id()] = {
+		"body": weakref(body),
+		"velocity": body.linear_velocity,
+		"tick_left": randf() * Constants.OFFSCREEN_TICK,
+		"collision_layer": body.collision_layer,
+		"collision_mask": body.collision_mask,
+	}
 	body.mode = RigidBody.MODE_STATIC
+	body.collision_layer = 0
+	body.collision_mask = 0
 	body.visible = false  # Not drawn either: zoomed in on, it would show frozen where it was
 	if body.has_method("set_afterburner"):
 		body.set_afterburner(false)
@@ -123,6 +133,8 @@ func restore(body: RigidBody) -> void:
 	if not body.get("is_docked"):
 		body.mode = RigidBody.MODE_RIGID
 		body.sleeping = false
+		body.collision_layer = int(entry.get("collision_layer", body.collision_layer))
+		body.collision_mask = int(entry.get("collision_mask", body.collision_mask))
 		body.linear_velocity = entry.get("velocity", Vector3.ZERO)
 		if body.has_method("_set_hit_surface_enabled"):
 			body._set_hit_surface_enabled(true)
@@ -194,9 +206,35 @@ func _resolve_platform(body: RigidBody, dt: float) -> void:
 func _resolve_ship(body: RigidBody, ai: Node, entry: Dictionary, dt: float) -> void:
 	var enemy = _nearest_enemy(body)
 	var running: bool = enemy != null and ai._should_retreat()
-	if not running and not ai.is_leaving() and not ai._due_home() and ai.has_method("is_trader") and ai.is_trader() and ai.has_trade_to_make():
-		_dock_at(body, ai, entry, dt, ai._pick_market())
-		return
+	if not running and not ai.is_leaving() and not ai._due_home() and ai.has_method("is_trader") and ai.is_trader():
+		if StepCache.in_world():
+			entry["market_left"] = float(entry.get("market_left", 0.0)) - dt
+			var cargo_free: int = body.get_free_cargo()
+			if entry.get("market_left", 0.0) > 0.0 and entry.get("market_cargo_free", -1) == cargo_free:
+				var cached_market = entry.get("market")
+				if is_instance_valid(cached_market):
+					_dock_at(body, ai, entry, dt, cached_market)
+					return
+				if entry.get("market_none", false):
+					pass
+				else:
+					entry["market_left"] = 0.0
+			if entry.get("market_left", 0.0) <= 0.0 or entry.get("market_cargo_free", -1) != cargo_free:
+				if ai.has_trade_to_make():
+					var picked = ai._pick_market()
+					entry["market"] = picked
+					entry["market_none"] = false
+					entry["market_left"] = MARKET_CACHE_TTL
+					entry["market_cargo_free"] = cargo_free
+					_dock_at(body, ai, entry, dt, picked)
+					return
+				entry["market"] = null
+				entry["market_none"] = true
+				entry["market_left"] = MARKET_CACHE_TTL
+				entry["market_cargo_free"] = cargo_free
+		elif ai.has_trade_to_make():
+			_dock_at(body, ai, entry, dt, ai._pick_market())
+			return
 	var going_home: bool = ai.is_leaving() or body.get_free_cargo() <= 0 or ai.hold_worth_hauling() or ai._due_home() or running
 	if going_home:
 		_go_home(body, ai, entry, dt, enemy)
@@ -264,6 +302,9 @@ func _dock_at(body: RigidBody, ai: Node, entry: Dictionary, dt: float, station) 
 	var dock_point: Vector3 = station.get_undock_position()
 	if body.global_transform.origin.distance_to(dock_point) <= Constants.HAVEN_DOCK_DISTANCE:
 		ai._dock(station, true)
+		entry.erase("market")
+		entry.erase("market_left")
+		entry.erase("market_none")
 		if is_instance_valid(body) and body.is_inside_tree() and body.get("is_docked"):
 			restore(body)  # Docked ships keep their AI (it undocks them)
 		return
@@ -286,12 +327,9 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 		top = min(top, ai.cruise_speed())  # In no hurry, as flown (ShipControllerAI.is_cruising)
 	var speed: float = min(top, distance / max(dt, 0.001))
 	var own_radius: float = body.get_apparent_radius() if body.has_method("get_apparent_radius") else 10.0
-	var obstacles: Array = []
-	for obstacle in NavigationSystem.get_obstacles(get_tree()):
-		if obstacle[2] != body and point.distance_to(obstacle[0]) > obstacle[1] + own_radius:
-			obstacles.append(obstacle)
+	var obstacle_tree: Array = NavigationSystem.get_obstacle_index(get_tree()).tree
 	var heading: Vector3 = offset.normalized()
-	var push: Vector3 = NavigationSystem.compute_avoidance(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), own_radius, obstacles)
+	var push: Vector3 = NavigationSystem.avoidance_for_point(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), own_radius, obstacle_tree, point, body)
 	heading = (heading + push * Constants.OFFSCREEN_AVOID_GAIN).normalized()
 	var active_hazards: Array = []
 	for hazard in StepCache.group(get_tree(), "hazard"):
@@ -305,7 +343,7 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 			var steered: Vector3 = NavigationSystem.steer_round(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), hazard_threats)
 			if steered.length_squared() > 0.0001:
 				heading = steered.normalized()
-	var origin: Vector3 = _outside_hazards(_outside_obstacles(here + heading * speed * dt, own_radius, obstacles), own_radius, active_hazards)
+	var origin: Vector3 = _outside_hazards(_outside_obstacles_tree(here + heading * speed * dt, own_radius, obstacle_tree, point, body), own_radius, active_hazards)
 	var velocity: Vector3 = (origin - here) / max(dt, 0.001)
 	if velocity.length_squared() < 0.0001:
 		entry.velocity = Vector3.ZERO
@@ -315,6 +353,25 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 	body.global_transform = Transform(Basis(), origin).looking_at(origin + facing, up)
 	Interp.placed(body)
 	entry.velocity = velocity
+
+
+# `at`, moved out onto the surface of any obstacle in `items` (cluster tree) it is inside.
+static func _outside_obstacles_tree(at: Vector3, own_radius: float, items: Array, dest_point: Vector3, exclude) -> Vector3:
+	for item in items:
+		if item.size() > 3:
+			var keep_cluster: float = item[1] + item[2] + own_radius
+			if (at - item[0]).length_squared() < keep_cluster * keep_cluster:
+				at = _outside_obstacles_tree(at, own_radius, item[3], dest_point, exclude)
+			continue
+		if item[2] == exclude:
+			continue
+		var keep: float = item[1] + own_radius
+		if dest_point.distance_squared_to(item[0]) <= keep * keep:
+			continue
+		var from_centre: Vector3 = at - item[0]
+		if from_centre.length() < keep:
+			at = item[0] + (from_centre.normalized() if from_centre.length_squared() > 0.01 else Vector3.UP) * keep
+	return at
 
 
 # `at`, moved out onto the surface of any obstacle it is inside (by the ship's own radius too).
@@ -350,15 +407,15 @@ static func _outside_hazards(at: Vector3, own_radius: float, hazards: Array) -> 
 
 func _nearest_enemy(body: RigidBody) -> Node:
 	var best: Node = null
-	var best_distance: float = INF
+	var best_dist_sq: float = INF
 	var here: Vector3 = body.global_transform.origin
 	for other in StepCache.group(get_tree(), "agent_body"):
 		if not is_instance_valid(other) or other == body or other.get("is_wreck") != false or other.get("is_docked") or other.get("is_platform") or not other.has_method("apply_damage"):
 			continue
-		var distance: float = here.distance_to(other.global_transform.origin)
-		if distance < best_distance and body.detects(other) and body.is_enemy_of(other):
+		var dist_sq: float = here.distance_squared_to(other.global_transform.origin)
+		if dist_sq < best_dist_sq and body.is_enemy_of(other) and body.detects(other):
 			best = other
-			best_distance = distance
+			best_dist_sq = dist_sq
 	return best
 
 
@@ -369,12 +426,13 @@ func _nearest_rock(body: RigidBody) -> Spatial:
 	for rock in StepCache.group(get_tree(), "mineable"):
 		if not is_instance_valid(rock):
 			continue
+		var distance: float = here.distance_to(rock.global_transform.origin) - rock.get_apparent_radius()
+		if distance >= best_distance:
+			continue
 		if rock.has_method("get_deposit") and rock.get_deposit() <= 0:
 			continue
-		var distance: float = here.distance_to(rock.global_transform.origin) - rock.get_apparent_radius()
-		if distance < best_distance:
-			best = rock
-			best_distance = distance
+		best = rock
+		best_distance = distance
 	return best
 
 

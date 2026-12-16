@@ -1,6 +1,6 @@
 # Navigation command: rotate to face a direction, optionally thrusting forward.
 
-extends Node
+extends Reference
 
 var _nav_sys: Node
 var _agent_body: RigidBody
