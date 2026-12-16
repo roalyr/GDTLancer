@@ -24,10 +24,12 @@ if __package__ in (None, ""):
     from devtool.tasks import APK, ROOT, godot  # noqa: E402
     from devtool import soak as soak_check  # noqa: E402
     from devtool import test_run  # noqa: E402
+    from devtool.version_stamp import CONSTANTS_REL, stamped_build_timestamp  # noqa: E402
 else:
     from .tasks import APK, ROOT, godot
     from . import soak as soak_check
     from . import test_run
+    from .version_stamp import CONSTANTS_REL, stamped_build_timestamp
 
 PRESETS = "export_presets.cfg"
 VERSION = re.compile(r"^\d+(\.\d+){1,3}$")
@@ -101,7 +103,11 @@ class Release:
             handle.write(after)
         os.makedirs(self.out, exist_ok=True)
         self.say("Exporting %s (version code %d)..." % (self.apk(), number))
-        code, text = self.output(godot("--no-window", "--export-debug", "Android", self.apk()))
+        if os.path.isfile(os.path.join(self.root, CONSTANTS_REL)):
+            with stamped_build_timestamp(self.root):
+                code, text = self.output(godot("--no-window", "--export-debug", "Android", self.apk()))
+        else:
+            code, text = self.output(godot("--no-window", "--export-debug", "Android", self.apk()))
         if not os.path.exists(self.apk()):
             with open(path, "w") as handle:
                 handle.write(before)

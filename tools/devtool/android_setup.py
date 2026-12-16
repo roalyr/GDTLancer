@@ -22,6 +22,7 @@ import zipfile
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from devtool import tasks  # noqa: E402
+from devtool.version_stamp import stamped_build_timestamp  # noqa: E402
 
 TEMPLATES_URL = "https://github.com/godotengine/godot/releases/download/3.6-stable/Godot_v3.6-stable_export_templates.tpz"
 CMDTOOLS_URL = "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
@@ -229,8 +230,10 @@ def export_apk(apk_path: str) -> int:
     env["ANDROID_HOME"] = info["sdk"]
     env["ANDROID_SDK_ROOT"] = info["sdk"]
     cmd = tasks.godot("--no-window", "--export-debug", "Android", apk_path)
-    print("$ " + " ".join(cmd), flush=True)
-    proc = subprocess.run(cmd, cwd=tasks.ROOT, env=env)
+    with stamped_build_timestamp(tasks.ROOT) as stamp:
+        print(f"[export] Stamped build version timestamp: {stamp}", flush=True)
+        print("$ " + " ".join(cmd), flush=True)
+        proc = subprocess.run(cmd, cwd=tasks.ROOT, env=env)
     return proc.returncode
 
 

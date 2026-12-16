@@ -5,6 +5,8 @@
 extends Node
 
 const VERBOSE_RUNTIME_LOGS = false
+const APP_VERSION: String = "v0.1"
+const BUILD_TIMESTAMP: String = ""
 
 
 # ==================================================================================================

@@ -16,6 +16,7 @@ onready var btn_close = $ScreenControls/ButtonClose
 onready var btn_help = $ScreenControls/ButtonHelp
 onready var btn_settings = $ScreenControls/MainButtonsHBoxContainer/ButtonSettings
 onready var time_label: Label = $ScreenControls/TimeLabel
+onready var version_label: Label = $ScreenControls/VersionLabel
 var options_window: Control = null
 var help_window: Control = null
 const OptionsWindowScene = preload("res://scenes/ui/menus/options_window.tscn")
@@ -57,6 +58,8 @@ func _ready() -> void:
 
 	_update_load_button_state()
 	_refresh_close_button_state()
+	if is_instance_valid(version_label):
+		version_label.text = version_text()
 	get_tree().set_auto_accept_quit(false)  # Closing the window asks first (_notification)
 	# If nothing else requests it, show menu on boot.
 	call_deferred("_show_menu")
@@ -72,6 +75,12 @@ func _process(_delta: float) -> void:
 # "HH:MM" of OS.get_time()'s {hour, minute}.
 static func clock_text(time: Dictionary) -> String:
 	return "%02d:%02d" % [int(time.get("hour", 0)), int(time.get("minute", 0))]
+
+
+static func version_text() -> String:
+	if Constants.BUILD_TIMESTAMP != "":
+		return "%s-%s" % [Constants.APP_VERSION, Constants.BUILD_TIMESTAMP]
+	return Constants.APP_VERSION
 
 
 func _notification(what: int) -> void:
@@ -263,6 +272,8 @@ func _show_menu() -> void:
 	get_tree().paused = true
 	_update_load_button_state()
 	_refresh_close_button_state()
+	if is_instance_valid(version_label):
+		version_label.text = version_text()
 
 
 func _unhandled_input(event: InputEvent) -> void:

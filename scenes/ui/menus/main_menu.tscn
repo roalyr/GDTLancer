@@ -291,12 +291,11 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 margin_left = 40.0
 margin_top = -100.0
-margin_right = 256.0
+margin_right = 640.0
 margin_bottom = -40.0
 theme_type_variation = "MenuLabel"
-text = "version 0.1"
+text = "v0.1"
 __meta__ = {
-"str": "menu.version",
 "_edit_lock_": true
 }
 

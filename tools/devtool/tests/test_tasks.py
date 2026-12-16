@@ -259,5 +259,34 @@ class ModelRowsTest(unittest.TestCase):
         self.assertIsNone(placeholder.import_target())
 
 
+class VersionStampTest(unittest.TestCase):
+    def test_stamped_build_timestamp_sets_and_restores_constants(self):
+        import tempfile
+        from devtool import version_stamp
+
+        with tempfile.TemporaryDirectory() as tmp:
+            constants_path = os.path.join(tmp, version_stamp.CONSTANTS_REL)
+            os.makedirs(os.path.dirname(constants_path), exist_ok=True)
+            original = 'const APP_VERSION: String = "v0.1"\nconst BUILD_TIMESTAMP: String = "manual-old"\n'
+            with open(constants_path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+
+            with version_stamp.stamped_build_timestamp(tmp, timestamp="2026-12-16 19:30") as stamp:
+                self.assertEqual(stamp, "2026-12-16 19:30")
+                with open(constants_path, "r", encoding="utf-8") as handle:
+                    inside = handle.read()
+                self.assertIn('const BUILD_TIMESTAMP: String = "2026-12-16 19:30"', inside)
+
+            with open(constants_path, "r", encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), original, "Original file restored after normal exit")
+
+            with self.assertRaises(RuntimeError):
+                with version_stamp.stamped_build_timestamp(tmp, timestamp="2026-12-16 19:31"):
+                    raise RuntimeError("export failed")
+
+            with open(constants_path, "r", encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), original, "Original file restored even on export failure")
+
+
 if __name__ == "__main__":
     unittest.main()
