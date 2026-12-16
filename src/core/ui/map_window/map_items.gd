@@ -29,8 +29,9 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		out.append(_item("area", "area", Vector2.ZERO, play_radius, Color(1, 1, 1, 0.25), "", null))
 	for hazard in zone.get_tree().get_nodes_in_group("hazard") if zone.is_inside_tree() else []:
 		if zone.is_a_parent_of(hazard):
-			var item := _item("hazards", "hazard", _flat(to_sector, hazard, side), float(hazard.radius), Constants.COLOR_UI_TARGET_HOSTILE,
-				Strings.word(str(hazard.get("kind"))).to_upper(), hazard)
+			var pos3: Vector3 = _pos3(to_sector, hazard)
+			var item := _item("hazards", "hazard", _flat_pos(pos3, side), float(hazard.radius), Constants.COLOR_UI_TARGET_HOSTILE,
+				Strings.word(str(hazard.get("kind"))).to_upper(), hazard, pos3)
 			item["core"] = float(hazard.get("core")) if hazard.get("core") != null else 0.0
 			out.append(item)
 	var belts := {}  # Parent node -> its rocks
@@ -42,14 +43,15 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		if not is_wing and is_instance_valid(player) and player.has_method("detects") and not player.detects(target):
 			continue  # As its bracket: an undetected ship is not shown (wingmen always visible)
 		var kind: String = TargetKinds.kind_of(target)
-		var at: Vector2 = _flat(to_sector, target, side)
+		var pos3: Vector3 = _pos3(to_sector, target)
+		var at: Vector2 = _flat_pos(pos3, side)
 		var name: String = namer.call("_resolve_target_display_name", target) if namer != null else str(target.name)
 		if kind == "body":
 			var star: bool = target.get("is_star") == true
 			var moon: bool = not star and (str(target.name) + str(target.filename)).to_lower().find("moon") >= 0
 			var radius: float = target.get_apparent_radius() if target.has_method("get_apparent_radius") else 0.0
 			out.append(_item("stars" if star else ("moons" if moon else "planets"), "star" if star else ("moon" if moon else "planet"),
-				at, radius, TargetKinds.graded(Constants.COLOR_UI_BODY), name, target))
+				at, radius, TargetKinds.graded(Constants.COLOR_UI_BODY), name, target, pos3))
 			continue
 		if kind == "rock":
 			var parent: Node = target.get_parent()
@@ -58,11 +60,11 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 					belts[parent] = []
 				belts[parent].append(at)
 		elif kind == "beacon" and str(target.get("kind")) == "field" and float(target.get("radius")) > 0.0:
-			var field := _item("belts", "belt", at, float(target.radius), TargetKinds.graded(Constants.COLOR_UI_ROCK), "", target)
+			var field := _item("belts", "belt", at, float(target.radius), TargetKinds.graded(Constants.COLOR_UI_ROCK), "", target, pos3)
 			field["field"] = name  # Its beacon carries the name
 			out.append(field)
 		var item := _item(FILTER_OF_KIND.get(kind, "other"), kind, at, 0.0, Constants.COLOR_UI_WING if is_wing else TargetKinds.color_of(target, player),
-			"" if kind == "rock" else name, target)
+			"" if kind == "rock" else name, target, pos3)
 		if kind == "ship" or kind == "platform":
 			item.hostile = TargetKinds.side_of(target, player) == "hostile"
 			var is_partner: bool = kind == "ship" and (is_wing or interactions.is_active(player, target, "hire") or interactions.is_active(player, target, "escort") or interactions.is_active(player, target, "caravan"))
@@ -74,7 +76,8 @@ static func sector(zone: Node, targets: Array, player: Node, namer: Object = nul
 		if belts[parent].size() >= BELT_MIN_ROCKS and parent != zone:
 			out.append(_belt(belts[parent], parent, to_sector, side))
 	if is_instance_valid(player) and player is Spatial:
-		var item := _item("player", "player", _flat(to_sector, player, side), 0.0, Color.white, Strings.t("map.you"), player)
+		var player_pos3: Vector3 = _pos3(to_sector, player)
+		var item := _item("player", "player", _flat_pos(player_pos3, side), 0.0, Color.white, Strings.t("map.you"), player, player_pos3)
 		var forward: Vector3 = to_sector.basis.xform(-player.global_transform.basis.z)
 		var h2 := Vector2(forward.x, -forward.y) if side else Vector2(forward.x, forward.z)
 		item["heading"] = h2.normalized() if h2.length() > 0.001 else Vector2(0, -1)
@@ -96,7 +99,7 @@ static func global(locations: Dictionary, current_id: String) -> Dictionary:
 		var here: bool = sector_id == current_id
 		var sector_type: String = TemplateDatabase.get_sector_type(sector_id)
 		var item := _item("sectors", "sector", Vector2(position.x, position.z), 0.0,
-			Color.white if here else Constants.get_jump_type_color(sector_type), str(template.location_name), sector_id)
+			Color.white if here else Constants.get_jump_type_color(sector_type), str(template.location_name), sector_id, position)
 		item["type"] = sector_type
 		item["here"] = here
 		item["routes"] = template.connections.size()
@@ -112,20 +115,30 @@ static func global(locations: Dictionary, current_id: String) -> Dictionary:
 
 # A belt's circle: centred on its node, out to its farthest rock (as the development tool's map).
 static func _belt(rocks: Array, parent: Node, to_sector: Transform, side: bool = false) -> Dictionary:
-	var centre: Vector2 = _flat(to_sector, parent, side) if parent is Spatial else Vector2.ZERO
+	var pos3: Vector3 = _pos3(to_sector, parent) if parent is Spatial else Vector3.ZERO
+	var centre: Vector2 = _flat_pos(pos3, side)
 	var reach := 0.0
 	for at in rocks:
 		reach = max(reach, centre.distance_to(at))
-	var item := _item("belts", "belt", centre, reach, TargetKinds.graded(Constants.COLOR_UI_ROCK), str(parent.name), parent)
+	var item := _item("belts", "belt", centre, reach, TargetKinds.graded(Constants.COLOR_UI_ROCK), str(parent.name), parent, pos3)
 	item["rocks"] = rocks.size()
 	return item
 
 
-static func _item(filter: String, kind: String, at: Vector2, radius: float, color: Color, label: String, ref) -> Dictionary:
-	return {"filter": filter, "kind": kind, "at": at, "radius": radius, "color": color, "label": label, "ref": ref,
+static func _item(filter: String, kind: String, at: Vector2, radius: float, color: Color, label: String, ref, at_3d: Vector3 = Vector3.ZERO) -> Dictionary:
+	return {"filter": filter, "kind": kind, "at": at, "at_3d": at_3d, "radius": radius, "color": color, "label": label, "ref": ref,
 		"hostile": false, "filled": false}
 
 
-static func _flat(to_sector: Transform, node: Spatial, side: bool = false) -> Vector2:
-	var at: Vector3 = to_sector.xform(node.global_transform.origin)
+static func distance_3d(a: Dictionary, b: Dictionary) -> float:
+	if a.has("at_3d") and b.has("at_3d"):
+		return a.at_3d.distance_to(b.at_3d)
+	return a.at.distance_to(b.at)
+
+
+static func _pos3(to_sector: Transform, node: Spatial) -> Vector3:
+	return to_sector.xform(node.global_transform.origin)
+
+
+static func _flat_pos(at: Vector3, side: bool = false) -> Vector2:
 	return Vector2(at.x, -at.y) if side else Vector2(at.x, at.z)

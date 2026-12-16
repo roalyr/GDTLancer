@@ -364,3 +364,42 @@ func test_sector_map_side_projection_and_toggle():
 	assert_eq(btn.text, "VIEW: SIDE")
 	map.show_tab(map.GLOBAL)
 	assert_false(btn.visible, "Projection toggle hidden on GLOBAL tab")
+
+
+func test_map_describe_uses_true_3d_distance_in_both_top_and_side_views():
+	var MapItems = load("res://src/core/ui/map_window/map_items.gd")
+	var zone := Spatial.new()
+	add_child_autofree(zone)
+	var player := Spatial.new()
+	player.transform.origin = Vector3.ZERO
+	zone.add_child(player)
+	var rock := StaticBody.new()
+	rock.add_to_group("asteroid")
+	rock.transform.origin = Vector3(3000, 4000, 12000)  # 3D dist = sqrt(3^2+4^2+12^2) = 13 KM
+	zone.add_child(rock)
+
+	var map = load("res://scenes/ui/menus/map_window.tscn").instance()
+	add_child_autofree(map)
+	for side in [false, true]:
+		var items: Array = MapItems.sector(zone, [rock], player, null, INF, side)
+		map._view.items = items
+		var desc: String = map.describe(items[0])
+		assert_string_contains(desc, "13 KM", "Map reports true 3D distance (side=%s)" % str(side))
+
+	var saved_locations: Dictionary = TemplateDatabase.locations
+	var saved_sector: String = GameState.current_sector_id
+	var loc_a := LocationTemplate.new()
+	loc_a.location_name = "Origin"
+	loc_a.global_position = Vector3.ZERO
+	var loc_b := LocationTemplate.new()
+	loc_b.location_name = "High"
+	loc_b.global_position = Vector3(3000, 4000, 12000)  # 3D dist = 13000 = 13 UNITS
+	loc_b.connections = []
+	TemplateDatabase.locations = {"sec_a": loc_a, "sec_b": loc_b}
+	GameState.current_sector_id = "sec_a"
+	var global_data: Dictionary = MapItems.global(TemplateDatabase.locations, "sec_a")
+	for sec in global_data.sectors:
+		if sec.ref == "sec_b":
+			assert_string_contains(map.describe(sec), "13 UNITS", "Global map reports true 3D distance across y")
+	TemplateDatabase.locations = saved_locations
+	GameState.current_sector_id = saved_sector

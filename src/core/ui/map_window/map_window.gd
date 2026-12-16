@@ -315,8 +315,8 @@ func describe(item: Dictionary) -> String:
 		lines.append(Strings.t("map.route" if item.routes == 1 else "map.routes", [Strings.word(str(item.type).to_upper()), item.routes]))
 		var here = TemplateDatabase.locations.get(GameState.current_sector_id)
 		if here != null and not item.here:
-			var from: Vector2 = Vector2(here.global_position.x, here.global_position.z)
-			lines.append(Strings.t("map.away", [MapView.units_text(from.distance_to(item.at))]))
+			var dist: float = here.global_position.distance_to(item.at_3d) if item.has("at_3d") else Vector2(here.global_position.x, here.global_position.z).distance_to(item.at)
+			lines.append(Strings.t("map.away", [MapView.units_text(dist)]))
 		return PoolStringArray(lines).join("\n")
 	var name: String = item.label if item.label != "" else item.get("field", "")
 	lines.append(name.to_upper() if name != "" else kind_name(item.kind))
@@ -351,7 +351,7 @@ func describe(item: Dictionary) -> String:
 	lines.append(what)
 	for other in _view.items:
 		if other.kind == "player":
-			lines.append(Strings.t("map.away", [MapView.distance_text(max(0.0, other.at.distance_to(item.at) - (item.radius if item.kind in ["star", "planet", "moon"] else 0.0)))]))
+			lines.append(Strings.t("map.away", [MapView.distance_text(max(0.0, MapItems.distance_3d(other, item) - (item.radius if item.kind in ["star", "planet", "moon"] else 0.0)))]))
 	return PoolStringArray(lines).join("\n")
 
 
