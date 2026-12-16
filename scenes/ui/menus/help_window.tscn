@@ -60,8 +60,10 @@ size_flags_vertical = 3
 custom_constants/separation = 24
 
 [node name="SidebarScroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body"]
-rect_min_size = Vector2( 300, 0 )
+rect_min_size = Vector2( 320, 0 )
+size_flags_horizontal = 3
 size_flags_vertical = 3
+size_flags_stretch_ratio = 0.34
 scroll_horizontal_enabled = false
 
 [node name="TopicList" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/SidebarScroll"]
@@ -71,6 +73,7 @@ custom_constants/separation = 8
 [node name="TextScroll" type="ScrollContainer" parent="Panel/Overflow/Layout/Body"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
+size_flags_stretch_ratio = 0.66
 scroll_horizontal_enabled = false
 
 [node name="TextBox" type="VBoxContainer" parent="Panel/Overflow/Layout/Body/TextScroll"]

@@ -849,7 +849,8 @@ func _number_tool_items() -> void:
 		if label == null:
 			label = Label.new()
 			label.name = "Key"
-			label.theme = MainTheme  # The HUD has none: the plain Label, as large as the drawn letters
+			label.theme = MainTheme
+			label.theme_type_variation = "HudKeyLabel"
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.align = Label.ALIGN_RIGHT
 			label.valign = Label.VALIGN_BOTTOM
@@ -857,10 +858,10 @@ func _number_tool_items() -> void:
 			label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 			for anchor in ["anchor_left", "anchor_top", "anchor_right", "anchor_bottom"]:
 				label.set(anchor, 1.0)
-			label.margin_left = -36.0  # At UI scale 1.0: UiScale scales it as it enters
-			label.margin_top = -28.0
-			label.margin_right = -8.0
-			label.margin_bottom = -4.0
+			label.margin_left = -22.0  # At UI scale 1.0: UiScale scales it as it enters
+			label.margin_top = -18.0
+			label.margin_right = -5.0
+			label.margin_bottom = -2.0
 			item.add_child(label)
 		if item.visible:
 			number += 1

@@ -162,7 +162,7 @@ func _add_row(name: String, _index: int) -> void:
 	for part in ["Name", "Value"]:
 		var label := Label.new()
 		label.name = part
-		label.theme_type_variation = "" if part == "Name" else "LargeValueLabel"  # Names plain, values large
+		label.theme_type_variation = "LargeLabel" if part == "Name" else "LargeValueLabel"
 		label.valign = Label.VALIGN_CENTER
 		label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE

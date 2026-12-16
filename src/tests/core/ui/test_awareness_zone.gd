@@ -241,3 +241,19 @@ func test_player_threat_word_uses_1v1_and_uk_words():
 	assert_eq(Strings.word("HARD"), "СКЛАДНО")
 	assert_eq(Strings.word("DEADLY"), "СМЕРТЕЛЬНО")
 	Strings.set_language("en")
+
+
+func test_hud_bars_never_overlap_caption_at_max_scale_in_uk():
+	var was_scale: float = UiScale.factor
+	var was_lang: String = Strings.language
+	UiScale.set_factor(1.5)
+	Strings.set_language("uk")
+	var zone = load("res://scenes/ui/hud/awareness_zone.tscn").instance()
+	add_child_autofree(zone)
+	for bar_path in ["Layout/Bars/Hull", "Layout/Bars/Energy", "Layout/Bars/Cargo", "Layout/StatusRow/Signature"]:
+		var bar = zone.get_node(bar_path)
+		var font: Font = bar.get_font("font", "Label")
+		var text_w: float = font.get_string_size(bar.caption).x
+		assert_true(bar.caption_end_x() > text_w, "%s bar start (%.1f) clears caption '%s' (%.1f)" % [bar.name, bar.caption_end_x(), bar.caption, text_w])
+	UiScale.set_factor(was_scale)
+	Strings.set_language(was_lang)

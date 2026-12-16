@@ -11,6 +11,7 @@ const PromptDialog = preload("res://src/core/ui/helpers/prompt_dialog.gd")
 var out: String = "user://ui_shots"
 var ui_scale: float = -1.0
 var language: String = ""
+var fast: bool = false
 
 
 func _ready() -> void:
@@ -21,6 +22,8 @@ func _ready() -> void:
 			ui_scale = float(a.trim_prefix("ui_scale="))
 		if a.begins_with("language="):
 			language = a.trim_prefix("language=")
+		if a.begins_with("fast="):
+			fast = a.trim_prefix("fast=") == "1"
 	Directory.new().make_dir_recursive(out)
 	GameStateManager.save_dir = "user://ui_shots_saves/"  # A respawn saves: never into the player's saves
 	add_child(load(ProjectSettings.get_setting("application/run/main_scene")).instance())
@@ -34,15 +37,23 @@ func _ready() -> void:
 	menu._on_new_game_pressed()
 	yield(_wait(6.0), "completed")
 	get_viewport().disable_3d = true  # Only the UI: the world behind it moves from run to run
-	var fitting: Node = _find(get_tree().root, "_rebuild_store")
-	fitting.show_view(fitting.FITTING)
-	yield(_wait(1.0), "completed")
-	_shot("fitting_view")
-	fitting.show_view(fitting.MARKET)
-	for tab in fitting.STORE_TABS:
+	var fitting: Node = _find(get_tree().root, "_rebuild_trade")
+	fitting.show_view(fitting.YOUR_SHIP)
+	yield(_wait(0.8), "completed")
+	_shot("fitting_your_ship")
+	fitting.show_view(fitting.STORAGE)
+	yield(_wait(0.5), "completed")
+	_shot("fitting_storage")
+	fitting.show_view(fitting.TRADE)
+	for tab in fitting.TRADE_TABS:
 		fitting._on_tab(tab)
 		yield(_wait(0.5), "completed")
-		_shot("fitting_%s" % tab)
+		_shot("fitting_trade_%s" % tab)
+	fitting._on_tab("ships")
+	fitting.show_view(fitting.INFO)
+	yield(_wait(0.5), "completed")
+	_shot("fitting_info")
+	fitting.show_view(fitting.TRADE)
 	fitting._on_tab("ships")
 	var ids: Array = fitting._ship_rows.keys()
 	ids.sort()
@@ -95,37 +106,74 @@ func _ready() -> void:
 	hud.map_window.show_tab(hud.map_window.SECTOR)
 	hud.map_window.close()
 	get_viewport().disable_3d = false  # The HUD's looks are judged over the world
-	var own_look = Settings.get_option("hud_preset")
-	for look in Constants.HUD_PRESET_ORDER:
-		Settings.set_option("hud_preset", look)
-		hud.apply_hud_preset()
+	if fast:
 		yield(_wait(0.5), "completed")
-		_shot("hud_%s" % look)
-	Settings.set_option("hud_preset", own_look)  # The player's own look back
-	hud.apply_hud_preset()
-	hud.toggle_hud()  # The eye button: the HUD gone, a dot left
-	yield(_wait(0.5), "completed")
-	_shot("hud_hidden")
-	hud.toggle_hud()
-	yield(_hud_scales(hud), "completed")
+		_shot("hud_normal")
+		hud.set_process(false)
+		while hud.tool_buttons.size() < 5:
+			var extra: TextureButton = hud.tool_buttons[0].duplicate(Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS)
+			extra.name = "ButtonTool%d" % (hud.tool_buttons.size() + 1)
+			hud.tool_buttons.back().get_parent().add_child_below_node(hud.tool_buttons.back(), extra)
+			hud.tool_buttons.append(extra)
+		for i in range(5):
+			hud.tool_buttons[i].visible = true
+			hud.tool_buttons[i].get_node("Label").text = "LASER %d" % (i + 1)
+		hud.button_lance.visible = true
+		hud.button_afterburner.visible = true
+		hud.button_safety.visible = true
+		hud._layout_tool_rows()
+		hud.fit_flight_row()
+		yield(_wait(0.4), "completed")
+		_shot("hud_max_tools")
+		var overlaps: Array = hud_overlaps(hud)
+		for line in overlaps:
+			print("UI OVERLAP max_tools (scale=%s, lang=%s): %s" % [str(UiScale.factor), Strings.language, line])
+		print("UI MAX TOOLS (scale=%s, lang=%s): %d overlaps" % [str(UiScale.factor), Strings.language, overlaps.size()])
+	else:
+		var own_look = Settings.get_option("hud_preset")
+		for look in Constants.HUD_PRESET_ORDER:
+			Settings.set_option("hud_preset", look)
+			hud.apply_hud_preset()
+			yield(_wait(0.5), "completed")
+			_shot("hud_%s" % look)
+		Settings.set_option("hud_preset", own_look)  # The player's own look back
+		hud.apply_hud_preset()
+		hud.toggle_hud()  # The eye button: the HUD gone, a dot left
+		yield(_wait(0.5), "completed")
+		_shot("hud_hidden")
+		hud.toggle_hud()
+		yield(_hud_scales(hud), "completed")
 	get_viewport().disable_3d = true
+	if hud.get("debug_tools") != null and hud.debug_tools.has_method("open"):
+		hud.debug_tools.open()
+		yield(_wait(0.4), "completed")
+		_shot("debug_tools")
+		hud.debug_tools.close()
 	var options = menu.get("options_window")
 	if options != null:
 		menu._show_menu()  # The options window is the menu's: shown over it, as in play
 		options.open()
 		yield(_wait(0.5), "completed")
 		_shot("options_window")
-		options.show_tab("graphics")  # A row told of, without changing the player's options
-		options.about = "ButtonMsaa"
-		options._show_about()
-		yield(_wait(0.3), "completed")
-		_shot("options_graphics")
-		var was: String = Strings.language
-		Strings.set_language("uk" if was != "uk" else "en")
-		yield(_wait(0.3), "completed")
-		_shot("options_other_language")
-		Strings.set_language(was)
+		if not fast:
+			options.show_tab("graphics")  # A row told of, without changing the player's options
+			options.about = "ButtonMsaa"
+			options._show_about()
+			yield(_wait(0.3), "completed")
+			_shot("options_graphics")
+			var was: String = Strings.language
+			Strings.set_language("uk" if was != "uk" else "en")
+			yield(_wait(0.3), "completed")
+			_shot("options_other_language")
+			Strings.set_language(was)
 		options.close()
+	var help_win = menu.get("help_window")
+	if help_win != null:
+		menu._show_menu()
+		help_win.open()
+		yield(_wait(0.4), "completed")
+		_shot("help_window")
+		help_win.close()
 	get_tree().quit()
 
 

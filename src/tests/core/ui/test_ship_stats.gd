@@ -60,6 +60,74 @@ func test_fill_lays_out_a_caption_over_each_value():
 	assert_eq(grid.get_child_count(), 7, "Refilled: the old cells gone")
 
 
+func test_fill_two_rows_computes_columns_for_brief_and_full():
+	var s := ShipTemplate.new()
+	s.apparent_radius = 12.0
+	s.tool_slots_small = 1
+	s.module_slots = 1
+	var grid = ShipStats.new_grid(3)
+	add_child_autofree(grid)
+	var brief_items: Array = ShipStats.entries(STATS, 5600.0, s, true)
+	assert_eq(brief_items.size(), 10)
+	ShipStats.fill(grid, brief_items, 2)
+	assert_eq(grid.columns, 5, "10 brief stats fit cleanly in 2 rows of 5 columns")
+	var full_items: Array = ShipStats.entries(STATS, 5600.0, s, false)
+	assert_eq(full_items.size(), 13)
+	ShipStats.fill(grid, full_items, 2)
+	assert_eq(grid.columns, 7, "13 full stats fit cleanly in 2 rows of 7 columns")
+
+
+func test_entries_group_same_color_stats_together():
+	var s := ShipTemplate.new()
+	s.apparent_radius = 12.0
+	s.tool_slots_small = 1
+	s.module_slots = 1
+	var rich := STATS.duplicate()
+	rich["repair_rate"] = 5.0
+	rich["pd_damage"] = 8.0
+	rich["lance_accel"] = 0.5
+	rich["fire_control"] = 0.25
+	for brief in [false, true]:
+		var items: Array = ShipStats.entries(rich, 5600.0, s, brief)
+		var seen_looks := {}
+		var prev_look: String = ""
+		for item in items:
+			if item.look != prev_look:
+				assert_false(seen_looks.has(item.look), "Color group %s should be contiguous (brief=%s)" % [item.look, str(brief)])
+				seen_looks[item.look] = true
+				prev_look = item.look
+
+
+func test_stat_flow_wraps_to_new_rows_when_width_is_narrow():
+	var s := ShipTemplate.new()
+	s.apparent_radius = 12.0
+	s.tool_slots_small = 1
+	s.module_slots = 1
+	var host := Control.new()
+	host.rect_size = Vector2(800, 300)
+	add_child_autofree(host)
+	var flow: Container = ShipStats.new_flow(16, 6)
+	flow.set_anchors_and_margins_preset(Control.PRESET_TOP_WIDE)
+	host.add_child(flow)
+	ShipStats.fill(flow, ShipStats.entries(STATS, 5600.0, s, false))
+	yield(get_tree(), "idle_frame")
+	yield(get_tree(), "idle_frame")
+	var wide_h: float = flow.get_combined_minimum_size().y
+	assert_true(wide_h > 0.0, "Wide flow has positive height")
+	for child in flow.get_children():
+		assert_true(child.rect_position.x + child.rect_size.x <= 800.5, "Wide child stays within 800px")
+
+	host.rect_size = Vector2(240, 300)
+	flow.rect_size.x = 240.0
+	flow.queue_sort()
+	yield(get_tree(), "idle_frame")
+	yield(get_tree(), "idle_frame")
+	var narrow_h: float = flow.get_combined_minimum_size().y
+	assert_gt(narrow_h, wide_h, "Narrow container wraps stats into more rows")
+	for child in flow.get_children():
+		assert_true(child.rect_position.x + child.rect_size.x <= 240.5, "Narrow child wraps instead of overflowing 240px")
+
+
 func test_top_speed_includes_afterburner_thrust():
 	var stats: Dictionary = STATS.duplicate()
 	stats["afterburner_thrust"] = 240000.0

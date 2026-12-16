@@ -10,6 +10,7 @@ tool
 extends Control
 
 const LEAD_GAP = 4.0  # px left clear between the lead (fuel) and the value (the rest of the cargo)
+const CAPTION_GAP = 10.0  # px left clear between caption text and bar start at scale 1.0
 
 export var caption: String = "" setget _set_caption
 export var color: Color = Color(1, 1, 1, 0.85) setget _set_color
@@ -73,16 +74,24 @@ func _set_color(new_color: Color) -> void:
 	update()
 
 
+func caption_end_x() -> float:
+	if caption == "" or caption_width <= 0.0:
+		return 0.0
+	var lettering: float = 1.0 if Engine.editor_hint else UiScale.factor
+	var font: Font = get_font("font", "Label")
+	var text_w: float = font.get_string_size(caption).x + CAPTION_GAP * lettering if font != null else 0.0
+	return max(caption_width * lettering, text_w)
+
+
 func _draw() -> void:
 	var scale: float = 1.0 if Engine.editor_hint else UiScale.layout_factor  # Sizes are at UI scale 1.0: the HUD's
-	var lettering: float = 1.0 if Engine.editor_hint else UiScale.factor  # The caption's room goes with its letters
 	var height: float = bar_height * scale
 	var font: Font = get_font("font", "Label")
 	var x: float = 0.0
 	if caption != "" and caption_width > 0.0:
 		var baseline: float = (rect_size.y + font.get_ascent() - font.get_descent()) * 0.5
 		draw_string(font, Vector2(0, baseline), caption, Color(1, 1, 1, color.a))
-		x = caption_width * lettering
+		x = caption_end_x()
 	var width: float = max(0.0, rect_size.x - x)
 	var top: float = (rect_size.y - height) * 0.5
 	var lead_width: float = width * lead

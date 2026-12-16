@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=33 format=2]
+[gd_resource type="Theme" load_steps=34 format=2]
 
 [ext_resource path="res://assets/art/ui/controls/slider_vert.png" type="Texture" id=1]
 [ext_resource path="res://assets/art/ui/controls/slider_tick.png" type="Texture" id=2]
@@ -32,6 +32,7 @@
 [ext_resource path="res://assets/themes/style_close_button_pressed.tres" type="StyleBox" id=30]
 [ext_resource path="res://assets/themes/style_store_row_alt.tres" type="StyleBox" id=31]
 [ext_resource path="res://assets/themes/style_store_row_selected.tres" type="StyleBox" id=32]
+[ext_resource path="res://assets/themes/font_hud_key.tres" type="DynamicFont" id=33]
 
 [resource]
 default_font = ExtResource( 3 )
@@ -51,7 +52,7 @@ HScrollBar/styles/grabber_highlight = ExtResource( 11 )
 HScrollBar/styles/grabber_pressed = ExtResource( 11 )
 HScrollBar/styles/scroll = ExtResource( 12 )
 HScrollBar/styles/scroll_focus = ExtResource( 12 )
-ItemList/fonts/font = ExtResource( 4 )
+ItemList/fonts/font = ExtResource( 3 )
 Label/colors/font_color_shadow = Color( 0, 0, 0, 0.827451 )
 Label/fonts/font = ExtResource( 3 )
 Panel/styles/panel = ExtResource( 15 )
@@ -94,6 +95,9 @@ HeadingButton/fonts/font = ExtResource( 21 )
 HeadingLabel/base_type = "Label"
 HeadingLabel/colors/font_color = Color( 1, 0.82, 0.45, 1 )
 HeadingLabel/fonts/font = ExtResource( 21 )
+HudKeyLabel/base_type = "Label"
+HudKeyLabel/colors/font_color = Color( 1, 1, 1, 0.72 )
+HudKeyLabel/fonts/font = ExtResource( 33 )
 LargeButton/base_type = "Button"
 LargeButton/fonts/font = ExtResource( 21 )
 LargeTabButton/base_type = "Button"
@@ -114,6 +118,7 @@ LargeTabButtonOpen/styles/hover = ExtResource( 27 )
 LargeTabButtonOpen/styles/normal = ExtResource( 27 )
 LargeTabButtonOpen/styles/pressed = ExtResource( 25 )
 LightButton/base_type = "Button"
+LightButton/fonts/font = ExtResource( 3 )
 LightButton/styles/disabled = ExtResource( 26 )
 LightButton/styles/focus = ExtResource( 9 )
 LightButton/styles/hover = ExtResource( 24 )
@@ -137,6 +142,7 @@ MenuTitleLabel/base_type = "Label"
 MenuTitleLabel/fonts/font = ExtResource( 7 )
 NoteLabel/base_type = "Label"
 NoteLabel/colors/font_color = Color( 1, 1, 1, 0.6 )
+NoteLabel/fonts/font = ExtResource( 3 )
 Shade/base_type = "Panel"
 Shade/styles/panel = ExtResource( 18 )
 SmallLabel/base_type = "Label"
@@ -183,6 +189,7 @@ TitleLabel/fonts/font = ExtResource( 21 )
 OverflowScroll/base_type = "ScrollContainer"
 OverflowScroll/styles/bg = ExtResource( 9 )
 TabButton/base_type = "Button"
+TabButton/fonts/font = ExtResource( 21 )
 TabButton/styles/disabled = ExtResource( 26 )
 TabButton/styles/focus = ExtResource( 9 )
 TabButton/styles/hover = ExtResource( 24 )
@@ -192,6 +199,7 @@ TabButtonOpen/base_type = "Button"
 TabButtonOpen/colors/font_color = Color( 1, 0.82, 0.45, 1 )
 TabButtonOpen/colors/font_color_hover = Color( 1, 0.82, 0.45, 1 )
 TabButtonOpen/colors/font_color_pressed = Color( 1, 0.82, 0.45, 1 )
+TabButtonOpen/fonts/font = ExtResource( 21 )
 TabButtonOpen/styles/disabled = ExtResource( 26 )
 TabButtonOpen/styles/focus = ExtResource( 9 )
 TabButtonOpen/styles/hover = ExtResource( 27 )

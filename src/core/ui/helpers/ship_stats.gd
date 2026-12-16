@@ -9,6 +9,7 @@ extends Reference
 
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
 const Fitting = preload("res://src/core/systems/fitting.gd")
+const StatFlow = preload("res://src/core/ui/helpers/stat_flow.gd")
 
 const SLOT_SIZES = ["small", "medium", "large"]
 const HULL_LOW_SHARE = 0.35  # As the HUD's hull bar (awareness_zone.tscn Hull low_share)
@@ -41,28 +42,10 @@ static func entries(stats: Dictionary, mass: float, ship = null, brief: bool = f
 	var thrust: float = float(stats.get("linear_thrust", 0.0))
 	var afterburner: float = float(stats.get("afterburner_thrust", 0.0))
 	var top_speed: float = (thrust + afterburner) / max(mass * Constants.LINEAR_DRAG, 0.001)
+	# White (StatHull)
 	out.append(_entry("HULL", "%d" % int(stats.get("hull", 0.0)), "StatHull"))
-	out.append(_entry("POWER", "%d" % int(stats.get("power_capacity", 0.0)), "StatPower"))
-	out.append(_entry("CHARGE", Strings.t("unit.per_s_plus_int", [int(stats.get("power_regen", 0.0))]), "StatPower"))
-	out.append(_entry("CARGO", "%d" % int(stats.get("cargo_capacity", 0.0)), "StatCargo"))
-	out.append(_entry("TOP SPEED", Strings.t("unit.m_s", [int(top_speed)]), "StatMotion"))
-	if not brief:
-		out.append(_entry("THRUST", Strings.t("unit.kn", [int(thrust / 1000.0)]), "StatMotion"))
-		out.append(_entry("TURN", Strings.t("unit.kn", [int(float(stats.get("angular_thrust", 0.0)) / 1000.0)]), "StatMotion"))
-	out.append(_entry("MASS", Strings.t("unit.t", [mass / 1000.0]), "StatMotion"))
 	if ship is ShipTemplate and ship.apparent_radius > 0.0:
 		out.append(_entry("SIZE", Strings.t("unit.m", [int(round(ship.apparent_radius * 2.0))]), "StatHull"))
-	out.append(_entry("SIGNATURE", Strings.t("unit.km", [float(stats.get("signature", 0.0)) / 1000.0]), "StatSensors"))
-	if not brief:
-		out.append(_entry("SENSORS", "x%.1f" % float(stats.get("sensor_strength", 1.0)), "StatSensors"))
-		if float(stats.get("repair_rate", 0.0)) > 0.0:
-			out.append(_entry("REPAIR", Strings.t("unit.per_s_plus", [float(stats.get("repair_rate", 0.0))]), "StatHull"))
-		if float(stats.get("fire_control", 0.0)) > 0.0:
-			out.append(_entry("FIRE CONTROL", "+%d%%" % int(round(float(stats.get("fire_control", 0.0)) * 100.0)), "StatSensors"))
-		if float(stats.get("pd_damage", 0.0)) > 0.0:
-			out.append(_entry("POINT DEFENSE", "%d" % int(round(float(stats.get("pd_damage", 0.0)))), "StatHull"))
-		if float(stats.get("lance_accel", 0.0)) > 0.0:
-			out.append(_entry("LANCE BOOST", "+%d%%" % int(round(float(stats.get("lance_accel", 0.0)) * 100.0)), "StatMotion"))
 	if ship is ShipTemplate:
 		var tools: Array = []
 		for size in SLOT_SIZES:
@@ -71,6 +54,30 @@ static func entries(stats: Dictionary, mass: float, ship = null, brief: bool = f
 				tools.append("%d %s" % [count, Strings.t("size." + size).to_upper()])
 		out.append(_entry("TOOLS", PoolStringArray(tools).join(" + ") if not tools.empty() else Strings.t("stat.none"), "StatHull"))
 		out.append(_entry("MODULES", "%d %s" % [ship.module_slots, Strings.t("size." + str(ShipFit.module_slot_size(ship))).to_upper()] if ship.module_slots > 0 else Strings.t("stat.none"), "StatHull"))
+	if not brief:
+		if float(stats.get("repair_rate", 0.0)) > 0.0:
+			out.append(_entry("REPAIR", Strings.t("unit.per_s_plus", [float(stats.get("repair_rate", 0.0))]), "StatHull"))
+		if float(stats.get("pd_damage", 0.0)) > 0.0:
+			out.append(_entry("POINT DEFENSE", "%d" % int(round(float(stats.get("pd_damage", 0.0)))), "StatHull"))
+	# Blue (StatPower)
+	out.append(_entry("POWER", "%d" % int(stats.get("power_capacity", 0.0)), "StatPower"))
+	out.append(_entry("CHARGE", Strings.t("unit.per_s_plus_int", [int(stats.get("power_regen", 0.0))]), "StatPower"))
+	# Tan (StatCargo)
+	out.append(_entry("CARGO", "%d" % int(stats.get("cargo_capacity", 0.0)), "StatCargo"))
+	# Green (StatMotion)
+	out.append(_entry("TOP SPEED", Strings.t("unit.m_s", [int(top_speed)]), "StatMotion"))
+	if not brief:
+		out.append(_entry("THRUST", Strings.t("unit.kn", [int(thrust / 1000.0)]), "StatMotion"))
+		out.append(_entry("TURN", Strings.t("unit.kn", [int(float(stats.get("angular_thrust", 0.0)) / 1000.0)]), "StatMotion"))
+	out.append(_entry("MASS", Strings.t("unit.t", [mass / 1000.0]), "StatMotion"))
+	if not brief and float(stats.get("lance_accel", 0.0)) > 0.0:
+		out.append(_entry("LANCE BOOST", "+%d%%" % int(round(float(stats.get("lance_accel", 0.0)) * 100.0)), "StatMotion"))
+	# Amber (StatSensors)
+	out.append(_entry("SIGNATURE", Strings.t("unit.km", [float(stats.get("signature", 0.0)) / 1000.0]), "StatSensors"))
+	if not brief:
+		out.append(_entry("SENSORS", "x%.1f" % float(stats.get("sensor_strength", 1.0)), "StatSensors"))
+		if float(stats.get("fire_control", 0.0)) > 0.0:
+			out.append(_entry("FIRE CONTROL", "+%d%%" % int(round(float(stats.get("fire_control", 0.0)) * 100.0)), "StatSensors"))
 	return out
 
 
@@ -105,10 +112,13 @@ static func power_entries(regen: float, shroud: float, tools_draw: float, power_
 
 
 # Lays `items` out in `container` (a GridContainer: new_grid), its old ones gone.
-static func fill(container: Control, items: Array) -> void:
+# When `rows` > 0, `columns` is computed so `items` fit in `rows` rows.
+static func fill(container: Control, items: Array, rows: int = 0) -> void:
 	for child in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
+	if rows > 0 and container is GridContainer:
+		container.columns = int(max(1, ceil(float(items.size()) / float(rows))))
 	for item in items:
 		var cell := VBoxContainer.new()
 		cell.name = item.caption.replace(" ", "_")
@@ -127,6 +137,8 @@ static func fill(container: Control, items: Array) -> void:
 		cell.add_child(caption)
 		cell.add_child(value)
 		container.add_child(cell)
+	if container.has_method("reset_layout"):
+		container.reset_layout()
 
 
 # A grid for `fill`, `columns` wide, spaced as the docking view's.
@@ -138,6 +150,17 @@ static func new_grid(columns: int, name: String = "Stats") -> GridContainer:
 	grid.add_constant_override("hseparation", 36)
 	grid.add_constant_override("vseparation", 6)
 	return grid
+
+
+# A width-aware wrapping container for `fill`.
+static func new_flow(h_sep: int = 16, v_sep: int = 6, name: String = "Stats") -> Container:
+	var flow: Container = StatFlow.new()
+	flow.name = name
+	flow.h_separation = h_sep
+	flow.v_separation = v_sep
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return flow
 
 
 # The entries as a line of text: "HULL 85   POWER 117   ..." (the ship window, the tests).

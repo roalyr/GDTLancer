@@ -89,7 +89,7 @@ func test_keys_press_their_buttons_and_tools_are_numbered() -> void:
 	assert_null(hud.key_button(_key("tool_3")), "None past the shown ones")
 	assert_eq([hud.button_lance.get_node("Key").text, hud.button_safety.get_node("Key").text], ["1", "2"])
 	assert_eq(hud.button_afterburner.get_node("Key").text, "", "A hidden one has no number")
-	assert_eq(hud.button_lance.get_node("Key").get_font("font"), hud.button_lance.get_node("Label").get_font("font"), "In the buttons' lettering")
+	assert_true(hud.button_lance.get_node("Key").get_font("font").size < hud.button_lance.get_node("Label").get_font("font").size, "Shortcut key is smaller than the tool label")
 	for action in ["command_approach", "command_flee", "command_orbit", "toggle_free_flight", "command_stop", "command_dock", "command_interact"]:
 		assert_true(InputMap.has_action(action), "The key on each flight button is bound: " + action)
 	for n in range(1, 11):

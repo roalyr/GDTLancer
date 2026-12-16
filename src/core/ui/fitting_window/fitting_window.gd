@@ -34,7 +34,7 @@ const INFO = "info"
 
 const STORE_TABS = ["ships", "tools", "modules", "cargo"]
 const TRADE_TABS = ["tools", "modules", "ships", "cargo"]
-const STORE_STAT_COLUMNS = 4
+const STORE_STAT_COLUMNS = 5
 const GROUP_OPEN_MAX = 12
 
 onready var _title: Label = $Panel/Overflow/Layout/Header/Title
@@ -191,7 +191,7 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 	for tab in available_tabs:
 		var button: Button = _add_button(_trade_tabs, "", false, "_on_tab", [tab])
 		button.align = Button.ALIGN_CENTER
-		button.rect_min_size.y = 48
+		button.rect_min_size.y = 56
 		button.theme_type_variation = "TabButton"
 		TabLook.show(button, Strings.t("fit.store." + tab), tab == _tab)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -204,12 +204,15 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 	var ships_tab: bool = _tab == "ships"
 	_preview.visible = ships_tab
 	if ships_tab:
-		_your_scroll.size_flags_vertical = 0
-		_your_scroll.rect_min_size = Vector2(0, 180)
+		_your_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+		_your_scroll.size_flags_stretch_ratio = 0.85
+		_your_scroll.rect_min_size = Vector2(0, 220)
 		_preview.size_flags_vertical = SIZE_EXPAND_FILL
-		_preview.rect_min_size = Vector2(0, 260)
+		_preview.size_flags_stretch_ratio = 1.15
+		_preview.rect_min_size = Vector2(0, 220)
 	else:
 		_your_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+		_your_scroll.size_flags_stretch_ratio = 1.0
 		_your_scroll.rect_min_size = Vector2(0, 240)
 	match _tab:
 		"tools":
@@ -282,7 +285,7 @@ func _fill_your_ship(ship_body) -> void:
 	var ship_id: String = GameState.player_ship_template_id
 	var trade_in: int = Fitting.sale_price(ship_id)
 	var row: Control = _add_row(_your_list, 0, Fitting.part_name(ship_id), Strings.t("fit.trade.current_ship_value", [trade_in]), [])
-	var strip: GridContainer = ShipStats.new_grid(STORE_STAT_COLUMNS)
+	var strip: Container = ShipStats.new_flow(16, 6)
 	row.get_node("Row/Text").add_child_below_node(row.get_node("Row/Text/Name"), strip)
 	ShipStats.fill(strip, ShipStats.entries(ship_body.fit_stats, ship_body.mass, ship_body.get("ship_template"), true))
 
@@ -472,15 +475,8 @@ static func describe_ship(ship_id: String) -> String:
 	for part_id in ship.equipped_tools + ship.equipped_modules:
 		if str(part_id) != "":
 			fitted.append(Fitting.part_name(str(part_id)))
-	var agent = TemplateDatabase.preset_agents.get(ship_id)
-	var role: String = agent.role if agent != null and agent.role != "" else PresetClassifier.ship_role(ship, agent.behavior if agent != null else {})
-	if agent != null and agent.temperament != "":
-		role = Strings.t("role." + role) if Strings.has("role." + role) else role
-		role += ", " + (Strings.t("temper." + agent.temperament) if Strings.has("temper." + agent.temperament) else agent.temperament)
-	elif Strings.has("role." + role):
-		role = Strings.t("role." + role)
 	var fit_note: String = Strings.t("fit.evolved_with") if TemplateDatabase.presets.has(ship_id) else Strings.t("fit.comes_with")
-	return "%s\n%s" % [role.to_upper(), (fit_note + " " + PoolStringArray(fitted).join(", ")) if not fitted.empty() else Strings.t("fit.bare_hull")]
+	return (fit_note + " " + PoolStringArray(fitted).join(", ")) if not fitted.empty() else Strings.t("fit.bare_hull")
 
 
 func _add_ship_stats(row: Control, ship_id: String) -> void:
@@ -488,8 +484,7 @@ func _add_ship_stats(row: Control, ship_id: String) -> void:
 	if not ship is ShipTemplate:
 		return
 	var stats: Dictionary = ShipFit.compute_stats(ship, {"tools": ship.equipped_tools, "modules": ship.equipped_modules})
-	var strip: GridContainer = ShipStats.new_grid(STORE_STAT_COLUMNS)
-	strip.add_constant_override("hseparation", 12)
+	var strip: Container = ShipStats.new_flow(16, 6)
 	row.get_node("Row/Text").add_child_below_node(row.get_node("Row/Text/Name"), strip)
 	ShipStats.fill(strip, ShipStats.entries(stats, float(stats.get("mass", ship.mass)), ship, true))
 
@@ -538,7 +533,7 @@ func _add_note(container: Node, text: String) -> void:
 	container.add_child(note)
 
 
-func _add_row(container: Node, index: int, title: String, detail: String, buttons: Array, stacked: bool = false) -> Control:
+func _add_row(container: Node, index: int, title: String, detail: String, buttons: Array, wrap_name: bool = false) -> Control:
 	var panel: PanelContainer = RowScene.instance()
 	stripe_row(panel, index)
 	container.add_child(panel)
@@ -548,13 +543,9 @@ func _add_row(container: Node, index: int, title: String, detail: String, button
 	detail_label.text = detail
 	detail_label.visible = detail != ""
 	var holder: Node = panel.get_node("Row")
-	if stacked:
+	if wrap_name:
 		name_label.clip_text = false
 		name_label.autowrap = true
-		holder = VBoxContainer.new()
-		holder.alignment = BoxContainer.ALIGN_CENTER
-		holder.add_constant_override("separation", 8)
-		panel.get_node("Row").add_child(holder)
 	for spec in buttons:
 		_add_button(holder, spec[0], spec[1], spec[2], spec[3], RowButtonScene)
 	return panel

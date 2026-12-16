@@ -18,9 +18,9 @@ const NoteScene = preload("res://scenes/ui/menus/fitting/fitting_note.tscn")
 const RowButtonScene = preload("res://scenes/ui/menus/fitting/fitting_row_button.tscn")
 
 onready var _preview: Control = $Left/ShipPreview
-onready var _now_grid: GridContainer = $Left/Stats/Now
-onready var _ship_grid: GridContainer = $Left/Stats/Ship
-onready var _power_grid: GridContainer = $Left/Stats/Power
+onready var _now_grid: Control = $Left/Stats/Now
+onready var _ship_grid: Control = $Left/Stats/Ship
+onready var _power_grid: Control = $Left/Stats/Power
 onready var _fitted_scroll: ScrollContainer = $Fitted/Scroll
 onready var _fitted_list: VBoxContainer = $Fitted/Scroll/List
 onready var _cargo_heading: Label = $Cargo/Heading

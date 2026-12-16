@@ -236,3 +236,11 @@ func test_space_dust_is_decoupled_from_particles():
 
 	Settings.set_option("space_dust", true)
 	assert_true(dust.visible, "Enabling Space Dust shows Space Dust again")
+
+
+func test_all_tab_headers_share_large_tab_font():
+	var theme: Theme = load("res://assets/themes/main_theme.tres")
+	var large_tab_font: Font = theme.get_font("font", "LargeTabButton")
+	assert_eq(theme.get_font("font", "TabButton"), large_tab_font, "TabButton uses the same font as LargeTabButton")
+	assert_eq(theme.get_font("font", "TabButtonOpen"), large_tab_font, "TabButtonOpen uses the same font as LargeTabButton")
+	assert_eq(theme.get_font("font", "LargeTabButtonOpen"), large_tab_font, "LargeTabButtonOpen uses the same font as LargeTabButton")

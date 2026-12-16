@@ -64,7 +64,7 @@ func _rebuild_topics() -> void:
 		var btn := Button.new()
 		btn.name = "Topic_" + tid
 		btn.theme_type_variation = "TabButton"
-		btn.rect_min_size = Vector2(0, 52)
+		btn.rect_min_size = Vector2(0, 60)
 		btn.size_flags_horizontal = SIZE_EXPAND_FILL
 		btn.focus_mode = FOCUS_NONE
 		btn.align = Button.ALIGN_LEFT

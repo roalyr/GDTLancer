@@ -675,3 +675,46 @@ func test_trade_commodities_excludes_parts_and_lists_storage():
 	assert_true(Fitting.part_name("c_fuel").to_upper() in joined, "Stored commodity should be listed for sale from station storage")
 	GameState.player_docked_at = ""
 	GlobalRefs.player_agent_body = null
+
+
+func test_describe_ship_uses_optimal_loadout_and_omits_behavior():
+	_with_ships_and_cargo()
+	_saved["presets"] = TemplateDatabase.presets
+	_saved["preset_agents"] = TemplateDatabase.preset_agents
+	var preset := ShipTemplate.new()
+	preset.template_id = "preset_ship_test"
+	preset.equipped_tools = ["preset_laser_light"]
+	preset.equipped_modules = ["preset_plating_heavy"]
+	var agent := AgentTemplate.new()
+	agent.role = "trader"
+	agent.temperament = "cautious"
+	TemplateDatabase.presets = {"preset_ship_test": preset}
+	TemplateDatabase.preset_agents = {"preset_ship_test": agent}
+	var FittingWindowScript = load("res://src/core/ui/fitting_window/fitting_window.gd")
+	var desc: String = FittingWindowScript.describe_ship("preset_ship_test")
+	assert_true(desc.begins_with("Optimal loadout:"), "Preset ship description uses Optimal loadout: -> " + desc)
+	assert_false("TRADER" in desc.to_upper(), "Behavior/role omitted from ship market card")
+	assert_false("CAUTIOUS" in desc.to_upper(), "Temperament omitted from ship market card")
+
+
+func test_storage_and_market_multi_buttons_sit_inline_in_row():
+	_with_ships_and_cargo()
+	var body = _player_ship()
+	body.cargo_capacity = 20
+	body.add_cargo("c_fuel", 3)
+	GameState.player_docked_at = GameState.home_location_id
+	GlobalRefs.player_agent_body = body
+	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
+	add_child_autofree(window)
+	window.open()
+	window.show_view(window.STORAGE)
+	var row = window._storage_ship_list.get_child(0)
+	var hbox: HBoxContainer = row.get_node("Row")
+	var button_count := 0
+	for child in hbox.get_children():
+		assert_false(child is VBoxContainer and child.name != "Text", "Buttons must sit inline in Row, not in a stacked VBoxContainer")
+		if child is Button:
+			button_count += 1
+	assert_eq(button_count, 2, "TO STORAGE and ALL (3) sit side-by-side in the same row")
+	GameState.player_docked_at = ""
+	GlobalRefs.player_agent_body = null

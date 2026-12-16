@@ -220,21 +220,21 @@ custom_constants/separation = 6
 
 [node name="TabRoutes" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
 theme_type_variation = "TabButton"
-rect_min_size = Vector2( 0, 48 )
+rect_min_size = Vector2( 0, 56 )
 size_flags_horizontal = 3
 focus_mode = 0
 text = "TRADE ROUTES"
 
 [node name="TabSectorMap" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
 theme_type_variation = "TabButton"
-rect_min_size = Vector2( 0, 48 )
+rect_min_size = Vector2( 0, 56 )
 size_flags_horizontal = 3
 focus_mode = 0
 text = "SECTOR MAP"
 
 [node name="TabGlobalMap" type="Button" parent="Panel/Overflow/Layout/Body/InfoView/Tabs"]
 theme_type_variation = "TabButton"
-rect_min_size = Vector2( 0, 48 )
+rect_min_size = Vector2( 0, 56 )
 size_flags_horizontal = 3
 focus_mode = 0
 text = "GALAXY MAP"
