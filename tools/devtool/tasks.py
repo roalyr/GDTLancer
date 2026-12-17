@@ -483,11 +483,22 @@ def _render_preview(v):
 TASKS = [
     # Checks
     Task("tests", "Checks", "Run the tests", "Every GUT test (content rules and models included). Godot compiles each test"
-         " script first and names any that does not parse (GUT would hang on it); about 10 minutes on a laptop.",
-         lambda v: ["python3", "tools/devtool/test_run.py"] + (["dir=" + res(v["dir"])] if v["dir"] else [])
+         " script first and names any that does not parse (GUT would hang on it); about 3 minutes on a laptop.",
+         lambda v: ["python3", "tools/devtool/test_run.py"]
+         + (["pack=" + v["pack"]] if v.get("pack", "all") != "all" else [])
+         + (["dir=" + res(v["dir"])] if v["dir"] else [])
          + (["file=" + os.path.basename(v["file"])] if v.get("file") else []),
-         [Ask("dir", "Only this test folder (empty: all)", default="", optional=True),
+         [Ask("pack", "Test pack", "choice", "all", ["all", "fast", "unit", "scenes", "content", "sim", "changed"]),
+          Ask("dir", "Only this test folder (empty: all)", default="", optional=True),
           Ask("file", "Only this test file (empty: all in the folder)", "file", "", globs=["src/tests/**/test_*.gd"], optional=True, fresh=True)]),
+    Task("tests_fast", "Checks", "Run fast tests", "Unit and scene tests without slow physics sims or full-repo content checks.",
+         lambda v: ["python3", "tools/devtool/test_run.py", "pack=fast"]),
+    Task("tests_content", "Checks", "Run content tests", "Content validation plus live-asset invariant tests.",
+         lambda v: ["python3", "tools/devtool/test_run.py", "pack=content", "validate=yes"]),
+    Task("tests_sim", "Checks", "Run slow simulation tests", "Long physics simulations and full-repo devtool bridge tests.",
+         lambda v: ["python3", "tools/devtool/test_run.py", "pack=sim"]),
+    Task("test_changed", "Checks", "Test changed files", "Inspects git status and runs only the packs/checks covering changed paths.",
+         lambda v: ["python3", "tools/devtool/test_run.py", "pack=changed"]),
     Task("validate", "Checks", "Check the content rules", "Every content rule (ContentValidator) at once, problems listed.",
          lambda v: godot_script("tools/devtool/validate.gd", *(["--", v["section"]] if v.get("section", "all") != "all" else [])),
          [Ask("section", "Sections", "choice", "all", lambda: ["all"] + validate_sections())]),

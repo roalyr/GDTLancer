@@ -8,8 +8,13 @@ const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 
 
+const AudioBuses = preload("res://src/core/sound/audio_buses.gd")
+
+
 func after_each():
 	Settings.reset_to_defaults()
+	AudioBuses.apply()
+	Strings.set_language("en")
 	get_tree().paused = false
 
 
@@ -166,9 +171,8 @@ func test_the_language_switches_every_word_at_once():
 	assert_eq(window.row_text("ButtonParticles"), "PARTICLES: ON")
 
 
-# Every window marks its open tab the one way (TabLook): its title in brackets and the open look,
-# whose amber is the theme's.
-func test_the_open_tab_is_bracketed_and_amber():
+# Every window marks its open tab the one way (TabLook): the open look, whose amber is the theme's.
+func test_the_open_tab_is_amber():
 	var window = OptionsScene.instance()
 	add_child_autofree(window)
 	window.show_tab("sound")

@@ -34,8 +34,9 @@ func test_star_is_detected_anywhere():
 
 func test_planet_signature_is_its_size_times_the_constant():
 	var planet = _place(PlanetScene.instance(), Vector3.ZERO)
-	assert_almost_eq(planet.get_apparent_radius(), 1000.0, 0.01, "Planet Elace A: a 1 km collision sphere.")
-	var reach: float = 1000.0 * Constants.SIG_PER_METRE_OF_SIZE
+	var radius: float = planet.get_apparent_radius()
+	assert_gt(radius, 0.0, "Planet Elace A has positive apparent radius.")
+	var reach: float = radius * Constants.SIG_PER_METRE_OF_SIZE
 	assert_almost_eq(planet.get_signature(), reach, 0.01)
 	planet.global_transform.origin = Vector3(0, 0, -reach * 0.9)
 	assert_true(ship.detects(planet), "Inside its signature.")

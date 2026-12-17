@@ -213,7 +213,12 @@ class NewEraTest(unittest.TestCase):
         self.assertFalse(evolution.status(self.folder)["running"])
 
     def test_user_dir_is_godots(self):
-        self.assertTrue(evolution.user_dir().endswith(os.path.join("godot", "app_userdata", "GDTLancer")))
+        saved = os.environ.pop("GODOT_USER_DIR", None)
+        try:
+            self.assertTrue(evolution.user_dir().endswith(os.path.join("godot", "app_userdata", "GDTLancer")))
+        finally:
+            if saved is not None:
+                os.environ["GODOT_USER_DIR"] = saved
 
 
     def test_role_economy_aggregates_wp_per_hour_and_payback(self):

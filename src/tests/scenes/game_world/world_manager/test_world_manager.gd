@@ -6,10 +6,16 @@ const WorldManagerScript = preload("res://src/scenes/game_world/world_manager.gd
 
 var world_manager = null
 var _saved_locations: Dictionary = {}
+var _saved_world_manager = null
+var _saved_current_zone = null
+var _saved_zone_instance = null
 
 
 func before_each():
 	_saved_locations = TemplateDatabase.locations
+	_saved_world_manager = GlobalRefs.world_manager
+	_saved_current_zone = GlobalRefs.current_zone
+	_saved_zone_instance = GameState.current_zone_instance
 	TemplateDatabase.locations = {
 		Constants.INITIAL_SECTOR_ID: {"global_position": Vector3(0, 0, 0), "connections": ["sector_cob"]},
 		"sector_cob": {"global_position": Vector3(100, 0, 0), "connections": [Constants.INITIAL_SECTOR_ID]},
@@ -23,7 +29,10 @@ func after_each():
 	TemplateDatabase.locations = _saved_locations
 	GameState.player_position = Vector3.ZERO
 	GameState.player_rotation = Vector3.ZERO
+	GameState.current_zone_instance = _saved_zone_instance
 	GlobalRefs.player_agent_body = null
+	GlobalRefs.world_manager = _saved_world_manager
+	GlobalRefs.current_zone = _saved_current_zone
 	if is_instance_valid(world_manager) and not is_instance_valid(world_manager.get_parent()):
 		world_manager.free()
 	world_manager = null

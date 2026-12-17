@@ -29,7 +29,8 @@ The third of the guides the [README](../README.md#documentation) lists, after [G
 ## Checks: tests, selftest, soak
 
 - **Run the tests** (Tools): every GUT test, the content rules and models included. From a terminal: `godot --no-window -s addons/gut/gut_cmdln.gd -gexit` (`-gselect=<file>` for one test file).
-  - A test file that fails to parse hangs the runner (GUT 7.4.3). The task (and the release) compile every test script first (`tools/devtool/test_run.py`) and name any that does not parse, with its line and error, before GUT starts; GUT itself is stopped after 45 minutes. Run GUT by hand only on files that parse.
+  - A test file that fails to parse hangs the runner (GUT 7.4.3). The task (and the release) compile every selected test script first (`tools/devtool/test_run.py`) and name any that does not parse, with its line and error, before GUT starts; GUT itself is stopped after 45 minutes. Run GUT by hand only on files that parse.
+  - Test packs: `tools/dev.py tests_fast` (`unit` + `scenes`), `tests_content` (`validate` + content invariants), `tests_sim` (slow physics/bridge), `test_changed` (selected from `git status`), or `tools/dev.py tests pack=<all|fast|unit|scenes|content|sim|changed>`. New slow tests suffixed `*_sim.gd` or `*_slow.gd` join `sim` automatically.
   - One "Parse Error" in the output is expected: a test feeds a broken script to the script check on purpose.
 - **Test the development tool** (Maintainer): the tool's own Python tests. A "Missing: Scene" line in the output is expected.
 - **Soak the game** (Maintainer) leaves the real game running for a few minutes: a new game in Elace, docked at home, at normal speed. It fails on:
@@ -197,7 +198,7 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
   - `app.py`: the menu (the only part that needs Textual);
   - `bridge.py`, `bridge.gd` and `bridge_commands.gd`: Godot reading and writing files for the tool;
   - `data.py` (data kinds, references), `models.py`, `constants.py` (Constants.gd by section), `worldmap.py` (World's map), `economy.py`, `characters.py` (prices the characters' tweaks);
-  - `changes.py` (the review screen's git), `android_setup.py` (auto-provisions JDK, Godot 3.6 templates, Android SDK, debug keystore, and `editor_settings-3.tres` for `apk`), `evolution.py` (status, new eras, detached runs), `islands.py`, `release.py`, `soak.py`, `sounds.py`, `test_run.py` (parse check, then GUT);
+  - `changes.py` (the review screen's git), `android_setup.py` (auto-provisions JDK, Godot 3.6 templates, Android SDK, debug keystore, and `editor_settings-3.tres` for `apk`), `evolution.py` (status, new eras, detached runs), `islands.py`, `release.py`, `soak.py`, `sounds.py`, `test_run.py` (parse check, pack selection, then GUT);
   - Godot scripts the flows run: `validate.gd`, `sector_maker.gd`, `tscn_text.gd`;
   - `tests/`: the self-test (`tools/dev.py selftest`).
 - **Every Godot it starts** (tasks, the bridge, the flows) gets `tasks.environment()`: `DISPLAY=:0` when none is set, since the x11 build needs a display even with `--no-window`. The Overview reports a display that is not there (`display_problem`). Tools that time frames turn vsync off themselves (`OS.vsync_enabled = false`); a sleeping monitor otherwise holds them to a frame a second.

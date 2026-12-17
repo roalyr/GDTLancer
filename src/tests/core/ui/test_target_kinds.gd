@@ -4,7 +4,6 @@
 extends GutTest
 
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
-const DockableStationScript = preload("res://src/scenes/game_world/station/dockable_station.gd")
 
 
 func after_each():
@@ -19,8 +18,8 @@ func _station(faction: String) -> Node:
 
 
 func test_stations_by_side():
-	var verdant = _station("verdant")
-	var hive = _station("xenohive")
+	var verdant = autofree(_station("verdant"))
+	var hive = autofree(_station("xenohive"))
 	assert_eq(TargetKinds.kind_of(verdant), "other", "Not in the tree yet: no groups")
 	assert_eq(TargetKinds.side_of(verdant, null), "neutral", "Neutral standing: white-grey")
 	GameState.player_standing["verdant"] = 1.0
@@ -29,19 +28,15 @@ func test_stations_by_side():
 	assert_eq(TargetKinds.side_of(verdant, null), "hostile", "Hostile standing: red")
 	assert_eq(TargetKinds.side_of(hive, null), "hostile", "The hive takes anyone near it for an enemy")
 	assert_eq(TargetKinds.side_color("allied"), Constants.COLOR_UI_TARGET_ALLIED)
-	verdant.free()
-	hive.free()
 
 
 func test_kinds_get_their_own_colours():
-	var beacon := Spatial.new()
+	var beacon = autofree(Spatial.new())
 	beacon.add_to_group("beacon")
-	var planet := Spatial.new()
+	var planet = autofree(Spatial.new())
 	planet.add_to_group("celestial")
 	assert_eq(TargetKinds.color_of(beacon, null), Constants.COLOR_UI_BEACON)
 	assert_eq(TargetKinds.color_of(planet, null), Constants.COLOR_UI_BODY)
-	beacon.free()
-	planet.free()
 
 
 func test_marks_fade_with_distance_but_never_out():

@@ -603,6 +603,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
     async def test_a_constant_is_checked_then_saved_in_place(self):
         fake = FakeBridge()
         scratch = os.path.join(tasks.ROOT, ".dev", "test_constants.gd")
+        os.makedirs(os.path.dirname(scratch), exist_ok=True)
         shutil.copy(os.path.join(tasks.ROOT, constants.PATH), scratch)
         app = devapp.DevApp(bridge_factory=lambda: fake, constants_path=".dev/test_constants.gd")
         try:
@@ -610,7 +611,9 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                 await self._started(pilot, app)
                 app._show_constant("LINEAR_DRAG")
                 value = app.query_one("#const-value", Input)
-                self.assertEqual(value.value, "0.5")
+                with open(os.path.join(tasks.ROOT, constants.PATH)) as handle:
+                    expected_drag = next(e.value for e in constants.parse(handle.read()) if e.name == "LINEAR_DRAG")
+                self.assertEqual(value.value, expected_drag)
                 value.value = "[1]"
                 app.action_save_constant()
                 await self._started(pilot, app)

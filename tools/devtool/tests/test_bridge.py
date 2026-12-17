@@ -2,6 +2,7 @@
 (a stand-in program plays Godot; no Godot is started)."""
 
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -11,7 +12,7 @@ import unittest
 from devtool import bridge
 
 # Answers the start, then reads requests and answers none of them ("hang") or only pings ("ping").
-STAND_IN = """#!%s
+STAND_IN = """#!/usr/bin/env python3
 import json, sys
 print(%r + json.dumps({"id": 0, "ok": True}), flush=True)
 for line in sys.stdin:
@@ -21,7 +22,7 @@ for line in sys.stdin:
     if request and request["cmd"] == "ping":
         print("a warning first", flush=True)
         print(%r + json.dumps({"id": request["id"], "ok": True, "result": {"godot": "stand-in"}}), flush=True)
-""" % (sys.executable, bridge.REPLY, bridge.REPLY)
+""" % (bridge.REPLY, bridge.REPLY)
 
 
 class BridgeTimeoutTest(unittest.TestCase):
@@ -31,6 +32,9 @@ class BridgeTimeoutTest(unittest.TestCase):
         with open(self.godot, "w") as handle:
             handle.write(STAND_IN)
         os.chmod(self.godot, os.stat(self.godot).st_mode | stat.S_IEXEC)
+
+    def tearDown(self):
+        shutil.rmtree(self.folder, ignore_errors=True)
 
     def test_an_answer_comes_back_and_godots_own_lines_go_to_the_log(self):
         with bridge.Bridge(godot=self.godot, root=self.folder) as line:

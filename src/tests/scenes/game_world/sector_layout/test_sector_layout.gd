@@ -7,6 +7,10 @@ const LayoutScript = preload("res://src/scenes/game_world/sector_layout/sector_l
 const ModelLooks = preload("res://src/scenes/game_world/models/model_looks.gd")
 
 
+func after_each():
+	Engine.editor_hint = false
+
+
 func _layout() -> Node:
 	var sector := Spatial.new()
 	add_child_autofree(sector)

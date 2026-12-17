@@ -30,8 +30,12 @@ func after_each():
 	for key in _saved_database:
 		TemplateDatabase.set(key, _saved_database[key])
 	_saved_database = {}
+	TemplateDatabase.evolved = {}
+	Evolution.new_run()
 	GameState.reset_state()
 	GameStateManager.mode = GameStateManager.MODE_PLAY
+	GameStateManager.repair_notes = []
+	GameStateManager.test_start_id = ""
 	GameStateManager.save_dir = TEST_SAVE_DIR  # Set by the mode to the real folder: back to the test one first
 	Evolution.frozen = false  # As the pre-run hook leaves it
 	GameStateManager.delete_all_saves()  # Only the test folder
@@ -126,17 +130,6 @@ func test_the_one_save_from_before_the_slots_is_kept_in_slot_1():
 	assert_true(GameStateManager.load_game(1))
 	assert_eq(GameState.player_bank, 777, "The old game, in the player's first slot")
 	assert_false(GameStateManager.keep_single_save(), "Once: a slot of the player's holds a game now")
-
-
-func test_a_list_prompt_greys_out_what_cannot_be_picked():
-	var PromptDialog = load("res://src/core/ui/helpers/prompt_dialog.gd")
-	var prompt = PromptDialog.ask_list(self, "Load game", "", [["0", "AUTOSAVE: EMPTY", true], ["1", "SLOT 1 · COB"], ["cancel", "CANCEL"]])
-	var list: Node = prompt.get_node("Overflow/Center/Frame/Box/List")
-	assert_eq(list.get_child_count(), 2, "The slots one under another")
-	assert_true(list.get_node("Choice_0").disabled, "An empty slot: shown, not pickable")
-	assert_false(list.get_node("Choice_1").disabled)
-	assert_not_null(prompt.get_node("Overflow/Center/Frame/Box/Choices/Choice_cancel"), "Cancel in the row below")
-	prompt.free()
 
 
 func test_load_emits_game_state_loaded():

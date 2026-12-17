@@ -270,8 +270,10 @@ func test_salvage_recovers_lances_that_fit_the_seat():
 
 
 func test_a_run_up_never_runs_away_for_good():
-	assert_lt(min(CommandCharge.run_up_distance(150.0, 0.0, 0.0) + Constants.NAV_CHARGE_TURN_ROOM, Constants.NAV_CHARGE_MAX_RUN_UP), INF)
-	assert_eq(CommandCharge.run_up_distance(150.0, -250.0, 200.0), INF, "Against a target pulling away faster than it can fly the run-up must not use this")
+	var needed_run_up: float = CommandCharge.run_up_distance(200.0, -50.0, 100.0)
+	assert_gt(needed_run_up, 0.0, "A runner below top speed needs a positive run-up")
+	assert_lt(needed_run_up, INF, "and reaches strike speed in finite distance")
+	assert_eq(CommandCharge.run_up_distance(200.0, -50.0, 250.0), INF, "Against a runner faster than top speed, no run-up catches it")
 
 
 func test_a_charge_is_seen_coming_and_makes_the_charger_an_enemy():

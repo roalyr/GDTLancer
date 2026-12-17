@@ -9,8 +9,15 @@ const AIScript = preload("res://src/modules/piloting/ship_controller_ai.gd")
 const ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 
+var _saved_commodities: Dictionary = {}
+
+
+func before_each():
+	_saved_commodities = TemplateDatabase.assets_commodities
+
 
 func after_each():
+	TemplateDatabase.assets_commodities = _saved_commodities
 	GameState.reset_state()
 
 

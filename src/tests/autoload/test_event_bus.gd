@@ -21,6 +21,8 @@ func after_each():
 		EventBus.disconnect("camera_set_target_requested", listener, "_on_signal_received")
 	if EventBus.is_connected("agent_reached_destination", listener, "_on_signal_received"):
 		EventBus.disconnect("agent_reached_destination", listener, "_on_signal_received")
+	if EventBus.is_connected("zone_loaded", listener, "_on_signal_received"):
+		EventBus.disconnect("zone_loaded", listener, "_on_signal_received")
 
 
 # --- Test Methods ---
@@ -50,8 +52,6 @@ func test_agent_spawned_signal_emission_and_parameters():
 		assert_eq(received_args_raw[0], dummy_agent_body, "Listener arg 1 check.")
 		assert_eq(received_args_raw[1], dummy_init_data, "Listener arg 2 check.")
 
-	prints("Tested EventBus: agent_spawned signal")
-
 
 func test_camera_set_target_requested_with_null():
 	var connect_error = EventBus.connect(
@@ -74,20 +74,16 @@ func test_camera_set_target_requested_with_null():
 		# Check the actual first argument passed
 		assert_eq(received_args_raw[0], null, "Listener arg 1 should be null.")
 
-	prints("Tested EventBus: camera_set_target_requested (null)")
-
-
-# ... (test_signal_not_emitted and test_signal_emit_count remain the same) ...
-
 
 func test_signal_not_emitted_when_not_called():
+	var connect_error = EventBus.connect("zone_loaded", listener, "_on_signal_received")
+	assert_eq(connect_error, OK, "Connect zone_loaded.")
 	watch_signals(EventBus)
 	assert_signal_not_emitted(
 		EventBus, "zone_loaded", "zone_loaded should not have been emitted yet."
 	)
 	var received_args = listener.get_last_args()
 	assert_true(received_args == null, "Listener should NOT have received signal data.")
-	prints("Tested EventBus: assert_signal_not_emitted")
 
 
 func test_signal_emit_count():
@@ -108,4 +104,3 @@ func test_signal_emit_count():
 	assert_signal_emit_count(
 		EventBus, "agent_reached_destination", 3, "Signal should have emitted 3 times total."
 	)
-	prints("Tested EventBus: assert_signal_emit_count")

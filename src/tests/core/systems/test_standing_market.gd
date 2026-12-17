@@ -6,12 +6,16 @@ const Standing = preload("res://src/core/systems/standing.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
 
+var _saved_commodities: Dictionary = {}
+
 
 func before_each():
+	_saved_commodities = TemplateDatabase.assets_commodities
 	GameState.reset_state()
 
 
 func after_each():
+	TemplateDatabase.assets_commodities = _saved_commodities
 	GameState.reset_state()
 
 
@@ -157,6 +161,10 @@ func test_ships_hunt_a_ship_with_a_claimable_posting_worth_their_while():
 
 
 func test_a_jump_burns_fuel_by_mass_and_selling_the_hold_keeps_it():
+	var scrap = CommodityTemplate.new()
+	scrap.template_id = "commodity_scrap"
+	scrap.base_value = 20
+	TemplateDatabase.assets_commodities = {"commodity_scrap": scrap}
 	var Fuel = load("res://src/core/systems/fuel.gd")
 	var ship = _ship("player", "player")
 	ship.cargo_capacity = 1000

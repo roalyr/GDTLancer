@@ -163,6 +163,41 @@ func test_special_modules():
 
 func test_slots_are_capped_at_ten_each():
 	assert_true(ShipLaws.tool_slot_count(Constants.LAW_SHIP_SIZE_MAX) <= Constants.LAW_MAX_TOOL_SLOTS)
+
+
+func test_three_tier_wreck_salvage_scales_by_weight_class():
+	var light: Dictionary = ShipLaws.salvage_yield_for(500.0, 0.3, 0.7)
+	assert_gt(int(light.get("commodity_scrap", 0)), int(light.get("commodity_salvaged_parts", 0)))
+	assert_false(light.has("commodity_intact_components"), "Light hulls rarely/never drop intact components")
+
+	var heavy: Dictionary = ShipLaws.salvage_yield_for(3000.0, 0.3, 2.0)
+	assert_gt(int(heavy.get("commodity_salvaged_parts", 0)), 0)
+	assert_gt(int(heavy.get("commodity_intact_components", 0)), 0)
+
+	var superheavy: Dictionary = ShipLaws.salvage_yield_for(8000.0, 0.3, 6.0)
+	var sh_total: int = int(superheavy.get("commodity_scrap", 0)) + int(superheavy.get("commodity_salvaged_parts", 0)) + int(superheavy.get("commodity_intact_components", 0))
+	assert_gt(float(superheavy.get("commodity_intact_components", 0)) / max(float(sh_total), 1.0), 0.15)
+
+
+func test_xenohive_salvage_as_collapses_yield_to_xeno_biotech():
+	var ship: ShipTemplate = ShipLaws.build_ship_template(
+		{"type": 2, "size": 2.0, "shares": {"structure": 0.25, "engine": 0.25, "hold": 0.2, "reactor": 0.15, "capacitor": 0.15}},
+		"test_xeno_ship", "Hive", "xenohive"
+	)
+	assert_eq(ship.salvage_yield.keys(), ["commodity_biotech"])
+	assert_gt(int(ship.salvage_yield["commodity_biotech"]), 0)
+
+
+func test_subcapital_laws_and_unranked_pilot():
+	var PilotLevel = load("res://src/core/systems/pilot_level.gd")
+	assert_eq(ShipLaws.weight_class(4.0), "superheavy")
+	assert_eq(ShipLaws.weight_class(12.0), "subcapital")
+	assert_eq(ShipLaws.weight_class(24.0), "subcapital")
+	assert_eq(ShipLaws.slot_size_for(12.0), "large")
+	assert_true(PilotLevel.is_unranked_weight("subcapital"))
+	assert_false(PilotLevel.is_unranked_weight("superheavy"))
+	assert_eq(PilotLevel.judgement_for(-1), 1.0)
+	assert_eq(PilotLevel.name_of(-1), "")
 	assert_true(ShipLaws.module_slot_count(Constants.LAW_SHIP_SIZE_MAX) <= Constants.LAW_MAX_MODULE_SLOTS)
 	for share in [-1.0, 0.0, 0.5, 1.0]:
 		var counts: Array = ShipLaws.slot_counts(Constants.LAW_SHIP_SIZE_MAX, share)

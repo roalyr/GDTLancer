@@ -40,17 +40,35 @@ class FakeSpawner:
 
 
 var _saved_save_dir: String = ""
+var _saved_frozen: bool = false
+var _saved_has_subcap_layout: bool = false
+var _saved_subcap_layout = null
+var _wrote_saves: bool = false
 
 
 func before_each():
+	_wrote_saves = false
 	_saved_save_dir = GameStateManager.save_dir
+	_saved_frozen = Evolution.frozen
+	_saved_has_subcap_layout = TemplateDatabase.sector_layouts.has("_test_subcap_sector")
+	_saved_subcap_layout = TemplateDatabase.sector_layouts.get("_test_subcap_sector", null)
 	GameStateManager.save_dir = "user://test_snapshot_saves/"
 	GameState.reset_state()
 
 
 func after_each():
-	GameStateManager.save_dir = "user://test_snapshot_saves/"
-	GameStateManager.delete_all_saves()
+	GlobalRefs.player_agent_body = null
+	GlobalRefs.current_zone = null
+	GlobalRefs.agent_container = null
+	Evolution.frozen = _saved_frozen
+	Evolution.new_run()
+	if _saved_has_subcap_layout:
+		TemplateDatabase.sector_layouts["_test_subcap_sector"] = _saved_subcap_layout
+	else:
+		TemplateDatabase.sector_layouts.erase("_test_subcap_sector")
+	if _wrote_saves:
+		GameStateManager.save_dir = "user://test_snapshot_saves/"
+		GameStateManager.delete_all_saves()
 	GameStateManager.save_dir = _saved_save_dir
 	GameState.reset_state()
 
@@ -158,6 +176,7 @@ func test_sector_snapshots_survive_save_and_load_round_trip():
 			"wrecks": [],
 		}
 	}
+	_wrote_saves = true
 	assert_true(GameStateManager.save_game(98), "Save game with sector_snapshots")
 	GameState.reset_state()
 	assert_true(GameState.sector_snapshots.empty(), "Reset clears snapshots")
@@ -402,6 +421,7 @@ func test_player_patrol_time_and_payout_survive_save_and_load():
 
 	GameState.player_ship_template_id = "ship_default"
 	GameState.current_sector_id = "sector_cob"
+	_wrote_saves = true
 	assert_true(GameStateManager.save_game(97), "Save game with patrol time")
 	GameState.reset_state()
 	assert_true(GameState.player_patrol_time.empty())

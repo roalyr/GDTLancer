@@ -8,6 +8,10 @@ const ShipModel = preload("res://src/scenes/game_world/models/ship_model.gd")
 const ModelCheck = preload("res://src/scenes/game_world/models/model_check.gd")
 
 
+func after_each():
+	Settings.reset_to_defaults()
+
+
 # Stands in for an Agent: what EngineExhaustSet reads.
 class FakeShip:
 	extends Spatial
@@ -134,9 +138,6 @@ func test_a_missile_without_an_afterburner_still_burns():
 	missile.add_child(hull)
 	var engines: Node = hull.get_node("Engines")
 	engines._physics_process(0.0)
-	var idle: Array = []
-	for group in engines.get_groups():
-		idle.append(group.thrust)
 	missile.thrust = Vector3.FORWARD
 	missile.linear_velocity = Vector3.FORWARD * 50.0
 	engines._physics_process(0.0)

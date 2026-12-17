@@ -35,7 +35,7 @@ func test_applies_game_start_template():
 	assert_eq_deep(GameState.player_storage, {})
 
 
-func test_the_default_start_comes_with_a_starter_pack_of_real_parts():
+func test_the_default_start_has_bank_fuel_and_empty_storage():
 	var game_start = load("res://database/game_starts/start_default.tres")
 	TemplateDatabase.game_starts[TEST_START_ID] = game_start
 	generator_instance.generate_new_world(TEST_START_ID)

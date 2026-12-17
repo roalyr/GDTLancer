@@ -6,6 +6,23 @@ extends GutTest
 const Havens = preload("res://src/core/systems/havens.gd")
 const Market = preload("res://src/core/systems/market.gd")
 
+var _saved_commodities: Dictionary = {}
+var _saved_factions: Dictionary = {}
+
+
+func before_each():
+	_saved_commodities = TemplateDatabase.assets_commodities
+	_saved_factions = TemplateDatabase.factions.duplicate(true)
+
+
+func after_each():
+	TemplateDatabase.assets_commodities = _saved_commodities
+	TemplateDatabase.sector_layouts.erase("test_sector")
+	for fid in _saved_factions:
+		if TemplateDatabase.factions.has(fid):
+			TemplateDatabase.factions[fid] = _saved_factions[fid]
+	GameState.reset_state()
+
 
 func test_services_differ_by_haven():
 	assert_true(Havens.offers("cob_station", "rearm"))
@@ -77,7 +94,46 @@ func test_outlaws_come_from_the_faction_flag_not_its_name():
 
 
 func test_populated_havens_are_those_with_ships():
+	var expected := []
+	for haven in TemplateDatabase.sector_layouts.sector_elace.havens:
+		if not haven.get("ships", {}).empty():
+			expected.append(haven.id)
+	assert_gt(expected.size(), 0, "Elace has populated havens")
 	var ids: Array = []
 	for haven in Havens.populated("sector_elace"):
 		ids.append(haven.id)
-	assert_eq(ids, ["station_elace_home", "verdant_post", "violet_post", "elace_syndicate_den"])
+	assert_eq(ids, expected)
+
+
+func test_welcome_at_handles_rivals_and_grey_market():
+	var factions := {
+		"verdant": {"open_havens": true, "enemies": ["raiders"], "rivals": ["scavengers", "syndicate"]},
+		"freeport": {"open_havens": true, "enemies": ["raiders"]},
+		"scavengers": {"open_havens": true, "grey_market": true, "rivals": ["verdant"]},
+		"syndicate": {"outlaw": true, "grey_market": true, "rivals": ["verdant"]},
+		"raiders": {"outlaw": true, "enemies": ["verdant", "freeport"]},
+		"xenohive": {"no_standing": true},
+	}
+	assert_true(Havens.welcome_at("freeport", "verdant", factions))
+	assert_false(Havens.welcome_at("scavengers", "verdant", factions), "Rivals are shut out even with open_havens")
+	assert_false(Havens.welcome_at("syndicate", "verdant", factions), "Syndicate rival/outlaw cannot dock at Verdant")
+	assert_true(Havens.welcome_at("syndicate", "scavengers", factions), "Grey-market outlaw docks at grey-market Salvage Yard")
+	assert_true(Havens.welcome_at("syndicate", "freeport", factions), "Grey-market outlaw docks at open Freeport unless enemy/rival")
+	assert_false(Havens.welcome_at("raiders", "scavengers", factions), "Pure outlaw cannot dock at grey-market yard")
+	assert_false(Havens.welcome_at("xenohive", "freeport", factions))
+
+
+func test_offers_partial_rearm_and_shipyard():
+	TemplateDatabase.sector_layouts["test_sector"] = {
+		"havens": [
+			{"id": "h_post", "services": {"repair": true, "rearm": false, "rearm_utility": true, "rearm_weapons": false, "shipyard": false}},
+			{"id": "h_yard", "services": {"repair": true, "rearm": true, "shipyard": true}},
+		]
+	}
+	assert_true(Havens.offers("h_post", "rearm_utility"))
+	assert_false(Havens.offers("h_post", "rearm_weapons"))
+	assert_false(Havens.offers("h_post", "rearm"))
+	assert_false(Havens.offers("h_post", "shipyard"))
+	assert_true(Havens.offers("h_yard", "rearm_utility"))
+	assert_true(Havens.offers("h_yard", "rearm_weapons"))
+	assert_true(Havens.offers("h_yard", "shipyard"))

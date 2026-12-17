@@ -612,25 +612,6 @@ func test_a_new_sector_and_its_bodies_keep_the_rules():
 	_clear_dir(TEST_LOCATIONS)
 
 
-func test_the_folder_rules_catch_what_is_off():
-	var dirs: Dictionary = _test_dirs()
-	_ok(commands.handle("sector_new", dict_with(dirs, {"sector": "sector_vidr"})))
-	var folder: String = TEST_SECTORS.plus_file("sector_vidr")
-	var planet := "res://scenes/levels/sectors/sector_elace/planet_elace_b/planet_elace_b.tscn"
-	Directory.new().make_dir_recursive(folder.plus_file("planet_vidr_B"))
-	Directory.new().make_dir_recursive(folder.plus_file("moon_vidr_c1"))
-	Directory.new().copy(planet, folder.plus_file("moon_vidr_c1/moon_vidr_c1.tscn"))
-	Directory.new().copy(planet, folder.plus_file("stray.tscn"))
-	var texts: String = PoolStringArray(_folder_problems()).join("\n")
-	assert_string_contains(texts, "planet_vidr_B' is not lower_snake_case")
-	assert_string_contains(texts, "Its root is 'Planet Elace B', not 'Moon Vidr C1'")
-	assert_string_contains(texts, "A moon of planet C, which the sector does not have")
-	assert_string_contains(texts, "The sector scene does not place this body")
-	assert_string_contains(texts, "A sector folder holds only sector_vidr.tscn")
-	_clear_dir(TEST_SECTORS)
-	_clear_dir(TEST_LOCATIONS)
-
-
 func test_a_sector_is_cloned_apart_with_its_own_names():
 	var dirs: Dictionary = _test_dirs()
 	var real := "res://scenes/levels/sectors/sector_elace/"

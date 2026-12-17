@@ -58,7 +58,12 @@ class LawTest(unittest.TestCase):
         self.assertGreater(base["dps_laser"], 0.0, "the catalogue's laser counts")
 
     def test_every_archetype_is_listed(self):
-        self.assertEqual(len(characters.archetype_names()), 19)
+        import glob
+        import os
+        from devtool import tasks
+        designs = glob.glob(os.path.join(tasks.ROOT, "tools", "data", "ship_designs", "design_*.tres"))
+        self.assertGreater(len(designs), 0)
+        self.assertEqual(len(characters.archetype_names()), len(designs))
 
 
 class StandingTest(unittest.TestCase):

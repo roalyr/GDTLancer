@@ -6,12 +6,13 @@ const ZoneScene = preload("res://scenes/ui/hud/awareness_zone.tscn")
 const Zone = preload("res://src/core/ui/main_hud/awareness_zone.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
-const Fuel = preload("res://src/core/systems/fuel.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
 
 
 func after_each():
 	GlobalRefs.player_agent_body = null
+	Strings.set_language("en")
+	UiScale.set_factor(1.0)
 	Settings.reset_to_defaults()
 	GameState.reset_state()
 

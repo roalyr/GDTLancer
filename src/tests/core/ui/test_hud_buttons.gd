@@ -1,6 +1,6 @@
 # Tests for the HUD debug button (the readout and its map), main menu close and HUD dock button.
 
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 var MainHUDScene = load("res://scenes/ui/hud/main_hud.tscn")
 var MainMenuScene = load("res://scenes/ui/menus/main_menu.tscn")
@@ -13,8 +13,8 @@ func after_each() -> void:
 	GlobalRefs.main_camera = null
 	GlobalRefs.player_agent_body = null
 	GlobalRefs.current_zone = null
-	GameState.current_sector_id = ""
-	GameState.player_docked_at = ""
+	Settings.reset_to_defaults()
+	GameState.reset_state()
 
 
 func test_button_debug_toggles_the_readout() -> void:

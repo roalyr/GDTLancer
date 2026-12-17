@@ -1,4 +1,4 @@
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 const Interp = preload("res://src/core/utils/interp.gd")
 const SoundEffects = preload("res://src/core/sound/sound_effects.gd")

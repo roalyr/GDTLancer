@@ -5,7 +5,15 @@ extends GutTest
 const AmbientMusic = preload("res://src/scenes/game_world/ambient_music.gd")
 
 
+var _saved_locations: Dictionary = {}
+
+
+func before_each():
+	_saved_locations = TemplateDatabase.locations
+
+
 func after_each():
+	TemplateDatabase.locations = _saved_locations
 	Settings.reset_to_defaults()
 
 

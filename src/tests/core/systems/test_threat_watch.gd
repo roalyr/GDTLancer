@@ -42,9 +42,9 @@ func test_seen_then_aware_then_calm_again():
 	for entry in heard:
 		names.append(entry[0])
 	assert_has(names, "hostile_detected")
-	if raider.detects(player):
-		assert_has(names, "hostile_aware")
-		assert_eq(watch.level, "combat")
+	assert_true(raider.detects(player), "Raider at 500m detects player")
+	assert_has(names, "hostile_aware")
+	assert_eq(watch.level, "combat")
 	heard.clear()
 	watch.check(player, [raider])
 	assert_eq(heard.size(), 0, "Said once, not every look")

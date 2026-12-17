@@ -9,10 +9,16 @@ const Genome = preload("res://src/core/evolution/genome.gd")
 
 var traffic: Node = null
 var _saved_locations: Dictionary = {}
+var _saved_frozen: bool = false
+var _saved_container = null
+var _saved_zone = null
 
 
 func before_each():
 	_saved_locations = TemplateDatabase.locations
+	_saved_frozen = Evolution.frozen
+	_saved_container = GlobalRefs.agent_container
+	_saved_zone = GlobalRefs.current_zone
 	TemplateDatabase.locations = {}
 	for id in ["sector_elace", "sector_cob", "sector_lywin", "sector_vidr"]:
 		TemplateDatabase.locations[id] = load("res://database/locations/%s.tres" % id)
@@ -25,6 +31,9 @@ func before_each():
 func after_each():
 	GameState.reset_state()
 	TemplateDatabase.locations = _saved_locations
+	Evolution.frozen = _saved_frozen
+	GlobalRefs.agent_container = _saved_container
+	GlobalRefs.current_zone = _saved_zone
 
 
 func test_the_roster_fills_in_elace_fuelled():
@@ -161,6 +170,7 @@ func test_travellers_come_in_one_at_a_time_and_apart():
 	counting.tick()
 	assert_eq(counting.spawned.size(), 2, "the next a gap later")
 	GlobalRefs.agent_container = saved_container
+	seed(42)
 	var a: Vector3 = counting._jump_shell_point(Vector3.ZERO, "sector_cob") + counting._scatter(Constants.TRAFFIC_ARRIVAL_SCATTER)
 	var b: Vector3 = counting._jump_shell_point(Vector3.ZERO, "sector_cob") + counting._scatter(Constants.TRAFFIC_ARRIVAL_SCATTER)
 	assert_ne(a, b, "Two from the same sector come in apart")
@@ -233,14 +243,14 @@ func test_who_travels_comes_from_the_factions():
 	var by_kind := {}
 	for entry in Traffic.roster():
 		by_kind["%s %s" % [entry.faction, entry.role]] = entry.count
-	var expected := {
-		"freeport combat": 1, "freeport industrial": 2, "freeport logistics": 4,
-		"raiders raider": 4, "scavengers scavenger": 3,
-		"syndicate logistics": 3, "syndicate raider": 1,
-		"verdant industrial": 2, "verdant logistics": 2,
-		"violet combat": 2, "violet logistics": 2,
-	}
-	assert_eq(by_kind.size(), expected.size(), "FactionTemplate.traffic: the rush's prospectors, the fighters guarding them, the raiders after them")
+	var expected := {}
+	for fid in TemplateDatabase.factions:
+		var traffic_spec: Dictionary = TemplateDatabase.factions[fid].get("traffic", {})
+		for role in traffic_spec:
+			if int(traffic_spec[role]) > 0:
+				expected["%s %s" % [fid, role]] = int(traffic_spec[role])
+	assert_gt(expected.size(), 0, "Factions declare traffic roles")
+	assert_eq(by_kind.size(), expected.size(), "Traffic roster matches every faction's declared traffic")
 	for kind in expected:
 		assert_eq(by_kind.get(kind), expected[kind], kind)
 
@@ -356,6 +366,7 @@ func test_work_point_routes_by_role():
 
 
 func test_opportunistic_factions_carry_harpoons_in_frozen_traffic():
+	seed(42)
 	var saved_frozen: bool = Evolution.frozen
 	Evolution.frozen = true
 	for pair in [["raiders", "raider"], ["syndicate", "logistics"], ["syndicate", "raider"], ["scavengers", "scavenger"]]:

@@ -34,9 +34,15 @@ class FakeBody extends Node:
 
 
 var _saved_commodities: Dictionary = {}
+var _saved_assets = null
+var _saved_log_lives: bool = false
+var _saved_log_dir: String = ""
 
 
 func before_each():
+	_saved_assets = GlobalRefs.asset_system
+	_saved_log_lives = Evolution.log_lives
+	_saved_log_dir = Evolution.log_dir
 	_empty_run()
 	_saved_commodities = TemplateDatabase.assets_commodities
 	var tech := CommodityTemplate.new()
@@ -117,9 +123,15 @@ func test_a_new_era_starts_every_record_over():
 
 func after_each():
 	Evolution.frozen = false
+	Evolution.log_lives = _saved_log_lives
+	Evolution.log_dir = _saved_log_dir
 	Evolution.new_run()
+	GameState.reset_state()
+	GlobalRefs.asset_system = _saved_assets
 	TemplateDatabase.assets_commodities = _saved_commodities
 	TemplateDatabase.evolved = {}
+	_remove_tree("user://test_presets/")
+	_remove_tree("user://test_evolution_logs/")
 	for body in _bodies:
 		body.free()
 	_bodies = []
@@ -141,6 +153,7 @@ func test_first_life_is_an_immigrant_with_a_buildable_ship():
 
 
 func test_each_family_gets_its_share_of_lives_whatever_its_fitness():
+	seed(42)
 	Evolution.new_run()
 	var cells: Dictionary = Evolution.pools.verdant.cells
 	var families := {}
@@ -569,3 +582,14 @@ func test_raider_harpoon_overrides_fit_within_hull_tool_slots():
 	Evolution._apply_fit_overrides(rec)
 	assert_eq(rec.fit.tools.size(), 3, "Hornet fit stays within 3 tool slots")
 	assert_true(Constants.HARPOON_TEMPLATE_ID in rec.fit.tools, "Harpoon placed in Hornet fit")
+
+
+func test_evolution_apply_fit_overrides_adds_and_removes_parts():
+	var record := {
+		"fit": {"tools": ["preset_laser_light"], "modules": ["preset_power_cell_light"]},
+		"add_parts": ["preset_harpoon"],
+		"remove_parts": ["preset_power_cell_light"],
+	}
+	Evolution._apply_fit_overrides(record)
+	assert_eq(record.fit.tools, ["preset_laser_light", "preset_harpoon"])
+	assert_eq(record.fit.modules, [])

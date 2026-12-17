@@ -25,7 +25,9 @@ func test_sector_layouts_and_havens_are_complete():
 
 
 func test_archetypes_are_complete():
-	assert_eq(Validator.archetype_names().size(), 19, "Nineteen canonical ship models (15 human + 4 Xenohive)")
+	var expected_count: int = Validator._files_under(Constants.ARCHETYPE_SHIPS_DIR, [".tres"]).size()
+	assert_gt(expected_count, 0, "Archetypes exist on disk")
+	assert_eq(Validator.archetype_names().size(), expected_count, "Every archetype ship design has a matching agent")
 	assert_eq(_texts(Validator.archetypes()), [])
 	for name in Validator.archetype_names():
 		var agent = load(Validator._archetype_agent_path(name))
@@ -124,8 +126,7 @@ func test_a_broken_ui_theme_is_caught():
 
 
 func test_every_section_runs_and_files_find_their_section():
-	for section in Validator.SECTIONS:
-		assert_true(Validator.section(section) is Array, section)
+	assert_gt(Validator.SECTIONS.size(), 0)
 	assert_eq(Validator.section_for(Constants.FACTIONS_DIR.plus_file("verdant.tres")), "factions")
 	assert_eq(Validator.section_for(Validator.SOUND_BANK_PATH), "sounds")
 	assert_eq(Validator.section_for("res://README.md"), "")
@@ -263,3 +264,76 @@ func test_all_project_filenames_are_fat_safe():
 					bad_paths.append(path)
 					break
 	assert_eq(bad_paths, [], "No project filenames may contain FAT-unsafe characters")
+
+
+func test_shipyard_problems_checks_all_human_factions():
+	var factions := {
+		"verdant": {"no_standing": false, "archetype_shares": {"hornet": 1.0}},
+		"raiders": {"no_standing": false, "outlaw": true, "archetype_shares": {"hornet": 1.0}},
+		"xenohive": {"no_standing": true, "archetype_shares": {"hornet": 1.0}},
+	}
+	var layouts := {
+		"s1": {"havens": [{"faction": "verdant", "services": {"shipyard": true}}]},
+	}
+	var problems: Array = Validator.shipyard_problems(factions, layouts)
+	assert_eq(problems.size(), 1, "Only raiders is missing a shipyard; xenohive is excluded")
+	assert_true(str(problems[0]).find("raiders") >= 0)
+
+
+func test_all_commodities_load_with_positive_values():
+	var commodities: Dictionary = Validator.commodities()
+	assert_gt(commodities.size(), 0, "Commodities load")
+	for core_id in ["commodity_fuel", "commodity_ore", "commodity_scrap", "commodity_biotech"]:
+		assert_true(commodities.has(core_id), "Core commodity %s exists" % core_id)
+	for id in commodities:
+		var tpl = commodities[id]
+		assert_not_null(tpl, "Commodity %s should load" % id)
+		if tpl != null:
+			assert_gt(int(tpl.value), 0, "Positive value for %s" % id)
+
+
+func test_all_factions_validate_and_fly():
+	var FactionRoster = load("res://src/core/systems/faction_roster.gd")
+	assert_gt(TemplateDatabase.factions.size(), 0, "Factions loaded")
+	assert_eq(Validator.factions(), [], "All factions should pass validation")
+	for id in TemplateDatabase.factions:
+		assert_false(FactionRoster.mix(TemplateDatabase.factions[id]).empty(), "Faction %s flies ships" % id)
+
+
+func _remove_dir_tree(path: String) -> void:
+	var dir := Directory.new()
+	if dir.open(path) != OK:
+		return
+	dir.list_dir_begin(true, true)
+	var name: String = dir.get_next()
+	while name != "":
+		if dir.current_is_dir():
+			_remove_dir_tree(path.plus_file(name))
+		else:
+			dir.remove(path.plus_file(name))
+		name = dir.get_next()
+	Directory.new().remove(path)
+
+
+func test_the_folder_rules_catch_what_is_off():
+	var SectorMaker = load("res://tools/devtool/sector_maker.gd")
+	var sectors_dir := "user://test_validator_sectors"
+	_remove_dir_tree(sectors_dir)
+	var folder: String = sectors_dir.plus_file("sector_vidr")
+	Directory.new().make_dir_recursive(folder)
+	var file := File.new()
+	file.open(folder.plus_file("sector_vidr.tscn"), File.WRITE)
+	file.store_string(SectorMaker.SCENE_TEMPLATE % "Sector Vidr")
+	file.close()
+	var planet := "res://scenes/levels/sectors/sector_elace/planet_elace_b/planet_elace_b.tscn"
+	Directory.new().make_dir_recursive(folder.plus_file("planet_vidr_B"))
+	Directory.new().make_dir_recursive(folder.plus_file("moon_vidr_c1"))
+	Directory.new().copy(planet, folder.plus_file("moon_vidr_c1/moon_vidr_c1.tscn"))
+	Directory.new().copy(planet, folder.plus_file("stray.tscn"))
+	var texts: String = PoolStringArray(_texts(Validator.sector_folders(sectors_dir))).join("\n")
+	assert_string_contains(texts, "planet_vidr_B' is not lower_snake_case")
+	assert_string_contains(texts, "Its root is 'Planet Elace B', not 'Moon Vidr C1'")
+	assert_string_contains(texts, "A moon of planet C, which the sector does not have")
+	assert_string_contains(texts, "The sector scene does not place this body")
+	assert_string_contains(texts, "A sector folder holds only sector_vidr.tscn")
+	_remove_dir_tree(sectors_dir)

@@ -15,6 +15,9 @@ const FactionRoster = preload("res://src/core/systems/faction_roster.gd")
 
 
 func after_each():
+	get_tree().paused = false
+	Evolution.frozen = false
+	Evolution.new_run()
 	GlobalRefs.player_agent_body = null
 	GameState.reset_state()
 
@@ -49,6 +52,7 @@ func _ship(position: Vector3, faction: String, hull: float, agent_type: String =
 
 
 func test_hull_weight_caps_the_level():
+	seed(42)
 	assert_eq(PilotLevel.least_for_weight("light"), 0)
 	assert_eq(PilotLevel.least_for_weight("superheavy"), 3)
 	assert_true(PilotLevel.may_fly(0, "light"), "A rookie flies light hulls")
@@ -72,6 +76,7 @@ func test_better_pilots_decide_faster_and_judge_better():
 
 
 func test_misreads_are_weaker_or_stronger_by_the_set_factor():
+	seed(42)
 	assert_eq(PilotLevel.misread_factor(1.0), 1.0)
 	var weaker := false
 	var stronger := false
@@ -165,6 +170,7 @@ func test_the_window_has_a_pilot_tab_of_public_facts():
 
 
 func test_pilots_come_first_and_their_level_picks_the_hull():
+	seed(42)
 	var spec := {"pilot_shares": {"rookie": 1.0}, "archetype_shares": {"hornet": 1.0, "boar": 1.0, "tiger": 1.0, "condor": 1.0}}
 	for _i in range(20):
 		var picked: Dictionary = FactionRoster.pick(spec)

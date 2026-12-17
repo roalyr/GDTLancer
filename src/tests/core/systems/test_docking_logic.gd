@@ -1,7 +1,7 @@
 # Tests for player docking (a docked ship is out of the world) and jump queueing through the
 # player controller.
 
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 var DockableStationScript = load("res://src/scenes/game_world/station/dockable_station.gd")
 var PlayerControllerScript = load("res://src/modules/piloting/player_controller_ship.gd")

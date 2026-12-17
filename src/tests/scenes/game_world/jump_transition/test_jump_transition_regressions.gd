@@ -24,7 +24,9 @@ func after_each():
 	Input.set_mouse_mode(_original_mouse_mode)
 	TemplateDatabase.locations = _saved_locations
 	GlobalRefs.main_camera = null
+	GlobalRefs.main_hud = null
 	GlobalRefs.player_agent_body = null
+	GlobalRefs.world_manager = null
 
 
 func test_world_manager_unlock_restores_previous_mouse_capture_state():
@@ -359,17 +361,6 @@ func test_jump_transition_rig_ends_travel_at_the_destination():
 		TemplateDatabase.locations["sector_cob"]["global_position"] - TemplateDatabase.locations[Constants.INITIAL_SECTOR_ID]["global_position"],
 		"Travel should end at the destination in current-sector-local space so the starsphere matches local-scene and map coordinates."
 	)
-
-
-func test_dynamic_travel_durations_for_pairs():
-	# system-system
-	assert_eq(Constants.get_jump_travel_duration("system", "system"), 30.0, "system-system travel should take 30 seconds.")
-	# any-deep_space (order-independent)
-	assert_eq(Constants.get_jump_travel_duration("system", "deep_space"), 15.0, "system-deep_space travel should take 15 seconds.")
-	assert_eq(Constants.get_jump_travel_duration("deep_space", "system"), 15.0, "deep_space-system travel should take 15 seconds.")
-	assert_eq(Constants.get_jump_travel_duration("deep_space", "deep_space"), 15.0, "deep_space-deep_space travel should take 15 seconds.")
-	# fallback/unknown defaults to JUMP_TRAVEL_DURATION (20.0)
-	assert_eq(Constants.get_jump_travel_duration("unknown_a", "unknown_b"), 20.0, "Fallback duration should be 20 seconds.")
 
 
 

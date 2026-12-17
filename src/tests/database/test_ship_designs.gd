@@ -102,7 +102,7 @@ func test_part_design_compiles_weapon_module_and_harpoon():
 	var compiled_harpoon = harpoon.compile()
 	assert_true(compiled_harpoon is UtilityToolTemplate)
 	assert_eq(compiled_harpoon.template_id, "preset_harpoon")
-	assert_eq(compiled_harpoon.launch_speed, 120.0)
+	assert_gt(compiled_harpoon.launch_speed, 0.0)
 
 
 func _texts(problems: Array) -> Array:

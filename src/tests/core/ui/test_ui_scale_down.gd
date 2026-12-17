@@ -9,6 +9,7 @@ var MainMenuScene = load("res://scenes/ui/menus/main_menu.tscn")
 
 func after_each():
 	get_tree().paused = false  # The main menu pauses the game as it comes in
+	get_tree().set_auto_accept_quit(true)
 	UiScale.set_factor(1.0)
 	Settings.reset_to_defaults()
 	GlobalRefs.main_hud = null
@@ -32,6 +33,7 @@ func test_hud_and_menu_buttons_shrink_below_one():
 	var hud_buttons := []
 	for path in ["ScreenControls/CenterLeftZone/ButtonMenu", "ScreenControls/CenterLeftZone/ButtonOverlayStellar", "ScreenControls/CenterRightZone/ButtonHideHud", "ScreenControls/CenterRightZone/ButtonCharacter", "ScreenControls/TemporaryToolZone/ButtonTool1"]:
 		var node = hud.get_node_or_null(path)
+		assert_not_null(node, "Missing HUD button: " + path)
 		if node != null:
 			hud_buttons.append(node)
 	var menu_buttons: Array = menu.get_node("ScreenControls/MainButtonsHBoxContainer").get_children() + [menu.get_node("ScreenControls/ButtonClose")]
@@ -43,9 +45,6 @@ func test_hud_and_menu_buttons_shrink_below_one():
 	var names := []
 	for node in hud_buttons + menu_buttons:
 		names.append(node.name)
-	gut.p("before %s" % [before])
-	gut.p("after  %s" % [after])
-	gut.p("names  %s" % [names])
 	for i in range(before.size()):
 		assert_almost_eq(after[i].x, before[i].x * 0.5, 1.5, "Half as wide: " + names[i])
 		assert_almost_eq(after[i].y, before[i].y * 0.5, 1.5, "Half as tall: " + names[i])

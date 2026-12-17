@@ -58,7 +58,6 @@ func test_initial_references_are_null():
 	assert_null(GlobalRefs.main_camera, "Camera ref should start null.")
 	assert_null(GlobalRefs.world_manager, "World Manager ref should start null.")
 	assert_null(GlobalRefs.asset_system, "Asset System ref should start null.")
-	prints("Tested GlobalRefs: Initial Null State")
 
 
 func test_can_set_and_get_valid_reference():
@@ -73,7 +72,6 @@ func test_can_set_and_get_valid_reference():
 		test_node_player,
 		"Player ref should hold the assigned valid node."
 	)
-	prints("Tested GlobalRefs: Set/Get Valid Reference")
 
 
 func test_can_set_and_get_system_references():
@@ -81,7 +79,6 @@ func test_can_set_and_get_system_references():
 	GlobalRefs.asset_system = test_system_node
 	assert_true(is_instance_valid(GlobalRefs.asset_system), "AssetSystem ref should be valid.")
 	assert_eq(GlobalRefs.asset_system, test_system_node, "AssetSystem ref holds the correct node.")
-	prints("Tested GlobalRefs: Set/Get System References")
 
 
 func test_setting_null_clears_reference():
@@ -91,7 +88,6 @@ func test_setting_null_clears_reference():
 	# Set back to null
 	GlobalRefs.main_camera = null
 	assert_null(GlobalRefs.main_camera, "Camera ref should be null after setting null.")
-	prints("Tested GlobalRefs: Set Null Clears Reference")
 
 
 func test_overwriting_reference_with_valid_node():
@@ -108,7 +104,6 @@ func test_overwriting_reference_with_valid_node():
 		test_node_player,
 		"World Manager ref should no longer hold the old node."
 	)
-	prints("Tested GlobalRefs: Overwriting Reference")
 
 
 func test_setting_invalid_freed_reference_is_handled():
@@ -138,4 +133,3 @@ func test_setting_invalid_freed_reference_is_handled():
 		freed_node,
 		"Player ref should not be the freed node instance."
 	)
-	prints("Tested GlobalRefs: Ignore Setting Freed Reference")

@@ -6,10 +6,12 @@ extends GutTest
 const AgentSystemScript = preload("res://src/core/systems/agent_system.gd")
 var _container: Spatial = null
 var _saved = []
+var _saved_evolved: Dictionary = {}
 func before_each():
 	_container = Spatial.new()
 	add_child_autofree(_container)
 	_saved = [GlobalRefs.agent_container, GlobalRefs.asset_system, Engine.time_scale, Engine.iterations_per_second]
+	_saved_evolved = TemplateDatabase.evolved.duplicate()
 	GlobalRefs.agent_container = _container
 	var assets = load("res://src/core/systems/asset_system.gd").new()
 	add_child_autofree(assets)
@@ -19,6 +21,7 @@ func after_each():
 	GlobalRefs.asset_system = _saved[1]
 	Engine.time_scale = _saved[2]
 	Engine.iterations_per_second = _saved[3]
+	TemplateDatabase.evolved = _saved_evolved
 func _body():
 	var ship_id = "preset_ship_archetype_basalt"
 	var preset = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(ship_id + ".tres"))

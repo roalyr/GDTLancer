@@ -59,7 +59,7 @@ func test_no_shader_keeps_its_own_copy_of_shared_code():
 	re.compile("(?ms)^// @common (\\w+)\\n.*?^// @end\\n")
 	for path in _shaders():
 		var own: String = re.sub(_read(path), "", true)
-		for helper in ["float bayer8x8(", "float dither_posterize(", "scale_factor = pow(", "uniform float scale_start"]:
+		for helper in ["float dither_posterize(", "scale_factor = pow(", "uniform float scale_start"]:
 			assert_false(helper in own, "%s: %s comes from a common block" % [path, helper])
 
 

@@ -9,6 +9,11 @@ const ToolControllerScript = preload("res://src/core/agents/components/tool_cont
 const GAME_BANK = "res://database/sounds/sound_bank.tres"
 
 
+func after_each():
+	get_tree().paused = false
+	GlobalRefs.player_agent_body = null
+
+
 class FakeShip:
 	extends Spatial
 	var is_wreck := false
@@ -423,7 +428,7 @@ func test_the_players_alarms_sound_once_each_time():
 	fx._watch_player()
 	assert_eq(_ui_plays(fx, "hull_critical"), 1, "Hull critical, once")
 	assert_eq(_ui_plays(fx, "power_empty"), 1, "Power out, once")
-	EventBus.emit_signal("agent_charged", Spatial.new(), null)
+	EventBus.emit_signal("agent_charged", autofree(Spatial.new()), null)
 	assert_eq(_ui_plays(fx, "lance_warning"), 0, "Another ship charged: not the player's warning")
 	EventBus.emit_signal("agent_charged", ship, null)
 	assert_eq(_ui_plays(fx, "lance_warning"), 1, "A lance charging the player")

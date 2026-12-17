@@ -49,6 +49,7 @@ func test_saved_capacitors_become_power_cells():
 
 
 func test_parts_are_the_catalogues_and_only_their_weight_varies():
+	seed(42)
 	var genome: Dictionary = Genome.random_genome()
 	for _i in range(40):
 		genome = Genome.mutate(genome, true)
@@ -104,6 +105,7 @@ func test_build_registers_ship_and_parts_and_prices_them():
 
 
 func test_lances_are_lawful_parts_and_no_role_of_their_own():
+	seed(42)
 	var part: Dictionary = Genome.random_part("lance")
 	assert_true(part.genes.has("nail_mass") and part.genes.has("count"))
 	var genome: Dictionary = Genome.random_genome()
@@ -129,6 +131,7 @@ func test_lances_are_lawful_parts_and_no_role_of_their_own():
 
 
 func test_missiles_and_cannons_are_lawful_weapons_on_their_own_branches():
+	seed(42)
 	var genome: Dictionary = Genome.random_genome()
 	for i in range(genome.tools.size()):
 		genome.tools[i] = {}
@@ -195,3 +198,22 @@ func test_niches_are_family_and_weight_class():
 	assert_true(Genome.niche(genome).begins_with("s+2.0|"), "Superheavy")
 	genome.ship.size = 12.0
 	assert_true(Genome.niche(genome).begins_with("s+3.5|"), "Subcapital")
+
+
+func test_genome_mutate_caps_raider_and_scavenger_below_subcapital():
+	seed(42)
+	var raider_seed: Dictionary = Genome.seed_genome({
+		"type": 4, "size": 6.0, "tools": [["cannon", 3], "harpoon"], "modules": [["plating", 3]],
+		"behavior": Genome.default_behavior(),
+	})
+	for _i in range(25):
+		var mutant: Dictionary = Genome.mutate(raider_seed, false)
+		assert_ne(ShipLaws.weight_class(float(mutant.ship["size"])), Constants.SUBCAPITAL_WEIGHT_CLASS, "Raiders never mutate into subcapital")
+
+	var scav_seed: Dictionary = Genome.seed_genome({
+		"type": 4, "size": 6.0, "tools": ["harpoon", "harpoon"], "modules": [["plating", 3]],
+		"behavior": Genome.default_behavior(),
+	})
+	for _i in range(25):
+		var mutant: Dictionary = Genome.mutate(scav_seed, false)
+		assert_ne(ShipLaws.weight_class(float(mutant.ship["size"])), Constants.SUBCAPITAL_WEIGHT_CLASS, "Scavengers never mutate into subcapital")

@@ -34,3 +34,13 @@ func test_a_notice_has_one_ok():
 	assert_eq(buttons.size(), 1)
 	assert_eq(buttons[0].text, "OK")
 	assert_eq(notice.theme, preload("res://assets/themes/main_theme.tres"), "The game's theme")
+
+
+func test_a_list_prompt_greys_out_what_cannot_be_picked():
+	var prompt = PromptDialog.ask_list(self, "Load game", "", [["0", "AUTOSAVE: EMPTY", true], ["1", "SLOT 1 · COB"], ["cancel", "CANCEL"]])
+	var list: Node = prompt.get_node("Overflow/Center/Frame/Box/List")
+	assert_eq(list.get_child_count(), 2, "The slots one under another")
+	assert_true(list.get_node("Choice_0").disabled, "An empty slot: shown, not pickable")
+	assert_false(list.get_node("Choice_1").disabled)
+	assert_not_null(prompt.get_node("Overflow/Center/Frame/Box/Choices/Choice_cancel"), "Cancel in the row below")
+	prompt.free()

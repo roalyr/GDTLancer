@@ -9,9 +9,15 @@ const ScreenSpace = preload("res://src/core/ui/screen_space.gd")
 var world_rendering: Node = null
 var container: ViewportContainer = null
 var viewport: Viewport = null
+var _saved_vsync: bool = false
+var _saved_target_fps: int = 0
+var _saved_glow: bool = false
 
 
 func before_each():
+	_saved_vsync = OS.vsync_enabled
+	_saved_target_fps = Engine.target_fps
+	_saved_glow = WorldRenderingScript.GlobalEnvironment.glow_enabled
 	var scene = Node.new()
 	add_child_autofree(scene)
 	container = ViewportContainer.new()
@@ -24,6 +30,13 @@ func before_each():
 	container.add_child(viewport)
 	world_rendering = WorldRenderingScript.new()
 	scene.add_child(world_rendering)
+
+
+func after_each():
+	OS.vsync_enabled = _saved_vsync
+	Engine.target_fps = _saved_target_fps
+	WorldRenderingScript.GlobalEnvironment.glow_enabled = _saved_glow
+	Settings.reset_to_defaults()
 
 
 func test_cycles_full_three_quarters_half_quarter_and_back():

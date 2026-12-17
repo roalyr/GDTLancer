@@ -5,11 +5,13 @@ extends GutTest
 var NavigationSystem = load("res://src/core/agents/components/navigation_system.gd")
 var MovementSystem = load("res://src/core/agents/components/movement_system.gd")
 const SignalCatcher = preload("res://src/tests/helpers/signal_catcher.gd")
+const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 var agent_body
 var nav_system
 var mock_movement_system
 var signal_catcher
+var _saved_weapons_safe: bool = true
 
 
 # Test helper class that extends RigidBody
@@ -24,6 +26,7 @@ class TestAgentBody:
 
 
 func before_each():
+	_saved_weapons_safe = GameState.weapons_safe
 	signal_catcher = SignalCatcher.new()
 	EventBus.connect("agent_reached_destination", signal_catcher, "_on_signal_received")
 
@@ -53,7 +56,6 @@ func before_each():
 	stub(mock_movement_system, "is_rotation_stopped").to_return(false)
 	stub(mock_movement_system, "get_current_speed").to_return(0.0)
 	stub(mock_movement_system, "get_velocity").to_return(Vector3.ZERO)
-	stub(mock_movement_system, "linear_thrust").to_return(5000.0)
 
 	nav_system = NavigationSystem.new()
 	nav_system.name = "NavigationSystem"
@@ -61,7 +63,7 @@ func before_each():
 	agent_body.add_child(mock_movement_system)
 	agent_body.add_child(nav_system)
 
-	get_tree().get_root().add_child(agent_body)
+	add_child_autofree(agent_body)
 
 	nav_system._ready()
 	nav_system.initialize_navigation({}, mock_movement_system)
@@ -71,8 +73,8 @@ func after_each():
 	if EventBus.is_connected("agent_reached_destination", signal_catcher, "_on_signal_received"):
 		EventBus.disconnect("agent_reached_destination", signal_catcher, "_on_signal_received")
 
-	if is_instance_valid(agent_body):
-		agent_body.queue_free()
+	GameState.weapons_safe = _saved_weapons_safe
+	StepCache.set_active(false)
 	if is_instance_valid(signal_catcher):
 		signal_catcher.free()
 
@@ -86,6 +88,8 @@ func test_initial_state_is_idle():
 	)
 	# Idle state does nothing (drag handles deceleration)
 	nav_system.update_navigation(0.1)
+	assert_not_called(mock_movement_system, "request_velocity")
+	assert_not_called(mock_movement_system, "request_thrust_forward")
 
 
 func test_set_command_stopping():
@@ -140,7 +144,6 @@ func test_set_command_approach():
 
 
 func test_approach_holds_on_arrival_and_closes_in_again():
-	stub(mock_movement_system, "request_velocity_pid").to_return(null)
 	signal_catcher.reset()
 	var target_node = TestAgentBody.new()
 	add_child_autofree(target_node)
@@ -166,7 +169,6 @@ func test_approach_holds_on_arrival_and_closes_in_again():
 
 
 func test_approach_stops_on_arrival_for_non_ship_targets():
-	stub(mock_movement_system, "request_velocity_pid").to_return(null)
 	var clearance: float = clamp(Constants.NAV_APPROACH_CLEARANCE_MIN + 10.0 * Constants.NAV_APPROACH_CLEARANCE_SCALE, Constants.NAV_APPROACH_CLEARANCE_MIN, Constants.NAV_APPROACH_CLEARANCE_MAX)
 	var safe: float = 8.0 + 10.0 + clearance
 

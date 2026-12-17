@@ -54,6 +54,8 @@ func set_free_flight(active):
 
 
 func after_each():
+	get_tree().paused = false
+	get_tree().set_auto_accept_quit(true)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	GlobalRefs.main_hud = null
 	GlobalRefs.main_camera = null

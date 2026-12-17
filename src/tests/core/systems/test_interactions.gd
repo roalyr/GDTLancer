@@ -25,6 +25,8 @@ class FakeController extends Node:
 
 
 func after_each():
+	get_tree().paused = false
+	GlobalRefs.player_agent_body = null
 	GameState.reset_state()
 
 

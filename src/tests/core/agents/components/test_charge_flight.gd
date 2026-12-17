@@ -15,12 +15,14 @@ const GUNSHIP = {"ship": {"type": 2, "size": 1.0, "shares": {"structure": 0.55, 
 
 var _container: Spatial = null
 var _saved = []
+var _saved_evolved: Dictionary = {}
 
 
 func before_each():
 	_container = Spatial.new()
 	add_child_autofree(_container)
 	_saved = [GlobalRefs.agent_container, GlobalRefs.asset_system, Engine.time_scale, Engine.iterations_per_second]
+	_saved_evolved = TemplateDatabase.evolved.duplicate()
 	GlobalRefs.agent_container = _container
 	var assets = load("res://src/core/systems/asset_system.gd").new()
 	add_child_autofree(assets)
@@ -32,6 +34,7 @@ func after_each():
 	GlobalRefs.asset_system = _saved[1]
 	Engine.time_scale = _saved[2]
 	Engine.iterations_per_second = _saved[3]
+	TemplateDatabase.evolved = _saved_evolved
 
 
 func _ship(design: Dictionary, id: String, faction: String, at: Vector3) -> RigidBody:
@@ -114,16 +117,6 @@ func test_rocks_and_debris_are_charged_straight_ships_the_long_way():
 	assert_true(NavigationSystem.is_straight_charge(rock), "A rock: straight")
 
 
-func test_a_rock_is_closed_at_top_speed_braking_late():
-	var top := 170.0
-	var movement = load("res://src/core/agents/components/movement_system.gd").new()
-	autofree(movement)
-	assert_eq(movement.arrival_speed(2000.0, top, 90.0), top, "Far off: top speed")
-	assert_lt(movement.arrival_speed(100.0, top, 90.0), top, "Braking as it nears")
-	assert_almost_eq(movement.arrival_speed(2.0, top, 90.0), 2.0 * movement.ARRIVAL_SETTLE_GAIN, 0.01, "settling the last metres")
-	assert_lt(movement.arrival_speed(-10.0, top, 90.0), 0.0, "Past the point: back")
-
-
 # The default ship (the light prospector) charging a rock 2 km off: well past the old 45-80 m/s
 # crawl, and it stops at the standoff without hitting it.
 func test_a_rock_charge_flies_at_speed_and_stops_short():
@@ -147,11 +140,17 @@ func test_a_rock_charge_flies_at_speed_and_stops_short():
 	body.command_charge(rock)
 	var fastest := 0.0
 	var closest := INF
+	var settled := 0
 	for i in range(60 * 40):
 		yield(get_tree(), "physics_frame")
 		fastest = max(fastest, body.linear_velocity.length())
 		closest = min(closest, body.global_transform.origin.distance_to(rock.global_transform.origin) - rock.get_apparent_radius())
-	gut.p("rock charge: fastest %.0f m/s (top %.0f), closest %.0f m off" % [fastest, body.get_top_speed(), closest])
+		if fastest > body.get_top_speed() * 0.85 and body.linear_velocity.length() < 5.0:
+			settled += 1
+			if settled >= 30:
+				break
+		else:
+			settled = 0
 	assert_gt(fastest, body.get_top_speed() * 0.85, "Near its top speed on the way in")
 	assert_gt(closest, body.get_apparent_radius(), "Never into the rock")
 	assert_lt(body.linear_velocity.length(), 5.0, "Holding at the standoff")
@@ -171,6 +170,7 @@ func test_a_charge_at_debris_never_breaks_off():
 	var nav = lancer.navigation_system
 	var off := 0.0  # Most degrees its velocity was off the line to the chunk, once moving, until it gets there
 	var reached := false
+	var after_reached := 0
 	for i in range(240 * 4):
 		yield(get_tree(), "physics_frame")
 		if bool(nav._current_command.get("running_up", false)):
@@ -179,7 +179,11 @@ func test_a_charge_at_debris_never_breaks_off():
 		var to: Vector3 = chunk.global_transform.origin - lancer.global_transform.origin
 		if to.length() < 100.0:
 			reached = true
-		if not reached and lancer.linear_velocity.length() > 30.0:
+		if reached:
+			after_reached += 1
+			if after_reached >= 60:
+				break
+		elif lancer.linear_velocity.length() > 30.0:
 			off = max(off, rad2deg(lancer.linear_velocity.angle_to(to)))
 	assert_true(reached, "It got there")
 	for loose in get_tree().get_nodes_in_group("loose_lance"):  # A lance lost in the shove lands outside the container

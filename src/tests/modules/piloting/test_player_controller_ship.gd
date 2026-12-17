@@ -1,6 +1,6 @@
 # Tests for PlayerControllerShip docking input.
 
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 var PlayerControllerScript = load("res://src/modules/piloting/player_controller_ship.gd")
 
@@ -231,7 +231,6 @@ func test_approach_rams_while_the_lance_is_armed():
 	controller._sync_charge_command()
 	assert_eq(recorder.last, "idle", "The last lance thrown: the charge is over, it flies on")
 	controller.free()
-	recorder.free()
 
 
 func test_the_safety_keeps_weapons_and_charges_off_ships_that_are_not_hostile():
@@ -400,7 +399,6 @@ func test_a_lost_target_stops_the_commands_on_it():
 	controller._set_selected_target(null)
 	assert_eq(recorder.last, "stop", "Lost: no more following it")
 	controller.free()
-	recorder.free()
 
 
 func test_a_missile_rack_launches_once_per_press():

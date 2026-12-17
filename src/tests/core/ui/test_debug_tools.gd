@@ -12,7 +12,7 @@ var _saved: Dictionary = {}
 
 func before_each():
 	GameState.reset_state()
-	for category in ["utility_tools", "assets_modules"]:
+	for category in ["utility_tools", "assets_modules", "assets_ships", "presets"]:
 		_saved[category] = TemplateDatabase.get(category)
 	TemplateDatabase.utility_tools = {"preset_laser_light": _tool("preset_laser_light", "small"), "preset_cannon_heavy": _tool("preset_cannon_heavy", "large")}
 	TemplateDatabase.assets_modules = {"preset_plating_light": _module("preset_plating_light")}
@@ -36,6 +36,7 @@ func after_each():
 	for category in _saved:
 		TemplateDatabase.set(category, _saved[category])
 	GlobalRefs.player_agent_body = null
+	GlobalRefs.agent_spawner = null
 	GameState.reset_state()
 
 
@@ -161,7 +162,7 @@ class FakeSpawner:
 		body.agent_type = "player"
 		body.ship_template = TemplateDatabase.get_template(GameState.player_ship_template_id)
 		body.fit = GameState.player_fit.duplicate(true)
-		parent.add_child(body)
+		parent.add_child_autofree(body)
 		GlobalRefs.player_agent_body = body
 
 
@@ -224,5 +225,3 @@ func test_a_hull_swap_keeps_place_speed_and_the_parts_that_still_fit():
 	TemplateDatabase.assets_ships = saved_ships
 	GlobalRefs.agent_spawner = saved_spawner
 	GlobalRefs.player_agent_body = null
-	if is_instance_valid(flown):
-		flown.queue_free()

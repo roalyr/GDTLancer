@@ -1,6 +1,6 @@
 # Tests for MainHUD projected targets, overlay toggles and target brackets.
 
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 var MainHUDScene = load("res://scenes/ui/hud/main_hud.tscn")
 var MainHUDScript = load("res://src/core/ui/main_hud/main_hud.gd")
@@ -24,6 +24,8 @@ func before_each():
 
 
 func after_each():
+	get_tree().paused = false
+	Constants.jumps_enabled = true
 	GlobalRefs.main_hud = null
 	GlobalRefs.player_agent_body = null
 	GlobalRefs.main_camera = null
@@ -488,24 +490,6 @@ func test_projected_target_bracket_label_has_no_background_frame() -> void:
 	assert_false(bracket.get_node("InfoPanel") is PanelContainer, "Bracket label should render as text only without a panel frame.")
 
 
-func test_main_hud_scene_no_longer_instantiates_removed_target_prompt_panels() -> void:
-	var camera = Camera.new()
-	add_child_autofree(camera)
-	GlobalRefs.main_camera = camera
-
-	var hud = MainHUDScene.instance()
-	add_child_autofree(hud)
-	yield(get_tree(), "idle_frame")
-
-	assert_null(
-		hud.get_node_or_null("ScreenControls/TopCenterZone (to be removed)"),
-		"MainHUD should not keep the old top-center prompt container in the active scene."
-	)
-	assert_null(
-		hud.get_node_or_null("ScreenControls/TopRightZone/RadarDisplay (to be removed)"),
-		"MainHUD should not keep the removed radar panel in the active scene."
-	)
-
 func _create_projected_target_bracket() -> Button:
 	var bracket = ProjectedTargetBracketScene.instance()
 	bracket.rect_position = Vector2(20, 20)
@@ -620,9 +604,10 @@ func test_detected_ship_in_view_gets_a_visible_bracket_undetected_one_does_not()
 	yield(get_tree(), "idle_frame")
 	hud._main_camera = camera
 	hud._rebuild_world_target_overlay()
+	hud._world_target_buttons[near.get_instance_id()].wanted_since = OS.get_ticks_msec()
 	hud._update_world_target_overlay()
 	assert_false(hud._world_target_buttons[near.get_instance_id()].visible, "Placed first, it waits a moment (no flash in the corner)")
-	OS.delay_msec(int(Constants.HUD_BRACKET_APPEAR_DELAY * 1000.0) + 50)  # Real time: the wait is by the clock
+	hud._world_target_buttons[near.get_instance_id()].wanted_since -= int(Constants.HUD_BRACKET_APPEAR_DELAY * 1000.0) + 50
 	hud._update_world_target_overlay()
 	assert_true(hud._world_target_buttons[near.get_instance_id()].visible, "Detected and in view: bracket shown.")
 	assert_false(hud._world_target_buttons[far.get_instance_id()].visible, "Beyond its signature: no bracket.")
@@ -879,8 +864,9 @@ func test_ships_coming_and_going_leave_the_other_brackets_alone():
 	yield(get_tree(), "idle_frame")
 	hud._main_camera = camera
 	hud._rebuild_world_target_overlay()
+	hud._world_target_buttons[near.get_instance_id()].wanted_since = OS.get_ticks_msec()
 	hud._update_world_target_overlay()
-	OS.delay_msec(int(Constants.HUD_BRACKET_APPEAR_DELAY * 1000.0) + 50)
+	hud._world_target_buttons[near.get_instance_id()].wanted_since -= int(Constants.HUD_BRACKET_APPEAR_DELAY * 1000.0) + 50
 	hud._update_world_target_overlay()
 	var bracket = hud._world_target_buttons[near.get_instance_id()]
 	assert_true(bracket.visible)

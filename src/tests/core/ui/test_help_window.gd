@@ -1,9 +1,10 @@
-extends "res://addons/gut/test.gd"
+extends GutTest
 
 
 func after_each() -> void:
 	get_tree().paused = false
 	get_tree().set_auto_accept_quit(true)
+	Strings.set_language("en")
 
 
 func test_main_menu_help_button_opens_help_window():

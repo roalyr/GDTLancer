@@ -8,12 +8,10 @@ const AgentTemplate = preload("res://schema/agent_template.gd")
 
 # --- Helpers ---
 const MOCK_AGENT_SCENE = "res://src/tests/helpers/mock_agent.tscn"
-const SignalCatcher = preload("res://src/tests/helpers/signal_catcher.gd")
 
 # --- Test State ---
 var agent_system_instance = null
 var mock_agent_container = null
-var signal_catcher = null
 const PLAYER_UID = 0
 var _original_locations = {}
 
@@ -47,31 +45,13 @@ func before_each():
 	agent_system_instance.populate_sectors = false  # Only the player; population is tested separately.
 	add_child_autofree(agent_system_instance)
 
-	# 4. Setup signal catcher
-	signal_catcher = SignalCatcher.new()
-	add_child_autofree(signal_catcher)
-	EventBus.connect("agent_spawned", signal_catcher, "_on_signal_received")
-	EventBus.connect("player_spawned", signal_catcher, "_on_signal_received")
-
 
 func after_each():
 	TemplateDatabase.locations = _original_locations
-	# Clean up global state and references
-	GameState.player_ship_template_id = ""
-	GameState.player_position = Vector3.ZERO
-	GameState.player_rotation = Vector3.ZERO
-	GameState.player_docked_at = ""
-	GameState.player_arrival_direction = Vector3.ZERO
-	GameState.player_arrived_from_sector = ""
+	GameState.reset_state()
 	GlobalRefs.agent_container = null
 	GlobalRefs.agent_spawner = null
 	GlobalRefs.player_agent_body = null
-	
-	if EventBus.is_connected("agent_spawned", signal_catcher, "_on_signal_received"):
-		EventBus.disconnect("agent_spawned", signal_catcher, "_on_signal_received")
-	if EventBus.is_connected("player_spawned", signal_catcher, "_on_signal_received"):
-		EventBus.disconnect("player_spawned", signal_catcher, "_on_signal_received")
-
 	agent_system_instance = null
 
 
@@ -121,6 +101,7 @@ func test_spawn_agent_with_overrides():
 
 
 func test_spawn_player_on_route_arrival_preserves_saved_rotation():
+	seed(42)
 	GameState.player_arrival_direction = Vector3(0, 0, -1)
 	GameState.player_rotation = Vector3(15, 120, -5)
 

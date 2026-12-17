@@ -13,9 +13,13 @@ const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 
 var ship: ShipTemplate = null
 var _saved: Dictionary = {}
+var _saved_player_body = null
+var _saved_agent_spawner = null
 
 
 func before_each():
+	_saved_player_body = GlobalRefs.player_agent_body
+	_saved_agent_spawner = GlobalRefs.agent_spawner
 	for category in ["utility_tools", "assets_modules"]:
 		_saved[category] = TemplateDatabase.get(category)
 	TemplateDatabase.utility_tools = {
@@ -44,6 +48,9 @@ func before_each():
 func after_each():
 	for category in _saved:
 		TemplateDatabase.set(category, _saved[category])
+	_saved.clear()
+	GlobalRefs.player_agent_body = _saved_player_body
+	GlobalRefs.agent_spawner = _saved_agent_spawner
 	GameState.reset_state()
 
 
@@ -80,6 +87,7 @@ func _player_ship() -> RigidBody:
 
 
 func test_random_fit_arms_the_first_slot_and_fills_slots_by_size():
+	seed(12345)
 	for attempt in range(20):
 		var fit: Dictionary = ShipFit.random_fit(ship)
 		assert_eq(fit.tools.size(), ShipFit.tool_slot_sizes(ship).size())
@@ -679,8 +687,10 @@ func test_trade_commodities_excludes_parts_and_lists_storage():
 
 func test_describe_ship_uses_optimal_loadout_and_omits_behavior():
 	_with_ships_and_cargo()
-	_saved["presets"] = TemplateDatabase.presets
-	_saved["preset_agents"] = TemplateDatabase.preset_agents
+	if not _saved.has("presets"):
+		_saved["presets"] = TemplateDatabase.presets
+	if not _saved.has("preset_agents"):
+		_saved["preset_agents"] = TemplateDatabase.preset_agents
 	var preset := ShipTemplate.new()
 	preset.template_id = "preset_ship_test"
 	preset.equipped_tools = ["preset_laser_light"]

@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from devtool import models, tasks
 
@@ -15,16 +16,23 @@ class ModelsInventoryTests(unittest.TestCase):
             self.assertEqual(tasks._resolve_blender(exe), exe)
 
     def test_unimported_blend_appears_and_sorts_by_name_and_date(self):
-        report = {"ships": {}, "stations": {}, "rocks": {}}
-        all_rows = models.rows(report, sort_by="name")
-        names = [r.name for r in all_rows]
-        self.assertIn("basalt", names)
-        basalt = next(r for r in all_rows if r.name == "basalt")
-        self.assertEqual(basalt.status, "not imported")
-        self.assertEqual(basalt.source, ".blend")
-        self.assertEqual(basalt.import_target(), "assets/models/ships/basalt/basalt.blend")
-        self.assertEqual(names, sorted(names, key=str.lower))
+        with tempfile.TemporaryDirectory() as tmp:
+            for idx, name in enumerate(("alpha", "beta")):
+                folder = os.path.join(tmp, "assets", "models", "ships", name)
+                os.makedirs(folder)
+                blend = os.path.join(folder, f"{name}.blend")
+                with open(blend, "w") as handle:
+                    handle.write("blend")
+                os.utime(blend, (1000 + idx * 100, 1000 + idx * 100))
+            with mock.patch.object(models, "ROOT", tmp):
+                report = {"ships": {}, "stations": {}, "rocks": {}}
+                all_rows = models.rows(report, sort_by="name")
+                names = [r.name for r in all_rows]
+                self.assertEqual(names, ["alpha", "beta"])
+                self.assertEqual(all_rows[0].status, "not imported")
+                self.assertEqual(all_rows[0].source, ".blend")
+                self.assertEqual(all_rows[0].import_target(), "assets/models/ships/alpha/alpha.blend")
 
-        by_date = models.rows(report, sort_by="date")
-        mtimes = [r.mtime for r in by_date]
-        self.assertEqual(mtimes, sorted(mtimes, reverse=True))
+                by_date = models.rows(report, sort_by="date")
+                mtimes = [r.mtime for r in by_date]
+                self.assertEqual(mtimes, sorted(mtimes, reverse=True))

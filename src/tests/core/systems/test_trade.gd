@@ -8,10 +8,12 @@ const Havens = preload("res://src/core/systems/havens.gd")
 const Genome = preload("res://src/core/evolution/genome.gd")
 
 var _saved: Dictionary = {}
+var _saved_frozen: bool = false
 
 
 func before_each():
 	_saved = TemplateDatabase.assets_commodities
+	_saved_frozen = Evolution.frozen
 	var goods := {}
 	for id in ["commodity_alloys", "commodity_biotech", "commodity_tech"]:
 		var good := CommodityTemplate.new()
@@ -29,6 +31,8 @@ func before_each():
 
 func after_each():
 	TemplateDatabase.assets_commodities = _saved
+	Evolution.frozen = _saved_frozen
+	Evolution.new_run()
 	GameState.reset_state()
 
 

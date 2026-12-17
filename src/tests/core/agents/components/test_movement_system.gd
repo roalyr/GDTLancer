@@ -22,7 +22,7 @@ func before_each():
 	agent_body.add_child(movement_system)
 
 	# Add to tree so get_parent() works
-	get_tree().get_root().add_child(agent_body)
+	add_child_autofree(agent_body)
 
 	# Manually call ready to ensure parent references are set
 	movement_system._ready()
@@ -38,8 +38,7 @@ func before_each():
 
 
 func after_each():
-	if is_instance_valid(agent_body):
-		agent_body.queue_free()
+	GameState.dev_cheats.erase("speed_x5")
 
 
 func test_initialization():
@@ -128,17 +127,48 @@ func test_is_stopped():
 	assert_false(movement_system.is_stopped(), "Should not report stopped when moving.")
 
 
+class IntegrateBody extends RigidBody:
+	var is_wreck: bool = false
+	var ms = null
+	var last_align_torque: Vector3 = Vector3.ZERO
+
+	func _integrate_forces(state: PhysicsDirectBodyState) -> void:
+		if ms != null:
+			last_align_torque = ms._velocity_align_torque(state)
+			ms.integrate_forces(state)
+
+
+func _make_integrate_body():
+	var body = IntegrateBody.new()
+	body.mode = RigidBody.MODE_RIGID
+	body.gravity_scale = 0.0
+	body.can_sleep = false
+	var shape = CollisionShape.new()
+	shape.shape = BoxShape.new()
+	body.add_child(shape)
+	var ms = MovementSystem.new()
+	body.ms = ms
+	body.add_child(ms)
+	add_child_autofree(body)
+	ms._ready()
+	ms.initialize_movement_params({"mass": 100.0, "linear_thrust": 5000.0, "angular_thrust": 2000.0})
+	return [body, ms]
+
+
 func test_throttle_affects_force():
-	movement_system._accumulated_force = Vector3.ZERO
-	movement_system.thrust_throttle = 0.5
-	agent_body.transform = Transform().looking_at(Vector3.FORWARD, Vector3.UP)
-	
-	movement_system.request_thrust_forward()
-	var full_force = movement_system._accumulated_force.length()
-	
-	# The throttle is applied during integrate_forces, not during request
-	# So the accumulated force should be full thrust
-	assert_almost_eq(full_force, 5000.0, 1.0, "Accumulated force should be full thrust.")
+	var pair = _make_integrate_body()
+	var body = pair[0]
+	var ms = pair[1]
+	yield(get_tree(), "physics_frame")
+	body.transform = Transform().looking_at(Vector3.FORWARD, Vector3.UP)
+	ms.thrust_throttle = 0.5
+	ms.request_thrust_forward()
+	yield(get_tree(), "physics_frame")
+	assert_almost_eq(ms.last_thrust_fraction, 0.5, 0.01, "Half throttle applies half thrust fraction")
+	ms.thrust_throttle = 1.0
+	ms.request_thrust_forward()
+	yield(get_tree(), "physics_frame")
+	assert_almost_eq(ms.last_thrust_fraction, 1.0, 0.01, "Full throttle applies full thrust fraction")
 
 func test_force_at_a_point_off_centre_adds_torque():
 	movement_system.add_external_force_at(Vector3(0, 0, 100), agent_body.global_transform.origin + Vector3(5, 0, 0))
@@ -232,11 +262,38 @@ func test_velocity_align_turns_nose_towards_velocity_without_roll():
 
 
 func test_velocity_align_suppressed_by_facing_flag_or_wreck():
-	movement_system.facing = Vector3.RIGHT
-	assert_false(movement_system.facing == Vector3.ZERO, "Facing set: cannon aim active")
-	movement_system.align_to_velocity = false
-	assert_false(movement_system.align_to_velocity, "Flag disables alignment")
-	movement_system.facing = Vector3.ZERO
-	movement_system.align_to_velocity = true
-	movement_system.redirect_rotation_to(Vector3.RIGHT, 0.016)
-	assert_gt(movement_system._accumulated_torque.length(), 0.0, "redirect_rotation_to replaces course torque")
+	var pair = _make_integrate_body()
+	var body = pair[0]
+	var ms = pair[1]
+	body.linear_velocity = Vector3(100, 0, 0)
+	ms.align_to_velocity = true
+	ms.facing = Vector3.ZERO
+	body.is_wreck = false
+	yield(get_tree(), "physics_frame")
+	yield(get_tree(), "physics_frame")
+	assert_gt(body.last_align_torque.length(), 0.0, "Baseline sideways motion produces weathervane torque")
+
+	body.linear_velocity = Vector3(100, 0, 0)
+	ms.facing = Vector3.RIGHT
+	yield(get_tree(), "physics_frame")
+	assert_eq(body.last_align_torque, Vector3.ZERO, "Facing suppresses velocity alignment")
+
+	body.linear_velocity = Vector3(100, 0, 0)
+	ms.facing = Vector3.ZERO
+	ms.align_to_velocity = false
+	yield(get_tree(), "physics_frame")
+	assert_eq(body.last_align_torque, Vector3.ZERO, "align_to_velocity = false suppresses velocity alignment")
+
+	body.linear_velocity = Vector3(100, 0, 0)
+	ms.align_to_velocity = true
+	body.is_wreck = true
+	yield(get_tree(), "physics_frame")
+	assert_eq(body.last_align_torque, Vector3.ZERO, "Wrecked ships suppress velocity alignment")
+
+
+func test_a_rock_is_closed_at_top_speed_braking_late():
+	var top := 170.0
+	assert_eq(movement_system.arrival_speed(2000.0, top, 90.0), top, "Far off: top speed")
+	assert_lt(movement_system.arrival_speed(100.0, top, 90.0), top, "Braking as it nears")
+	assert_almost_eq(movement_system.arrival_speed(2.0, top, 90.0), 2.0 * movement_system.ARRIVAL_SETTLE_GAIN, 0.01, "settling the last metres")
+	assert_lt(movement_system.arrival_speed(-10.0, top, 90.0), 0.0, "Past the point: back")

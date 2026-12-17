@@ -1,6 +1,7 @@
 """The bridge against the real Godot (skipped when GODOT is not there, or DEVTOOL_NO_GODOT is set)."""
 
 import os
+import re
 import shutil
 import unittest
 
@@ -27,8 +28,13 @@ class LiveBridgeTest(unittest.TestCase):
         self.assertIn("archetype_shares", names)
 
     def test_floats_arrive_whole(self):
+        tres_path = os.path.join(tasks.ROOT, "database", "compiled", "parts", "preset_laser_heavy.tres")
+        with open(tres_path) as handle:
+            match = re.search(r"^tracking\s*=\s*([0-9.eE+-]+)", handle.read(), re.M)
+        self.assertIsNotNone(match)
+        expected = float(match.group(1))
         read = self.bridge.call("read", path="res://database/compiled/parts/preset_laser_heavy.tres")
-        self.assertEqual(read["values"]["tracking"], 0.0522233)  # As the file has it, to the last digit
+        self.assertEqual(read["values"]["tracking"], expected)  # As the file has it, to the last digit
 
     def test_errors_come_back_as_errors(self):
         with self.assertRaises(BridgeError):

@@ -5,7 +5,7 @@ extends GutTest
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 
 const TemplateIndexer = preload("res://src/scenes/game_world/world_manager/template_indexer.gd")
-const CATEGORIES = ["agents", "assets_commodities", "locations", "game_starts", "presets"]  # Ships and parts are presets: archetypes and the catalogue
+const CATEGORIES = ["agents", "assets_commodities", "locations", "game_starts", "presets", "preset_agents", "proven_presets"]  # Ships and parts are presets: archetypes and the catalogue
 
 var indexer_instance = null
 var _saved_categories: Dictionary = {}

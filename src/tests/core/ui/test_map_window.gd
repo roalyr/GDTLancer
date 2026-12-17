@@ -16,7 +16,19 @@ const PLAYER_SOURCE = "extends Spatial\nfunc detects(other):\n\treturn not str(o
 const SHIP_SOURCE = "extends Spatial\nvar faction = \"\"\nfunc get_faction_color():\n\treturn Color.white\n"
 
 
+var _saved_locations: Dictionary = {}
+var _saved_commodities: Dictionary = {}
+
+
+func before_each():
+	_saved_locations = TemplateDatabase.locations
+	_saved_commodities = TemplateDatabase.assets_commodities
+
+
 func after_each():
+	TemplateDatabase.locations = _saved_locations
+	TemplateDatabase.assets_commodities = _saved_commodities
+	GlobalRefs.main_hud = null
 	GameState.reset_state()
 	get_tree().paused = false
 
@@ -301,6 +313,7 @@ func test_trade_routes_view_builds_and_filters_rows():
 		if row.faction_id != "" and TemplateDatabase.factions.has(row.faction_id) and not TemplateDatabase.factions[row.faction_id].get("no_standing", false):
 			hostile_faction = row.faction_id
 			break
+	assert_ne(hostile_faction, "", "Expected a standing faction in trade routes")
 	if hostile_faction != "":
 		var had_prev: bool = GameState.player_standing.has(hostile_faction)
 		var prev_val = GameState.player_standing.get(hostile_faction, 0.0)

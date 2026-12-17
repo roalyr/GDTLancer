@@ -45,23 +45,6 @@ func test_zone_has_agent_container():
 	zone.free()
 
 
-#func test_zone_has_jump_points_for_connections():
-#	var zone = sector_loader.load_sector("sector_elace")
-#	assert_not_null(zone)
-#	add_child(zone)
-#	var jump_points = get_tree().get_nodes_in_group("jump_point")
-#	# sector_elace connects to 
-	# Errors here
-#	assert_gt(jump_points.size(), 0,
-#		"Zone should have at least 1 JumpPoints for sector_elace connections.")
-#	var target_ids = []
-#	for jp in jump_points:
-#		target_ids.append(jp.target_sector_id)
-#	assert_has(target_ids, "sector_lywin",
-#		"One JumpPoint should target station_beta.")
-#	zone.queue_free()
-
-
 func test_zone_has_starsphere():
 	var zone = sector_loader.load_sector("sector_elace")
 	assert_not_null(zone)
@@ -110,26 +93,6 @@ func test_load_sector_without_scene_path_uses_procedural_fallback():
 	assert_not_null(zone.find_node("AgentContainer", true, false), "Procedural fallback sectors should still contain an AgentContainer.")
 	assert_not_null(zone.find_node("StarsphereSlot", true, false), "Procedural fallback sectors should still contain a StarsphereSlot.")
 	zone.free()
-
-
-#func test_nebula_offset_differs_between_sectors():
-#	var zone_alpha = sector_loader.load_sector("sector_elace")
-	# Error, returns Null for sector_lywin
-#	var zone_beta = sector_loader.load_sector("sector_lywin")
-#	assert_not_null(zone_alpha)
-#	assert_not_null(zone_beta)
-#
-#	var nebulas_alpha = zone_alpha.find_node("Globalnebulas", true, false)
-#	var nebulas_beta = zone_beta.find_node("Globalnebulas", true, false)
-#
-#	if nebulas_alpha != null and nebulas_beta != null:
-#		assert_ne(nebulas_alpha.transform.origin, nebulas_beta.transform.origin,
-#			"Nebula offsets should differ between sectors with different global_position.")
-#	else:
-#		pass_test("Globalnebulas nodes not found; offset test skipped.")
-#
-#	zone_alpha.free()
-#	zone_beta.free()
 
 
 # =============================================================================

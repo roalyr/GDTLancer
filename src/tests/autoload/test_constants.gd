@@ -4,16 +4,15 @@ extends GutTest
 
 
 func test_core_scene_paths_exist():
-	# Check if the constants point to *something* - doesn't guarantee validity yet
 	assert_ne(Constants.NPC_AGENT_SCENE_PATH, "", "NPC Agent Scene Path should not be empty")
 	assert_ne(Constants.PLAYER_AGENT_SCENE_PATH, "", "Player Agent Scene Path should not be empty")
-	prints("Tested Core Scene Paths Existence (basic check)")
+	assert_true(ResourceLoader.exists(Constants.NPC_AGENT_SCENE_PATH), "NPC Agent Scene Path should exist")
+	assert_true(ResourceLoader.exists(Constants.PLAYER_AGENT_SCENE_PATH), "Player Agent Scene Path should exist")
 
 
 func test_core_node_names_exist():
 	assert_ne(Constants.AGENT_CONTAINER_NAME, "", "Agent Container Name check")
 	assert_ne(Constants.AGENT_BODY_NODE_NAME, "", "Agent Body Node Name check")
-	prints("Tested Core Node Names Existence")
 
 
 func test_jump_travel_duration_is_symmetric_by_sector_type():
@@ -46,3 +45,11 @@ func test_constants_code_names_no_other_autoload():
 					found.append("%d: %s" % [line_number, line.strip_edges()])
 	file.close()
 	assert_eq(found, [], "Constants.gd names no autoload in its code")
+
+
+func test_dynamic_travel_durations_for_pairs():
+	assert_eq(Constants.get_jump_travel_duration("system", "system"), 30.0, "system-system travel should take 30 seconds.")
+	assert_eq(Constants.get_jump_travel_duration("system", "deep_space"), 15.0, "system-deep_space travel should take 15 seconds.")
+	assert_eq(Constants.get_jump_travel_duration("deep_space", "system"), 15.0, "deep_space-system travel should take 15 seconds.")
+	assert_eq(Constants.get_jump_travel_duration("deep_space", "deep_space"), 15.0, "deep_space-deep_space travel should take 15 seconds.")
+	assert_eq(Constants.get_jump_travel_duration("unknown_a", "unknown_b"), 20.0, "Fallback duration should be 20 seconds.")

@@ -19,6 +19,7 @@ func _box_instance(size: Vector3) -> MeshInstance:
 
 
 func test_reduce_keeps_few_points_all_on_the_hull():
+	seed(42)
 	var points := PoolVector3Array()
 	for i in range(2000):
 		points.append(Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized() * 5.0)

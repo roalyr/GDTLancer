@@ -30,6 +30,7 @@ func before_each():
 func after_each():
 	GlobalRefs.agent_container = _saved_container
 	GlobalRefs.asset_system = _saved_assets
+	GameState.reset_state()
 
 
 func _platform(faction: String, at: Vector3 = Vector3.ZERO) -> RigidBody:

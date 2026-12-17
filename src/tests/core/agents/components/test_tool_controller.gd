@@ -7,14 +7,19 @@ const AgentScript = preload("res://src/core/agents/agent.gd")
 const ViewBand = preload("res://src/core/utils/view_band.gd")
 const ViewDetail = preload("res://src/core/agents/components/view_detail.gd")
 const ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
+const Interp = preload("res://src/core/utils/interp.gd")
 
 var shooter: RigidBody = null
 var target: RigidBody = null
 var controller: Node = null
 var laser: UtilityToolTemplate = null
+var _saved_commodities: Dictionary = {}
+var _saved_interp: bool = false
 
 
 func before_each():
+	_saved_commodities = TemplateDatabase.assets_commodities
+	_saved_interp = Interp.enabled()
 	laser = UtilityToolTemplate.new()
 	laser.tool_type = "laser"
 	laser.damage = 10.0
@@ -30,6 +35,12 @@ func before_each():
 	controller.name = "ToolController"
 	shooter.add_child(controller)
 	controller.set_tools([laser])
+
+
+func after_each():
+	TemplateDatabase.assets_commodities = _saved_commodities
+	Settings.reset_to_defaults()
+	Interp.set_enabled(get_tree(), _saved_interp)
 
 
 func _make_body(position: Vector3) -> RigidBody:
@@ -444,6 +455,7 @@ func test_wreck_salvage_includes_its_cargo_and_cargo_adds_mass():
 # --- Hit spread and damage effects ---
 
 func test_aim_points_spread_inside_the_hull_bounds():
+	seed(42)
 	var inner := AABB(
 		target.hull_bounds.position + target.hull_bounds.size * (0.5 - Constants.HIT_AIM_SPREAD * 0.5),
 		target.hull_bounds.size * Constants.HIT_AIM_SPREAD

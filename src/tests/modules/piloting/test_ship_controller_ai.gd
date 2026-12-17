@@ -711,6 +711,7 @@ func test_waits_docked_while_an_enemy_watches_its_station():
 
 
 func test_ships_come_out_round_the_station_not_on_one_spot():
+	seed(42)
 	var station = _haven_station(Vector3(0, 0, 3000))
 	var ring: float = station.obstacle_radius + Constants.STATION_UNDOCK_CLEARANCE
 	var points: Array = []
@@ -1471,3 +1472,73 @@ func test_job_and_worker_classification_is_hardened():
 	trader_ai.initialize({"patrol_center": Vector3.ZERO})
 	assert_eq(trader_ai.get_job(), "trade", "Trade hull keeps trade job instead of falling back to scavenge")
 	assert_true(trader_ai.is_worker(), "Trade hull is a worker")
+
+
+class SubcapFakeShip extends RigidBody:
+	var faction: String = ""
+	var is_wreck: bool = false
+	var ship_template = null
+	var dps: float = 0.0
+
+	func get_damage_per_second() -> float:
+		return dps
+
+
+class SubcapFakeAI extends Node:
+	var trader_flag: bool = false
+	var prospector_flag: bool = false
+
+	func is_trader() -> bool:
+		return trader_flag
+
+	func is_prospector() -> bool:
+		return prospector_flag
+
+
+func _make_subcap_ship(p_faction: String, mass: float, p_dps: float, p_trader: bool, p_prospector: bool, pos: Vector3) -> SubcapFakeShip:
+	var ship := SubcapFakeShip.new()
+	ship.faction = p_faction
+	ship.dps = p_dps
+	ship.translation = pos
+	var tpl := ShipTemplate.new()
+	tpl.mass = mass
+	ship.ship_template = tpl
+	var ai := SubcapFakeAI.new()
+	ai.name = Constants.AI_CONTROLLER_NODE_NAME
+	ai.trader_flag = p_trader
+	ai.prospector_flag = p_prospector
+	ship.add_child(ai)
+	ship.add_to_group("agent_body")
+	if mass >= 7.0 * Constants.LAW_SHIP_REF_MASS:
+		ship.add_to_group("subcapital")
+	add_child_autofree(ship)
+	return ship
+
+
+func test_subcapital_leader_selection_prefers_mass_and_filters_roles():
+	var sub_mass: float = 14.0 * Constants.LAW_SHIP_REF_MASS
+	var light_mass: float = 0.6 * Constants.LAW_SHIP_REF_MASS
+
+	var v_combat_sub := _make_subcap_ship("verdant", sub_mass, 50.0, false, false, Vector3(100, 0, 0))
+	var v_trader_sub := _make_subcap_ship("verdant", sub_mass, 10.0, true, false, Vector3(200, 0, 0))
+	var v_miner_sub := _make_subcap_ship("verdant", sub_mass, 10.0, false, true, Vector3(300, 0, 0))
+	var x_combat_sub := _make_subcap_ship("violet", sub_mass, 50.0, false, false, Vector3(10, 0, 0))
+
+	var follower := _make_subcap_ship("verdant", light_mass, 10.0, false, false, Vector3.ZERO)
+	var ctrl := AIScript.new()
+	ctrl.agent_script = follower
+	ctrl._teamwork = 1.0
+	add_child_autofree(ctrl)
+
+	assert_eq(ctrl.find_subcapital_leader(), v_combat_sub, "Combat follower joins same-faction combat sub-capital")
+	assert_ne(ctrl.find_subcapital_leader(), x_combat_sub, "Ignores closer enemy sub-capital")
+
+	follower.get_node(Constants.AI_CONTROLLER_NODE_NAME).trader_flag = true
+	assert_eq(ctrl.find_subcapital_leader(), v_trader_sub, "Trader follower joins same-faction trader sub-capital")
+
+	follower.get_node(Constants.AI_CONTROLLER_NODE_NAME).trader_flag = false
+	follower.get_node(Constants.AI_CONTROLLER_NODE_NAME).prospector_flag = true
+	assert_eq(ctrl.find_subcapital_leader(), v_miner_sub, "Miner follower joins same-faction prospector sub-capital")
+
+	ctrl._ward = v_trader_sub
+	assert_eq(ctrl.find_subcapital_leader(), null, "Escorts with a ward do not switch to a sub-capital wing")
