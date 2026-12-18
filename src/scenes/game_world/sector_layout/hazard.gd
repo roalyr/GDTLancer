@@ -28,14 +28,29 @@ func dps_at(point: Vector3) -> float:
 
 # Hull a ship flying straight from `from` to `to` would lose, times its speed (divide by the speed).
 func exposure(from: Vector3, to: Vector3) -> float:
-	var length: float = from.distance_to(to)
-	if length <= 0.0 or _segment_distance(from, to) >= radius:
+	var seg: Vector3 = to - from
+	var length: float = seg.length()
+	if length <= 0.0:
+		return 0.0
+	var dir: Vector3 = seg / length
+	var oc: Vector3 = from - global_transform.origin
+	var b: float = oc.dot(dir)
+	var c: float = oc.length_squared() - radius * radius
+	var disc: float = b * b - c
+	if disc <= 0.0:
+		return 0.0
+	var root: float = sqrt(disc)
+	var s0: float = clamp(-b - root, 0.0, length)
+	var s1: float = clamp(-b + root, 0.0, length)
+	var chord: float = s1 - s0
+	if chord <= 0.0:
 		return 0.0
 	var total := 0.0
 	var steps: int = Constants.ROUTE_SAMPLES
 	for index in range(steps):
-		total += dps_at(from.linear_interpolate(to, (index + 0.5) / steps))
-	return total * length / steps
+		var s: float = s0 + chord * ((index + 0.5) / steps)
+		total += dps_at(from + dir * s)
+	return total * chord / steps
 
 
 func _segment_distance(from: Vector3, to: Vector3) -> float:

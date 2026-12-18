@@ -165,3 +165,11 @@ func test_scavengers_gravitate_toward_distress_beacons():
 	var trader := {"faction": "verdant", "job": "trade", "caution": 0.0, "keen": 1.0}
 	assert_gt(network.interest(distress, scav), 0.0, "Scavengers are drawn to distress beacons")
 	assert_eq(network.interest(distress, trader), 0.0, "Non-patrol/non-scavenger jobs ignore distress beacons")
+
+
+func test_hazard_exposure_detects_grazing_chord_on_long_leg():
+	var star = _star()
+	# 120 km leg grazing inside radius (15 km) near x = 0 at z = 12 km (chord ~18 km, spacing 7.5 km)
+	var exp_val: float = star.exposure(Vector3(-60000, 0, 12000), Vector3(60000, 0, 12000))
+	assert_gt(exp_val, 0.0, "Analytic chord sampling detects radiation on very long legs")
+	assert_eq(star.exposure(Vector3(-60000, 0, 16000), Vector3(60000, 0, 16000)), 0.0, "Outside radius remains zero")

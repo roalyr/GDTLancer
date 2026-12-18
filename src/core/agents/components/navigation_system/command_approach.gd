@@ -50,6 +50,7 @@ func execute(delta: float):
 		var tools = _agent_body.get_node_or_null("ToolController")
 		if tools != null and tools.has_method("fighting_range"):
 			safe_distance = max(safe_distance, tools.fighting_range(target_node) * Constants.NAV_APPROACH_WEAPON_SHARE)
+	cmd["safe_distance"] = safe_distance
 
 	# Estimate target velocity
 	if cmd.get("is_new", true):

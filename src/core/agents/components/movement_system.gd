@@ -17,8 +17,10 @@ var thrust_throttle: float = 1.0
 
 # --- Accumulated Forces/Torques for Current Frame ---
 # These are accumulated by commands and applied in _integrate_forces
-var _heading_prev := Vector3.ZERO  # The heading asked for last step (_heading_turn)
-var _heading_frame := -1
+var _heading_prev := Vector3.ZERO  # Previous physics step's final requested heading
+var _heading_prev_frame := -1
+var _heading_curr := Vector3.ZERO  # Current physics step's latest requested heading
+var _heading_curr_frame := -1
 var _wanted_velocity = null  # The velocity asked for this step (request_velocity), or null; its force is worked out last
 var _wanted_response: float = 0.25
 var _accumulated_force := Vector3.ZERO
@@ -242,7 +244,7 @@ const VELOCITY_RESPONSE = 0.25  # s over which a velocity's difference is taken 
 const POINT_GAIN = 3.0  # 1/s: spin toward a heading per radian off it, near it
 const POINT_BRAKE_SHARE = 0.2  # Of the angular thrust a turn counts on to stop on its heading: lower, slower and softer turns (about the old PID's)
 const POINT_RESPONSE = 0.05  # s over which a wanted spin is reached (within the torque there is)
-const HEADING_JUMP = 0.05  # rad: a heading moving more than this in a step jumped (a new aim), not turned
+const HEADING_JUMP_RATE = 4.5  # rad/s: a heading moving faster than this in a step jumped (new aim), not turned
 const SPIN_DAMP_TIME = 0.8  # s over which a stop takes the spin off (lower: a harder stop, less inertia felt)
 
 
@@ -423,15 +425,22 @@ func _rotate_pid(target_direction: Vector3, _delta: float, gain: float) -> void:
 # circling ship watches, is led by its own turn, not chased behind it.
 func _heading_turn(target_dir: Vector3) -> Vector3:
 	var frame: int = Engine.get_physics_frames()
+	if _heading_curr_frame != frame:
+		if _heading_curr_frame == frame - 1:
+			_heading_prev = _heading_curr
+			_heading_prev_frame = _heading_curr_frame
+		else:
+			_heading_prev = Vector3.ZERO
+			_heading_prev_frame = -1
+	_heading_curr = target_dir
+	_heading_curr_frame = frame
 	var turn := Vector3.ZERO
-	if _heading_frame == frame - 1 and _heading_prev != Vector3.ZERO:
+	if _heading_prev_frame == frame - 1 and _heading_prev != Vector3.ZERO:
 		var cross: Vector3 = _heading_prev.cross(target_dir)
 		var angle: float = _heading_prev.angle_to(target_dir)
-		if cross.length_squared() > 1e-14 and angle < HEADING_JUMP:  # A jump (a new aim) is no turn
-			turn = cross.normalized() * angle / _step()
-	if _heading_frame != frame:  # The step's first heading: one a step (a facing after the command's)
-		_heading_prev = target_dir
-		_heading_frame = frame
+		var step: float = _step()
+		if cross.length_squared() > 1e-14 and angle < HEADING_JUMP_RATE * step:
+			turn = cross.normalized() * angle / step
 	return turn
 
 

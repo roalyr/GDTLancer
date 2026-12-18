@@ -131,3 +131,35 @@ func test_drifting_ship_aligns_nose_towards_velocity():
 	var off_deg: float = rad2deg((-body.global_transform.basis.z).angle_to(vel_dir))
 	assert_lt(off_deg, 10.0, "Drifting ship aligns nose toward velocity")
 	assert_lt(body.angular_velocity.length(), 0.05, "Settles without oscillating")
+
+
+func test_round_a_planet_at_30hz_is_smooth_without_heading_snaps():
+	Engine.iterations_per_second = 30
+	Engine.time_scale = 2.0
+	var body = _body()
+	var planet = load("res://src/scenes/game_world/celestial/celestial_body.gd").new()
+	var shape = CollisionShape.new()
+	shape.name = "CollisionShape"
+	shape.shape = SphereShape.new()
+	shape.shape.radius = 1000.0
+	planet.add_child(shape)
+	add_child_autofree(planet)
+	planet.global_transform.origin = Vector3(10, 0, -3000)
+	load("res://src/core/agents/components/navigation_system.gd").forget_obstacles(get_tree())
+	yield(get_tree(), "idle_frame")
+	body.command_move_to(Vector3(0, 0, -6500))
+	var closest := INF
+	var max_step_turn_deg := 0.0
+	var prev_fwd: Vector3 = -body.global_transform.basis.z
+	for i in range(30 * 60):
+		yield(get_tree(), "physics_frame")
+		var d: float = body.global_transform.origin.distance_to(planet.global_transform.origin) - 1000.0
+		closest = min(closest, d)
+		var fwd: Vector3 = -body.global_transform.basis.z
+		if i > 10:
+			max_step_turn_deg = max(max_step_turn_deg, rad2deg(prev_fwd.angle_to(fwd)))
+		prev_fwd = fwd
+	var keep_out: float = (1000.0 + body.get_apparent_radius()) * Constants.NAV_AVOID_CLEARANCE - 1000.0
+	assert_gt(closest, keep_out * 0.9, "30 Hz: clears planet at keep-out")
+	assert_lt(body.global_transform.origin.distance_to(Vector3(0, 0, -6500)), Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD + 5.0, "30 Hz: arrives at destination")
+	assert_lt(max_step_turn_deg, 25.0, "30 Hz: smooth course correction without sudden heading snaps")

@@ -548,6 +548,10 @@ func test_player_hazard_avoidance_follows_safety_toggle():
 	add_child_autofree(player)
 	var Nav = load("res://src/core/agents/components/navigation_system.gd")
 	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(100.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
 	add_child_autofree(move_mock)
 	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
 	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
@@ -607,6 +611,10 @@ func test_surface_contact_adds_outward_lift_even_when_slow():
 	add_child_autofree(ship)
 	ship.global_transform.origin = Vector3(0, 0, 3010.0)
 	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(100.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
 	add_child_autofree(move_mock)
 	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
 	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
@@ -622,3 +630,368 @@ func test_surface_contact_adds_outward_lift_even_when_slow():
 	assert_not_null(args, "Steers velocity off the surface")
 	var final_vel: Vector3 = Vector3(0, 0, -200) + args[0]
 	assert_gt(final_vel.z, 0.0, "Outward radial lift pushes ship off the planet surface")
+
+
+func test_flying_away_from_celestial_contact_does_not_apply_outward_lift():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var planet = _planet(3000.0, Vector3(0, 0, 0))
+	add_child_autofree(planet)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 100, 100)
+	add_child_autofree(ship)
+	ship.global_transform.origin = Vector3(0, 0, 3015.0)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(100.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	var wanted := Vector3(0, 100, 100)  # dot(inward=(0,0,-1)) = -0.707 < -0.25 (flying away)
+	stub(move_mock, "get_wanted_velocity").to_return(wanted)
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.0333)
+	assert_false(nav._avoid_celestial_contacts.empty(), "Still within contact margin")
+	var args = get_call_parameters(move_mock, "steer_velocity")
+	assert_almost_eq(args[0], Vector3.ZERO, Vector3.ONE * 0.01, "Flying away from planet: no outward lift applied")
+	assert_eq(Nav.contacts(Vector3(0, 0, 3015.0), 10.0, [[Vector3.ZERO, 3000.0, planet]], planet).size(), 0, "contacts() excludes target_node")
+
+
+func test_threats_along_ignores_behind_obstacles_outside_clearance_and_matches_tree():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var obs_behind := [Vector3(45, 0, 30), 20.0, null]  # clearance = (20+10)*1.6 = 48; dist = 54.08 > 48, along = -30
+	var obs_inside := [Vector3(10, 0, 10), 20.0, null]  # dist = 14.14 < 48, along = -10
+	var tree: Array = Nav.nest([obs_behind, obs_inside], 2000.0, 3.0, 3)
+	var out_flat: Array = []
+	Nav._threats_along(Vector3.ZERO, Vector3(0, 0, -1), 500.0, 10.0, [obs_behind, obs_inside], null, out_flat)
+	assert_eq(out_flat.size(), 1, "Excludes behind-the-ship obstacle outside keep-out, keeps one inside")
+	assert_eq(out_flat[0][0], obs_inside[0])
+	var out_tree: Array = []
+	Nav._threats_along(Vector3.ZERO, Vector3(0, 0, -1), 500.0, 10.0, tree, null, out_tree)
+	assert_eq(out_tree.size(), 1, "Clustered tree matches flat list")
+	assert_eq(out_tree[0][0], obs_inside[0])
+
+
+func test_move_to_lookahead_does_not_swerve_around_obstacle_behind_destination():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var rock = _planet(100.0, Vector3(0, 0, -600))
+	add_child_autofree(rock)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 0, -200)
+	add_child_autofree(ship)
+	ship.global_transform.origin = Vector3.ZERO
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	stub(move_mock, "acceleration").to_return(500.0)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav.set_command_move_to(Vector3(0, 0, -300))  # Stop 300m in front of rock at -600 (clearance 176m -> front edge -424m)
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.0333)
+	assert_true(nav._avoid_threats.empty(), "Does not swerve around obstacle well behind destination")
+
+
+func test_steer_round_holds_preferred_side_past_cosine_085_and_in_tier2_tier3():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	# Large planet where shadow half-angle is ~60 deg (cosine 0.5 < 0.85)
+	var large_planet := [[Vector3(0, 0, -10000), 8660.0]]
+	var preferred := Vector3(1, 0, 0)
+	# Heading tilted 40 deg toward -X (cosine ~0.766 < 0.85) still inside 60-deg shadow cone
+	var desired_tilted := Vector3(-sin(deg2rad(40.0)), 0, -cos(deg2rad(40.0))) * 200.0
+	var kept: Vector3 = Nav.steer_round(Vector3.ZERO, desired_tilted, large_planet, preferred)
+	assert_gt(kept.x, 0.0, "Holds +X preferred side inside shadow cone even when cosine < 0.85")
+	# Narrow-angle 2-sphere iterative tangent before 90-deg escape
+	var narrow_pair := [[Vector3(200, 0, -1000), 450.0], [Vector3(-250, 0, -1200), 450.0]]
+	var narrow: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 0, -200), narrow_pair, Vector3(1, 0, 0))
+	assert_true(Nav._clears_all(Vector3.ZERO, narrow.normalized(), narrow_pair), "Clears both spheres")
+	assert_gt(narrow.normalized().dot(Vector3(0, 0, -1)), 0.5, "Finds forward tangent instead of whipping 90 deg")
+	# Symmetric Tier 2 crease respects preferred_side (both spheres block straight ahead)
+	var sym_pair := [[Vector3(-9000, 0, 0), 15000.0, true], [Vector3(9000, 0, 0), 15000.0, true]]
+	var up_choice: Vector3 = Nav.steer_round(Vector3(0, 0, 20000), Vector3(0, 0, -200), sym_pair, Vector3(0, 1, 0))
+	var down_choice: Vector3 = Nav.steer_round(Vector3(0, 0, 20000), Vector3(0, 0, -200), sym_pair, Vector3(0, -1, 0))
+	assert_gt(up_choice.y, 0.5, "Tier 2 crease keeps +Y preferred side")
+	assert_lt(down_choice.y, -0.5, "Tier 2 crease keeps -Y preferred side")
+	# Symmetric Tier 3 trap respects preferred_side
+	var sym_triple := [
+		[Vector3(-8000, 0, -4000), 9000.0, true],
+		[Vector3(8000, 0, -4000), 9000.0, true],
+		[Vector3(0, 0, -8000), 8500.0, true]
+	]
+	var t3_up: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 0, -200), sym_triple, Vector3(0, 1, 0))
+	var t3_down: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 0, -200), sym_triple, Vector3(0, -1, 0))
+	assert_gt(t3_up.y, 0.3, "Tier 3 search keeps +Y preferred side")
+	assert_lt(t3_down.y, -0.3, "Tier 3 search keeps -Y preferred side")
+
+
+func test_concentric_star_and_hazard_deduplicate_and_hysteresis_prevents_chatter():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var star = _planet(2000.0, Vector3(0, 0, -4500))
+	add_child_autofree(star)
+	var hazard = Hazard.new()
+	hazard.set_physics_process(false)
+	hazard.core = 2000.0
+	hazard.radius = 4000.0
+	hazard.transform.origin = Vector3(0, 0, -4500)
+	add_child_autofree(hazard)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 0, -200)
+	add_child_autofree(ship)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	stub(move_mock, "acceleration").to_return(100.0)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	# Verify concentric star + hazard both detected on refresh and merged cleanly without losing solid core
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.0333)
+	assert_eq(nav._avoid_threats.size(), 1, "Solid star threat detected")
+	assert_eq(nav._hazard_threats_cache.size(), 1, "Concentric hazard threat detected")
+	assert_almost_eq(nav._avoid_threats[0][0], nav._hazard_threats_cache[0][0], Vector3.ONE * 0.01, "Share same origin")
+	# Tier 3 boxed-in fallback with merged concentric star [centre, hazard_c, true, solid_c] must still clear solid_c
+	var star_c := Vector3(0, 0, -6000)
+	var solid_c: float = (2000.0 + 10.0) * Constants.NAV_AVOID_CLEARANCE
+	var hazard_c: float = 5000.0 + 10.0 + Constants.HAZARD_AVOID_MARGIN
+	var merged_star := [star_c, hazard_c, true, solid_c]
+	var ring := [
+		merged_star,
+		[Vector3(-8000, 0, -2000), 8500.0, true],
+		[Vector3(8000, 0, -2000), 8500.0, true],
+		[Vector3(0, 8000, -2000), 8500.0, true],
+		[Vector3(0, -8000, -2000), 8500.0, true]
+	]
+	var escaped: Vector3 = Nav.steer_round(Vector3(0, 0, -500), Vector3(0, 0, -200), ring)
+	assert_true(Nav._clears_threat(Vector3(0, 0, -500), escaped.normalized(), [star_c, solid_c]), "Tier 3 solid fallback preserves inner solid star core")
+	# Test hysteresis retention on a smaller rock: clearance = (40 + 10) * 1.6 = 80m, exit = 92m
+	var out: Array = []
+	var prev := [[Vector3(85, 0, -300), 80.0]]  # Sideways offset 85m: outside 80m, inside 92m
+	Nav._retain_hysteresis_threats(Vector3.ZERO, Vector3(0, 0, -1), 500.0, prev, out)
+	assert_eq(out.size(), 1, "Hysteresis retains tangent-skimming threat inside 1.15x clearance")
+	var out_far: Array = []
+	Nav._retain_hysteresis_threats(Vector3.ZERO, Vector3(0, 0, -1), 500.0, [[Vector3(95, 0, -300), 80.0]], out_far)
+	assert_eq(out_far.size(), 0, "Drops threat once past 1.15x clearance")
+	var out_away: Array = []
+	Nav._retain_hysteresis_threats(Vector3.ZERO, Vector3(0, 0, 1), 500.0, prev, out_away)
+	assert_eq(out_away.size(), 0, "Drops immediately when flying away")
+
+
+func test_command_change_resets_avoidance_while_same_move_to_preserves_tangent():
+	nav_system._avoid_tangent = Vector3(1, 0, 0)
+	nav_system.set_command_move_to(Vector3(0, 0, -1000))
+	assert_eq(nav_system._avoid_tangent, Vector3.ZERO, "New MOVE_TO resets stale tangent")
+	nav_system._avoid_tangent = Vector3(1, 0, 0)
+	nav_system.set_command_move_to(Vector3(0, 0, -1000))
+	assert_eq(nav_system._avoid_tangent, Vector3(1, 0, 0), "Re-issuing same MOVE_TO preserves tangent")
+	nav_system.set_command_stopping()
+	assert_eq(nav_system._avoid_tangent, Vector3.ZERO, "Switching to STOPPING resets tangent")
+
+
+func test_redirect_rotation_preserves_heading_turn_feedforward():
+	var Movement = load("res://src/core/agents/components/movement_system.gd")
+	var ship := RigidBody.new()
+	add_child_autofree(ship)
+	var move = Movement.new()
+	ship.add_child(move)
+	yield(get_tree(), "physics_frame")
+	var dir0 := Vector3(0, 0, -1)
+	var steered0 := Vector3(sin(0.03), 0, -cos(0.03)).normalized()
+	move.request_rotation_to_pid(dir0, 0.0333)
+	move.redirect_rotation_to(steered0, 0.0333)
+	yield(get_tree(), "physics_frame")
+	var dir1 := Vector3(0, 0, -1)
+	var steered1 := Vector3(sin(0.06), 0, -cos(0.06)).normalized()
+	move._heading_turn(dir1)
+	var turn: Vector3 = move._heading_turn(steered1)
+	assert_gt(turn.length(), 0.1, "Feed-forward tracks redirected steering across consecutive frames")
+
+
+func test_slewed_avoidance_preserves_heading_turn_feedforward():
+	var Movement = load("res://src/core/agents/components/movement_system.gd")
+	var ship := RigidBody.new()
+	add_child_autofree(ship)
+	var move = Movement.new()
+	ship.add_child(move)
+	yield(get_tree(), "physics_frame")
+	var step: float = move._step()
+	var slew_step: float = Constants.NAV_AVOID_STEER_RATE * step
+	var dir0 := Vector3(0, 0, -1)
+	var dir1 := Vector3(sin(slew_step), 0, -cos(slew_step)).normalized()
+	move._heading_turn(dir0)
+	yield(get_tree(), "physics_frame")
+	var turn: Vector3 = move._heading_turn(dir1)
+	assert_gt(turn.length(), 0.5, "Full NAV_AVOID_STEER_RATE slew keeps feed-forward below HEADING_JUMP_RATE")
+
+
+func test_hazard_threats_ignores_hazards_behind_ship_outside_clearance():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var Hazard = load("res://src/scenes/game_world/sector_layout/hazard.gd")
+	var star = Hazard.new()
+	star.set_physics_process(false)
+	star.core = 5000.0
+	star.radius = 15000.0
+	star.transform.origin = Vector3.ZERO
+	add_child_autofree(star)
+	var out_behind: Array = []
+	# 10 km past star and 12 km off-axis (dist = 15.62 km > 15.31 km clearance), flying +Z away
+	Nav._hazard_threats(Vector3(12000, 0, 10000), Vector3(0, 0, 1), 5000.0, 10.0, [star], out_behind)
+	assert_eq(out_behind.size(), 0, "Excludes behind-the-ship hazard outside clearance")
+	var out_inside: Array = []
+	Nav._hazard_threats(Vector3(0, 0, 10000), Vector3(0, 0, 1), 5000.0, 10.0, [star], out_inside)
+	assert_eq(out_inside.size(), 1, "Still includes hazard when ship is inside its clearance")
+
+
+func test_first_frame_slew_and_cruising_min_ttc():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var rock = _planet(200.0, Vector3(0, 0, -1000))  # clearance = 336m, surf_d = 664m -> ~3.3s at 200 m/s
+	add_child_autofree(rock)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 0, -200)
+	add_child_autofree(ship)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(100.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	var wanted := Vector3(0, 0, -80)  # Cruising slower than linear_velocity (664/80 = 8.3s > 8s, but 664/200 = 3.3s!)
+	stub(move_mock, "get_wanted_velocity").to_return(wanted)
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav._avoid_timer = 0.0
+	var dt := 0.0333
+	nav._apply_obstacle_avoidance(null, dt)
+	var args = get_call_parameters(move_mock, "steer_velocity")
+	assert_not_null(args, "Cruising ship still deflects when linear_velocity gives short min_ttc")
+	var steered: Vector3 = wanted + args[0]
+	var turn_deg: float = rad2deg(wanted.normalized().angle_to(steered.normalized()))
+	assert_gt(turn_deg, 0.5, "Deflection is non-zero")
+	assert_lt(turn_deg, rad2deg(Constants.NAV_AVOID_STEER_RATE * dt) + 0.5, "First frame slews from wanted instead of snapping")
+
+
+func test_two_sphere_escape_uses_closed_form_two_cone_tangent():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var pos := Vector3(0, 0, 2000)
+	var a := [Vector3(-600, 0, 0), 900.0]
+	var b := [Vector3(700, 0, -100), 950.0]
+	var escape: Vector3 = Nav._two_sphere_escape(pos, Vector3(0, 0, -1), a, b)
+	assert_ne(escape, Vector3.ZERO, "Finds closed-form two-cone escape")
+	assert_true(Nav._clears_all(pos, escape, [a, b]), "Clears both spheres")
+	assert_gt(escape.dot(Vector3(0, 0, -1)), 0.5, "Uses minimal forward pocket instead of jumping 90 deg")
+
+
+func test_move_to_relaxes_clearance_for_valid_destination_inside_keepout_and_approach_uses_standoff():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var station = _planet(100.0, Vector3(0, 0, -500))
+	add_child_autofree(station)
+	Nav.forget_obstacles(get_tree())
+	var dest := Vector3(0, 0, -360)  # 140m from centre: inside 1.6*(100+10)=176m, outside 110+15=125m
+	var out: Array = []
+	Nav._threats_along(Vector3.ZERO, Vector3(0, 0, -1), 1000.0, 10.0, [[Vector3(0, 0, -500), 100.0, station]], null, out, dest)
+	assert_eq(out.size(), 1)
+	assert_lt(float(out[0][1]), 140.0, "Relaxes clearance below destination distance")
+	assert_gt(float(out[0][1]), 110.0, "Still preserves physical hull clearance")
+	# APPROACH standoff subtracts safe_distance from lookahead
+	remove_child(station)
+	station.free()
+	var rock = _planet(50.0, Vector3(0, 0, -1000))
+	add_child_autofree(rock)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 0, -200)
+	add_child_autofree(ship)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(500.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	var target := Spatial.new()
+	add_child_autofree(target)
+	target.global_transform.origin = Vector3(0, 0, -1100)
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav.set_command_approach(target, true)
+	nav._current_command["safe_distance"] = 600.0  # Holds at -500, well in front of rock at -1000
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(target, 0.0333)
+	assert_true(nav._avoid_threats.empty(), "APPROACH lookahead subtracts safe_distance standoff")
+
+
+func test_redirect_rotation_suppresses_velocity_align():
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	var planet = _planet(500.0, Vector3(0, 0, -1500))
+	add_child_autofree(planet)
+	Nav.forget_obstacles(get_tree())
+	var ship_script := GDScript.new()
+	ship_script.source_code = "extends RigidBody\nfunc get_apparent_radius(): return 10.0\nfunc is_player(): return false\n"
+	ship_script.reload()
+	var ship := RigidBody.new()
+	ship.set_script(ship_script)
+	ship.linear_velocity = Vector3(0, 0, -200)
+	add_child_autofree(ship)
+	var move_mock = double("res://src/core/agents/components/movement_system.gd").new()
+	stub(move_mock, "_ready").to_return(null)
+	stub(move_mock, "acceleration").to_return(100.0)
+	stub(move_mock, "steer_velocity").to_return(true)
+	stub(move_mock, "redirect_rotation_to").to_return(null)
+	stub(move_mock, "cancel_thrust_toward").to_return(null)
+	add_child_autofree(move_mock)
+	stub(move_mock, "get_wanted_velocity").to_return(Vector3(0, 0, -200))
+	stub(move_mock, "get_requested_force").to_return(Vector3.ZERO)
+	move_mock.align_to_velocity = true
+	var nav = Nav.new()
+	ship.add_child(nav)
+	nav.agent_body = ship
+	nav.movement_system = move_mock
+	nav._avoid_timer = 0.0
+	nav._apply_obstacle_avoidance(null, 0.0333)
+	assert_false(move_mock.align_to_velocity, "Active avoidance redirect suppresses VelocityAlign counter-torque")

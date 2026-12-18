@@ -165,6 +165,9 @@ const NAV_AVOID_THRUST = 1.0  # Share of linear thrust used to sidestep at full 
 const NAV_AVOID_INTENT_DOT = 0.9  # Thrust asked for further off the way it moves than this (cosine): checked too
 const NAV_CONTACT_MARGIN = 30.0  # m from touching a planet or moon at which thrust into it is dropped
 const NAV_AVOID_MIN_SPEED = 2.0  # m/s; slower than this, nothing to avoid
+const NAV_AVOID_HYSTERESIS = 1.15  # Exit clearance multiplier for already-tracked threats (prevents tangent chatter)
+const NAV_AVOID_BLEND_TIME = 2.0  # s of outer lookahead over which tangent deflection blends in smoothly
+const NAV_AVOID_STEER_RATE = 2.5  # rad/s max slew rate for non-urgent avoidance heading transitions
 # The look ahead's obstacles are kept in nested bins (NavigationSystem.get_obstacle_index), so a ship
 # skips whole bins its path passes well clear of. Only speed: never what it steers round.
 const NAV_OBSTACLE_CELL = 2000.0  # m: the smallest bins' cube

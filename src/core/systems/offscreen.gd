@@ -340,7 +340,7 @@ func _move(body: RigidBody, entry: Dictionary, point: Vector3, dt: float, short:
 		var hazard_threats: Array = []
 		NavigationSystem._hazard_threats(here, heading, max(distance, speed * Constants.NAV_AVOID_LOOKAHEAD_TIME), own_radius, active_hazards, hazard_threats)
 		if not hazard_threats.empty():
-			var steered: Vector3 = NavigationSystem.steer_round(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), hazard_threats)
+			var steered: Vector3 = NavigationSystem.steer_round(here, heading * max(speed, Constants.NAV_AVOID_MIN_SPEED), hazard_threats, entry.get("velocity", Vector3.ZERO))
 			if steered.length_squared() > 0.0001:
 				heading = steered.normalized()
 	var origin: Vector3 = _outside_hazards(_outside_obstacles_tree(here + heading * speed * dt, own_radius, obstacle_tree, point, body), own_radius, active_hazards)

@@ -22,6 +22,8 @@ var _avoid_celestial_contacts: Array = []  # Directions to planets/moons within 
 var _avoid_tangent: Vector3 = Vector3.ZERO  # Committed steer direction around large obstacles to prevent antipodal oscillation
 var _avoid_threats: Array = []  # [centre, clearance] of the obstacles in its way, as of the last check (steer_round)
 var _hazard_threats_cache: Array = []  # [centre, clearance] of hazard spheres in its way, always steered round
+var _avoid_celestial_depths: Array = []  # Parallel to _avoid_celestial_contacts: penetration fraction 0..1
+var _avoid_steered_dir: Vector3 = Vector3.ZERO  # Smoothed avoidance heading for angular slewing
 
 # --- Child Components ---
 var _command_handlers = {}
@@ -73,11 +75,27 @@ func _initialize_command_handlers():
 
 
 # --- Public Command Setting Methods ---
+func _reset_avoidance_state() -> void:
+	_avoid_timer = 0.0
+	_avoid_push = Vector3.ZERO
+	_avoid_contacts = []
+	_avoid_celestial_contacts = []
+	_avoid_celestial_depths = []
+	_avoid_tangent = Vector3.ZERO
+	_avoid_threats = []
+	_hazard_threats_cache = []
+	_avoid_steered_dir = Vector3.ZERO
+
+
 func set_command_idle():
+	if get_current_command_type() != CommandType.IDLE:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.IDLE}
 
 
 func set_command_stopping():
+	if get_current_command_type() != CommandType.STOPPING:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.STOPPING}
 
 
@@ -85,6 +103,8 @@ var cruise_speed: float = INF  # m/s a MOVE_TO thrusts up to (the AI's cruising;
 
 
 func set_command_move_to(position: Vector3):
+	if get_current_command_type() != CommandType.MOVE_TO or _current_command.get("target_pos", Vector3.INF).distance_squared_to(position) > 1.0:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.MOVE_TO, "target_pos": position}
 
 
@@ -92,7 +112,10 @@ func set_command_move_direction(direction: Vector3):
 	if direction.length_squared() < 0.001:
 		set_command_stopping()
 		return
-	_current_command = {"type": CommandType.MOVE_DIRECTION, "target_dir": direction.normalized()}
+	var norm_dir: Vector3 = direction.normalized()
+	if get_current_command_type() != CommandType.MOVE_DIRECTION or _current_command.get("target_dir", Vector3.ZERO).dot(norm_dir) < 0.99:
+		_reset_avoidance_state()
+	_current_command = {"type": CommandType.MOVE_DIRECTION, "target_dir": norm_dir}
 
 
 # `at_weapons`: while weapons are on the target, hold at their range (ToolController.fighting_range)
@@ -101,6 +124,8 @@ func set_command_approach(target: Spatial, at_weapons: bool = false):
 	if not is_instance_valid(target):
 		set_command_stopping()
 		return
+	if get_current_command_type() != CommandType.APPROACH or _current_command.get("target_node") != target:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.APPROACH, "target_node": target, "is_new": true, "at_weapons": at_weapons}
 
 
@@ -108,6 +133,8 @@ func set_command_orbit(target: Spatial, distance: float, clockwise: bool):
 	if not is_instance_valid(target):
 		set_command_stopping()
 		return
+	if get_current_command_type() != CommandType.ORBIT or _current_command.get("target_node") != target:
+		_reset_avoidance_state()
 	_current_command = {
 		"type": CommandType.ORBIT,
 		"target_node": target,
@@ -121,6 +148,8 @@ func set_command_flee(target: Spatial):
 	if not is_instance_valid(target):
 		set_command_stopping()
 		return
+	if get_current_command_type() != CommandType.FLEE or _current_command.get("target_node") != target:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.FLEE, "target_node": target}
 
 
@@ -128,6 +157,8 @@ func set_command_watch(target: Spatial):
 	if not is_instance_valid(target):
 		set_command_stopping()
 		return
+	if get_current_command_type() != CommandType.WATCH or _current_command.get("target_node") != target:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.WATCH, "target_node": target}
 
 
@@ -135,6 +166,8 @@ func set_command_charge(target: Spatial):
 	if not is_instance_valid(target):
 		set_command_stopping()
 		return
+	if get_current_command_type() != CommandType.CHARGE or _current_command.get("target_node") != target:
+		_reset_avoidance_state()
 	_current_command = {"type": CommandType.CHARGE, "target_node": target, "is_new": true}
 
 
@@ -147,9 +180,12 @@ func set_command_align_to(
 	if direction.length_squared() < 0.001:
 		set_command_idle()
 		return
+	var norm_dir: Vector3 = direction.normalized()
+	if get_current_command_type() != CommandType.ALIGN_TO or _current_command.get("target_dir", Vector3.ZERO).dot(norm_dir) < 0.99:
+		_reset_avoidance_state()
 	_current_command = {
 		"type": CommandType.ALIGN_TO,
-		"target_dir": direction.normalized(),
+		"target_dir": norm_dir,
 		"apply_forward_thrust": apply_forward_thrust,
 		"forward_thrust_scale": clamp(forward_thrust_scale, 0.0, 1.0),
 		"persist_until_cleared": persist_until_cleared
@@ -197,7 +233,7 @@ func _update_navigation(delta: float):
 		handler = _command_handlers[CommandType.IDLE]
 	handler.execute(delta)
 
-	var skip_avoidance: bool = cmd_type == CommandType.IDLE or cmd_type == CommandType.MOVE_DIRECTION or cmd_type == CommandType.WATCH or (cmd_type == CommandType.STOPPING and agent_body.linear_velocity.length_squared() < Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED)
+	var skip_avoidance: bool = cmd_type == CommandType.IDLE or cmd_type == CommandType.MOVE_DIRECTION or cmd_type == CommandType.WATCH or (cmd_type == CommandType.STOPPING and agent_body.linear_velocity.length_squared() < Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED) or (cmd_type == CommandType.ALIGN_TO and not _current_command.get("apply_forward_thrust", false) and agent_body.linear_velocity.length_squared() < Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED)
 	if not skip_avoidance:
 		_apply_obstacle_avoidance(target_node, delta, cmd_type == CommandType.CHARGE and is_straight_charge(target_node))
 	movement_system.apply_facing(delta)
@@ -235,7 +271,8 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 			_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
 		else:
 			_avoid_push = Vector3.ZERO
-		_avoid_celestial_contacts = contacts(position, own_radius, index.celestials)
+		_avoid_celestial_contacts = contacts(position, own_radius, index.celestials, target_node)
+		_avoid_celestial_depths = _contact_depths(position, own_radius, index.celestials, target_node)
 		var haz_contacts: Array = hazard_contacts(position, own_radius, hazards) if avoid_hazards and not hazards.empty() else []
 		if haz_contacts.empty():
 			_avoid_contacts = _avoid_celestial_contacts
@@ -243,6 +280,8 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 			_avoid_contacts = haz_contacts
 		else:
 			_avoid_contacts = _avoid_celestial_contacts + haz_contacts
+		var prev_avoid_threats: Array = _avoid_threats
+		var prev_hazard_threats: Array = _hazard_threats_cache
 		_avoid_threats = []
 		_hazard_threats_cache = []
 		var vel: Vector3 = agent_body.linear_velocity
@@ -251,21 +290,35 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 		var vel_speed: float = sqrt(vel_sq) if vel_sq > 0.0 else 0.0
 		var speed: float = max(max(vel_speed, wanted_speed), Constants.NAV_AVOID_MIN_SPEED)
 		var lookahead: float = speed * Constants.NAV_AVOID_LOOKAHEAD_TIME
+		var cmd_type: int = get_current_command_type()
+		var dest_point = null
+		var dest_dist: float = INF
+		if cmd_type == CommandType.MOVE_TO and _current_command.has("target_pos"):
+			dest_point = _current_command.target_pos
+			dest_dist = position.distance_to(dest_point)
+		elif cmd_type == CommandType.APPROACH and is_instance_valid(target_node):
+			dest_dist = max(0.0, position.distance_to(target_node.global_transform.origin) - float(_current_command.get("safe_distance", 0.0)))
+		var wanted_lookahead: float = min(lookahead, dest_dist)
+		var acc_val = movement_system.acceleration() if movement_system.has_method("acceleration") else null
+		var acc: float = float(acc_val) if acc_val != null else 50.0
+		var brake_dist: float = vel_sq / max(2.0 * acc * 0.6, 1.0)
+		var vel_lookahead: float = min(lookahead, max(dest_dist, brake_dist))
 		var min_spd_sq: float = Constants.NAV_AVOID_MIN_SPEED * Constants.NAV_AVOID_MIN_SPEED
 		var vel_dir := Vector3.ZERO
 		var checked_vel := false
 		if vel_sq > min_spd_sq:
 			vel_dir = vel / vel_speed
 			checked_vel = true
-			_threats_along(position, vel_dir, lookahead, own_radius, index.tree, target_node, _avoid_threats)
+			_threats_along(position, vel_dir, vel_lookahead, own_radius, index.tree, target_node, _avoid_threats, dest_point)
 			if avoid_hazards:
-				_hazard_threats(position, vel_dir, lookahead, own_radius, hazards, _hazard_threats_cache)
+				_hazard_threats(position, vel_dir, vel_lookahead, own_radius, hazards, _hazard_threats_cache)
+		var wanted_dir := Vector3.ZERO
 		if wanted is Vector3 and wanted_speed > Constants.NAV_AVOID_MIN_SPEED:
-			var wanted_dir: Vector3 = wanted / wanted_speed
+			wanted_dir = wanted / wanted_speed
 			if not checked_vel or vel_dir.dot(wanted_dir) < 0.985:
-				_threats_along(position, wanted_dir, lookahead, own_radius, index.tree, target_node, _avoid_threats)
+				_threats_along(position, wanted_dir, wanted_lookahead, own_radius, index.tree, target_node, _avoid_threats, dest_point)
 				if avoid_hazards:
-					_hazard_threats(position, wanted_dir, lookahead, own_radius, hazards, _hazard_threats_cache)
+					_hazard_threats(position, wanted_dir, wanted_lookahead, own_radius, hazards, _hazard_threats_cache)
 		for celestial in index.celestials:
 			if target_node != null and celestial[2] == target_node:
 				continue
@@ -280,6 +333,10 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 					_avoid_threats.append([celestial[0], cel_clearance])
 		if avoid_hazards and _hazard_threats_cache.empty():
 			_hazard_threats(position, Vector3.FORWARD, 0.0, own_radius, hazards, _hazard_threats_cache)
+		if wanted_dir != Vector3.ZERO:
+			_retain_hysteresis_threats(position, wanted_dir, wanted_lookahead, prev_avoid_threats, _avoid_threats)
+			if avoid_hazards:
+				_retain_hysteresis_threats(position, wanted_dir, wanted_lookahead, prev_hazard_threats, _hazard_threats_cache)
 	var threats: Array
 	if straight:
 		threats = _hazard_threats_cache
@@ -288,29 +345,92 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 	elif _avoid_threats.empty():
 		threats = _hazard_threats_cache
 	else:
-		threats = _avoid_threats + _hazard_threats_cache
+		threats = _avoid_threats.duplicate()
+		for h in _hazard_threats_cache:
+			var merged := false
+			for i in range(threats.size()):
+				if threats[i][0].distance_squared_to(h[0]) < 1.0:
+					var inner_solid: float = float(threats[i][3]) if threats[i].size() >= 4 else (float(threats[i][1]) if (threats[i].size() < 3 or not bool(threats[i][2])) else 0.0)
+					if float(h[1]) > float(threats[i][1]):
+						threats[i] = [h[0], h[1], true, inner_solid] if inner_solid > 0.0 else h
+					merged = true
+					break
+			if not merged:
+				threats.append(h)
 	if wanted is Vector3:
 		var steered: Vector3 = wanted
+		var inside_any := false
+		var min_ttc: float = INF
 		if threats.empty():
 			_avoid_tangent = Vector3.ZERO
 		else:
+			var origin_pos: Vector3 = agent_body.global_transform.origin
 			var preferred: Vector3 = _avoid_tangent if _avoid_tangent.length_squared() > 0.01 else agent_body.linear_velocity
-			steered = steer_round(agent_body.global_transform.origin, wanted, threats, preferred)
+			steered = steer_round(origin_pos, wanted, threats, preferred)
 			if steered.distance_squared_to(wanted) > 0.01 and steered.length_squared() > 0.01:
 				_avoid_tangent = steered.normalized()
 			else:
 				_avoid_tangent = Vector3.ZERO
+			var eff_speed: float = max(max(wanted.length(), agent_body.linear_velocity.length()), Constants.NAV_AVOID_MIN_SPEED)
+			for t in threats:
+				var surf_d: float = origin_pos.distance_to(t[0]) - float(t[1])
+				if surf_d <= 0.0:
+					inside_any = true
+					min_ttc = 0.0
+					break
+				min_ttc = min(min_ttc, surf_d / eff_speed)
+			if not inside_any and steered.length_squared() > 0.01 and wanted.length_squared() > 0.01:
+				var blend_start: float = Constants.NAV_AVOID_LOOKAHEAD_TIME
+				var blend_full: float = max(blend_start - Constants.NAV_AVOID_BLEND_TIME, 0.5)
+				if min_ttc > blend_full:
+					var t_u: float = clamp((blend_start - min_ttc) / max(blend_start - blend_full, 0.1), 0.0, 1.0)
+					t_u = t_u * t_u * (3.0 - 2.0 * t_u)
+					steered = _slerp_dir(wanted.normalized(), steered.normalized(), t_u) * wanted.length()
 		if not _avoid_celestial_contacts.empty():
+			var steered_dir: Vector3 = steered.normalized() if steered.length_squared() > 0.01 else Vector3.ZERO
 			var lift := Vector3.ZERO
-			for inward in _avoid_celestial_contacts:
-				lift -= inward
+			for i in range(_avoid_celestial_contacts.size()):
+				var inward: Vector3 = _avoid_celestial_contacts[i]
+				var depth: float = float(_avoid_celestial_depths[i]) if i < _avoid_celestial_depths.size() else 1.0
+				if steered_dir != Vector3.ZERO:
+					var into: float = steered_dir.dot(inward)
+					if into <= -0.25:
+						continue
+					var gate: float = clamp((into + 0.25) / 0.25, 0.0, 1.0)
+					lift -= inward * (depth * gate)
+				else:
+					lift -= inward * depth
 			if lift.length_squared() > 0.0001:
-				var base_dir: Vector3 = steered.normalized() if steered.length_squared() > 0.01 else lift.normalized()
+				var lift_scale: float = min(lift.length(), 1.0) * 0.6
+				var base_dir: Vector3 = steered_dir if steered_dir != Vector3.ZERO else lift.normalized()
 				var spd: float = max(steered.length(), Constants.NAV_AVOID_MIN_SPEED)
-				steered = (base_dir + lift.normalized() * 0.6).normalized() * spd
-		if not threats.empty() or not _avoid_celestial_contacts.empty():
+				steered = (base_dir + lift.normalized() * lift_scale).normalized() * spd
+		var deflected: bool = steered.distance_squared_to(wanted) > 0.01
+		var slewing_back := false
+		if steered.length_squared() > 0.01:
+			var target_dir: Vector3 = steered.normalized()
+			if deflected and _avoid_steered_dir.length_squared() <= 0.01 and wanted.length_squared() > 0.01:
+				_avoid_steered_dir = wanted.normalized()
+			if _avoid_steered_dir.length_squared() > 0.01 and not inside_any and min_ttc > 1.5:
+				var max_angle: float = Constants.NAV_AVOID_STEER_RATE * delta
+				var ang: float = _avoid_steered_dir.angle_to(target_dir)
+				if ang > max_angle:
+					target_dir = _slerp_dir(_avoid_steered_dir, target_dir, max_angle / ang)
+					steered = target_dir * steered.length()
+			if deflected:
+				_avoid_steered_dir = target_dir
+			elif _avoid_steered_dir.length_squared() > 0.01:
+				if wanted.length_squared() > 0.01 and target_dir.angle_to(wanted.normalized()) < 0.01:
+					_avoid_steered_dir = Vector3.ZERO
+				else:
+					_avoid_steered_dir = target_dir
+					slewing_back = true
+		elif threats.empty() and _avoid_celestial_contacts.empty():
+			_avoid_steered_dir = Vector3.ZERO
+		if not threats.empty() or not _avoid_celestial_contacts.empty() or slewing_back:
 			movement_system.steer_velocity(steered - wanted)
 			if steered.distance_squared_to(wanted) > 0.01 and steered.length_squared() > 0.01 and get_current_command_type() != CommandType.CHARGE and movement_system.has_method("redirect_rotation_to"):
+				movement_system.align_to_velocity = false
 				movement_system.redirect_rotation_to(steered, delta)
 	elif not straight and _avoid_push != Vector3.ZERO:
 		movement_system.request_thrust_direction(_avoid_push, min(1.0, _avoid_push.length()) * Constants.NAV_AVOID_THRUST)  # A command's own thrust (a charge): pushed aside
@@ -473,19 +593,41 @@ static func steer_round(position: Vector3, velocity: Vector3, threats: Array, pr
 	var heading: Vector3 = _single_pass_steer(position, desired, sorted, preferred_side)
 	if _clears_all(position, heading, sorted):
 		return heading * speed
+	var has_pref: bool = preferred_side.length_squared() > 1e-4
+	var pref_dir: Vector3 = preferred_side.normalized() if has_pref else Vector3.ZERO
+	var iter_cands: Array = [_single_pass_steer(position, heading, sorted, preferred_side)]
 	if sorted.size() == 2:
-		var escape: Vector3 = _two_sphere_escape(position, desired, sorted[0], sorted[1])
+		var rev_first: Vector3 = _single_pass_steer(position, desired, [sorted[1], sorted[0]], preferred_side)
+		iter_cands.append(rev_first)
+		iter_cands.append(_single_pass_steer(position, rev_first, [sorted[1], sorted[0]], preferred_side))
+	var best_iter := Vector3.ZERO
+	var best_iter_score := -INF
+	for cand in iter_cands:
+		if _clears_all(position, cand, sorted):
+			var score: float = cand.dot(desired) + (0.15 * cand.dot(pref_dir) if has_pref else 0.0)
+			if score > best_iter_score:
+				best_iter = cand
+				best_iter_score = score
+	if best_iter != Vector3.ZERO:
+		return best_iter * speed
+	if sorted.size() == 2:
+		var escape: Vector3 = _two_sphere_escape(position, desired, sorted[0], sorted[1], preferred_side)
 		if escape != Vector3.ZERO:
 			return escape * speed
-	var best: Vector3 = _best_clear_candidate(position, desired, sorted)
+	var best: Vector3 = _best_clear_candidate(position, desired, sorted, preferred_side)
 	if best != Vector3.ZERO:
 		return best * speed
 	var solids: Array = []
+	var any_hazard := false
 	for t in sorted:
 		if t.size() < 3 or not bool(t[2]):
 			solids.append(t)
-	if not solids.empty() and solids.size() < sorted.size():
-		var solid_best: Vector3 = _best_clear_candidate(position, desired, solids)
+		else:
+			any_hazard = true
+			if t.size() >= 4 and float(t[3]) > 0.0:
+				solids.append([t[0], float(t[3])])
+	if not solids.empty() and any_hazard:
+		var solid_best: Vector3 = _best_clear_candidate(position, desired, solids, preferred_side)
 		if solid_best != Vector3.ZERO:
 			return solid_best * speed
 	return _outward_fallback(position, desired, sorted) * speed
@@ -501,19 +643,29 @@ static func _single_pass_steer(position: Vector3, heading: Vector3, threats: Arr
 		var cosine: float = heading.dot(inward)
 		if cosine <= 0.0:
 			continue  # Heading away from it
+		var inside: bool = distance <= threat[1]
+		var edge: float = 0.0
+		var angle_to_centre: float = 0.0
+		if not inside:
+			edge = asin(clamp(threat[1] / distance, 0.0, 1.0))  # The tangent's angle off its centre
+			angle_to_centre = acos(clamp(cosine, -1.0, 1.0))
+			if angle_to_centre >= edge:
+				continue
 		var raw_side: Vector3 = heading - inward * cosine
 		var pref_proj: Vector3 = preferred_side - inward * preferred_side.dot(inward)
 		var side: Vector3
-		if pref_proj.length_squared() > 1e-6 and (raw_side.length_squared() < 0.04 or (cosine > 0.85 and raw_side.normalized().dot(pref_proj.normalized()) < 0.0)):
+		var hold_pref: bool = pref_proj.length_squared() > 1e-6 and (
+			raw_side.length_squared() < 0.04
+			or ((inside or angle_to_centre < edge * 0.85) and raw_side.normalized().dot(pref_proj.normalized()) < 0.0)
+		)
+		if hold_pref:
 			side = pref_proj.normalized()
 		else:
 			side = raw_side.normalized() if raw_side.length_squared() > 1e-8 else _any_perpendicular(inward)
-		if distance <= threat[1]:
+		if inside:
 			heading = side  # Inside its keep-out: along its face, no deeper
 			continue
-		var edge: float = asin(clamp(threat[1] / distance, 0.0, 1.0))  # The tangent's angle off its centre
-		if acos(clamp(cosine, -1.0, 1.0)) < edge:
-			heading = (inward * cos(edge) + side * sin(edge)).normalized()
+		heading = (inward * cos(edge) + side * sin(edge)).normalized()
 	return heading
 
 
@@ -538,11 +690,27 @@ static func _clears_all(position: Vector3, heading: Vector3, threats: Array) -> 
 	return true
 
 
-static func _two_sphere_escape(position: Vector3, desired: Vector3, a: Array, b: Array) -> Vector3:
-	var in_a: Vector3 = (a[0] - position).normalized() if position.distance_squared_to(a[0]) > 0.0001 else Vector3.FORWARD
-	var in_b: Vector3 = (b[0] - position).normalized() if position.distance_squared_to(b[0]) > 0.0001 else Vector3.BACK
+static func _two_sphere_escape(position: Vector3, desired: Vector3, a: Array, b: Array, preferred_side: Vector3 = Vector3.ZERO) -> Vector3:
+	var to_a: Vector3 = a[0] - position
+	var to_b: Vector3 = b[0] - position
+	var dist_a: float = to_a.length()
+	var dist_b: float = to_b.length()
+	var in_a: Vector3 = to_a / dist_a if dist_a > 0.01 else Vector3.FORWARD
+	var in_b: Vector3 = to_b / dist_b if dist_b > 0.01 else Vector3.BACK
 	var candidates: Array = []
 	var axis: Vector3 = in_a.cross(in_b)
+	var d_ab: float = in_a.dot(in_b)
+	var denom: float = 1.0 - d_ab * d_ab
+	if denom > 1e-6 and axis.length_squared() > 0.0001:
+		var c_a: float = 0.0 if dist_a <= float(a[1]) else sqrt(max(0.0, 1.0 - pow(float(a[1]) / dist_a, 2.0)))
+		var c_b: float = 0.0 if dist_b <= float(b[1]) else sqrt(max(0.0, 1.0 - pow(float(b[1]) / dist_b, 2.0)))
+		var h0: Vector3 = ((c_a - c_b * d_ab) * in_a + (c_b - c_a * d_ab) * in_b) / denom
+		var rem: float = 1.0 - h0.length_squared()
+		if rem >= 0.0:
+			var axis_u: Vector3 = axis.normalized()
+			var s: float = sqrt(rem)
+			candidates.append((h0 + axis_u * s).normalized())
+			candidates.append((h0 - axis_u * s).normalized())
 	if axis.length_squared() > 0.0001:
 		axis = axis.normalized()
 		candidates.append(axis)
@@ -550,37 +718,49 @@ static func _two_sphere_escape(position: Vector3, desired: Vector3, a: Array, b:
 	var away: Vector3 = -(in_a + in_b)
 	if away.length_squared() > 0.0001:
 		candidates.append(away.normalized())
+	var has_pref: bool = preferred_side.length_squared() > 1e-4
+	var pref_dir: Vector3 = preferred_side.normalized() if has_pref else Vector3.ZERO
 	var best := Vector3.ZERO
-	var best_dot := -2.0
+	var best_score := -INF
 	for cand in candidates:
-		if _clears_all(position, cand, [a, b]) and cand.dot(desired) > best_dot:
-			best = cand
-			best_dot = cand.dot(desired)
+		if _clears_all(position, cand, [a, b]):
+			var score: float = cand.dot(desired) + (0.15 * cand.dot(pref_dir) if has_pref else 0.0)
+			if score > best_score:
+				best = cand
+				best_score = score
 	return best
 
 
-static func _best_clear_candidate(position: Vector3, desired: Vector3, threats: Array) -> Vector3:
-	var u: Vector3 = _any_perpendicular(desired)
+static func _best_clear_candidate(position: Vector3, desired: Vector3, threats: Array, preferred_side: Vector3 = Vector3.ZERO) -> Vector3:
+	var has_pref: bool = preferred_side.length_squared() > 1e-4
+	var pref_dir: Vector3 = preferred_side.normalized() if has_pref else Vector3.ZERO
+	var u: Vector3 = Vector3.ZERO
+	if has_pref:
+		var proj: Vector3 = pref_dir - desired * pref_dir.dot(desired)
+		if proj.length_squared() > 1e-6:
+			u = proj.normalized()
+	if u == Vector3.ZERO:
+		u = _any_perpendicular(desired)
 	var v: Vector3 = desired.cross(u).normalized()
 	var best := Vector3.ZERO
-	var best_dot := -2.0
+	var best_score := -INF
 	var outward := _outward_fallback(position, desired, threats)
 	if _clears_all(position, outward, threats):
 		best = outward
-		best_dot = outward.dot(desired)
-	for angle_deg in [30.0, 60.0, 90.0, 120.0]:
+		best_score = outward.dot(desired) + (0.15 * outward.dot(pref_dir) if has_pref else 0.0)
+	for angle_deg in [15.0, 30.0, 45.0, 60.0, 90.0, 120.0]:
 		var rad: float = deg2rad(angle_deg)
 		var ca: float = cos(rad)
 		var sa: float = sin(rad)
-		if best != Vector3.ZERO and ca <= best_dot:
+		if best != Vector3.ZERO and ca + (0.15 if has_pref else 0.0) <= best_score:
 			break
-		for k in range(6):
-			var phi: float = TAU * float(k) / 6.0
+		for k in range(8):
+			var phi: float = TAU * float(k) / 8.0
 			var cand: Vector3 = (desired * ca + (u * cos(phi) + v * sin(phi)) * sa).normalized()
-			var d: float = cand.dot(desired)
-			if d > best_dot and _clears_all(position, cand, threats):
+			var score: float = cand.dot(desired) + (0.15 * cand.dot(pref_dir) if has_pref else 0.0)
+			if score > best_score and _clears_all(position, cand, threats):
 				best = cand
-				best_dot = d
+				best_score = score
 	if best == Vector3.ZERO and _clears_all(position, -desired, threats):
 		return -desired
 	return best
@@ -609,7 +789,7 @@ class _SurfaceFirst:
 
 # Adds to `out` [centre, clearance] of the obstacles among `items` (and clusters) whose keep-out a
 # path from `position` along `heading` crosses within `reach` m, as _push_along finds them.
-static func _threats_along(position: Vector3, heading: Vector3, reach: float, own_radius: float, items: Array, exclude, out: Array) -> void:
+static func _threats_along(position: Vector3, heading: Vector3, reach: float, own_radius: float, items: Array, exclude, out: Array, dest_point = null) -> void:
 	for item in items:
 		if item.size() > 3:  # A cluster: as _push_along
 			var widest: float = (item[2] + own_radius) * Constants.NAV_AVOID_CLEARANCE
@@ -617,21 +797,63 @@ static func _threats_along(position: Vector3, heading: Vector3, reach: float, ow
 			var nearest: float = clamp(to_cluster.dot(heading), 0.0, reach + widest)
 			var keep: float = item[1] + widest
 			if (to_cluster - heading * nearest).length_squared() < keep * keep:
-				_threats_along(position, heading, reach, own_radius, item[3], exclude, out)
+				_threats_along(position, heading, reach, own_radius, item[3], exclude, out, dest_point)
 			continue
 		if exclude != null and item[2] == exclude:
 			continue
 		var to_centre: Vector3 = item[0] - position
 		var clearance: float = (item[1] + own_radius) * Constants.NAV_AVOID_CLEARANCE
+		if dest_point is Vector3:
+			var dest_d: float = dest_point.distance_to(item[0])
+			if dest_d < clearance:
+				clearance = max(float(item[1]) + own_radius + Constants.NAV_APPROACH_CLEARANCE_MIN, min(clearance, dest_d - Constants.NAV_ARRIVAL_DISTANCE_THRESHOLD))
 		var along: float = to_centre.dot(heading)
-		if along < -clearance or along > reach + clearance:
+		if along > reach + clearance:
 			continue
-		if (to_centre - heading * along).length() < clearance:
-			for known in out:
-				if known[0] == item[0]:
-					clearance = -1.0
-			if clearance > 0.0:
-				out.append([item[0], clearance])
+		if along < 0.0:
+			if to_centre.length_squared() >= clearance * clearance:
+				continue
+		elif (to_centre - heading * along).length_squared() >= clearance * clearance:
+			continue
+		for known in out:
+			if known[0] == item[0]:
+				clearance = -1.0
+		if clearance > 0.0:
+			out.append([item[0], clearance])
+
+
+static func _retain_hysteresis_threats(position: Vector3, heading: Vector3, reach: float, prev_list: Array, out: Array) -> void:
+	if heading.length_squared() < 0.01 or prev_list.empty():
+		return
+	for prev in prev_list:
+		var duplicate := false
+		for known in out:
+			if known[0] == prev[0]:
+				duplicate = true
+				break
+		if duplicate:
+			continue
+		var to_c: Vector3 = prev[0] - position
+		var along: float = to_c.dot(heading)
+		if along <= 0.0:
+			continue
+		var exit_c: float = float(prev[1]) * Constants.NAV_AVOID_HYSTERESIS
+		var inside_exit: bool = to_c.length_squared() < exit_c * exit_c
+		if inside_exit or (along <= reach + exit_c and (to_c - heading * along).length_squared() < exit_c * exit_c):
+			out.append(prev)
+
+
+static func _slerp_dir(from_dir: Vector3, to_dir: Vector3, weight: float) -> Vector3:
+	var w: float = clamp(weight, 0.0, 1.0)
+	var d: float = clamp(from_dir.dot(to_dir), -1.0, 1.0)
+	if d > 0.9999:
+		return (from_dir + (to_dir - from_dir) * w).normalized()
+	if d < -0.9999:
+		var axis: Vector3 = _any_perpendicular(from_dir)
+		return from_dir.rotated(axis, PI * w).normalized()
+	var theta: float = acos(d) * w
+	var ortho: Vector3 = (to_dir - from_dir * d).normalized()
+	return (from_dir * cos(theta) + ortho * sin(theta)).normalized()
 
 
 # The push off `items` (obstacles and clusters) of a path from `position` along `heading`, `reach` m
@@ -686,8 +908,8 @@ static func _hazard_threats(position: Vector3, heading: Vector3, reach: float, o
 		var clearance: float = float(radius_val) + own_radius + Constants.HAZARD_AVOID_MARGIN
 		var to_centre: Vector3 = centre - position
 		var along: float = to_centre.dot(heading)
-		var inside: bool = to_centre.length() < clearance
-		if not inside and (along < -clearance or along > reach + clearance or (to_centre - heading * along).length() >= clearance):
+		var inside: bool = to_centre.length_squared() < clearance * clearance
+		if not inside and (along < 0.0 or along > reach + clearance or (to_centre - heading * along).length_squared() >= clearance * clearance):
 			continue
 		var duplicate := false
 		for known in out:
@@ -716,9 +938,11 @@ static func hazard_contacts(position: Vector3, own_radius: float, hazards: Array
 
 # Directions (unit) to the planets and moons a ship at `position` is up against (within
 # NAV_CONTACT_MARGIN of touching). Rocks and stations are left out: ships work right by those.
-static func contacts(position: Vector3, own_radius: float, obstacles: Array) -> Array:
+static func contacts(position: Vector3, own_radius: float, obstacles: Array, exclude = null) -> Array:
 	var found: Array = []
 	for obstacle in obstacles:
+		if exclude != null and obstacle[2] == exclude:
+			continue
 		if not (is_instance_valid(obstacle[2]) and obstacle[2].is_in_group("celestial")):
 			continue
 		var to_centre: Vector3 = obstacle[0] - position
@@ -726,6 +950,21 @@ static func contacts(position: Vector3, own_radius: float, obstacles: Array) -> 
 		var dist_sq: float = to_centre.length_squared()
 		if dist_sq < keep * keep and dist_sq > 0.01:
 			found.append(to_centre.normalized())
+	return found
+
+
+static func _contact_depths(position: Vector3, own_radius: float, obstacles: Array, exclude = null) -> Array:
+	var found: Array = []
+	for obstacle in obstacles:
+		if exclude != null and obstacle[2] == exclude:
+			continue
+		if not (is_instance_valid(obstacle[2]) and obstacle[2].is_in_group("celestial")):
+			continue
+		var to_centre: Vector3 = obstacle[0] - position
+		var keep: float = obstacle[1] + own_radius + Constants.NAV_CONTACT_MARGIN
+		var dist_sq: float = to_centre.length_squared()
+		if dist_sq < keep * keep and dist_sq > 0.01:
+			found.append(clamp((keep - sqrt(dist_sq)) / max(Constants.NAV_CONTACT_MARGIN, 1.0), 0.0, 1.0))
 	return found
 
 
