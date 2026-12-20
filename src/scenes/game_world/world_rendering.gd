@@ -8,8 +8,6 @@ extends Node
 
 const GlobalEnvironment = preload("res://assets/art/environments/global_environment.tres")
 const SectorShadowLight = preload("res://src/scenes/game_world/sector_shadow_light.gd")
-const SOLID_SHADER = preload("res://assets/art/shaders/solid.gdshader")
-const SOLID_FADING_SHADER = preload("res://assets/art/shaders/solid_fading.gdshader")
 
 # This is a section that holds rendering settings.
 # Render resolution of the 3D world as a share of the window: 1.0 full, 0.5 half, 0.25 quarter.
@@ -33,7 +31,6 @@ const PARTICLES_OFF_META = "particles_off"
 
 var _world_viewport: Viewport = null
 var _shadow_light = null
-var _generic_materials: Array = []
 
 
 func _ready():
@@ -51,8 +48,6 @@ func _ready():
 	_shadow_light = SectorShadowLight.new()
 	_shadow_light.name = "SectorShadowLight"
 	_world_viewport.add_child(_shadow_light)
-	if EventBus and not EventBus.is_connected("zone_loaded", self, "_on_zone_loaded_shadow_style"):
-		EventBus.connect("zone_loaded", self, "_on_zone_loaded_shadow_style")
 	_world_viewport.disable_3d = viewport_disable_3d
 	_world_viewport.sharpen_intensity = viewport_sharpen_intensity
 	_world_viewport.keep_3d_linear = viewport_keep_3d_linear
@@ -71,7 +66,7 @@ func _process(_delta):
 
 
 # Options (Settings) that set up the picture, applied at start and as they change.
-const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "glow", "shadows", "shadow_style", "vsync", "frame_cap", "fullscreen", "jump_animation", "bracket_fade"]
+const PICTURE_OPTIONS = ["pixel_smoothing", "msaa", "fxaa", "glow", "shadows", "shadow_quality", "vsync", "frame_cap", "fullscreen", "jump_animation", "bracket_fade"]
 
 
 func _apply_option(key: String, value) -> void:
@@ -92,11 +87,9 @@ func _apply_option(key: String, value) -> void:
 				_world_viewport.fxaa = viewport_fxaa
 		"glow":
 			GlobalEnvironment.glow_enabled = bool(value)
-		"shadows":
+		"shadows", "shadow_quality":
 			if is_instance_valid(_shadow_light):
-				_shadow_light.apply_quality(str(value))
-		"shadow_style":
-			_apply_shadow_style(str(value))
+				_shadow_light.apply_settings(str(Settings.get_option("shadows")), str(Settings.get_option("shadow_quality")))
 		"vsync":
 			OS.vsync_enabled = bool(value)
 		"frame_cap":
@@ -172,7 +165,7 @@ func set_particles_enabled(enabled: bool) -> void:
 	var stack: Array = [tree.root]
 	while not stack.empty():
 		var node: Node = stack.pop_back()
-		if node is CPUParticles and not node.is_in_group("space_dust"):
+		if node is CPUParticles and not node.is_in_group("space_dust") and not node.is_in_group("jump_particles"):
 			node.visible = enabled
 		stack.append_array(node.get_children())
 
@@ -183,7 +176,7 @@ static func particles_allowed(tree: SceneTree) -> bool:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is CPUParticles and not node.is_in_group("space_dust"):
+	if node is CPUParticles and not node.is_in_group("space_dust") and not node.is_in_group("jump_particles"):
 		node.visible = false
 
 
@@ -205,42 +198,3 @@ func _apply_downscale() -> void:
 	_world_viewport.size = get_world_render_size_for_window()
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("Viewport: world renders at ", _world_viewport.size, " for a ", OS.window_size, " window")
-
-
-func _on_zone_loaded_shadow_style(_zone_node, _zone_path = "", _agent_container = null) -> void:
-	_apply_shadow_style(str(Settings.get_option("shadow_style")))
-
-
-func _apply_shadow_style(style: String) -> void:
-	var dither: float = 1.0 if style == "dithered" else 0.0
-	if _generic_materials.empty():
-		var dir := Directory.new()
-		if dir.open("res://assets/art/materials_generic") == OK:
-			dir.list_dir_begin(true, true)
-			var file_name: String = dir.get_next()
-			while file_name != "":
-				if file_name.ends_with(".tres"):
-					var mat = load("res://assets/art/materials_generic/" + file_name)
-					if mat is ShaderMaterial and (mat.shader == SOLID_SHADER or mat.shader == SOLID_FADING_SHADER):
-						_generic_materials.append(mat)
-				file_name = dir.get_next()
-			dir.list_dir_end()
-	for mat in _generic_materials:
-		if is_instance_valid(mat):
-			mat.set_shader_param("shadow_dither", dither)
-	if is_instance_valid(GlobalRefs.current_zone):
-		_apply_shadow_dither_recursive(GlobalRefs.current_zone, dither)
-
-
-func _apply_shadow_dither_recursive(node: Node, dither: float) -> void:
-	if node is MeshInstance:
-		for mat in [node.material_override]:
-			if mat is ShaderMaterial and (mat.shader == SOLID_SHADER or mat.shader == SOLID_FADING_SHADER):
-				mat.set_shader_param("shadow_dither", dither)
-		if node.mesh != null:
-			for s in range(node.mesh.get_surface_count()):
-				var mat = node.get_active_material(s)
-				if mat is ShaderMaterial and (mat.shader == SOLID_SHADER or mat.shader == SOLID_FADING_SHADER):
-					mat.set_shader_param("shadow_dither", dither)
-	for child in node.get_children():
-		_apply_shadow_dither_recursive(child, dither)

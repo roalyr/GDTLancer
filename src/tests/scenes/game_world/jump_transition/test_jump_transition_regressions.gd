@@ -123,13 +123,18 @@ func test_jump_transition_rig_exposes_overlay_and_clears_transition_visual_scaff
 	assert_eq(transition_particles.get_child_count(), 4, "The jump rig should scaffold the duplicated transition particle emitters inside the dedicated container.")
 
 	rig._apply_transition_overlay_alpha(1.0)
+	get_tree().set_meta("particles_off", true)
 	rig.set_transition_particles_active(true, true)
 
 	assert_true(transition_overlay.visible, "The transition cover should become visible when the rig enables the swap mask.")
 	assert_true(transition_particles.visible, "The dedicated jump-transition particle container should become visible when activated.")
 	for emitter in transition_particles.get_children():
 		assert_true(emitter is CPUParticles, "Jump-transition particle scaffolding must stay on CPUParticles for GLES2 compatibility.")
+		assert_true(emitter.is_in_group("jump_particles"), "Jump-transition emitters belong to the dedicated jump_particles group.")
+		assert_false(emitter.is_in_group("space_dust"), "Jump-transition emitters must stay separate from space_dust.")
+		assert_true(emitter.visible, "Jump-transition emitters stay visible even when general particles are turned off.")
 		assert_true(emitter.emitting, "Each jump-transition particle emitter should start emitting when the dedicated transition particle group is activated.")
+	get_tree().remove_meta("particles_off")
 
 	rig.reset_transition_state()
 

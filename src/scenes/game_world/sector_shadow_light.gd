@@ -11,6 +11,7 @@ const Interp = preload("res://src/core/utils/interp.gd")
 const STAR_OMNI_MIN_RANGE = 50000.0
 const SWITCH_HYSTERESIS = 1.15
 const BLEND_SPEED = 1.8
+const DIR_UPDATE_MIN_ANGLE_RAD = 0.00872665  # ~0.5 deg: lock light basis for stable shadow texel snapping
 
 var _zone: Node = null
 var _star_lights: Array = []
@@ -19,6 +20,7 @@ var _active_star: OmniLight = null
 var _target_star: OmniLight = null
 var _blend: float = 0.0
 var _enabled: bool = false
+var _applied_dir: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -26,7 +28,7 @@ func _ready() -> void:
 	if EventBus:
 		EventBus.connect("zone_loaded", self, "_on_zone_loaded")
 		EventBus.connect("zone_unloading", self, "_on_zone_unloading")
-	apply_quality(str(Settings.get_option("shadows")))
+	apply_settings(str(Settings.get_option("shadows")), str(Settings.get_option("shadow_quality")))
 
 
 func _on_zone_loaded(zone_node, _zone_path = "", _agent_container = null) -> void:
@@ -41,22 +43,24 @@ func _on_zone_unloading(_zone_node = null) -> void:
 	_active_star = null
 	_target_star = null
 	_blend = 0.0
+	_applied_dir = Vector3.ZERO
 	visible = false
 
 
-func apply_quality(level: String) -> void:
-	var preset: Dictionary = Constants.SHADOW_PRESETS.get(level, Constants.SHADOW_PRESETS["off"])
-	_enabled = bool(preset.enabled)
+func apply_settings(range_level: String, quality_level: String) -> void:
+	var max_dist: float = float(Constants.SHADOW_RANGE_DISTANCES.get(range_level, 0.0))
+	_enabled = max_dist > 0.0
+	var preset: Dictionary = Constants.SHADOW_QUALITY_PRESETS.get(quality_level, Constants.SHADOW_QUALITY_PRESETS["medium"])
 	shadow_enabled = _enabled
 	directional_shadow_mode = preset.mode
 	directional_shadow_depth_range = DirectionalLight.SHADOW_DEPTH_RANGE_STABLE
-	directional_shadow_blend_splits = true
+	directional_shadow_blend_splits = false
 	directional_shadow_bias_split_scale = 0.25
 	shadow_reverse_cull_face = true
 	directional_shadow_split_1 = float(preset.split_1)
 	directional_shadow_split_2 = float(preset.split_2)
 	directional_shadow_split_3 = float(preset.split_3)
-	directional_shadow_max_distance = float(preset.max_distance)
+	directional_shadow_max_distance = max(max_dist, 1.0)
 	shadow_bias = float(preset.bias)
 	directional_shadow_normal_bias = float(preset.normal_bias)
 	if _enabled:
@@ -69,6 +73,7 @@ func apply_quality(level: String) -> void:
 		_active_star = null
 		_target_star = null
 		_blend = 0.0
+		_applied_dir = Vector3.ZERO
 
 
 func _scan_stars(zone: Node) -> void:
@@ -79,6 +84,7 @@ func _scan_stars(zone: Node) -> void:
 	_active_star = null
 	_target_star = null
 	_blend = 0.0
+	_applied_dir = Vector3.ZERO
 	if not is_instance_valid(zone):
 		return
 	_collect_stars(zone)
@@ -169,6 +175,7 @@ func _process(delta: float) -> void:
 				if old_base != null:
 					_active_star.light_energy = float(old_base)
 				_active_star = _target_star
+				_applied_dir = Vector3.ZERO
 		else:
 			_blend = min(1.0, _blend + delta * BLEND_SPEED)
 
@@ -187,5 +194,7 @@ func _process(delta: float) -> void:
 
 	var offset: Vector3 = focus_pos - _active_star.global_transform.origin
 	var dir: Vector3 = offset.normalized() if offset.length() > 0.001 else Vector3(0.0, -1.0, -1.0).normalized()
-	var up: Vector3 = Vector3.UP if abs(dir.y) < 0.99 else Vector3.RIGHT
-	look_at_from_position(focus_pos - dir * 50.0, focus_pos, up)
+	if _applied_dir == Vector3.ZERO or _applied_dir.angle_to(dir) >= DIR_UPDATE_MIN_ANGLE_RAD:
+		_applied_dir = dir
+		var up: Vector3 = Vector3.UP if abs(dir.y) < 0.99 else Vector3.RIGHT
+		look_at_from_position(Vector3.ZERO, dir, up)

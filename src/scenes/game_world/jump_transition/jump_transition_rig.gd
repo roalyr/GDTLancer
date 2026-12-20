@@ -3,8 +3,6 @@
 extends Spatial
 const Interp = preload("res://src/core/utils/interp.gd")
 
-const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
-
 var _transition_camera: Camera = null
 var _nebula_holder: Spatial = null
 var _jump_transition_particles: Spatial = null
@@ -135,7 +133,7 @@ func set_transition_particles_active(is_active: bool, clear_existing: bool = fal
 	for emitter in _transition_particle_emitters:
 		if not is_instance_valid(emitter):
 			continue
-		emitter.visible = is_active and WorldRendering.particles_allowed(get_tree())
+		emitter.visible = is_active
 		emitter.emitting = false
 		if clear_existing and emitter.has_method("restart"):
 			emitter.restart()
@@ -163,6 +161,7 @@ func _cache_transition_particle_emitters() -> void:
 		return
 	for emitter in _jump_transition_particles.get_children():
 		if emitter is CPUParticles:
+			emitter.add_to_group("jump_particles")
 			emitter.pause_mode = Node.PAUSE_MODE_PROCESS
 			emitter.visible = false
 			emitter.emitting = false

@@ -21,9 +21,10 @@
 #                          Constants.ENGINE_EXHAUST_MODES; off/other ships hide and skip thrust); missiles keep theirs
 #   "dynamic_lights" (String) LaserHitEffect, WreckExplosionEffect: how many hits and explosions
 #                          light their surroundings at once (Constants.DYNAMIC_LIGHTS_LEVELS, _CAPS)
-#   "shadows"      (String) WorldRendering / SectorShadowLight: local star-tracking directional shadows
-#                          ("off", "low", "medium", "high": Constants.SHADOW_LEVELS, _PRESETS)
-#   "shadow_style" (String) WorldRendering / solid_light: "smooth" (PCF) or "dithered" (toon-dithered)
+#   "shadows"      (String) WorldRendering / SectorShadowLight: shadow range for local star-tracking
+#                          directional shadows ("off", "low", "medium", "high": Constants.SHADOW_RANGE_LEVELS, SHADOW_RANGE_DISTANCES)
+#   "shadow_quality" (String) WorldRendering / SectorShadowLight: cascade splits & sharpness
+#                          ("low", "medium", "high": Constants.SHADOW_QUALITY_LEVELS, SHADOW_QUALITY_PRESETS)
 #   "autolevel"    (bool)  MovementSystem: the player's ship slowly rolls about its nose until its up is
 #                          as near the world's up as the heading allows
 #   "ui_scale"     (float) UiScale: menus, windows, buttons and general UI lettering this many
@@ -72,7 +73,7 @@ const DEFAULTS = {
 	"tether_rope": "complex",
 	"dynamic_lights": "all",
 	"shadows": "low",
-	"shadow_style": "smooth",
+	"shadow_quality": "medium",
 	"autolevel": true,
 	"ui_scale": 1.0,
 	"hud_scale": 1.0,

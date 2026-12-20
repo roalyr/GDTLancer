@@ -1547,13 +1547,18 @@ const SOUND_ALERT_GAP = 1.0  # s: a notice with no source (hostile detected, hos
 const SOUND_HULL_CRITICAL_SHARE = 0.25  # The player's hull at or below this share of full: the hull_critical alarm, once each time it drops there
 const MSAA_LEVELS = ["off", "2x", "4x", "8x"]  # Settings "msaa" (WorldRendering)
 const MSAA_MODES = {"off": Viewport.MSAA_DISABLED, "2x": Viewport.MSAA_2X, "4x": Viewport.MSAA_4X, "8x": Viewport.MSAA_8X}
-const SHADOW_LEVELS = ["off", "low", "medium", "high"]  # Settings "shadows" (WorldRendering / SectorShadowLight)
-const SHADOW_STYLES = ["smooth", "dithered"]  # Settings "shadow_style" (solid_light ATTENUATION)
-const SHADOW_PRESETS = {
-	"off": {"enabled": false, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 200.0, "bias": 0.05, "normal_bias": 0.30, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
-	"low": {"enabled": true, "mode": DirectionalLight.SHADOW_ORTHOGONAL, "max_distance": 200.0, "bias": 0.05, "normal_bias": 0.30, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
-	"medium": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "max_distance": 420.0, "bias": 0.05, "normal_bias": 0.30, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
-	"high": {"enabled": true, "mode": DirectionalLight.SHADOW_PARALLEL_4_SPLITS, "max_distance": 750.0, "bias": 0.05, "normal_bias": 0.30, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
+const SHADOW_RANGE_LEVELS = ["off", "low", "medium", "high"]  # Settings "shadows" (WorldRendering / SectorShadowLight)
+const SHADOW_RANGE_DISTANCES = {
+	"off": 0.0,
+	"low": 150.0,
+	"medium": 250.0,
+	"high": 350.0,
+}
+const SHADOW_QUALITY_LEVELS = ["low", "medium", "high"]  # Settings "shadow_quality" (WorldRendering / SectorShadowLight)
+const SHADOW_QUALITY_PRESETS = {
+	"low": {"mode": DirectionalLight.SHADOW_ORTHOGONAL, "bias": 0.005, "normal_bias": 0.03, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
+	"medium": {"mode": DirectionalLight.SHADOW_PARALLEL_2_SPLITS, "bias": 0.005, "normal_bias": 0.03, "split_1": 0.30, "split_2": 0.52, "split_3": 0.75},
+	"high": {"mode": DirectionalLight.SHADOW_PARALLEL_4_SPLITS, "bias": 0.005, "normal_bias": 0.03, "split_1": 0.15, "split_2": 0.35, "split_3": 0.65},
 }
 const FRAME_CAP_STEPS = [0, 60, 30]  # Settings "frame_cap": Engine.target_fps (0: none)
 const VOLUME_STEPS = [1.0, 0.75, 0.5, 0.25, 0.0]  # The music and effects volume buttons (Options) cycle through these (0: off)
