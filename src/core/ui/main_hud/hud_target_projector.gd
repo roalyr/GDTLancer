@@ -12,6 +12,8 @@ const Bounty = preload("res://src/core/systems/bounty.gd")
 var _hud: Control
 var _last_full_refresh_ms := -1000000  # OS ticks of the last full world-bracket refresh
 var _slice_cursor: int = 0  # Next bracket of the refresh round (_refresh_bracket_slice)
+var _world_bracket_list: Array = []  # Flat [button, ...] mirror of _hud._world_target_buttons (zero per-frame alloc)
+var _world_bracket_keys: Array = []  # Parallel [instance_id, ...] mirror for slice iteration
 
 func _init(hud: Control) -> void:
 	_hud = hud
@@ -110,6 +112,9 @@ func clear_world_target_overlay() -> void:
 		if is_instance_valid(button):
 			button.queue_free()
 	_hud._world_target_buttons.clear()
+	_world_bracket_list.clear()
+	_world_bracket_keys.clear()
+	_slice_cursor = 0
 	_hud._refresh_process_state()
 
 func rebuild_projected_target_overlays() -> void:
@@ -175,6 +180,8 @@ func add_world_target(target_node: Node) -> void:
 	button.visible = false  # Until placed (update_world_target_overlay, _appears)
 	_hud.projected_target_overlay.add_child(button)
 	_hud._world_target_buttons[instance_id] = button
+	_world_bracket_list.append(button)
+	_world_bracket_keys.append(instance_id)
 	if target_node is Spatial and target_node.is_inside_tree():
 		button.world_shown = _refresh_world_bracket(button, target_node)
 
@@ -201,6 +208,12 @@ func restyle_world_target(target_node: Node) -> void:
 func _free_world_bracket(instance_id: int) -> void:
 	var button = _hud._world_target_buttons.get(instance_id)
 	_hud._world_target_buttons.erase(instance_id)
+	var idx: int = _world_bracket_keys.find(instance_id)
+	if idx >= 0:
+		_world_bracket_keys.remove(idx)
+		_world_bracket_list.remove(idx)
+		if _slice_cursor > idx:
+			_slice_cursor -= 1
 	if is_instance_valid(button):
 		button.queue_free()
 
@@ -291,7 +304,7 @@ func update_world_target_overlay(full: bool = true) -> void:
 	var viewport_rect = _hud.get_viewport_rect()
 	var fade_on: bool = _hud._is_projected_target_center_fade_enabled()
 	var screen_scale: Vector2 = ScreenSpace._scale(camera)  # ScreenSpace.world_to_screen's scale, read once
-	for button in _hud._world_target_buttons.values():
+	for button in _world_bracket_list:
 		if not is_instance_valid(button):
 			continue
 		var target_node = button.target_ref
@@ -347,18 +360,21 @@ func _appears(button, wanted: bool, now: int) -> bool:
 # them in one frame (a crowd's brackets made a spike every quarter second). The distance marks are
 # re-ranked as a round begins.
 func _refresh_bracket_slice(now: int) -> void:
-	var keys: Array = _hud._world_target_buttons.keys()
-	if keys.empty():
+	var total: int = _world_bracket_keys.size()
+	if total == 0:
 		return
 	var dt: float = clamp((now - _last_full_refresh_ms) / 1000.0, 0.0, Constants.HUD_BRACKET_REFRESH_INTERVAL)
 	_last_full_refresh_ms = now
-	var count: int = int(min(keys.size(), max(1.0, ceil(keys.size() * dt / Constants.HUD_BRACKET_REFRESH_INTERVAL))))
-	for i in range(count):
-		if _slice_cursor >= keys.size():
+	var count: int = int(min(total, max(1.0, ceil(total * dt / Constants.HUD_BRACKET_REFRESH_INTERVAL))))
+	for _i in range(count):
+		total = _world_bracket_keys.size()
+		if total == 0:
+			return
+		if _slice_cursor >= total:
 			_slice_cursor = 0
 			_limit_mark_distances()
-		var key = keys[_slice_cursor]
-		var button = _hud._world_target_buttons.get(key)
+		var key = _world_bracket_keys[_slice_cursor]
+		var button = _world_bracket_list[_slice_cursor]
 		_slice_cursor += 1
 		if is_instance_valid(button) and is_instance_valid(button.target_ref) and button.target_ref is Spatial:
 			button.world_shown = _refresh_world_bracket(button, button.target_ref)
@@ -399,15 +415,22 @@ func _nearer(a: Array, b: Array) -> bool:
 # colours. Returns whether it shows.
 func _refresh_world_bracket(button, target_node) -> bool:
 	var player = GlobalRefs.player_agent_body
-	var is_wing: bool = preload("res://src/core/systems/interactions.gd").is_wingman(target_node)
+	var is_ship: bool = target_node.has_method("is_enemy_of")
+	var is_wing: bool = is_ship and preload("res://src/core/systems/interactions.gd").is_wingman(target_node)
 	if not is_wing and is_instance_valid(player) and player.has_method("detects") and not player.detects(target_node):
 		return false  # Undetected ships get no bracket (same rule as for AI); wingmen are always visible
-	if button.has_method("set_context_hint") and target_node.has_method("is_enemy_of"):
+	if button.has_method("set_context_hint") and is_ship:
 		# Cues change as the fight does; only the selected (labelled) bracket shows them.
 		button.set_context_hint(get_projected_target_context_hint(target_node) if button.get("_is_selected") else "")
 		button.refresh_style()  # Colours too: a ship turns hostile, a ship becomes a wreck
-	elif button.has_method("refresh_style") and (target_node.get("mineable") == true or target_node.is_in_group("beacon")):
-		button.refresh_style()  # A rock worked out, or a patrol beacon's standing changed
+	elif button.has_method("refresh_style"):
+		if target_node.get("mineable") == true:
+			var worked: bool = target_node.has_method("get_deposit") and target_node.get_deposit() <= 0
+			if button.get("_was_worked_out") != worked:
+				button._was_worked_out = worked
+				button.refresh_style()
+		elif target_node.is_in_group("beacon"):
+			button.refresh_style()  # A patrol beacon's standing changed
 	if target_node.is_in_group("beacon") and str(target_node.get("kind")) in ["patrol", "distress"]:
 		return true
 	return is_projected_target_overlay_enabled(get_projected_target_overlay_kind(target_node))

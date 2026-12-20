@@ -32,6 +32,7 @@ const MissileScript = preload("res://src/core/agents/components/missile.gd")
 const ShellScript = preload("res://src/core/agents/components/shell.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 const AMMO_TYPES = ["missile", "cannon"]
 const WEAPON_TYPES = ["laser", "missile", "cannon"]
 const SELF_TOOLS = ["scanner", "fuel_processor"]
@@ -63,6 +64,51 @@ var _capacity: Dictionary = {}  # tool_index -> rounds its magazine holds, bays 
 var _in_flight: Array = []  # Missiles launched and still flying
 var _held: Dictionary = {}  # tool_index -> s before it looks again at a rock or friend that held its fire
 var _stripped: Dictionary = {}  # Harpoon index -> salvage units it has stripped since it was launched
+var _scanner_active_count: int = 0  # Active scanner tools (O(1) is_scanner_active())
+
+const _CLAIMED := {"frame": -1, "map": {}}
+
+
+# Per-physics-step map of target instance_id -> holder instance_id (-1 if claimed by 2+ ships).
+static func claimed_targets(tree: SceneTree) -> Dictionary:
+	var cache_on: bool = StepCache.active()
+	if cache_on:
+		var frame: int = Engine.get_physics_frames()
+		if _CLAIMED.frame == frame:
+			return _CLAIMED.map
+	var found := {}
+	for body in StepCache.group(tree, "agent_body"):
+		if not is_instance_valid(body):
+			continue
+		var tools = body._tools_node() if body.has_method("_tools_node") else body.get_node_or_null("ToolController")
+		if tools == null or not tools.has_method("get_target"):
+			continue
+		var holder_id: int = body.get_instance_id()
+		var t_dict = tools.get("_targets")
+		if t_dict is Dictionary:
+			if t_dict.empty():
+				continue
+			for idx in t_dict:
+				var target = t_dict[idx]
+				if is_instance_valid(target):
+					var tid: int = target.get_instance_id()
+					if not found.has(tid):
+						found[tid] = holder_id
+					elif found[tid] != holder_id:
+						found[tid] = -1
+		else:
+			for index in range(tools.get_tool_count()):
+				var target = tools.get_target(index)
+				if is_instance_valid(target):
+					var tid: int = target.get_instance_id()
+					if not found.has(tid):
+						found[tid] = holder_id
+					elif found[tid] != holder_id:
+						found[tid] = -1
+	if cache_on:
+		_CLAIMED.frame = Engine.get_physics_frames()
+		_CLAIMED.map = found
+	return found
 
 
 func _ready() -> void:
@@ -83,6 +129,7 @@ func _load_tools_if_unset() -> void:
 
 func set_tools(tools: Array, ammo: Array = []) -> void:
 	deactivate_all("refit")
+	_scanner_active_count = 0
 	_tools = tools.duplicate()
 	_cycle_timers.clear()
 	_fill_magazines(ammo)
@@ -92,6 +139,7 @@ func load_tools_from_ship() -> void:
 	var prev_ammo: Dictionary = _ammo.duplicate()
 	var prev_tools: Array = _tools.duplicate()
 	deactivate_all("refit")
+	_scanner_active_count = 0
 	_tools.clear()
 	_cycle_timers.clear()
 	var ship = _agent_body.get("ship_template")
@@ -286,10 +334,7 @@ func can_target(tool_template, target) -> bool:
 
 
 func is_scanner_active() -> bool:
-	for index in _targets:
-		if index < _tools.size() and _tools[index].tool_type == "scanner":
-			return true
-	return false
+	return _scanner_active_count > 0
 
 
 # Something its tools could act on (in space, not itself) that the ship's sensors see: tools act
@@ -378,6 +423,8 @@ func activate(index: int, target: Node) -> Dictionary:
 	if is_active(index):
 		deactivate(index, "retarget")
 	_targets[index] = target
+	if tool_template.tool_type == "scanner":
+		_scanner_active_count += 1
 	if not _cycle_timers.has(index):
 		_cycle_timers[index] = 0.0
 	emit_signal("tool_activated", index, target)
@@ -393,6 +440,8 @@ func deactivate(index: int, reason: String = "manual") -> void:
 	if not _targets.has(index):
 		return
 	_targets.erase(index)
+	if index < _tools.size() and _tools[index].tool_type == "scanner":
+		_scanner_active_count = int(max(0, _scanner_active_count - 1))
 	_hold_full_told.erase(index)
 	if _tethers.has(index):
 		var tether = _tethers[index]
@@ -937,7 +986,7 @@ func _process_fuel_processor(index: int) -> void:
 # Lasers are invisible in vacuum: the hit shows as a flash and vaporized hull material (and a faint
 # beam, _spawn_beam(), as a gameplay cue).
 func _spawn_hit_effect(target: Spatial, hit_point: Vector3, damage: float) -> void:
-	if LaserHitEffect.intensity_for_damage(damage) <= 0.0 or not target.is_inside_tree():
+	if LaserHitEffect.intensity_for_damage(damage) <= 0.0 or not target.is_inside_tree() or WorldRendering.is_headless_sim(get_tree()):
 		return
 	var effect = LaserHitScene.instance()
 	effect.damage = damage
@@ -948,7 +997,7 @@ func _spawn_hit_effect(target: Spatial, hit_point: Vector3, damage: float) -> vo
 
 
 func _spawn_beam(body: Spatial, hit_point: Vector3, damage: float) -> void:
-	if not body.is_inside_tree() or not _agent_body.is_inside_tree():
+	if not body.is_inside_tree() or not _agent_body.is_inside_tree() or WorldRendering.is_headless_sim(get_tree()):
 		return
 	var heat: float = clamp(LaserHitEffect.intensity_for_damage(damage) / Constants.HIT_FX_HOT_INTENSITY, 0.0, 1.0)
 	var beam = LaserBeam.new()

@@ -18,6 +18,7 @@
 extends Node
 const Interp = preload("res://src/core/utils/interp.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 
 const Wages = preload("res://src/core/systems/wages.gd")
 const BeaconScript = preload("res://src/scenes/game_world/sector_layout/beacon.gd")
@@ -31,7 +32,10 @@ var play_radius: float = INF
 var _since_update: float = 0.0
 var _since_values: float = INF
 var _at: Dictionary = {}  # Ship instance id -> the beacon it was last counted at
-var _links: Dictionary = {}  # "i,j" -> [length, hazard exposure] between beacons (fixed: beacons do not move)
+var _links_table: Array = []  # Flat n*n cache of [length, hazard exposure, blocked]
+var _links_dirty: bool = true
+var _beacon_origins: PoolVector3Array = PoolVector3Array()
+var _links_count: int = 0
 var distress_serial: int = 0  # Counts maydays called: a patrol that has not seen the latest chooses again
 var _last_discovery_time: float = -INF  # Sector time of the last new NPC discovery beacon
 
@@ -44,17 +48,17 @@ func _ready() -> void:
 
 func register(beacon: Node) -> void:
 	beacons.append(beacon)
-	_links.clear()
+	_links_dirty = true
 
 
 func register_hazard(hazard: Node) -> void:
 	hazards.append(hazard)
-	_links.clear()
+	_links_dirty = true
 
 
 func register_solid(centre: Vector3, radius: float) -> void:
 	solids.append([centre, radius])
-	_links.clear()
+	_links_dirty = true
 
 
 # Whether the straight leg from `from` to `to` passes through a solid. An end already close to one
@@ -87,6 +91,8 @@ static func of(node: Node):
 # --- Numbers ---
 
 func _physics_process(delta: float) -> void:
+	var tree: SceneTree = get_tree()
+	FrameProfiler.begin(tree, "beacons")
 	time += delta
 	_since_update += delta
 	_since_values += delta
@@ -96,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	if _since_values >= Constants.BEACON_FIELD_VALUE_INTERVAL:
 		_since_values = 0.0
 		_count_fields()
+	FrameProfiler.end(tree, "beacons")
 
 
 func _update(dt: float) -> void:
@@ -270,7 +277,7 @@ func mark_discovery(at: Vector3, label: String = "Wreck Signal", by_player: bool
 
 func _remove(beacon: Node) -> void:
 	beacons.erase(beacon)
-	_links.clear()  # Keyed by index
+	_links_dirty = true
 	for id in _at.keys():
 		if _at[id] == beacon:
 			_at.erase(id)
@@ -288,13 +295,29 @@ func exposure(from: Vector3, to: Vector3) -> float:
 	return total
 
 
+func _ensure_links() -> void:
+	var n: int = beacons.size()
+	if not _links_dirty and n == _links_count:
+		return
+	_links_dirty = false
+	_links_count = n
+	_beacon_origins = PoolVector3Array()
+	_beacon_origins.resize(n)
+	for i in range(n):
+		_beacon_origins[i] = beacons[i].global_transform.origin
+	_links_table = []
+	_links_table.resize(n * n)
+
+
 func _link(i: int, j: int) -> Array:
-	var key: String = "%d,%d" % [min(i, j), max(i, j)]
-	if not _links.has(key):
-		var a: Vector3 = beacons[i].global_transform.origin
-		var b: Vector3 = beacons[j].global_transform.origin
-		_links[key] = [a.distance_to(b), exposure(a, b), blocked(a, b)]
-	return _links[key]
+	var idx: int = i * _links_count + j if i <= j else j * _links_count + i
+	var cached = _links_table[idx]
+	if cached == null:
+		var a: Vector3 = _beacon_origins[i]
+		var b: Vector3 = _beacon_origins[j]
+		cached = [a.distance_to(b), exposure(a, b), blocked(a, b)]
+		_links_table[idx] = cached
+	return cached
 
 
 # Cost (s) of a link `length` m long with `hazard` exposure, between ends of heat `heat`.
@@ -310,12 +333,13 @@ static func link_cost(length: float, hazard: float, heat: float, speed: float, c
 # Dijkstra from `from` over the beacons: {"cost": [s to each beacon], "prev": [index before it, -1:
 # from the start]}. The start links to every beacon.
 func plan(from: Vector3, speed: float, caution: float, hull_max: float) -> Dictionary:
+	_ensure_links()
 	var n: int = beacons.size()
 	var cost: Array = []
 	var prev: Array = []
 	var done: Array = []
 	for i in range(n):
-		var at: Vector3 = beacons[i].global_transform.origin
+		var at: Vector3 = _beacon_origins[i]
 		cost.append(INF if blocked(from, at) else link_cost(from.distance_to(at), exposure(from, at), beacons[i].heat * 0.5, speed, caution, hull_max))
 		prev.append(-1)
 		done.append(false)

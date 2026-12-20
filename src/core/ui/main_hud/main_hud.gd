@@ -186,6 +186,8 @@ func _ready():
 			EventBus.connect("player_spawned", self, "_on_player_spawned")
 		if not EventBus.is_connected("sector_changed", self, "_on_sector_changed"):
 			EventBus.connect("sector_changed", self, "_on_sector_changed")
+		if not EventBus.is_connected("scanner_pinged", self, "_on_scanner_pinged"):
+			EventBus.connect("scanner_pinged", self, "_on_scanner_pinged")
 
 	else:
 		printerr("MainHUD Error: EventBus not available!")
@@ -437,6 +439,14 @@ func get_partners() -> Array:
 
 func _on_player_escort_changed(ward) -> void:
 	_escort_ward = ward
+
+
+func _on_scanner_pinged(agent_body) -> void:
+	if not is_instance_valid(agent_body):
+		return
+	var button = _world_target_buttons.get(agent_body.get_instance_id())
+	if is_instance_valid(button) and button.visible and button.has_method("trigger_ping_pulse"):
+		button.trigger_ping_pulse()
 
 
 # --- Signal Handlers ---

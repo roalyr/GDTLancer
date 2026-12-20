@@ -14,6 +14,8 @@ var levels_by_band: Array = Constants.LOD_LEVEL_BY_BAND
 var level: int = 0
 var min_level: int = 0
 var _last_band: int = 0
+var _shadow_casters: Array = []  # [[MeshInstance, original cast_shadow]] for gating shadows at VIEW_FAR+
+var _shadows_suppressed: bool = false
 
 
 
@@ -63,6 +65,11 @@ func setup(original: Spatial, paths: Array) -> void:
 		original.get_parent().add_child(copy)
 		_match_materials(original, copy)
 		levels.append(copy)
+	_shadow_casters.clear()
+	for root_node in levels:
+		for node in _all_nodes(root_node):
+			if node is MeshInstance and node.cast_shadow != GeometryInstance.SHADOW_CASTING_SETTING_OFF:
+				_shadow_casters.append([node, node.cast_shadow])
 
 
 # Each LOD mesh takes the materials of the original node of the same name.
@@ -106,6 +113,12 @@ static func level_for_band(band: int, count: int, by_band: Array = Constants.LOD
 
 func show_band(band: int) -> void:
 	_last_band = band
+	var suppress: bool = band >= Constants.VIEW_FAR
+	if suppress != _shadows_suppressed:
+		_shadows_suppressed = suppress
+		for entry in _shadow_casters:
+			if is_instance_valid(entry[0]):
+				entry[0].cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF if suppress else entry[1]
 	show_level(int(max(min_level, level_for_band(band, levels.size(), levels_by_band))))
 
 

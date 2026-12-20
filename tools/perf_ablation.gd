@@ -114,7 +114,7 @@ func _switch(m, on):
 	elif m == "no_hud":
 		nodes = [_find(root, "MainHUD")]
 	elif m == "no_exhausts":
-		root.get_node("Settings").set_option("engine_exhausts", not on)
+		root.get_node("Settings").set_option("engine_exhausts", "off" if on else "all")
 	elif m == "sky_color":
 		for n in _all(root, []):
 			if n is WorldEnvironment:
@@ -174,7 +174,7 @@ func _apply_mode():
 			if n is WorldEnvironment:
 				n.environment.background_mode = Environment.BG_COLOR
 	elif m == "no_exhausts":
-		root.get_node("Settings").set_option("engine_exhausts", false)
+		root.get_node("Settings").set_option("engine_exhausts", "off")
 	elif m == "no_preview":
 		for n in _all(root, []):
 			if n is Viewport and n.get_parent() != null and n.get_parent().name == "HullPreview":

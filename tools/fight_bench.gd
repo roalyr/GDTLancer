@@ -23,8 +23,8 @@ var mon := {}  # Render monitors summed over the measured frames
 const MONS = {"draws": Performance.RENDER_DRAW_CALLS_IN_FRAME, "materials": Performance.RENDER_MATERIAL_CHANGES_IN_FRAME,
 	"shaders": Performance.RENDER_SHADER_CHANGES_IN_FRAME, "surfaces": Performance.RENDER_SURFACE_CHANGES_IN_FRAME,
 	"vertices": Performance.RENDER_VERTICES_IN_FRAME, "2d_draws": Performance.RENDER_2D_DRAW_CALLS_IN_FRAME}
-const SIDE_A = ["fighter_light", "fighter_medium", "fighter_heavy", "raider_light"]
-const SIDE_B = ["raider_light", "raider_medium", "raider_heavy", "fighter_light"]
+const SIDE_A = ["hornet", "boar", "tiger", "condor"]
+const SIDE_B = ["hornet", "boar", "tiger", "condor"]
 
 
 func _initialize():

@@ -13,6 +13,16 @@ var _last_pos: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	pause_mode = Node.PAUSE_MODE_PROCESS
 	_scroll = get_parent() as ScrollContainer
+	if is_instance_valid(_scroll):
+		_scroll.connect("visibility_changed", self, "_sync_input")
+	_sync_input()
+
+
+func _sync_input() -> void:
+	var active: bool = is_instance_valid(_scroll) and _scroll.is_visible_in_tree()
+	set_process_input(active)
+	if not active:
+		_cancel()
 
 
 func _notification(what: int) -> void:

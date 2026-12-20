@@ -995,3 +995,32 @@ func test_redirect_rotation_suppresses_velocity_align():
 	nav._avoid_timer = 0.0
 	nav._apply_obstacle_avoidance(null, 0.0333)
 	assert_false(move_mock.align_to_velocity, "Active avoidance redirect suppresses VelocityAlign counter-torque")
+
+
+func test_clears_threat_sqrt_identity_and_cone_rings_match_trig_reference():
+	seed(12345)
+	var Nav = load("res://src/core/agents/components/navigation_system.gd")
+	for _i in range(200):
+		var dist: float = rand_range(10.0, 5000.0)
+		var clearance: float = rand_range(1.0, dist * 1.1)
+		var pos := Vector3.ZERO
+		var dir := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized()
+		var threat := [dir * dist, clearance]
+		var heading := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized()
+		var got: bool = Nav._clears_threat(pos, heading, threat)
+		var cosine: float = heading.dot(dir)
+		var expected: bool = true
+		if cosine > 0.0:
+			expected = (cosine <= 0.001) if dist <= clearance else (cosine <= cos(asin(clamp(clearance / dist, 0.0, 1.0))) + 0.001)
+		assert_eq(got, expected, "sqrt(1 - (r/d)^2) matches cos(asin(r/d))")
+	var rings: Array = Nav._cone_rings()
+	assert_eq(rings.size(), 6, "6 cone rings precomputed")
+	for ring in rings:
+		assert_eq(ring[1].size(), 8, "8 azimuths per ring")
+	for count in [1, 2, 5]:
+		var threats: Array = []
+		for _j in range(count):
+			var centre := Vector3(rand_range(-600, 600), rand_range(-600, 600), rand_range(-1500, -400))
+			threats.append([centre, rand_range(150.0, 450.0)])
+		var steered: Vector3 = Nav.steer_round(Vector3.ZERO, Vector3(0, 0, -200), threats)
+		assert_almost_eq(steered.length(), 200.0, 0.1, "steer_round preserves speed for %d threats" % count)

@@ -22,6 +22,7 @@ var _avoid_celestial_contacts: Array = []  # Directions to planets/moons within 
 var _avoid_tangent: Vector3 = Vector3.ZERO  # Committed steer direction around large obstacles to prevent antipodal oscillation
 var _avoid_threats: Array = []  # [centre, clearance] of the obstacles in its way, as of the last check (steer_round)
 var _hazard_threats_cache: Array = []  # [centre, clearance] of hazard spheres in its way, always steered round
+var _combined_threats: Array = []  # Merged _avoid_threats + _hazard_threats_cache, rebuilt only on _avoid_timer tick
 var _avoid_celestial_depths: Array = []  # Parallel to _avoid_celestial_contacts: penetration fraction 0..1
 var _avoid_steered_dir: Vector3 = Vector3.ZERO  # Smoothed avoidance heading for angular slewing
 
@@ -84,6 +85,7 @@ func _reset_avoidance_state() -> void:
 	_avoid_tangent = Vector3.ZERO
 	_avoid_threats = []
 	_hazard_threats_cache = []
+	_combined_threats = []
 	_avoid_steered_dir = Vector3.ZERO
 
 
@@ -271,8 +273,9 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 			_avoid_push = _avoidance(position, agent_body.linear_velocity, own_radius, index.tree, intent, target_node)
 		else:
 			_avoid_push = Vector3.ZERO
-		_avoid_celestial_contacts = contacts(position, own_radius, index.celestials, target_node)
-		_avoid_celestial_depths = _contact_depths(position, own_radius, index.celestials, target_node)
+		_avoid_celestial_contacts = []
+		_avoid_celestial_depths = []
+		_celestial_contacts_and_depths(position, own_radius, index.celestials, target_node, _avoid_celestial_contacts, _avoid_celestial_depths)
 		var haz_contacts: Array = hazard_contacts(position, own_radius, hazards) if avoid_hazards and not hazards.empty() else []
 		if haz_contacts.empty():
 			_avoid_contacts = _avoid_celestial_contacts
@@ -337,26 +340,28 @@ func _apply_obstacle_avoidance(target_node, delta: float, straight: bool = false
 			_retain_hysteresis_threats(position, wanted_dir, wanted_lookahead, prev_avoid_threats, _avoid_threats)
 			if avoid_hazards:
 				_retain_hysteresis_threats(position, wanted_dir, wanted_lookahead, prev_hazard_threats, _hazard_threats_cache)
-	var threats: Array
-	if straight:
-		threats = _hazard_threats_cache
-	elif _hazard_threats_cache.empty():
-		threats = _avoid_threats
-	elif _avoid_threats.empty():
-		threats = _hazard_threats_cache
-	else:
-		threats = _avoid_threats.duplicate()
-		for h in _hazard_threats_cache:
-			var merged := false
-			for i in range(threats.size()):
-				if threats[i][0].distance_squared_to(h[0]) < 1.0:
-					var inner_solid: float = float(threats[i][3]) if threats[i].size() >= 4 else (float(threats[i][1]) if (threats[i].size() < 3 or not bool(threats[i][2])) else 0.0)
-					if float(h[1]) > float(threats[i][1]):
-						threats[i] = [h[0], h[1], true, inner_solid] if inner_solid > 0.0 else h
-					merged = true
-					break
-			if not merged:
-				threats.append(h)
+		if _hazard_threats_cache.empty():
+			_combined_threats = _avoid_threats
+		elif _avoid_threats.empty():
+			_combined_threats = _hazard_threats_cache
+		else:
+			var merged_list: Array = _avoid_threats.duplicate()
+			for h in _hazard_threats_cache:
+				var merged := false
+				for i in range(merged_list.size()):
+					if merged_list[i][0].distance_squared_to(h[0]) < 1.0:
+						var inner_solid: float = float(merged_list[i][3]) if merged_list[i].size() >= 4 else (float(merged_list[i][1]) if (merged_list[i].size() < 3 or not bool(merged_list[i][2])) else 0.0)
+						if float(h[1]) > float(merged_list[i][1]):
+							merged_list[i] = [h[0], h[1], true, inner_solid] if inner_solid > 0.0 else h
+						merged = true
+						break
+				if not merged:
+					merged_list.append(h)
+			_combined_threats = merged_list
+	var threats: Array = _hazard_threats_cache if straight else _combined_threats
+	if threats.empty() and _avoid_celestial_contacts.empty() and _avoid_contacts.empty() and _avoid_steered_dir == Vector3.ZERO and _avoid_push == Vector3.ZERO:
+		_avoid_tangent = Vector3.ZERO
+		return
 	if wanted is Vector3:
 		var steered: Vector3 = wanted
 		var inside_any := false
@@ -584,12 +589,21 @@ static func steer_round(position: Vector3, velocity: Vector3, threats: Array, pr
 	var desired: Vector3 = velocity / speed
 	if threats.size() == 1:
 		return _single_pass_steer(position, desired, threats, preferred_side) * speed
-	var sorted: Array = threats.duplicate()
-	if _SURFACE_SORT.cmp == null:
-		_SURFACE_SORT.cmp = _SurfaceFirst.new(position)
+	var sorted: Array
+	if threats.size() == 2:
+		var d0: float = position.distance_to(threats[0][0]) - float(threats[0][1])
+		var d1: float = position.distance_to(threats[1][0]) - float(threats[1][1])
+		sorted = [threats[0], threats[1]] if d0 <= d1 else [threats[1], threats[0]]
 	else:
-		_SURFACE_SORT.cmp.from = position
-	sorted.sort_custom(_SURFACE_SORT.cmp, "less")
+		var keyed: Array = []
+		for t in threats:
+			keyed.append([position.distance_to(t[0]) - float(t[1]), t])
+		if _SURFACE_SORT.cmp == null:
+			_SURFACE_SORT.cmp = _SurfaceFirst.new(position)
+		keyed.sort_custom(_SURFACE_SORT.cmp, "less_keyed")
+		sorted = []
+		for entry in keyed:
+			sorted.append(entry[1])
 	var heading: Vector3 = _single_pass_steer(position, desired, sorted, preferred_side)
 	if _clears_all(position, heading, sorted):
 		return heading * speed
@@ -680,7 +694,8 @@ static func _clears_threat(position: Vector3, heading: Vector3, threat: Array) -
 		return true
 	if distance <= threat[1]:
 		return cosine <= 0.001
-	return cosine <= cos(asin(clamp(threat[1] / distance, 0.0, 1.0))) + 0.001
+	var ratio: float = clamp(float(threat[1]) / distance, 0.0, 1.0)
+	return cosine <= sqrt(max(0.0, 1.0 - ratio * ratio)) + 0.001
 
 
 static func _clears_all(position: Vector3, heading: Vector3, threats: Array) -> bool:
@@ -748,15 +763,13 @@ static func _best_clear_candidate(position: Vector3, desired: Vector3, threats: 
 	if _clears_all(position, outward, threats):
 		best = outward
 		best_score = outward.dot(desired) + (0.15 * outward.dot(pref_dir) if has_pref else 0.0)
-	for angle_deg in [15.0, 30.0, 45.0, 60.0, 90.0, 120.0]:
-		var rad: float = deg2rad(angle_deg)
-		var ca: float = cos(rad)
-		var sa: float = sin(rad)
+	for ring in _cone_rings():
+		var ca: float = ring[0]
 		if best != Vector3.ZERO and ca + (0.15 if has_pref else 0.0) <= best_score:
 			break
-		for k in range(8):
-			var phi: float = TAU * float(k) / 8.0
-			var cand: Vector3 = (desired * ca + (u * cos(phi) + v * sin(phi)) * sa).normalized()
+		var dirs: Array = ring[1]
+		for d in dirs:
+			var cand: Vector3 = (desired * ca + u * d[0] + v * d[1]).normalized()
 			var score: float = cand.dot(desired) + (0.15 * cand.dot(pref_dir) if has_pref else 0.0)
 			if score > best_score and _clears_all(position, cand, threats):
 				best = cand
@@ -776,6 +789,26 @@ static func _outward_fallback(position: Vector3, desired: Vector3, threats: Arra
 	return push.normalized() if push.length_squared() > 0.0001 else -desired
 
 
+const _CONE_CACHE := {"rings": null}
+
+
+static func _cone_rings() -> Array:
+	if _CONE_CACHE.rings != null:
+		return _CONE_CACHE.rings
+	var rings: Array = []
+	for angle_deg in [15.0, 30.0, 45.0, 60.0, 90.0, 120.0]:
+		var rad: float = deg2rad(angle_deg)
+		var ca: float = cos(rad)
+		var sa: float = sin(rad)
+		var dirs: Array = []
+		for k in range(8):
+			var phi: float = TAU * float(k) / 8.0
+			dirs.append([sa * cos(phi), sa * sin(phi)])
+		rings.append([ca, dirs])
+	_CONE_CACHE.rings = rings
+	return rings
+
+
 const _SURFACE_SORT := {"cmp": null}
 
 
@@ -785,6 +818,8 @@ class _SurfaceFirst:
 		from = at
 	func less(a, b) -> bool:
 		return (from.distance_to(a[0]) - float(a[1])) < (from.distance_to(b[0]) - float(b[1]))
+	func less_keyed(a, b) -> bool:
+		return a[0] < b[0]
 
 
 # Adds to `out` [centre, clearance] of the obstacles among `items` (and clusters) whose keep-out a
@@ -951,6 +986,21 @@ static func contacts(position: Vector3, own_radius: float, obstacles: Array, exc
 		if dist_sq < keep * keep and dist_sq > 0.01:
 			found.append(to_centre.normalized())
 	return found
+
+
+static func _celestial_contacts_and_depths(position: Vector3, own_radius: float, obstacles: Array, exclude, out_contacts: Array, out_depths: Array) -> void:
+	for obstacle in obstacles:
+		if exclude != null and obstacle[2] == exclude:
+			continue
+		if not (is_instance_valid(obstacle[2]) and obstacle[2].is_in_group("celestial")):
+			continue
+		var to_centre: Vector3 = obstacle[0] - position
+		var keep: float = obstacle[1] + own_radius + Constants.NAV_CONTACT_MARGIN
+		var dist_sq: float = to_centre.length_squared()
+		if dist_sq < keep * keep and dist_sq > 0.01:
+			var dist: float = sqrt(dist_sq)
+			out_contacts.append(to_centre / dist)
+			out_depths.append(clamp((keep - dist) / max(Constants.NAV_CONTACT_MARGIN, 1.0), 0.0, 1.0))
 
 
 static func _contact_depths(position: Vector3, own_radius: float, obstacles: Array, exclude = null) -> Array:

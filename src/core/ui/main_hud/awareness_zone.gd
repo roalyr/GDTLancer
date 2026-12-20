@@ -19,6 +19,7 @@ const Bracket = preload("res://src/core/ui/main_hud/projected_target_bracket.gd"
 const CombatAssessment = preload("res://src/core/systems/combat_assessment.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 const Fuel = preload("res://src/core/systems/fuel.gd")
+const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 
 var target = null  # The selected target (MainHUD): a node, or a jump route (RouteTarget)
 var target_name: String = ""  # Its name when picked; name_source, if set, names it afresh each refresh
@@ -55,13 +56,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var tree: SceneTree = get_tree()
+	FrameProfiler.begin(tree, "hud")
 	for entry in radio_lines:
 		entry[1] += delta
 	_left -= delta
-	if _left > 0.0:
-		return
-	_left = Constants.HUD_AWARENESS_INTERVAL
-	refresh()
+	if _left <= 0.0:
+		_left = Constants.HUD_AWARENESS_INTERVAL
+		refresh()
+	FrameProfiler.end(tree, "hud")
 
 
 func refresh() -> void:

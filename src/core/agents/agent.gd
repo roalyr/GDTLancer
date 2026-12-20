@@ -74,6 +74,7 @@ var _engine_loudness := 0.0  # Smoothed engine signature share, 0..1: thrust by 
 var _engine_thrust := Vector3.ZERO  # Smoothed engine thrust in ship space (nose -Z), length 0..1: which nozzles burn
 const DecoyScript = preload("res://src/core/agents/components/decoy.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when full)
 var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
 var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
@@ -164,12 +165,14 @@ func initialize(template: AgentTemplate, overrides: Dictionary = {}, p_agent_uid
 					ship_visual.visible = true
 				_add_collision_hull(ship_visual, model_node.transform * ship_visual.transform)
 				_measure_hull_bounds(ship_visual)
+				_view_band = Constants.VIEW_CLOSE if is_player() else Constants.VIEW_FAR
 				var detail = ViewDetail.attach(self, get_apparent_radius())
 				detail.connect("band_changed", self, "_on_view_band_changed")
 				_mesh_lods = MeshLod.attach(ship_visual, detail)  # One view band for the model, scars and effects
 				var hit_fx_on: bool = Settings.hit_effects_shown_for(self)
 				if hit_fx_on:  # Off (Options): shots land on the convex hull, no scars
 					CollisionHull.add_hit_surface(self, ship_visual)  # Where shots land: the plating, not the hull round it
+					_set_hit_surface_enabled(_should_enable_hit_surface())
 				_mount_parts()  # After the collision hull and hit surface: fitted parts are looks, not hull
 				_place_lances()  # Place lance controllers on the model's dedicated Lance hardpoints now that the model is in
 				_hull_scars = HullScars.new(interaction_radius / Constants.HULL_SCAR_REFERENCE_RADIUS, int(Settings.get_option("max_hull_marks")))
@@ -366,10 +369,20 @@ func _init_hull_and_power() -> void:
 
 var _cached_value: float = -1.0
 var _cached_cargo_value: float = -1.0
+var _cached_dps: float = -1.0
+var _cached_salvage_value: int = -1
+var _cached_weapon_reach: float = -1.0
+var _base_sensor_strength: float = -1.0
+var _territory_radius: float = -1.0
+var _territory_faction: String = ""
 
 
 func _apply_fit_stats() -> void:
 	_cached_value = -1.0
+	_cached_dps = -1.0
+	_cached_salvage_value = -1
+	_cached_weapon_reach = -1.0
+	_base_sensor_strength = -1.0
 	hull_max = float(fit_stats.get("hull", 100.0))
 	power_max = float(fit_stats.get("power_capacity", 100.0))
 	power_regen = float(fit_stats.get("power_regen", 10.0))
@@ -515,6 +528,7 @@ func _refresh_lance() -> void:
 			controller.connect("launched", self, "_on_player_lance_launched")
 	if is_player() and not spawned:
 		GameState.player_lance_nails = get_lance_nails()
+	_cached_dps = -1.0
 	_update_mass()
 
 
@@ -570,10 +584,12 @@ static func glance_reason_text(reason: String) -> String:
 
 
 func _on_tool_ammo_changed(_index: int, _ammo: int) -> void:
+	_cached_dps = -1.0
 	_update_mass()
 
 
 func _on_lance_nails_changed(_nails: int) -> void:
+	_cached_dps = -1.0
 	if is_player():
 		GameState.player_lance_nails = get_lance_nails()
 	_update_mass()
@@ -731,7 +747,7 @@ func undock() -> void:
 	if is_docked:
 		mode = MODE_RIGID
 		sleeping = false
-	_set_hit_surface_enabled(Settings.hit_effects_shown_for(self) and (is_player() or _view_band <= Constants.VIEW_MID))
+	_set_hit_surface_enabled(_should_enable_hit_surface())
 	is_docked = false
 	visible = true
 	set_physics_process(true)
@@ -804,13 +820,22 @@ func is_self_defence_for(attacker) -> bool:
 # A territorial faction's ship (FactionTemplate.territory: the xenohive) takes any other ship
 # within that many m of one of its stations (its hive) for an enemy.
 func in_territory(other) -> bool:
-	var territory: float = float(TemplateDatabase.factions.get(faction, {}).get("territory", 0.0))
+	var territory: float
+	if StepCache.in_world() and _territory_faction == faction and _territory_radius >= 0.0:
+		territory = _territory_radius
+	else:
+		territory = float(TemplateDatabase.factions.get(faction, {}).get("territory", 0.0))
+		if StepCache.in_world():
+			_territory_faction = faction
+			_territory_radius = territory
 	if territory <= 0.0 or other.get("faction") == faction or not is_inside_tree():
 		return false
+	var territory_sq: float = territory * territory
+	var other_pos: Vector3 = other.global_transform.origin
 	for station in StepCache.group(get_tree(), "faction_station"):
 		if not is_instance_valid(station):
 			continue
-		if station.get("faction") == faction and other.global_transform.origin.distance_to(station.global_transform.origin) <= territory:
+		if station.get("faction") == faction and other_pos.distance_squared_to(station.global_transform.origin) <= territory_sq:
 			return true
 	return false
 
@@ -988,6 +1013,8 @@ func register_hit(from_global: Vector3, damage: float, aim_at = null) -> Vector3
 # Every hit leaves a smouldering spot (HullSmoulder), or reheats one close by, in from the hit
 # point (_ember_point()).
 func _add_smoulder(point: Vector3, normal, damage: float) -> void:
+	if WorldRendering.is_headless_sim(get_tree()):
+		return
 	var heat: float = LaserHitEffect.intensity_for_damage(damage)
 	if heat <= 0.0 or not is_inside_tree():
 		return
@@ -1020,7 +1047,7 @@ func _add_smoulder(point: Vector3, normal, damage: float) -> void:
 # starts where the latest hit landed, any others at random points of the hull (both in toward the
 # centre, _ember_point()). Brighter the more hull is lost; repairs remove them.
 func _update_damage_trails() -> void:
-	if not is_inside_tree() or hull_max <= 0.0:
+	if not is_inside_tree() or hull_max <= 0.0 or WorldRendering.is_headless_sim(get_tree()):
 		return
 	var lost: float = clamp(1.0 - hull / hull_max, 0.0, 1.0)
 	var wanted: int = int(min(floor(lost / Constants.DAMAGE_TRAIL_HULL_STEP + 0.0001), Constants.DAMAGE_TRAIL_MAX))
@@ -1066,10 +1093,14 @@ func _ember_point(point: Vector3) -> Vector3:
 var _view_band: int = Constants.VIEW_CLOSE
 
 
+func _should_enable_hit_surface() -> bool:
+	return not is_docked and mode != MODE_STATIC and Settings.hit_effects_shown_for(self) and (is_player() or _view_band <= Constants.VIEW_MID)
+
+
 func _on_view_band_changed(band: int) -> void:
 	_view_band = band
 	if not is_docked and mode != MODE_STATIC:
-		_set_hit_surface_enabled(Settings.hit_effects_shown_for(self) and (is_player() or band <= Constants.VIEW_MID))
+		_set_hit_surface_enabled(_should_enable_hit_surface())
 
 
 func _set_hit_surface_enabled(enabled: bool) -> void:
@@ -1088,7 +1119,7 @@ func _set_hit_surface_enabled(enabled: bool) -> void:
 func set_hit_effects(on: bool) -> void:
 	if on and not has_meta(CollisionHull.HIT_SURFACE_NAME) and is_instance_valid(_hull_scars) and is_instance_valid(_hull_scars.get_parent()):
 		CollisionHull.add_hit_surface(self, _hull_scars.get_parent())
-	_set_hit_surface_enabled(on and not is_docked and (is_player() or _view_band <= Constants.VIEW_MID))
+	_set_hit_surface_enabled(_should_enable_hit_surface())
 	if is_instance_valid(_hull_scars):
 		if _hull_scars.has_method("set_enabled"):
 			_hull_scars.set_enabled(on)
@@ -1161,7 +1192,7 @@ func get_leak_count() -> int:
 
 
 func _spawn_explosion() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or WorldRendering.is_headless_sim(get_tree()):
 		return
 	var holder: Node = GlobalRefs.agent_container if is_instance_valid(GlobalRefs.agent_container) else get_parent()
 	var explosion = WreckExplosionScene.instance()
@@ -1343,8 +1374,14 @@ func get_signature_coasting(engine_share: float) -> float:
 
 
 func get_sensor_strength() -> float:
-	var base: float = float(fit_stats.get("sensor_strength", ship_template.sensor_strength if is_instance_valid(ship_template) else Constants.LAW_BASE_SENSOR_STRENGTH))
-	var tools = get_node_or_null("ToolController")
+	var base: float
+	if StepCache.in_world() and _base_sensor_strength >= 0.0:
+		base = _base_sensor_strength
+	else:
+		base = float(fit_stats.get("sensor_strength", ship_template.sensor_strength if is_instance_valid(ship_template) else Constants.LAW_BASE_SENSOR_STRENGTH))
+		if StepCache.in_world():
+			_base_sensor_strength = base
+	var tools = _tools_node()
 	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
 		base *= Constants.SCANNER_SENSOR_MULT
 	return base
@@ -1405,12 +1442,16 @@ func get_desperation() -> float:
 # Weapons' damage per second (ToolController: lasers, missiles, cannons), plus a lance with lances left at this ship's top speed, over
 # Constants AI_CHARGE_PASS_TIME between strikes (or its reload, if longer).
 func get_damage_per_second() -> float:
+	if StepCache.in_world() and _cached_dps >= 0.0:
+		return _cached_dps
 	var tools = _tools_node()
 	var dps: float = tools.get_damage_per_second() if is_instance_valid(tools) and tools.has_method("get_damage_per_second") else 0.0
 	var accel: float = 1.0 + (float(fit_stats.get("lance_accel", 0.0)) if fit_stats is Dictionary else 0.0)
 	for lance in get_lances():
 		if lance.nails > 0:
 			dps += lance.damage_at(get_top_speed() + Constants.LANCE_LAUNCH_SPEED * accel) / max(float(lance.lance.reload) / accel, Constants.AI_CHARGE_PASS_TIME)
+	if StepCache.in_world():
+		_cached_dps = dps
 	return dps
 
 
@@ -1430,6 +1471,8 @@ func get_cargo_value() -> float:
 
 # What this ship's wreck would be worth to a salvager: its hull's salvage plus its cargo.
 func get_salvage_value() -> int:
+	if StepCache.in_world() and _cached_salvage_value >= 0:
+		return _cached_salvage_value
 	var stock: Dictionary = (ship_template.salvage_yield if is_instance_valid(ship_template) else {}).duplicate()
 	for commodity_id in cargo:
 		stock[commodity_id] = int(stock.get(commodity_id, 0)) + int(cargo[commodity_id])
@@ -1438,6 +1481,8 @@ func get_salvage_value() -> int:
 		var commodity = TemplateDatabase.get_template(commodity_id)
 		if commodity is CommodityTemplate:
 			value += int(stock[commodity_id]) * commodity.base_value
+	if StepCache.in_world():
+		_cached_salvage_value = value
 	return value
 
 
@@ -1561,6 +1606,8 @@ func get_cargo_mass() -> float:
 # slower and heavier to turn.
 func _update_mass() -> void:
 	_cached_cargo_value = -1.0
+	_cached_salvage_value = -1
+	_cached_dps = -1.0
 	var base_mass: float = float(fit_stats.get("mass", ship_template.mass if is_instance_valid(ship_template) else Constants.DEFAULT_SHIP_MASS))
 	for lance in get_lances():
 		base_mass -= lance.spent_mass()

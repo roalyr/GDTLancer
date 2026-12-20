@@ -57,6 +57,8 @@ func test_world_renders_at_that_share_of_the_window_and_the_window_does_not():
 
 
 func test_screen_points_map_through_the_reduced_viewport_and_back():
+	if viewport.is_connected("size_changed", world_rendering, "_apply_downscale"):
+		viewport.disconnect("size_changed", world_rendering, "_apply_downscale")
 	viewport.size = Vector2(400, 225)  # A quarter of the container's 1600 x 900
 	var camera = Camera.new()
 	viewport.add_child(camera)

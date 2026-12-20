@@ -75,6 +75,22 @@ func _ready() -> void:
 	_connect(Settings, "changed", "_on_settings_changed")
 	_connect(get_tree(), "node_added", "_on_node_added")
 	AudioBuses.apply()
+	_sync_effects_process()
+
+
+func _sync_effects_process() -> void:
+	var enabled: bool = Settings == null or float(Settings.get_option("effects")) > 0.0
+	set_process(enabled)
+	if not enabled:
+		for ship in _ships:
+			if ship[1] != null and is_instance_valid(ship[1]) and ship[1].playing:
+				ship[1].stop()
+			for loop_player in ship[3].values():
+				if is_instance_valid(loop_player) and loop_player.playing:
+					loop_player.stop()
+		for missile in _missiles:
+			if is_instance_valid(missile[1]) and missile[1].playing:
+				missile[1].stop()
 
 
 func _exit_tree() -> void:
@@ -221,6 +237,10 @@ func _mix(delta: float) -> void:
 			continue
 		index += 1
 		var body: Spatial = ship[0]
+		if not body.visible and ship[3].empty():
+			if ship[1] != null and is_instance_valid(ship[1]) and ship[1].playing:
+				ship[1].stop()
+			continue
 		var is_player_ship: bool = body == player_body
 		if not is_player_ship and not update_npcs:
 			continue
@@ -255,7 +275,14 @@ func _mix(delta: float) -> void:
 func loop_carriers() -> Dictionary:
 	var here: Vector3 = hearing_point()
 	var near: Array = []
-	for entry in _ships + _missiles:
+	for entry in _ships:
+		var body = entry[0]
+		if not is_instance_valid(body) or not body.is_inside_tree():
+			continue
+		var distance: float = body.global_transform.origin.distance_to(here)
+		if distance <= Constants.SOUND_MAX_DISTANCE:
+			near.append([distance, body.get_instance_id()])
+	for entry in _missiles:
 		var body = entry[0]
 		if not is_instance_valid(body) or not body.is_inside_tree():
 			continue
@@ -483,6 +510,8 @@ static func _owner_of(component: Node) -> Node:
 func _on_settings_changed(key, _value) -> void:
 	if AudioBuses.OPTIONS.values().has(key):
 		AudioBuses.apply()
+	if key == "effects":
+		_sync_effects_process()
 
 
 func _on_tool_activated(_index: int, _target, tools: Node) -> void:

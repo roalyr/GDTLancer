@@ -12,6 +12,7 @@ const EngineExhaustScene = preload("res://scenes/prefabs/effects/engine_exhaust.
 const EngineExhaustSet = preload("res://src/core/agents/effects/engine_exhaust_set.gd")
 const WreckExplosionScene = preload("res://scenes/prefabs/effects/wreck_explosion.tscn")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
+const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 const GROUP = "missile"
 
 var top_speed: float = 300.0  # m/s (relative to where it was launched from)
@@ -155,7 +156,7 @@ func _burst_effect(body) -> void:
 
 
 func _explode(drift: Vector3) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or WorldRendering.is_headless_sim(get_tree()):
 		return
 	var explosion = WreckExplosionScene.instance()
 	explosion.radius = Constants.MISSILE_BLAST_RADIUS * size

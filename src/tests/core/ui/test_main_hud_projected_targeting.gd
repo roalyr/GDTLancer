@@ -920,7 +920,7 @@ func test_discovery_beacon_has_distinct_color_and_ping_animates_bracket():
 	add_child_autofree(bracket)
 	bracket.configure_target(ship, "Pinger")
 	bracket.visible = true
-	EventBus.emit_signal("scanner_pinged", ship)
+	bracket._on_scanner_pinged(ship)
 	bracket._process(bracket.PING_PULSE_DURATION * 0.5)
 	assert_gt(bracket._normal_bracket.rect_scale.x, 1.2, "Bracket grows on scanner ping")
 	bracket._process(bracket.PING_PULSE_DURATION)

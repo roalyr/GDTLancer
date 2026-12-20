@@ -53,6 +53,7 @@ func before_each():
 
 func after_each():
 	GlobalRefs.player_agent_body = null
+	Settings.reset_to_defaults()
 	GameState.reset_state()
 
 
@@ -333,3 +334,39 @@ func test_an_off_screen_ship_clears_three_overlapping_hazards_of_differing_radii
 		if ship.global_transform.origin.distance_to(goal) < 50.0:
 			break
 	assert_lt(ship.global_transform.origin.distance_to(goal), 50.0, "Reaches goal around 3 overlapping hazards")
+
+
+func test_restore_keeps_hit_surface_disabled_when_far_or_hit_effects_off():
+	var CollisionHull = preload("res://src/core/agents/components/collision_hull.gd")
+	var player = _ship("player", Vector3.ZERO, "player")
+	GlobalRefs.player_agent_body = player
+	var ship = _ship("verdant", Vector3(Constants.OFFSCREEN_RADIUS + 1000.0, 0, 0))
+	var surface := StaticBody.new()
+	surface.name = CollisionHull.HIT_SURFACE_NAME
+	surface.collision_layer = Constants.HIT_SURFACE_LAYER
+	var shape := CollisionShape.new()
+	shape.shape = BoxShape.new()
+	surface.add_child(shape)
+	ship.add_child(surface)
+	ship.set_meta(CollisionHull.HIT_SURFACE_NAME, surface)
+	ship._view_band = Constants.VIEW_FAR
+	Settings.set_option("hit_effects", "all")
+	offscreen.abstract(ship)
+	assert_eq(surface.collision_layer, 0, "Disabled while offscreen")
+	offscreen.restore(ship)
+	assert_eq(surface.collision_layer, 0, "Stays disabled when restored at VIEW_FAR")
+	assert_true(shape.disabled)
+	ship._view_band = Constants.VIEW_CLOSE
+	Settings.set_option("hit_effects", "off")
+	offscreen.abstract(ship)
+	offscreen.restore(ship)
+	assert_eq(surface.collision_layer, 0, "Stays disabled when hit_effects is off")
+	Settings.set_option("hit_effects", "player")
+	offscreen.abstract(ship)
+	offscreen.restore(ship)
+	assert_eq(surface.collision_layer, 0, "Stays disabled for NPC when hit_effects is player")
+	Settings.set_option("hit_effects", "all")
+	offscreen.abstract(ship)
+	offscreen.restore(ship)
+	assert_eq(surface.collision_layer, Constants.HIT_SURFACE_LAYER, "Enabled when close and hit_effects is all")
+	assert_false(shape.disabled)

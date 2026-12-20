@@ -136,8 +136,10 @@ func restore(body: RigidBody) -> void:
 		body.collision_layer = int(entry.get("collision_layer", body.collision_layer))
 		body.collision_mask = int(entry.get("collision_mask", body.collision_mask))
 		body.linear_velocity = entry.get("velocity", Vector3.ZERO)
-		if body.has_method("_set_hit_surface_enabled"):
-			body._set_hit_surface_enabled(true)
+		if body.has_method("_should_enable_hit_surface") and body.has_method("_set_hit_surface_enabled"):
+			body._set_hit_surface_enabled(body._should_enable_hit_surface())
+		elif body.has_method("_set_hit_surface_enabled"):
+			body._set_hit_surface_enabled(false)
 	body.visible = not body.get("is_docked")  # Docked while off-screen: stays hidden (Agent.dock_at)
 	_set_flown(body, true)
 

@@ -44,6 +44,7 @@ const NavigationSystem = preload("res://src/core/agents/components/navigation_sy
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const ToolControllerScript = preload("res://src/core/agents/components/tool_controller.gd")
 
 enum AIState { IDLE, PATROL, COMBAT, FLEE, DISABLED, SALVAGE, DEPART, HESITATE, DOCKED, MINE }
 
@@ -2117,7 +2118,7 @@ func scan_for_wreck() -> RigidBody:
 	var best: RigidBody = null
 	var best_distance: float = Constants.AI_MINER_SALVAGE_RANGE if can_mine() else Constants.AI_SALVAGE_SEARCH_RANGE  # A miner with room: only what lies by its work
 	var own_pos: Vector3 = agent_script.global_transform.origin
-	for body in StepCache.group(get_tree(), "agent_body"):
+	for body in StepCache.group(get_tree(), "wreck"):
 		if not is_instance_valid(body):
 			continue
 		if _given_up.has(body.get_instance_id()) or not (body.get("is_wreck") and _worth_salvaging(body) and agent_script.detects(body) and _in_play_area(body.global_transform.origin)):
@@ -2173,16 +2174,11 @@ func _recoverable_ammo(wreck) -> int:
 
 
 func _is_claimed(wreck) -> bool:
-	for body in StepCache.group(get_tree(), "agent_body"):
-		if not is_instance_valid(body):
-			continue
-		var tools = body.get_node_or_null("ToolController") if body != agent_script else null
-		if tools == null:
-			continue
-		for index in range(tools.get_tool_count()):
-			if tools.get_target(index) == wreck:
-				return true
-	return false
+	if not is_instance_valid(wreck):
+		return false
+	var claimed: Dictionary = ToolControllerScript.claimed_targets(get_tree())
+	var holder = claimed.get(wreck.get_instance_id())
+	return holder != null and holder != agent_script.get_instance_id()
 
 
 # The detected enemy most worth attacking, if any is worth it at all.

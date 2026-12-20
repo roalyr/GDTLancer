@@ -63,12 +63,20 @@ func _ready() -> void:
 	else:
 		var collision_radius: float = min(hull_bounds.size.x, min(hull_bounds.size.y, hull_bounds.size.z)) * 0.45
 		_collision.transform = Transform(Basis().scaled(Vector3.ONE * collision_radius), hull_bounds.position + hull_bounds.size * 0.5)
-	MeshLod.attach(_model, ViewDetail.attach(self, get_apparent_radius()), Constants.LOD_LEVEL_BY_BAND_DENSE)
+	var detail = ViewDetail.attach(self, get_apparent_radius())
+	detail.connect("band_changed", self, "_on_view_band_changed")
+	MeshLod.attach(_model, detail, Constants.LOD_LEVEL_BY_BAND_DENSE)
+	_on_view_band_changed(detail.band)
 	NavigationSystem.forget_obstacles(get_tree())  # An obstacle now, sized
 	if mineable:
 		add_to_group("mineable")
 	else:
 		deposit = 0
+
+
+func _on_view_band_changed(band: int) -> void:
+	if is_instance_valid(_model):
+		_model.visible = band < Constants.VIEW_DOT
 
 
 # The autopilot's obstacle list (NavigationSystem.get_obstacle_index) is kept while none comes or goes.

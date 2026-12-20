@@ -45,6 +45,7 @@ var _shows_mark_distance: bool = false  # Unselected, a live hostile ship: its d
 var mark_distance_allowed: bool = true setget set_mark_distance_allowed  # The projector: one of the nearest HUD_MARK_DISTANCES hostiles
 var _distance_style = null  # [selected, colour] the distance label was last styled with
 var _ping_pulse_left: float = 0.0
+var _was_worked_out = null  # Cached asteroid depletion state to skip redundant refresh_style()
 
 
 func _ready() -> void:
@@ -59,8 +60,6 @@ func _ready() -> void:
 	_sync_label()
 	_sync_distance_label()
 	_refresh_distance_process_state()
-	if not EventBus.is_connected("scanner_pinged", self, "_on_scanner_pinged"):
-		EventBus.connect("scanner_pinged", self, "_on_scanner_pinged")
 
 
 func _process(delta: float) -> void:

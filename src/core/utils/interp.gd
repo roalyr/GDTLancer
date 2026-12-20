@@ -54,6 +54,8 @@ static func transform(node: Spatial) -> Transform:
 
 
 static func origin(node: Spatial) -> Vector3:
+	if node is StaticBody:
+		return node.global_transform.origin
 	if enabled() and node.is_inside_tree() and node.get("_interp_ready") == true:
 		return node._interp_prev.origin.linear_interpolate(node.global_transform.origin, Engine.get_physics_interpolation_fraction())
 	return transform(node).origin

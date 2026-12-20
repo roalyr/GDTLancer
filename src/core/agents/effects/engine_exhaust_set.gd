@@ -28,20 +28,29 @@ var _view_detail: Node = null
 var _nozzle_glow_mat: ShaderMaterial = null
 var _nozzle_glow_base: float = 0.0
 var _nozzle_glow_last: float = -1.0
+var _materials_bound: bool = false
 
 
 func _ready() -> void:
-	var by_direction := {}
+	_agent = _find_agent()
+	if is_instance_valid(_agent):
+		_view_detail = _agent.get_node_or_null("ViewDetail")
 	for engine in get_children():
 		if not engine is Spatial:
 			continue
 		var exhaust: Vector3 = (transform.basis * engine.transform.basis).z.normalized()
+		for node in _all_nodes(engine):
+			if node is MeshInstance:
+				node.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
 		var key: String = "%.2f,%.2f,%.2f" % [exhaust.x, exhaust.y, exhaust.z]
-		if not by_direction.has(key):
-			by_direction[key] = {"push": -exhaust, "exhausts": [], "plumes": [], "nozzles": [], "materials": [], "copies": {}, "thrust": -2.0, "speed": -1.0, "boost": false}
-			by_direction[key]["plume_materials"] = []
-			_groups.append(by_direction[key])
-		var group: Dictionary = by_direction[key]
+		var group = null
+		for existing in _groups:
+			if existing.key == key:
+				group = existing
+				break
+		if group == null:
+			group = {"key": key, "push": -exhaust, "exhausts": [], "plumes": [], "nozzles": [], "materials": [], "plume_materials": [], "thrust": -2.0, "speed": -1.0, "boost": false}
+			_groups.append(group)
 		group.exhausts.append(engine)
 		var plume_shapes = engine.get_node_or_null("PlumeShapes")
 		if plume_shapes != null:
@@ -49,28 +58,31 @@ func _ready() -> void:
 		var nozzle_shapes = engine.get_node_or_null("NozzleShapes")
 		if nozzle_shapes != null:
 			group.nozzles.append(nozzle_shapes)
-		for node in _all_nodes(engine):
-			if node is MeshInstance:
-				node.cast_shadow = GeometryInstance.SHADOW_CASTING_SETTING_OFF
-			if node is MeshInstance and node.material_override is ShaderMaterial:
-				if not group.copies.has(node.material_override):
-					group.copies[node.material_override] = node.material_override.duplicate()
-					var copy: ShaderMaterial = group.copies[node.material_override]
-					if plume_shapes != null and plume_shapes.is_a_parent_of(node):
-						group.plume_materials.append(copy)  # The plume's: faint at low speed
-					else:
-						group.materials.append(copy)  # The nozzle's
-				node.material_override = group.copies[node.material_override]
+	Settings.connect("changed", self, "_on_settings_changed")
+	_show_setting()
+
+
+func _bind_materials_if_needed() -> void:
+	if _materials_bound:
+		return
+	_materials_bound = true
 	for group in _groups:
-		group.erase("copies")
-	_agent = _find_agent()
-	if is_instance_valid(_agent):
-		_view_detail = _agent.get_node_or_null("ViewDetail")
+		var copies := {}
+		for engine in group.exhausts:
+			var plume_shapes = engine.get_node_or_null("PlumeShapes")
+			for node in _all_nodes(engine):
+				if node is MeshInstance and node.material_override is ShaderMaterial:
+					if not copies.has(node.material_override):
+						var copy: ShaderMaterial = node.material_override.duplicate()
+						copies[node.material_override] = copy
+						if plume_shapes != null and plume_shapes.is_a_parent_of(node):
+							group.plume_materials.append(copy)  # The plume's: faint at low speed
+						else:
+							group.materials.append(copy)  # The nozzle's
+					node.material_override = copies[node.material_override]
 	_bind_hull_nozzle_glow()
 	for group in _groups:
 		_apply(group, 0.0, 0.0, false)
-	Settings.connect("changed", self, "_on_settings_changed")
-	_show_setting()
 
 
 func _bind_hull_nozzle_glow() -> void:
@@ -125,6 +137,7 @@ func _show_setting() -> void:
 	visible = shown
 	set_physics_process(shown)
 	if shown:
+		_bind_materials_if_needed()
 		for group in _groups:
 			group.thrust = -2.0  # Redrawn at the next frame, whatever changed while hidden
 		_nozzle_glow_last = -1.0

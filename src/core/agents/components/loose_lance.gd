@@ -54,6 +54,7 @@ func _ready() -> void:
 	add_to_group("wreck")
 	add_to_group("loose_lance")
 	wreck_time_ms = OS.get_ticks_msec()
+	_scoop_left = randf() * Constants.LANCE_SCOOP_INTERVAL
 	EventBus.emit_signal("debris_spawned", self)
 	trim(get_tree(), Constants.LANCE_LOOSE_MAX)
 
@@ -84,11 +85,11 @@ func _physics_process(delta: float) -> void:
 func can_be_scooped_by(ship) -> bool:
 	if ship == self or not (ship is RigidBody) or ship.get("is_wreck") != false or ship.get("is_docked") or not ship.has_method("get_lances"):
 		return false
+	if ship.global_transform.origin.distance_squared_to(global_transform.origin) > Constants.LANCE_SCOOP_RANGE * Constants.LANCE_SCOOP_RANGE:
+		return false
 	if ship.has_method("are_lances_armed") and ship.are_lances_armed():
 		return false  # Throwing: it takes them up once the lance is safe
-	if ship.global_transform.origin.distance_to(global_transform.origin) > Constants.LANCE_SCOOP_RANGE:
-		return false
-	return (ship.linear_velocity - linear_velocity).length() <= Constants.LANCE_SCOOP_SPEED and recoverable_lances_for(ship) > 0
+	return (ship.linear_velocity - linear_velocity).length_squared() <= Constants.LANCE_SCOOP_SPEED * Constants.LANCE_SCOOP_SPEED and recoverable_lances_for(ship) > 0
 
 
 func get_display_name() -> String:

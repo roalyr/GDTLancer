@@ -157,3 +157,52 @@ func test_fire_on_counts_in_range_allies_and_discounts_distracted_ships():
 	var fire: Dictionary = CombatAssessment.fire_on(charger, target)
 	assert_eq(fire.distracted, 1)
 	assert_almost_eq(fire.dps, 20.0 + 10.0 * Constants.AI_CHARGE_DISTRACTED_SHARE, 0.01)
+
+
+func test_agent_capability_caches_and_claimed_targets_invalidate_properly():
+	var StepCache = preload("res://src/core/utils/step_cache.gd")
+	var ToolController = preload("res://src/core/agents/components/tool_controller.gd")
+	var Agent = preload("res://src/core/agents/agent.gd")
+	var ship = Agent.new()
+	ship.faction = "verdant"
+	ship.cargo_capacity = 20
+	ship.fit_stats = {"sensor_strength": 1.2, "mass": 1000.0}
+	var tools = ToolController.new()
+	tools.name = "ToolController"
+	ship.add_child(tools)
+	add_child_autofree(ship)
+	var scanner := UtilityToolTemplate.new()
+	scanner.template_id = "test_scanner"
+	scanner.tool_type = "scanner"
+	scanner.cycle_time = 2.0
+	var laser := UtilityToolTemplate.new()
+	laser.template_id = "test_laser"
+	laser.tool_type = "laser"
+	laser.damage = 20.0
+	laser.cycle_time = 2.0
+	tools.set_tools([scanner, laser])
+	StepCache.set_active(true)
+	assert_almost_eq(ship.get_sensor_strength(), 1.2, 0.001)
+	assert_true(tools.activate(0, ship).success)
+	assert_true(tools.is_scanner_active(), "Scanner counter increments")
+	assert_almost_eq(ship.get_sensor_strength(), 1.2 * Constants.SCANNER_SENSOR_MULT, 0.001)
+	tools.deactivate(0, "test")
+	assert_false(tools.is_scanner_active(), "Scanner counter decrements")
+	assert_almost_eq(ship.get_sensor_strength(), 1.2, 0.001)
+	var saved_commodities: Dictionary = TemplateDatabase.assets_commodities.duplicate()
+	var ore := CommodityTemplate.new()
+	ore.template_id = Constants.MINING_DEPOSIT
+	ore.base_value = 90
+	TemplateDatabase.assets_commodities[Constants.MINING_DEPOSIT] = ore
+	var base_salvage: int = ship.get_salvage_value()
+	ship.add_cargo(Constants.MINING_DEPOSIT, 5)
+	assert_gt(ship.get_salvage_value(), base_salvage, "Cargo invalidates cached salvage value")
+	ship.remove_cargo(Constants.MINING_DEPOSIT, 5)
+	assert_eq(ship.get_salvage_value(), base_salvage, "Removing cargo restores salvage value")
+	TemplateDatabase.assets_commodities = saved_commodities
+	var wreck = _ship("raiders", 100.0, 0.0, Vector3(0, 0, 50))
+	tools._targets[1] = wreck
+	var claimed: Dictionary = ToolController.claimed_targets(get_tree())
+	assert_eq(claimed.get(wreck.get_instance_id()), ship.get_instance_id(), "Claimed target maps to holder")
+	tools._targets.erase(1)
+	StepCache.set_active(false)

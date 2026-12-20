@@ -28,6 +28,11 @@ var jump_transition_enabled = true
 var particles_enabled = true
 
 const PARTICLES_OFF_META = "particles_off"
+const HEADLESS_SIM_META = "headless_sim"
+
+
+static func is_headless_sim(tree: SceneTree) -> bool:
+	return tree != null and tree.has_meta(HEADLESS_SIM_META)
 
 var _world_viewport: Viewport = null
 var _shadow_light = null
@@ -54,6 +59,11 @@ func _ready():
 	for key in PICTURE_OPTIONS:
 		_apply_option(key, Settings.get_option(key))
 	_apply_downscale()
+	set_process(false)
+	if not get_tree().is_connected("screen_resized", self, "_apply_downscale"):
+		get_tree().connect("screen_resized", self, "_apply_downscale")
+	if not _world_viewport.is_connected("size_changed", self, "_apply_downscale"):
+		_world_viewport.connect("size_changed", self, "_apply_downscale")
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("Viewport: Is ready")
 
@@ -195,6 +205,9 @@ func get_world_render_size_for_window() -> Vector2:
 func _apply_downscale() -> void:
 	if not is_instance_valid(_world_viewport):
 		return
-	_world_viewport.size = get_world_render_size_for_window()
+	var wanted: Vector2 = get_world_render_size_for_window()
+	if _world_viewport.size == wanted:
+		return
+	_world_viewport.size = wanted
 	if Constants.VERBOSE_RUNTIME_LOGS:
 		print("Viewport: world renders at ", _world_viewport.size, " for a ", OS.window_size, " window")

@@ -19,6 +19,7 @@ extends Node
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const Genome = preload("res://src/core/evolution/genome.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 
 var agent_script: RigidBody = null
 var station: Spatial = null  # The station it guards
@@ -68,6 +69,13 @@ func get_activity_label() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	var tree: SceneTree = get_tree()
+	FrameProfiler.begin(tree, "platforms")
+	_tick_platform(delta)
+	FrameProfiler.end(tree, "platforms")
+
+
+func _tick_platform(delta: float) -> void:
 	if not is_instance_valid(agent_script) or agent_script.is_wreck or not is_instance_valid(_tools):
 		return
 	_rearm_timer += delta
