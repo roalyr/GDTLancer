@@ -26,9 +26,11 @@
 #   "shadow_style" (String) WorldRendering / solid_light: "smooth" (PCF) or "dithered" (toon-dithered)
 #   "autolevel"    (bool)  MovementSystem: the player's ship slowly rolls about its nose until its up is
 #                          as near the world's up as the heading allows
-#   "ui_scale"     (float) UiScale: lettering, buttons and the HUD this many times their size
-#                          (Constants.UI_SCALE_STEPS, x0.5-x1.5; 1.0 for a 12" 1366x768, more for
-#                          denser screens, less for large monitors)
+#   "ui_scale"     (float) UiScale: menus, windows, buttons and general UI lettering this many
+#                          times their size (Constants.UI_SCALE_STEPS, x0.5-x1.5; 1.0 for a 12"
+#                          1366x768, more for denser screens, less for large monitors)
+#   "hud_scale"    (float) UiScale: the flight HUD's layout and lettering this many times their size
+#                          (Constants.UI_SCALE_STEPS, x0.5-x1.5), independent of "ui_scale"
 #   "language"     (String) Strings: the language every text is in (Strings.LANGUAGES)
 #   "pixel_smoothing" (bool) WorldRendering: smooths the 3D picture when a render scale below 1.0
 #                          stretches it (off: crisp pixels)
@@ -73,6 +75,7 @@ const DEFAULTS = {
 	"shadow_style": "smooth",
 	"autolevel": true,
 	"ui_scale": 1.0,
+	"hud_scale": 1.0,
 	"language": "en",
 	"pixel_smoothing": false,
 	"msaa": "off",

@@ -181,7 +181,7 @@ func _ready() -> void:
 # "UI OVERLAP" line for each pair of HUD controls that overlap (buttons, the top strip's columns
 # and rows), or that reach past the screen. The UI scale goes back as it was.
 func _hud_scales(hud: Node) -> void:
-	var was: float = UiScale.factor
+	var was: float = UiScale.hud_factor
 	var player = GlobalRefs.player_agent_body
 	var nearest = null
 	for body in get_tree().get_nodes_in_group("agent_body"):
@@ -192,14 +192,14 @@ func _hud_scales(hud: Node) -> void:
 	var steps: Array = Constants.UI_SCALE_STEPS.duplicate()
 	steps.sort()
 	for step in steps:
-		UiScale.set_factor(step)
+		UiScale.set_hud_factor(step)
 		yield(_wait(0.6), "completed")
 		_shot("hud_scale_%s" % str(step))
 		var found: Array = hud_overlaps(hud)
 		for line in found:
 			print("UI OVERLAP x%s: %s" % [str(step), line])
-		print("UI SCALE x%s (HUD x%.2f): %d overlaps" % [str(step), UiScale.layout_factor, found.size()])
-	UiScale.set_factor(was)
+		print("HUD SCALE x%s (HUD x%.2f): %d overlaps" % [str(step), UiScale.hud_layout_factor, found.size()])
+	UiScale.set_hud_factor(was)
 	yield(_wait(0.3), "completed")
 	if nearest != null:  # The interaction window, on the ship targeted
 		hud.interaction_window.open(nearest)

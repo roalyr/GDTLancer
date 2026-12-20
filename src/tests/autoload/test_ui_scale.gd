@@ -8,6 +8,7 @@ const MainTheme = preload("res://assets/themes/main_theme.tres")
 
 func after_each():
 	UiScale.set_factor(1.0)
+	UiScale.set_hud_factor(1.0)
 	Settings.reset_to_defaults()
 
 
@@ -171,3 +172,44 @@ func test_across_only_and_own_factors():
 	assert_almost_eq(row.margin_right, 100.0 * held, 0.01, "Back to the layout's")
 	UiScale.set_factor(0.5)
 	assert_eq([slider.margin_right, slider.margin_top, slider.margin_bottom], [50.0, -125.0, 125.0], "Across only grows, but shrinks both ways")
+
+
+func test_hud_scale_is_independent_of_ui_scale():
+	var ui_small: DynamicFont = MainTheme.get_font("font", "SmallLabel")
+	var hud_small: DynamicFont = UiScale.hud_theme.get_font("font", "SmallLabel")
+	var base_size: int = ui_small.size
+	assert_true(ui_small != hud_small, "HUD theme has its own font copy")
+
+	var ui_layout := Control.new()
+	ui_layout.set_meta(UiScale.LAYOUT, true)
+	var ui_zone := Control.new()
+	ui_zone.margin_right = 100.0
+	ui_layout.add_child(ui_zone)
+	add_child_autofree(ui_layout)
+
+	var hud_layout := Control.new()
+	hud_layout.set_meta(UiScale.LAYOUT, UiScale.HUD_LAYOUT)
+	var hud_zone := Control.new()
+	hud_zone.margin_right = 100.0
+	hud_layout.add_child(hud_zone)
+	add_child_autofree(hud_layout)
+
+	yield(get_tree(), "idle_frame")
+	assert_eq(hud_layout.theme, UiScale.hud_theme, "HUD layout receives hud_theme")
+
+	Settings.set_option("ui_scale", 1.2)
+	Settings.set_option("hud_scale", 1.0)
+	assert_eq(UiScale.factor, 1.2)
+	assert_eq(UiScale.hud_factor, 1.0)
+	assert_eq(ui_small.size, int(round(base_size * 1.2)), "MainTheme font follows ui_scale")
+	assert_eq(hud_small.size, base_size, "HUD font stays at hud_scale")
+	assert_almost_eq(ui_zone.margin_right, 100.0 * UiScale.layout_factor, 0.01, "UI layout follows ui_scale")
+	assert_almost_eq(hud_zone.margin_right, 100.0, 0.01, "HUD layout stays at hud_scale")
+
+	Settings.set_option("hud_scale", 0.5)
+	assert_eq(UiScale.factor, 1.2, "ui_scale unchanged when hud_scale changes")
+	assert_eq(UiScale.hud_factor, 0.5)
+	assert_eq(ui_small.size, int(round(base_size * 1.2)))
+	assert_eq(hud_small.size, int(round(base_size * 0.5)), "HUD font follows hud_scale")
+	assert_almost_eq(ui_zone.margin_right, 100.0 * UiScale.layout_factor, 0.01)
+	assert_almost_eq(hud_zone.margin_right, 50.0, 0.01, "HUD layout follows hud_scale")

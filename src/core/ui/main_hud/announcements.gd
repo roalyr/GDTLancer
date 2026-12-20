@@ -18,7 +18,7 @@ func _ready() -> void:
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 	pause_mode = Node.PAUSE_MODE_PROCESS
-	theme = preload("res://assets/themes/main_theme.tres")  # The HUD's font
+	theme = UiScale.hud_theme if UiScale and UiScale.hud_theme != null else preload("res://assets/themes/main_theme.tres")  # The HUD's font
 
 
 # `level`: "info", "warning" or "danger".

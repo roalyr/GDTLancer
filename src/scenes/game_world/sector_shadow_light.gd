@@ -51,7 +51,11 @@ func apply_quality(level: String) -> void:
 	directional_shadow_mode = preset.mode
 	directional_shadow_depth_range = DirectionalLight.SHADOW_DEPTH_RANGE_STABLE
 	directional_shadow_blend_splits = true
-	directional_shadow_bias_split_scale = 0.4
+	directional_shadow_bias_split_scale = 0.25
+	shadow_reverse_cull_face = true
+	directional_shadow_split_1 = float(preset.split_1)
+	directional_shadow_split_2 = float(preset.split_2)
+	directional_shadow_split_3 = float(preset.split_3)
 	directional_shadow_max_distance = float(preset.max_distance)
 	shadow_bias = float(preset.bias)
 	directional_shadow_normal_bias = float(preset.normal_bias)

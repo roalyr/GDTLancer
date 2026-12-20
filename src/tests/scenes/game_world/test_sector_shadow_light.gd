@@ -30,6 +30,11 @@ func test_apply_quality_levels() -> void:
 	light.apply_quality("high")
 	assert_true(light.shadow_enabled)
 	assert_eq(light.directional_shadow_mode, DirectionalLight.SHADOW_PARALLEL_4_SPLITS)
+	assert_true(light.shadow_reverse_cull_face)
+	assert_almost_eq(light.directional_shadow_bias_split_scale, 0.25, 0.001)
+	assert_almost_eq(light.directional_shadow_split_1, float(Constants.SHADOW_PRESETS["high"].split_1), 0.001)
+	assert_almost_eq(light.directional_shadow_split_2, float(Constants.SHADOW_PRESETS["high"].split_2), 0.001)
+	assert_almost_eq(light.directional_shadow_split_3, float(Constants.SHADOW_PRESETS["high"].split_3), 0.001)
 
 
 func test_disables_star_and_starsphere_shadows_and_hands_off_energy() -> void:

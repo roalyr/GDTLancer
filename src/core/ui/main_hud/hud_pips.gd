@@ -18,8 +18,8 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if Settings and not Settings.is_connected("changed", self, "_on_settings_changed"):
 		Settings.connect("changed", self, "_on_settings_changed")
-	if UiScale and not UiScale.is_connected("changed", self, "_on_ui_scale_changed"):
-		UiScale.connect("changed", self, "_on_ui_scale_changed")
+	if UiScale and not UiScale.is_connected("hud_changed", self, "_on_ui_scale_changed"):
+		UiScale.connect("hud_changed", self, "_on_ui_scale_changed")
 
 
 func _on_settings_changed(key: String, _value) -> void:
@@ -55,7 +55,7 @@ static func format_count(count: int) -> String:
 
 
 func _draw() -> void:
-	var scale: float = UiScale.layout_factor  # Sizes are at UI scale 1.0: the HUD's
+	var scale: float = UiScale.hud_layout_factor  # Sizes are at UI scale 1.0: the HUD's
 	var font: Font = get_font("font", "Label")
 	if font == null:
 		return

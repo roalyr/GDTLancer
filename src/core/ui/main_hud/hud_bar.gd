@@ -30,6 +30,12 @@ var flash: float = 0.0  # 1 just after a fall, down to 0 over HUD_BAR_FLASH_TIME
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_process(false)
+	if not Engine.editor_hint and UiScale and not UiScale.is_connected("hud_changed", self, "_on_hud_scale_changed"):
+		UiScale.connect("hud_changed", self, "_on_hud_scale_changed")
+
+
+func _on_hud_scale_changed(_factor: float) -> void:
+	update()
 
 
 func set_value(new_value: float) -> void:
@@ -77,14 +83,14 @@ func _set_color(new_color: Color) -> void:
 func caption_end_x() -> float:
 	if caption == "" or caption_width <= 0.0:
 		return 0.0
-	var lettering: float = 1.0 if Engine.editor_hint else UiScale.factor
+	var lettering: float = 1.0 if Engine.editor_hint else UiScale.hud_factor
 	var font: Font = get_font("font", "Label")
 	var text_w: float = font.get_string_size(caption).x + CAPTION_GAP * lettering if font != null else 0.0
 	return max(caption_width * lettering, text_w)
 
 
 func _draw() -> void:
-	var scale: float = 1.0 if Engine.editor_hint else UiScale.layout_factor  # Sizes are at UI scale 1.0: the HUD's
+	var scale: float = 1.0 if Engine.editor_hint else UiScale.hud_layout_factor  # Sizes are at UI scale 1.0: the HUD's
 	var height: float = bar_height * scale
 	var font: Font = get_font("font", "Label")
 	var x: float = 0.0

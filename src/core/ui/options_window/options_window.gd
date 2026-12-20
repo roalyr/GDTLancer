@@ -42,6 +42,7 @@ const OPTIONS = {
 	"ButtonEffects": ["effects", "VOLUME_STEPS"],
 	"ButtonLanguage": ["language", "LANGUAGES"],
 	"ButtonUiScale": ["ui_scale", "UI_SCALE_STEPS"],
+	"ButtonHudScale": ["hud_scale", "UI_SCALE_STEPS"],
 	"ButtonHudLook": ["hud_preset", "HUD_PRESET_ORDER"],
 	"ButtonBracketFade": ["bracket_fade", null],
 	"ButtonWreckLod": ["wreck_lod", "WRECK_LOD_LEVELS"],
@@ -55,7 +56,7 @@ const CATEGORIES = [
 		"ButtonVsync", "ButtonFrameCap", "ButtonFullscreen", "ButtonParticles", "ButtonSpaceDust", "ButtonHitEffects", "ButtonMaxHullMarks", "ButtonExhausts",
 		"ButtonDynamicLights", "ButtonShadows", "ButtonShadowStyle", "ButtonTetherRope", "ButtonWreckLod", "ButtonJumpAnimation", "ButtonShowFps"]],
 	["sound", ["ButtonMusic", "ButtonEffects"]],
-	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudLook", "ButtonBracketFade"]],
+	["interface", ["ButtonLanguage", "ButtonUiScale", "ButtonHudScale", "ButtonHudLook", "ButtonBracketFade"]],
 ]
 const TAB_HEIGHT = 64.0
 const ROW_HEIGHT = 72.0

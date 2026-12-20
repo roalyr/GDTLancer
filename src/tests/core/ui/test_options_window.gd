@@ -12,6 +12,8 @@ const AudioBuses = preload("res://src/core/sound/audio_buses.gd")
 
 
 func after_each():
+	UiScale.set_factor(1.0)
+	UiScale.set_hud_factor(1.0)
 	Settings.reset_to_defaults()
 	AudioBuses.apply()
 	Strings.set_language("en")
@@ -47,6 +49,9 @@ func test_buttons_step_their_options():
 	assert_eq(window.row_text("ButtonRenderScale"), "RENDER SCALE: X0.75")
 	window.step("hud_preset")
 	assert_eq(Settings.get_option("hud_preset"), Constants.HUD_PRESET_ORDER[1])
+	window.step("hud_scale")
+	assert_eq(Settings.get_option("hud_scale"), Constants.UI_SCALE_STEPS[1])
+	assert_eq(window.row_text("ButtonHudScale"), "HUD SCALE: X1.1")
 	window.step("dynamic_lights")
 	assert_eq(Settings.get_option("dynamic_lights"), "few")
 	assert_eq(window.row_text("ButtonDynamicLights"), "DYNAMIC LIGHTS: FEW")

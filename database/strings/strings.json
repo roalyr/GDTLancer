@@ -2179,6 +2179,14 @@
     "en": "HUD LOOK",
     "uk": "ВИГЛЯД HUD"
   },
+  "options.hud_scale.about": {
+    "en": "The size of the flight HUD (buttons, sliders, top strip and HUD text), independent of UI scale.",
+    "uk": "Розмір польотного HUD (кнопок, повзунків, верхньої смуги та тексту HUD), незалежно від масштабу інтерфейсу."
+  },
+  "options.hud_scale.name": {
+    "en": "HUD SCALE",
+    "uk": "МАСШТАБ HUD"
+  },
   "options.jump_animation.about": {
     "en": "The flight through the tunnel when you jump between sectors. Off, a jump is a cut.",
     "uk": "Політ тунелем під час стрибка між секторами. Вимкнено: стрибок — миттєва зміна."
@@ -2332,8 +2340,8 @@
     "uk": "НАЛАШТУВАННЯ"
   },
   "options.ui_scale.about": {
-    "en": "The size of the text, buttons and HUD. Above 1.0 for small, dense screens such as phones; below 1.0 for large monitors.",
-    "uk": "Розмір тексту, кнопок і HUD. Більше 1.0 — для малих щільних екранів, як-от телефони; менше 1.0 — для великих моніторів."
+    "en": "The size of menus, windows, text and buttons. Above 1.0 for small, dense screens such as phones; below 1.0 for large monitors.",
+    "uk": "Розмір меню, вікон, тексту та кнопок. Більше 1.0 — для малих щільних екранів, як-от телефони; менше 1.0 — для великих моніторів."
   },
   "options.ui_scale.name": {
     "en": "UI SCALE",

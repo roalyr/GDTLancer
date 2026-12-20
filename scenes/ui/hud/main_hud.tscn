@@ -48,7 +48,7 @@ margin_bottom = -20.0
 mouse_filter = 2
 __meta__ = {
 "_edit_lock_": true,
-"ui_scale_layout": true
+"ui_scale_layout": "hud"
 }
 
 [node name="CenterLeftZone" type="Control" parent="ScreenControls"]

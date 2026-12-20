@@ -241,11 +241,13 @@ func _ready():
 	$ScreenControls/CenterRightZone/ButtonMap.connect("pressed", map_window, "toggle")
 	if is_instance_valid(projected_target_overlay):
 		projected_target_overlay.pause_mode = PAUSE_MODE_STOP
+		if UiScale.hud_theme != null:
+			projected_target_overlay.theme = UiScale.hud_theme
 	awareness_zone = AwarenessZoneScene.instance()
 	awareness_zone.pause_mode = PAUSE_MODE_STOP
 	awareness_zone.name_source = funcref(self, "_resolve_target_display_name")
 	$ScreenControls.add_child(awareness_zone)
-	UiScale.connect("changed", self, "_on_ui_scale_changed")
+	UiScale.connect("hud_changed", self, "_on_ui_scale_changed")
 	$ScreenControls.connect("resized", self, "fit_flight_row")
 	call_deferred("fit_flight_row")  # After UiScale scaled the HUD as it came in
 	call_deferred("_scale_slider_icons")
@@ -330,7 +332,7 @@ func _make_fps_label() -> void:
 	_fps_label = Label.new()
 	_fps_label.name = "FpsLabel"
 	_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fps_label.theme = MainTheme  # A plain Label of it: the HUD's lettering, as on its buttons
+	_fps_label.theme = UiScale.hud_theme if UiScale.hud_theme != null else MainTheme  # A plain Label of it: the HUD's lettering, as on its buttons
 	_fps_label.rect_position = Constants.HUD_FPS_OFFSET
 	holder.add_child(_fps_label)
 	_fps_label.visible = bool(Settings.get_option("show_fps"))
@@ -849,7 +851,7 @@ func _number_tool_items() -> void:
 		if label == null:
 			label = Label.new()
 			label.name = "Key"
-			label.theme = MainTheme
+			label.theme = UiScale.hud_theme if UiScale.hud_theme != null else MainTheme
 			label.theme_type_variation = "HudKeyLabel"
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			label.align = Label.ALIGN_RIGHT
@@ -924,7 +926,7 @@ func fit_flight_row() -> void:
 		return  # Not yet scaled: UiScale's "changed" comes after
 	if _flight_row_width <= 0.0:
 		_flight_row_width = UiScale.base_of(zone, "margin_right") - UiScale.base_of(zone, "margin_left")
-	var scale: float = UiScale.layout_factor
+	var scale: float = UiScale.hud_layout_factor
 	var width: float = controls.rect_size.x
 	var left: float = UiScale.base_of(button_debug, "margin_right") * scale  # The left group's right edge
 	var right: float = -UiScale.base_of(button_hud_look, "margin_left") * scale  # The right group's width
@@ -944,7 +946,7 @@ func fit_flight_row() -> void:
 # them to the HUD's).
 func _place_tool_rows() -> void:
 	var zone: Control = $ScreenControls/TemporaryToolZone
-	var bottom: float = UiScale.base_of($ScreenControls/BottomCenterZone, "margin_top") * _flight_row_fit / UiScale.layout_factor
+	var bottom: float = UiScale.base_of($ScreenControls/BottomCenterZone, "margin_top") * _flight_row_fit / UiScale.hud_layout_factor
 	var rows: Array = [zone] + _tool_rows
 	var row_height: float = Constants.HUD_TOOL_BUTTON_HEIGHT
 	var row_step: float = Constants.HUD_TOOL_BUTTON_HEIGHT + Constants.HUD_TOOL_ROW_GAP
@@ -965,7 +967,7 @@ var _slider_icon_scale: float = 1.0
 
 
 func _scale_slider_icons() -> void:
-	var scale: float = UiScale.layout_factor
+	var scale: float = UiScale.hud_layout_factor
 	if is_equal_approx(scale, _slider_icon_scale):
 		return
 	_slider_icon_scale = scale
