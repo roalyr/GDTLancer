@@ -298,7 +298,6 @@ const SIG_REACTOR_MIN_FACTOR = 0.6
 const SIG_PER_METRE_OF_SIZE = 50.0  # m of signature per metre of a celestial's or station's radius
 const SIG_REPAIRER = 600.0  # m added while a Field Repairer is actively patching the hull
 const SIG_SCANNER = 4500.0  # m added while an Active Scanner is pulsing
-const SIG_PD_FIRING = 1800.0  # m added while Point Defense is firing
 
 # The player reads these as cues, not numbers (NPCs use the numbers directly).
 # Own signature meter: signature / hull base.
@@ -830,15 +829,17 @@ const LAW_LANCE_ACCEL_RANGE_MULT = 3.0  # Multiplier on lance_accel for throw re
 const LAW_THRUSTER_MODULE_FACTOR = 1.35  # Linear thrust bonus over hull engine law
 const LAW_THRUSTER_QUIET = [400.0, 0.25, 0.5]  # Module mass -> engine signature reduction share
 const LAW_THRUSTER_QUIET_MAX = 0.45
-# Point Defense Autocannon: automatically intercepts incoming missiles at short range.
+# Point Defense Autocannon: automatically intercepts incoming missiles at short range using ammo.
 const LAW_PD_DAMAGE = [250.0, 8.0, 0.8]  # Module mass -> damage per shot against missiles
+const LAW_PD_AMMO_SHARE = 0.24  # Share of PD turret module mass devoted to magazine rounds
+const LAW_PD_ROUND_MASS = 1.0  # kg per PD autocannon round
+const LAW_PD_ROUND_VALUE = 2  # WP per PD autocannon round at a station
 const PD_TURRET_RANGE = 600.0  # m
 const PD_TURRET_CYCLE = 0.35  # s
 const PD_TURRET_POWER = 3.0  # Power per shot
-# Active Scanner & Fuel Processor (universal small tools).
+const PD_TURRET_TRACKING = 1.8  # rad/s angular velocity reference for PD hit quality
+# Active Scanner (universal small tool).
 const SCANNER_SENSOR_MULT = 2.5  # Sensor multiplier while Active Scanner is on
-const FUEL_PROC_ORE_PER_CYCLE = 4  # Raw ore consumed per cycle
-const FUEL_PROC_FUEL_PER_CYCLE = 1  # Starship fuel produced per cycle
 # Salvage Winch: boosts harpoon range, reel speed, and strip speed.
 const LAW_WINCH = [250.0, 0.35, 0.5]  # Module mass -> winch bonus share (+35% at 250 kg)
 const MODULE_STACK_DECAY = 0.6  # Each additional stacked utility module contributes this share of the previous one (1.0, 0.6, 0.36...)
@@ -1176,11 +1177,10 @@ const STATION_DEFAULT_MODEL = "res://scenes/prefabs/station/placeholders/haven.t
 # Parts (PartCatalog): three of every kind, light, medium and heavy (type 1, 2, 3), one harpoon; each
 # a preset in PARTS_DIR, its law_genes the part's genes. Names are plain: "<name> <PART_MARK>-<weight>".
 const PARTS_DIR = "res://database/compiled/parts/"
-const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "scanner": "Active Scanner", "fuel_processor": "Fuel Processor", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "thermal_shroud": "Thermal Shroud", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "cargo_pod": "Cargo Pod", "rcs": "RCS Thrusters", "fire_control": "Fire Control", "repairer": "Field Repairer", "winch": "Salvage Winch", "lance_accel": "Lance Accelerator", "pd_turret": "Point Defense"}
+const PART_NAMES = {"laser": "Laser", "cannon": "Cannon", "missile": "Missile Rack", "lance": "Lance", "harpoon": "Harpoon", "scanner": "Active Scanner", "plating": "Plating", "thruster": "Thruster", "power_cell": "Power Cell", "sensor": "Sensor", "thermal_shroud": "Thermal Shroud", "decoy": "Decoy Launcher", "afterburner": "Afterburner", "cargo_pod": "Cargo Pod", "rcs": "RCS Thrusters", "fire_control": "Fire Control", "repairer": "Field Repairer", "winch": "Salvage Winch", "lance_accel": "Lance Accelerator", "pd_turret": "Point Defense"}
 const PART_MARK = "Mk I"  # The generation every part and archetype hull is (a later balance pass: Mk II)
 const HARPOON_TEMPLATE_ID = "preset_harpoon"  # Not evolved: the same harpoon for everyone
 const SCANNER_TEMPLATE_ID = "preset_scanner"
-const FUEL_PROC_TEMPLATE_ID = "preset_fuel_processor"
 
 
 # ==================================================================================================
@@ -1318,13 +1318,11 @@ const SUBCAPITAL_SKILL = 0.85  # AI skill for unranked sub-capital crews
 # armed ships PATROL_WAGE_SHARE_PER_HOUR of their value an hour spent at their pickets, up to
 # PATROL_WAGE_MAX_TIME between dockings.
 const ESCORT_SHARE = 0.2  # Share of an NPC worker's cargo sales split among its escorts
-const HIRE_ESCORT_SHARE = 0.1  # Share per hired escort (of player cargo sales and bounties within ESCORT_PAY_RANGE)
 const ESCORT_PAY_RANGE = 3000.0  # m from the ward, when it sells, to be paid
-const ESCORT_LEASH_RANGE = 2500.0  # m: hard combat leash for hired escorts guarding the player
 const ESCORT_RADIUS = 600.0  # m an escort orbits its ward at
 const ESCORT_PICK_RANGE = 4000.0  # m within which an NPC takes a ward
 const ESCORTS_PER_WARD = 1  # NPC escorts a ward takes (the player escorts besides)
-const PLAYER_FOLLOWERS_MAX = 3  # NPCs that keep by the player at once, hired or in its wing (Interactions)
+const PLAYER_WING_MAX = 3  # NPCs that keep by the player at once in its wing (Interactions)
 const AI_ESCORT_MIN_TEAMWORK = 0.8  # Teamwork gene from which an armed NPC takes wards
 const AI_ESCORT_GUARD_FACTOR = 2.0  # Times its desire to take on whoever attacks its ward
 const PATROL_WAGE_SHARE_PER_HOUR = 0.6

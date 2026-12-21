@@ -40,6 +40,8 @@ const CombatAssessment = preload("res://src/core/systems/combat_assessment.gd")
 const BeaconNetwork = preload("res://src/scenes/game_world/sector_layout/beacon_network.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const Radio = preload("res://src/core/systems/radio.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
+const StationService = preload("res://src/core/systems/station_service.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
@@ -91,9 +93,7 @@ var _havens: Dictionary = {}  # Haven NPCs: {"zone_id" (its haven), "stations" (
 var _roam_beacons: bool = false  # Travellers: roam sector beacons by job without a haven
 var _hive_guard: bool = false  # Territorial fighters only: true guards the hive sphere, false roams sector beacons
 var _beacon: Node = null  # The beacon it is going to or staying at (BeaconNetwork)
-var _ward: Node = null  # The worker it escorts (Wages), if any; or the player, who hired it or leads it (Interactions)
-var _wing: bool = false  # Its ward is the player leading it: it also joins the player's fights (Interactions)
-var _player_mate: Node = null  # The player, travelling in its caravan at its asking (a trader: Interactions)
+var _ward: Node = null  # The worker it escorts (Wages), if any; or the player leading its wing (Interactions)
 var _job_override: String = ""  # Optional per-roster-entry job ("mine", "scavenge", "hunt", "patrol", "trade")
 var _charge_log: Dictionary = {}  # The charge under way, for Evolution.log_charge (_begin_charge_log)
 var _last_outlook: Dictionary = {}  # charge_outlook as charge_worth last weighed it
@@ -221,7 +221,7 @@ func get_activity_label() -> String:
 	if _covering != null and _current_state == AIState.COMBAT:
 		return "COVERING"
 	if _current_state == AIState.PATROL and get_ward() != null:
-		return "IN WING" if _wing else "ESCORTING"
+		return "IN WING" if _ward_is_player() else "ESCORTING"
 	if _current_state == AIState.DEPART and _havens.empty():
 		if is_instance_valid(_visit_station):
 			return "HAULING" if agent_script.get_cargo_value() > 0.0 else "DOCKING"
@@ -244,13 +244,7 @@ func get_ward() -> Node:
 		_drop_ward()
 		return null
 	if _ward_is_player():
-		if _wing:
-			return _ward  # Wingmen are distance-independent and persist across flee/dock
-		if _ward.global_transform.origin.distance_to(agent_script.global_transform.origin) > Constants.ESCORT_PICK_RANGE * 2.0:
-			_note("left_ward")
-			_drop_ward(false)
-			return null
-		return _ward
+		return _ward  # Wingmen are distance-independent and persist across flee/dock
 	if _ward.get("is_docked"):
 		_note("ward_docked")
 		_drop_ward()
@@ -330,63 +324,35 @@ func _ward_is_player() -> bool:
 	return is_instance_valid(_ward) and _ward.has_method("is_player") and _ward.is_player()
 
 
-# Takes the player for its ward: hired (`wing` false: guards it, paid ESCORT_SHARE of its sales) or
-# as its leader (`wing`: also joins the fights the player starts). Lets go of any ward it had.
-func follow_player(player: Node, wing: bool) -> void:
+# Takes the player as its wing leader (joins the fights the player starts). Lets go of any ward it had.
+func join_player_wing(player: Node) -> void:
 	if _ward != player:
 		_drop_ward(true)
 	_ward = player
-	_wing = wing
 	_pending = {}
 	_visit_station = null
 	_depart_after_dock = false
 	_orbiting_ward = false
 	_has_patrol_destination = false
-	_note("hired" if not wing else "joined_wing")
+	_note("joined_wing")
 	if _current_state in [AIState.PATROL, AIState.DEPART, AIState.SALVAGE, AIState.MINE, AIState.HESITATE]:
 		_change_state(AIState.PATROL)
 
 
-func release_player(silent: bool = false) -> void:
+func leave_player_wing(silent: bool = false) -> void:
 	if _ward_is_player():
 		_drop_ward(silent)
 
 
-# Whether it keeps by the player now: "hire", "wing", or "" if neither.
+# Whether it flies in the player's wing now: "wing" or "".
 func player_role() -> String:
-	if not _ward_is_player():
-		return ""
-	return "wing" if _wing else "hire"
-
-
-# The player travels in its caravan (a trader on its way or mustering): it paces the player as a
-# mate, and a muster is gathered at once.
-func admit_player(player: Node) -> void:
-	_player_mate = player
-	_caravan_timer = 0.0
-	if mustering_at() != null:
-		end_muster()
-		_note("mustered")
-
-
-func dismiss_player(silent: bool = false) -> void:
-	if _player_mate != null:
-		_player_mate = null
-		_caravan_timer = 0.0
-		if not silent:
-			EventBus.emit_signal("player_interaction_ended", agent_script, "caravan")
-
-
-func has_player_mate() -> bool:
-	if _player_mate != null and (not (is_instance_valid(_player_mate) and _player_mate.is_inside_tree()) or _player_mate.get("is_wreck")):
-		_player_mate = null
-	return _player_mate != null
+	return "wing" if _ward_is_player() else ""
 
 
 # A wing's common-target focus fire: joins the target the player is shooting at, or what another
 # wingman is currently fighting, bypassing own-faction / fellow-partner targets.
 func _join_player_fight() -> bool:
-	if not (_wing and _ward_is_player()):
+	if not _ward_is_player():
 		return false
 	var target = null
 	var controller = _ward.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
@@ -450,15 +416,13 @@ func is_outpost_guard() -> bool:
 
 func _drop_ward(silent: bool = false) -> void:
 	var was_player: bool = _ward_is_player()
-	var was_wing: bool = _wing
 	if is_instance_valid(_ward):
 		var ai = _ward.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 		if ai != null and ai.has_method("remove_escort"):
 			ai.remove_escort(agent_script)
 	if was_player and not silent:
-		EventBus.emit_signal("player_interaction_ended", agent_script, "wing" if was_wing else "hire")
+		EventBus.emit_signal("player_interaction_ended", agent_script, "wing")
 	_ward = null
-	_wing = false
 	_orbiting_ward = false
 	_has_patrol_destination = false
 
@@ -517,11 +481,10 @@ func get_caravan() -> Array:
 	if _current_state != AIState.DEPART or not is_instance_valid(_station) or not is_trader():
 		return _caravan
 	var here: Vector3 = agent_script.global_transform.origin
-	if has_player_mate():
-		if _player_mate.get("is_wreck") or _player_mate.global_transform.origin.distance_to(here) > Constants.CARAVAN_RANGE * 2.5:
-			dismiss_player(false)
-		elif not _player_mate.get("is_docked") and _player_mate.global_transform.origin.distance_to(here) <= Constants.CARAVAN_RANGE:
-			_caravan.append(_player_mate)  # The player at its asking (Interactions): paced as a mate
+	var player = GlobalRefs.player_agent_body
+	if is_instance_valid(player) and not player.get("is_wreck") and not player.get("is_docked") and Partnership.player_ward(player) == agent_script:
+		if player.global_transform.origin.distance_to(here) <= Constants.CARAVAN_RANGE:
+			_caravan.append(player)  # Escorting player: trader matches pace automatically
 	for ship in StepCache.group(get_tree(), "agent_body"):
 		if not is_instance_valid(ship) or ship == agent_script or ship.get("is_wreck") or ship.get("is_docked") or str(ship.get("faction")) != str(agent_script.faction):
 			continue
@@ -660,7 +623,7 @@ static func _wing_role_of(ship) -> String:
 # Nearest live same-faction sub-capital matching this ship's role (combat, trader, prospector),
 # if this ship is not itself a sub-capital, not escorting a ward, and not following the player.
 func find_subcapital_leader() -> Node:
-	if not is_instance_valid(agent_script) or is_subcapital(agent_script) or is_instance_valid(_ward) or _wing or is_instance_valid(_player_mate):
+	if not is_instance_valid(agent_script) or is_subcapital(agent_script) or is_instance_valid(_ward):
 		return null
 	var my_role: String = _wing_role_of(agent_script)
 	if my_role == "":
@@ -694,7 +657,7 @@ func get_leader() -> Node:
 	if _teamwork < Constants.AI_FOLLOW_MIN_TEAMWORK:
 		return null
 	var now: float = GameState.world_time
-	if is_instance_valid(_subcap_leader) and not _subcap_leader.get("is_wreck") and not is_instance_valid(_ward) and not _wing and not is_instance_valid(_player_mate):
+	if is_instance_valid(_subcap_leader) and not _subcap_leader.get("is_wreck") and not is_instance_valid(_ward):
 		if now < _subcap_leader_due:
 			return _subcap_leader
 	else:
@@ -807,8 +770,6 @@ func _think(delta: float) -> void:
 	_caravan_timer = max(0.0, _caravan_timer - delta)
 	_muster_left = max(0.0, _muster_left - delta)
 	_outran_left = max(0.0, _outran_left - delta)
-	if _ward_is_player() and not _wing and _current_state != AIState.DISABLED:
-		get_ward()  # Enforce drop distance across all states for hired escorts
 	for id in _spared.keys():
 		_spared[id] -= delta
 		if _spared[id] <= 0.0:
@@ -888,7 +849,6 @@ func _change_state(new_state: int) -> void:
 			agent_script.command_stop()
 			if _current_state == AIState.DISABLED:
 				_drop_ward(false)
-				dismiss_player(false)
 		AIState.PATROL:
 			_provoked = false
 			_target_agent = null
@@ -924,9 +884,6 @@ func _change_state(new_state: int) -> void:
 			_provoked = false
 			_target_agent = null
 			agent_script.command_stop()
-			dismiss_player(false)  # Arrived: the caravan is over
-			if _ward_is_player() and not _wing:
-				_drop_ward(false)  # Hired escort fled to dock: contract ends
 		AIState.HESITATE:
 			if not keeps_fighting:
 				agent_script.command_watch(_target_agent)
@@ -999,13 +956,10 @@ func _call_distress() -> bool:
 func _process_patrol() -> void:
 	if _hold_muster():
 		return
-	var is_hired_escort: bool = _ward_is_player() and not _wing
-	var is_wingman: bool = _ward_is_player() and _wing
+	var is_wingman: bool = _ward_is_player()
 	if _scan_timer <= 0.0:
 		_scan_timer = Constants.AI_SCAN_INTERVAL
-		if is_hired_escort:
-			get_ward()
-		elif is_wingman:
+		if is_wingman:
 			if _join_player_fight():
 				return
 			var target = scan_for_target()
@@ -1080,7 +1034,7 @@ func _process_patrol() -> void:
 						return
 
 	if get_ward() != null:  # Keeps by its ward, wherever that goes
-		var orbit_radius: float = Constants.AI_FOLLOW_RADIUS if _wing else Constants.ESCORT_RADIUS
+		var orbit_radius: float = Constants.AI_FOLLOW_RADIUS if _ward_is_player() else Constants.ESCORT_RADIUS
 		if _repath_timer <= 0.0 or not _orbiting_ward:
 			_repath_timer = Constants.AI_REPATH_INTERVAL
 			_orbiting_ward = true
@@ -1129,10 +1083,6 @@ func _process_combat() -> void:
 	if not _is_live_target(_target_agent):
 		_change_state(AIState.PATROL)
 		return
-	if _ward_is_player() and not _wing and is_instance_valid(_ward):
-		if agent_script.global_transform.origin.distance_to(_ward.global_transform.origin) > Constants.ESCORT_LEASH_RANGE:
-			_change_state(AIState.PATROL)  # Hard leash: hired escort breaks pursuit to stay close to player
-			return
 	if not agent_script.detects(_target_agent) and (not _provoked or _since_hit > Constants.AI_LOST_CONTACT_GRACE):
 		_change_state(AIState.PATROL)  # Lost contact (one that shot it: once it has stopped for a while)
 		return
@@ -1891,25 +1841,19 @@ func _dock(station: Spatial, service: bool) -> void:
 	agent_script.dock_at(station)
 	_change_state(AIState.DOCKED)
 	_dock_timer = Constants.HAVEN_DOCK_TIME + (0.0 if service else randf() * Constants.HAVEN_SPAWN_UNDOCK_SPREAD)  # Spawned docked: they leave one by one
-	if service and Evolution.on_docked(agent_script, str(station.get("location_id"))):
+	var loc_id: String = str(station.get("location_id"))
+	var evo_uid: String = str(agent_script.get("evo_uid")) if agent_script.get("evo_uid") != null else ""
+	var has_evo: bool = evo_uid != "" and Evolution.live.has(evo_uid)
+	if service and has_evo and Evolution.on_docked(agent_script, loc_id):
 		agent_script.despawn()  # Retired: its record is in the log
 		return
 	if not service and _havens.empty():
-		var loc_id: String = str(station.get("location_id"))
-		var sale: Dictionary = Market.hold_value(agent_script, loc_id)
-		var sold_value: int = int(sale.value)
-		if sold_value > 0:
-			for commodity_id in sale.sold:
-				agent_script.remove_cargo(commodity_id, int(agent_script.cargo.get(commodity_id, 0)))
-			if agent_script.get("wallet") != null:
-				agent_script.wallet += sold_value
-			Wages.pay_escorts(agent_script, sold_value)
-			if player_role() == "wing":
-				Wages.pay_wing_member_income(agent_script, sold_value)
-		if Havens.offers(loc_id, "repair") and agent_script.has_method("repair_hull"):
-			agent_script.repair_hull()
+		StationService.service_docked_ship(agent_script, loc_id, true, true)
 	if is_trader() and (service or agent_script.get_cargo_value() <= 0.0):
-		Evolution.trade_buy(agent_script, str(station.get("location_id")))  # Its next cargo, where it pays (born here: its first)
+		if has_evo:
+			Evolution.trade_buy(agent_script, loc_id)  # Its next cargo, where it pays (born here: its first)
+		else:
+			StationService.buy_trade_cargo(agent_script, loc_id, true)
 
 
 # Undocks once its dock time is up and no enemy waits outside (Constants HAVEN_UNDOCK_CLEAR_RADIUS),
@@ -1923,7 +1867,7 @@ func _process_docked(delta: float) -> void:
 	if _dock_timer > -Constants.HAVEN_DOCK_MAX_WAIT and is_station_watched():
 		return
 	agent_script.undock()
-	if _ward_is_player() and _wing:
+	if _ward_is_player():
 		_depart_after_dock = false
 		_change_state(AIState.PATROL)
 		return
@@ -2470,7 +2414,6 @@ func _on_agent_disabled(agent_body) -> void:
 func _on_agent_despawning(agent_body) -> void:
 	if agent_body == agent_script:
 		_drop_ward(false)
-		dismiss_player(false)
 
 
 # Shot at by anyone: turn on the attacker and close in however far away it fired from, if the
@@ -2491,14 +2434,12 @@ func _assist(friend, source) -> void:
 	if not _is_live_target(source) or source == agent_script or not _is_live_target(friend):
 		return
 	if friend == _ward and _ward_is_player() and str(source.get("faction")) != str(agent_script.faction):
-		if friend.global_transform.origin.distance_to(agent_script.global_transform.origin) <= Constants.AI_ASSIST_RADIUS or _wing:
-			_guard(source)
+		_guard(source)
 		return
 	if _ward_is_player():
 		var friend_ai = friend.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 		if friend_ai != null and friend_ai.has_method("player_role") and friend_ai.player_role() != "" and str(source.get("faction")) != str(agent_script.faction):
-			if friend.global_transform.origin.distance_to(agent_script.global_transform.origin) <= Constants.AI_ASSIST_RADIUS or _wing:
-				_guard(source)
+			_guard(source)
 			return
 	if friend.get("faction") != agent_script.faction or agent_script.faction == "" or source.get("faction") == agent_script.faction:
 		return
@@ -2571,8 +2512,6 @@ func _react_to_attack(source) -> void:
 		return
 	if source == _ward and _ward_is_player() and agent_script.is_enemy_of(source):
 		_drop_ward(false)
-	if source == _player_mate and agent_script.is_enemy_of(source):
-		dismiss_player(false)
 	if _current_state in [AIState.DISABLED, AIState.FLEE, AIState.DOCKED]:
 		return
 	var fighting = _target_agent if _current_state == AIState.COMBAT else null
@@ -2730,8 +2669,6 @@ func capture_snapshot_state(id_of: Dictionary) -> Dictionary:
 		"state": _current_state,
 		"target_id": _snap_id_of(_target_agent, id_of),
 		"ward_id": _snap_id_of(_ward, id_of),
-		"wing": _wing,
-		"player_mate": has_player_mate(),
 		"subcap_leader_id": _snap_id_of(_subcap_leader, id_of),
 		"covering_id": _snap_id_of(_covering, id_of),
 		"station": _station_key(_station),
@@ -2760,14 +2697,11 @@ func restore_snapshot_state(data: Dictionary, by_id: Dictionary, stations: Dicti
 	var ward = by_id.get(str(data.get("ward_id", "")))
 	if is_instance_valid(ward):
 		_ward = ward
-		_wing = bool(data.get("wing", false))
 		_orbiting_ward = false
 		if not _ward_is_player():
 			var w_ai = ward.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 			if w_ai != null and w_ai.has_method("add_escort"):
 				w_ai.add_escort(agent_script)
-	if bool(data.get("player_mate", false)):
-		_player_mate = by_id.get("player")
 	var sub_leader = by_id.get(str(data.get("subcap_leader_id", "")))
 	if is_instance_valid(sub_leader):
 		_subcap_leader = sub_leader

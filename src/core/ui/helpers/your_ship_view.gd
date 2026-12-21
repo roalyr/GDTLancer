@@ -103,6 +103,8 @@ func _fill_modules(ship_body, editable: bool) -> void:
 		stores.append(Strings.t("ship.decoys", [ship_body.decoys, ship_body.get_decoy_capacity()]))
 	if ship_body.has_method("get_repair_kit_capacity") and ship_body.get_repair_kit_capacity() > 0:
 		stores.append(Strings.t("ship.repair_kits", [ship_body.repair_kits, ship_body.get_repair_kit_capacity()]))
+	if ship_body.has_method("get_pd_ammo_capacity") and ship_body.get_pd_ammo_capacity() > 0:
+		stores.append(Strings.t("ship.pd_ammo", [ship_body.pd_ammo, ship_body.get_pd_ammo_capacity()]))
 	if not stores.empty():
 		_add_note(_fitted_list, Strings.t("ship.carried", [PoolStringArray(stores).join(", ")]))
 

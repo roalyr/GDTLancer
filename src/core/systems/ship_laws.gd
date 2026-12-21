@@ -422,7 +422,11 @@ static func module_stats(kind: String, genes: Dictionary) -> Dictionary:
 				"lance_accel_mass": mass,
 			}
 		"pd_turret":
-			special = {"pd_damage": apply_law(Constants.LAW_PD_DAMAGE, mass)}
+			var pd_ammo: int = int(max(10, round(mass * Constants.LAW_PD_AMMO_SHARE / Constants.LAW_PD_ROUND_MASS)))
+			special = {
+				"pd_damage": apply_law(Constants.LAW_PD_DAMAGE, mass),
+				"pd_ammo": pd_ammo,
+			}
 	if not special.empty():
 		return {"mass": mass, "stat_modifiers": special, "base_value": int(round(Constants.LAW_PART_VALUE_PER_KG * mass))}
 	var stat: String = MODULE_LAWS.get(kind, "hull")

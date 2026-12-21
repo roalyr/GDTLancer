@@ -206,3 +206,23 @@ func test_agent_capability_caches_and_claimed_targets_invalidate_properly():
 	assert_eq(claimed.get(wreck.get_instance_id()), ship.get_instance_id(), "Claimed target maps to holder")
 	tools._targets.erase(1)
 	StepCache.set_active(false)
+
+
+func test_partnership_symmetry_and_fire_on_includes_player_wingman():
+	var Partnership = load("res://src/core/systems/partnership.gd")
+	var player := _ship("player", 100.0, 10.0, Vector3.ZERO, true)
+	var wing := _ship("freeport", 80.0, 15.0, Vector3(200, 0, 0))
+	var wing_ai := FakeAI.new()
+	wing_ai.name = Constants.AI_CONTROLLER_NODE_NAME
+	wing_ai.role = "wing"
+	wing.add_child(wing_ai)
+	var wing_tools := FakeTools.new()
+	wing_tools.name = "ToolController"
+	wing_tools.max_range = 1000.0
+	wing.add_child(wing_tools)
+	var enemy := _ship("raiders", 100.0, 12.0, Vector3(500, 0, 0))
+	assert_true(Partnership.are_same_side(player, wing))
+	assert_true(Partnership.are_same_side(wing, player))
+	assert_false(Partnership.are_same_side(player, enemy))
+	var fire: Dictionary = CombatAssessment.fire_on(enemy, player)
+	assert_almost_eq(float(fire.dps), 25.0, 0.01, "fire_on includes player's wingman DPS")

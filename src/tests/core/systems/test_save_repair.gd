@@ -46,6 +46,7 @@ func test_repair_replaces_unknown_ship_and_resets_fit_and_consumables():
 	GameState.player_lance_nails = 2
 	GameState.player_decoys = 1
 	GameState.player_repair_kits = 1
+	GameState.player_pd_ammo = 15
 	GameState.player_tool_ammo = [5]
 
 	var notes: Array = SaveRepair.repair(start)
@@ -57,6 +58,7 @@ func test_repair_replaces_unknown_ship_and_resets_fit_and_consumables():
 	assert_eq(GameState.player_lance_nails, -1)
 	assert_eq(GameState.player_decoys, -1)
 	assert_eq(GameState.player_repair_kits, -1)
+	assert_eq(GameState.player_pd_ammo, -1)
 	assert_eq_deep(GameState.player_tool_ammo, [])
 
 	GameState.player_ship_template_id = "deleted_ship_2"

@@ -30,6 +30,7 @@ const Interp = preload("res://src/core/utils/interp.gd")
 const NavigationSystem = preload("res://src/core/agents/components/navigation_system.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
 
 const MARKET_CACHE_TTL = 15.0  # s between full Dijkstra market re-evaluations for an offscreen trader
 
@@ -94,12 +95,7 @@ func check() -> void:
 func _can_abstract(body: Node) -> bool:
 	if body.get("is_docked"):
 		return false  # Out of the physics already; its AI undocks it on time
-	var player = GlobalRefs.player_agent_body
-	var controller = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_instance_valid(player) else null
-	if controller != null and controller.get("escort_ward") == body:
-		return false
-	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-	if ai != null and ai.has_method("player_role") and (ai.player_role() != "" or (ai.has_method("has_player_mate") and ai.has_player_mate())):
+	if Partnership.is_player_partner(body):
 		return false  # Keep player interaction partners flown
 	var tools = body.get_node_or_null("ToolController")
 	return not (is_instance_valid(tools) and not tools.get("_tethers").empty())  # Towing: let the tow finish flown

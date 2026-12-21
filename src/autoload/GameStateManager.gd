@@ -32,7 +32,7 @@ const SAVE_FILE_PREFIX = "save_"
 const SAVE_FILE_EXT = ".sav"
 const SAVE_TMP_EXT = ".tmp"  # Being written (save_game)
 const SAVE_BACKUP_EXT = ".bak"  # The save before the last
-const SAVE_FORMAT_VERSION = 2  # 2: evolution, play time and a summary
+const SAVE_FORMAT_VERSION = 3  # 3: unified PD ammo & consumable compaction
 # Slots: the autosave's apart from the player's own, so docking (and a new game, which starts docked)
 # never writes over a game the player saved. Slot 0 is the autosave (docking, a lost ship); slots
 # 1..Constants.SAVE_SLOT_COUNT are the player's, written only when they pick one. Evolution keeps
@@ -191,6 +191,7 @@ func lose_ship() -> void:
 	GameState.player_lance_nails = -1
 	GameState.player_decoys = -1
 	GameState.player_repair_kits = -1
+	GameState.player_pd_ammo = -1
 	GameState.player_tool_ammo = []
 	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
 	GameState.player_hull_scars = []
@@ -343,6 +344,7 @@ func _serialize_game_state() -> Dictionary:
 		"player_lance_nails": GameState.player_lance_nails,
 		"player_decoys": GameState.player_decoys,
 		"player_repair_kits": GameState.player_repair_kits,
+		"player_pd_ammo": GameState.player_pd_ammo,
 		"player_tool_ammo": GameState.player_tool_ammo.duplicate(true),
 		"player_cargo": GameState.player_cargo.duplicate(),
 		"home_location_id": GameState.home_location_id,
@@ -403,6 +405,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	GameState.player_lance_nails = int(save_data.get("player_lance_nails", -1))
 	GameState.player_decoys = int(save_data.get("player_decoys", -1))
 	GameState.player_repair_kits = int(save_data.get("player_repair_kits", -1))
+	GameState.player_pd_ammo = int(save_data.get("player_pd_ammo", -1))
 	var saved_ammo = save_data.get("player_tool_ammo", [])
 	GameState.player_tool_ammo = saved_ammo.duplicate(true) if saved_ammo is Array else []
 	GameState.home_location_id = str(save_data.get("home_location_id", ""))

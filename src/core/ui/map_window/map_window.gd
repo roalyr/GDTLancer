@@ -330,15 +330,8 @@ func describe(item: Dictionary) -> String:
 		var interactions = preload("res://src/core/systems/interactions.gd")
 		if interactions.is_active(player, item.ref, "wing"):
 			lines.append(Strings.t("map.partner.wing"))
-		elif interactions.is_active(player, item.ref, "hire"):
-			lines.append(Strings.t("map.partner.hire"))
 		elif interactions.is_active(player, item.ref, "escort"):
 			lines.append(Strings.t("map.partner.escort"))
-		elif interactions.is_active(player, item.ref, "caravan"):
-			var ai = interactions.ai_of(item.ref)
-			var dest = ai.bound_for() if ai != null and ai.has_method("bound_for") else null
-			var dname: String = str(dest.get("station_name")) if is_instance_valid(dest) and dest.get("station_name") != null else ""
-			lines.append(Strings.t("map.partner.caravan_to", [dname]) if dname != "" else Strings.t("map.partner.caravan"))
 	elif item.kind == "beacon" and is_instance_valid(item.ref) and str(item.ref.get("kind")) == "patrol":
 		var b_faction: String = str(item.ref.get("faction"))
 		var b_fname: String = TemplateDatabase.factions.get(b_faction, {}).get("name", b_faction)

@@ -31,7 +31,7 @@ signal player_interact_pressed  # Interact button: opens the interaction window 
 signal player_escort_changed(ward)  # The worker the player now escorts (null: none)
 signal player_traded(what)  # The player bought or sold at a station (Fitting): "part", "ship", "cargo"
 signal player_interactions_changed  # The ships the player is in an interaction with changed (Interactions.partners)
-signal player_interaction_ended(ship, kind)  # An NPC let go of one by itself (gone too far, docked, killed): "hire", "wing", "caravan"
+signal player_interaction_ended(ship, kind)  # An NPC let go of one by itself (docked, killed, hostile): "wing"
 signal player_tool_pressed(tool_index)  # A tool button: switch that fitted tool on the selected target, or off
 signal player_lance_pressed  # The LANCE button: arm the kinetic lance, or make it safe
 signal player_safety_pressed  # The SAFETY button: the weapons safety on or off (GameState.weapons_safe)

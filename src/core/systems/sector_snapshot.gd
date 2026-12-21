@@ -138,6 +138,7 @@ static func _capture_ship_body(body, id_of: Dictionary) -> Dictionary:
 		"provoked_player": body.get("_provoked_player") == true,
 		"decoys": int(body.get("decoys")) if body.get("decoys") != null else 0,
 		"repair_kits": int(body.get("repair_kits")) if body.get("repair_kits") != null else 0,
+		"pd_ammo": int(body.get("pd_ammo")) if body.get("pd_ammo") != null else 0,
 		"lance_nails": lance_nails,
 		"tool_ammo": tool_ammo,
 		"ai": ai.capture_snapshot_state(id_of) if ai != null and ai.has_method("capture_snapshot_state") else {},
@@ -450,6 +451,8 @@ static func _apply_resources(body: RigidBody, entry: Dictionary) -> void:
 		body.decoys = int(entry.get("decoys", body.decoys))
 	if entry.has("repair_kits"):
 		body.repair_kits = int(entry.get("repair_kits", body.repair_kits))
+	if entry.has("pd_ammo"):
+		body.pd_ammo = int(entry.get("pd_ammo", body.pd_ammo))
 	var nails = entry.get("lance_nails", [])
 	if nails is Array and body.has_method("get_lances"):
 		var lances: Array = body.get_lances()
@@ -470,6 +473,8 @@ static func _apply_resources(body: RigidBody, entry: Dictionary) -> void:
 				body.cargo.erase(cid)
 		for cid in cargo:
 			body.add_cargo(str(cid), int(cargo[cid]))
+	if body.has_method("_update_mass"):
+		body._update_mass()
 
 
 static func _restore_links_and_player(link_entries: Array, player_data, by_id: Dictionary, stations: Dictionary, beacons: Dictionary, elapsed: float) -> void:
@@ -490,8 +495,6 @@ static func _restore_links_and_player(link_entries: Array, player_data, by_id: D
 		if ai != null and ai.has_method("restore_snapshot_state") and ai_data is Dictionary and not ai_data.empty():
 			ai.restore_snapshot_state(ai_data, by_id, stations, beacons)
 			if ai.has_method("player_role") and ai.player_role() != "":
-				interactions_active = true
-			if ai.has_method("has_player_mate") and ai.has_player_mate():
 				interactions_active = true
 
 	var player = GlobalRefs.player_agent_body
@@ -565,5 +568,5 @@ static func apply_wing_snapshot(body: RigidBody, entry: Dictionary, player: Node
 		if ang_arr is Array and ang_arr.size() == 3:
 			body.angular_velocity = Vector3(float(ang_arr[0]), float(ang_arr[1]), float(ang_arr[2]))
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-	if ai != null and ai.has_method("follow_player"):
-		ai.follow_player(player, true)
+	if ai != null and ai.has_method("join_player_wing"):
+		ai.join_player_wing(player)

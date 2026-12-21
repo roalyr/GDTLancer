@@ -71,6 +71,7 @@ var player_wing: Array = []
 var player_lance_nails: int = -1
 var player_decoys: int = -1
 var player_repair_kits: int = -1
+var player_pd_ammo: int = -1
 var player_tool_ammo: Array = []  # [[tool id, rounds left] per tool slot] (ToolController)
 
 ## Player hold: commodity id -> units.
@@ -112,6 +113,7 @@ func reset_state() -> void:
 	player_lance_nails = -1
 	player_decoys = -1
 	player_repair_kits = -1
+	player_pd_ammo = -1
 	player_tool_ammo = []
 	player_cargo = {}
 	home_location_id = ""

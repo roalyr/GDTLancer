@@ -31,6 +31,7 @@ const STAT_LABELS = {
 	"lance_accel": ["part.stat.lance_accel", 100.0],
 	"engine_quiet": ["part.stat.engine_quiet", 100.0],
 	"pd_damage": ["part.stat.pd_damage", 1.0],
+	"pd_ammo": ["part.stat.pd_ammo", 1.0],
 }
 
 
@@ -227,8 +228,6 @@ static func part_detail(part_id: String) -> String:
 				return Strings.t("part.tool_harpoon", [size, part.get_max_range(), mass_t])
 			"scanner":
 				return Strings.t("part.tool_scanner", [size, Constants.SCANNER_SENSOR_MULT, part.power_per_cycle / max(part.cycle_time, 0.001), mass_t])
-			"fuel_processor":
-				return Strings.t("part.tool_fuel_processor", [size, Constants.FUEL_PROC_ORE_PER_CYCLE, Constants.FUEL_PROC_FUEL_PER_CYCLE, part.power_per_cycle, mass_t])
 			_:
 				return Strings.t("part.tool_detail", [size, part.optimal_range, mass_t]) + "  " + Strings.t("part.no_use_yet")
 	if part is ModuleTemplate:

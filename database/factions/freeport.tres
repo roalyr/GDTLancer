@@ -98,10 +98,10 @@ roster = [ {
 "share": 0.15,
 "variant": "runner"
 }, {
-"add_parts": [ "preset_fuel_processor", "preset_scanner" ],
+"add_parts": [ "preset_scanner" ],
 "archetype": "basalt",
 "job": "mine",
-"remove_parts": [ "preset_laser_light", "preset_harpoon" ],
+"remove_parts": [ "preset_harpoon" ],
 "share": 0.15,
 "variant": "prospector"
 } ]

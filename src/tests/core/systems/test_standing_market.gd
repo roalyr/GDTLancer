@@ -77,7 +77,7 @@ func test_each_kill_pleases_the_victims_rivals_whichever_side_names_the_war():
 		victim.apply_damage(200.0, player)
 		for other in cases[victim_faction]:
 			assert_almost_eq(Standing.of(other), Constants.STANDING_ATTACK_ENEMY + Constants.STANDING_KILL_ENEMY, 0.0001, "Kill %s: %s pleased" % [victim_faction, other])
-	assert_false("xenohive" in Standing.rivals("raiders"), "Aliens have no standing")
+	assert_false("xenohive" in Standing.war_enemies("raiders"), "Aliens have no standing")
 
 
 func test_kills_by_others_leave_standing_alone():

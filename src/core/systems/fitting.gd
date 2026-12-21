@@ -254,7 +254,7 @@ static func sell_cargo(ship_body: Node, commodity_id: String, units: int = 1) ->
 	if taken <= 0:
 		return Strings.t("fit.err.none_in_hold")
 	GameState.player_bank += taken * price
-	Wages.pay_player_escorts(ship_body, taken * price)
+	Wages.share_player_income_with_wing(ship_body, taken * price)
 	EventBus.emit_signal("player_traded", "cargo")
 	return ""
 
@@ -264,7 +264,7 @@ static func sell_hold(ship_body: Node) -> Dictionary:
 	if not can_sell_cargo():
 		return {"banked": 0, "units": 0}
 	var sold: Dictionary = Market.sell_hold(ship_body, GameState.player_docked_at, docked_faction())
-	Wages.pay_player_escorts(ship_body, int(sold.get("banked", 0)))
+	Wages.share_player_income_with_wing(ship_body, int(sold.get("banked", 0)))
 	if int(sold.get("units", 0)) > 0:
 		EventBus.emit_signal("player_traded", "cargo")
 	return sold
@@ -475,7 +475,7 @@ static func sell_storage_commodity(commodity_id: String, units: int = 1) -> Stri
 	var earned: int = take * unit_price
 	GameState.player_bank += earned
 	if is_instance_valid(GlobalRefs.player_agent_body):
-		Wages.pay_player_escorts(GlobalRefs.player_agent_body, earned)
+		Wages.share_player_income_with_wing(GlobalRefs.player_agent_body, earned)
 	EventBus.emit_signal("player_traded", "cargo")
 	return ""
 

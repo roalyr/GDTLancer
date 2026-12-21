@@ -14,7 +14,7 @@ extends Reference
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
 
-const TOOL_KINDS = ["laser", "missile", "cannon", "harpoon", "scanner", "fuel_processor"]
+const TOOL_KINDS = ["laser", "missile", "cannon", "harpoon", "scanner"]
 const WEAPON_KINDS = ["laser", "missile", "cannon"]
 const SLOT_SIZES = ["small", "medium", "large"]
 

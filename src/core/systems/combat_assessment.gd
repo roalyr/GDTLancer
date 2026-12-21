@@ -8,6 +8,7 @@
 extends Reference
 
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
 
 
 static func compute_advantage(own_hull: float, own_dps: float, target_hull: float, target_dps: float) -> float:
@@ -70,25 +71,11 @@ static func side_of(body) -> Dictionary:
 		elif _SIDE_CACHE.map.has(body_id):
 			return _SIDE_CACHE.map[body_id]
 	var side := {"hull": float(body.hull), "dps": float(body.get_damage_per_second()), "ships": 1}
-	var faction = body.get("faction")
-	var is_player_ship: bool = body.has_method("is_player") and body.is_player()
-	if (not (faction is String) or faction == "" or (faction == "player" and not is_player_ship)) or not body.is_inside_tree():
+	if not body.is_inside_tree():
 		if cache_on:
 			_SIDE_CACHE.map[body_id] = side
 		return side
-	var here: Vector3 = body.global_transform.origin
-	var radius_sq: float = Constants.AI_TEAM_RADIUS * Constants.AI_TEAM_RADIUS
-	for other in StepCache.group(body.get_tree(), "agent_body"):
-		if other == body or other.get("is_wreck") != false or other.get("is_docked"):
-			continue
-		var same_side: bool = other.get("faction") == faction
-		if not same_side and is_player_ship:
-			var other_ai = other.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			same_side = other_ai != null and other_ai.has_method("player_role") and other_ai.player_role() != ""
-		if not same_side:
-			continue
-		if other.global_transform.origin.distance_squared_to(here) > radius_sq:
-			continue
+	for other in Partnership.side_members(body, Constants.AI_TEAM_RADIUS):
 		side.hull += float(other.hull)
 		side.dps += float(other.get_damage_per_second())
 		side.ships += 1
@@ -104,13 +91,10 @@ static func side_of(body) -> Dictionary:
 # may turn but is not watching. {"dps", "distracted": how many of them were busy elsewhere}.
 static func fire_on(charger, target) -> Dictionary:
 	var bodies: Array = [target]
-	var faction = target.get("faction")
-	if faction is String and faction != "" and faction != "player" and target.is_inside_tree():
+	if target.is_inside_tree():
 		var here: Vector3 = target.global_transform.origin
-		for other in StepCache.group(target.get_tree(), "agent_body"):
-			if other == target or other == charger or other.get("faction") != faction or other.get("is_wreck") != false or other.get("is_docked"):
-				continue
-			if other.global_transform.origin.distance_to(here) > min(Constants.AI_TEAM_RADIUS, _reach_of(other)):
+		for other in Partnership.side_members(target, Constants.AI_TEAM_RADIUS, charger):
+			if other.global_transform.origin.distance_to(here) > _reach_of(other):
 				continue  # Its guns do not reach where the strike happens
 			bodies.append(other)
 	var found := {"dps": 0.0, "distracted": 0}

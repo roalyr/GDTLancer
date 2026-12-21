@@ -504,6 +504,35 @@ func test_home_port_restocks_all_ammo_and_decoys_in_one_dock():
 	assert_eq(res.decoys, 2)
 
 
+func test_unified_consumables_reduce_mass_and_restock_pd_ammo():
+	_with_ships_and_cargo()
+	var saved_pd: int = GameState.player_pd_ammo
+	var saved_bank: int = GameState.player_bank
+	TemplateDatabase.assets_modules["m_pd_test"] = _module("m_pd_test", 500, 250.0, {"pd_damage": 8.0, "pd_ammo": 60})
+	ship.tool_slots_small = 2
+	ship.module_slots = 2
+	var body = load("res://src/core/agents/agent.gd").new()
+	body.ship_template = ship
+	body.agent_type = "player"
+	add_child_autofree(body)
+	body.apply_fit({"tools": [], "modules": ["m_pd_test"]})
+	var full_mass: float = body.mass
+	body.pd_ammo = 40
+	body._update_mass()
+	assert_almost_eq(body.mass, full_mass - 20.0 * Constants.LAW_PD_ROUND_MASS, 0.01, "Spent PD ammo deducted from mass")
+	assert_almost_eq(body.spent_charge_mass(), 20.0 * Constants.LAW_PD_ROUND_MASS, 0.01, "spent_charge_mass reports PD deficit")
+	GameState.player_bank = 10000
+	var HomePort = load("res://src/core/systems/home_port.gd")
+	var res: Dictionary = HomePort.service(body, "test_full_haven")
+	assert_eq(body.pd_ammo, 60, "PD ammo restocked by HomePort.service")
+	assert_eq(GameState.player_pd_ammo, 60, "GameState.player_pd_ammo synced")
+	assert_eq(res.rounds, 20, "PD rounds counted in rearm result")
+	assert_gt(res.ammo_cost, 0, "PD rounds charged from bank")
+	GameState.player_pd_ammo = saved_pd
+	GameState.player_bank = saved_bank
+	TemplateDatabase.assets_modules.erase("m_pd_test")
+
+
 func test_store_tabs_match_hull_slots_tools_and_modules():
 	var window = load("res://scenes/ui/menus/fitting_window.tscn").instance()
 	add_child_autofree(window)

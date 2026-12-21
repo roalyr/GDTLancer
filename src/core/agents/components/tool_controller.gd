@@ -31,11 +31,12 @@ const Tether = preload("res://src/core/agents/components/tether.gd")
 const MissileScript = preload("res://src/core/agents/components/missile.gd")
 const ShellScript = preload("res://src/core/agents/components/shell.gd")
 const StepCache = preload("res://src/core/utils/step_cache.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 const AMMO_TYPES = ["missile", "cannon"]
 const WEAPON_TYPES = ["laser", "missile", "cannon"]
-const SELF_TOOLS = ["scanner", "fuel_processor"]
+const SELF_TOOLS = ["scanner"]
 
 signal tool_activated(tool_index, target)
 signal tool_deactivated(tool_index, reason)
@@ -65,6 +66,7 @@ var _in_flight: Array = []  # Missiles launched and still flying
 var _held: Dictionary = {}  # tool_index -> s before it looks again at a rock or friend that held its fire
 var _stripped: Dictionary = {}  # Harpoon index -> salvage units it has stripped since it was launched
 var _scanner_active_count: int = 0  # Active scanner tools (O(1) is_scanner_active())
+var _pd_timer: float = 0.0  # Cooldown for Point Defense autocannon modules
 
 const _CLAIMED := {"frame": -1, "map": {}}
 
@@ -566,6 +568,8 @@ func _physics_process(delta: float) -> void:
 func _cycle(delta: float) -> void:
 	for index in _cycle_timers.keys():
 		_cycle_timers[index] = max(0.0, _cycle_timers[index] - delta)
+	if _pd_timer > 0.0:
+		_pd_timer = max(0.0, _pd_timer - delta)
 	for index in _held.keys():
 		_held[index] -= delta
 		if _held[index] <= 0.0:
@@ -584,8 +588,6 @@ func _cycle(delta: float) -> void:
 			match _tools[index].tool_type:
 				"scanner":
 					_process_scanner(index)
-				"fuel_processor":
-					_process_fuel_processor(index)
 			continue
 		var usable := false  # can_target(tool, target)
 		if is_instance_valid(target):
@@ -607,8 +609,8 @@ func _cycle(delta: float) -> void:
 				_process_harpoon(index, target)
 
 
-# Each laser free to fire (cycle done) shoots the nearest missile coming at this ship within its
-# optimal range, if there is one.
+# Each laser free to fire (cycle done) or PD autocannon module (with ammo) shoots the nearest
+# missile coming at this ship within range, using angular-velocity hit quality and shared firing signature.
 func _point_defence() -> void:
 	if not is_inside_tree():
 		return
@@ -617,19 +619,46 @@ func _point_defence() -> void:
 		if _tools[index].tool_type == "laser" and _cycle_timers.get(index, 0.0) <= 0.0:
 			free_laser = true
 			break
-	if not free_laser:
+	var fit_stats = _agent_body.get("fit_stats")
+	var pd_damage: float = float(fit_stats.get("pd_damage", 0.0)) if fit_stats is Dictionary else 0.0
+	var pd_ammo_left: int = int(_agent_body.get("pd_ammo")) if _agent_body.get("pd_ammo") != null else 0
+	var pd_ready: bool = pd_damage > 0.0 and _pd_timer <= 0.0 and pd_ammo_left > 0
+	if not free_laser and not pd_ready:
 		return
 	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP)
 	if missiles.empty():
 		return
 	var from_pos: Vector3 = _agent_body.global_transform.origin
-	for index in range(_tools.size()):
-		var tool_template = _tools[index]
-		if tool_template.tool_type != "laser" or _cycle_timers.get(index, 0.0) > 0.0:
-			continue
-		var fc: float = 1.0 + _fire_control_bonus()
+	var fc: float = 1.0 + _fire_control_bonus()
+	if free_laser:
+		for index in range(_tools.size()):
+			var tool_template = _tools[index]
+			if tool_template.tool_type != "laser" or _cycle_timers.get(index, 0.0) > 0.0:
+				continue
+			var best = null
+			var best_distance: float = tool_template.optimal_range * fc * Constants.POINT_DEFENCE_RANGE_SHARE
+			for missile in missiles:
+				if not is_instance_valid(missile) or missile.done or missile.target != _agent_body:
+					continue
+				var distance: float = from_pos.distance_to(missile.global_transform.origin)
+				if distance < best_distance:
+					best = missile
+					best_distance = distance
+			if best == null or not _agent_body.try_spend_power(tool_template.power_per_cycle):
+				continue
+			var angular: float = compute_angular_velocity(from_pos, _agent_body.linear_velocity, best.global_transform.origin, best.velocity)
+			var damage: float = tool_template.damage * tool_template.get_hit_quality(best_distance / fc, angular / fc)
+			_cycle_timers[index] = tool_template.cycle_time
+			_last_cycle_ms = OS.get_ticks_msec()
+			_spawn_beam(best, best.global_transform.origin, damage)
+			var destroyed: bool = best.take_hit(damage)
+			emit_signal("missile_intercepted", index, best, destroyed)
+			if destroyed and _agent_body.has_method("is_player") and _agent_body.is_player():
+				EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
+	if pd_ready:
+		var pd_range: float = Constants.PD_TURRET_RANGE * fc
 		var best = null
-		var best_distance: float = tool_template.optimal_range * fc * Constants.POINT_DEFENCE_RANGE_SHARE
+		var best_distance: float = pd_range
 		for missile in missiles:
 			if not is_instance_valid(missile) or missile.done or missile.target != _agent_body:
 				continue
@@ -637,17 +666,20 @@ func _point_defence() -> void:
 			if distance < best_distance:
 				best = missile
 				best_distance = distance
-		if best == null or not _agent_body.try_spend_power(tool_template.power_per_cycle):
-			continue
-		var angular: float = compute_angular_velocity(from_pos, _agent_body.linear_velocity, best.global_transform.origin, best.velocity)
-		var damage: float = tool_template.damage * tool_template.get_hit_quality(best_distance / fc, angular / fc)
-		_cycle_timers[index] = tool_template.cycle_time
-		_last_cycle_ms = OS.get_ticks_msec()
-		_spawn_beam(best, best.global_transform.origin, damage)
-		var destroyed: bool = best.take_hit(damage)
-		emit_signal("missile_intercepted", index, best, destroyed)
-		if destroyed and _agent_body.has_method("is_player") and _agent_body.is_player():
-			EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
+		if best != null and _agent_body.try_spend_power(Constants.PD_TURRET_POWER):
+			var angular: float = compute_angular_velocity(from_pos, _agent_body.linear_velocity, best.global_transform.origin, best.velocity)
+			var range_share: float = clamp(1.0 - max(0.0, best_distance - pd_range * 0.5) / max(pd_range * 0.5, 1.0) * 0.5, 0.25, 1.0)
+			var track_factor: float = 1.0 / (1.0 + pow(angular / max(Constants.PD_TURRET_TRACKING * fc, 0.001), 2.0))
+			var damage: float = pd_damage * range_share * track_factor
+			if _agent_body.has_method("consume_pd_ammo"):
+				_agent_body.consume_pd_ammo(1)
+			_pd_timer = Constants.PD_TURRET_CYCLE
+			_last_cycle_ms = OS.get_ticks_msec()
+			_spawn_beam(best, best.global_transform.origin, damage)
+			var destroyed: bool = best.take_hit(damage)
+			emit_signal("missile_intercepted", -1, best, destroyed)
+			if destroyed and _agent_body.has_method("is_player") and _agent_body.is_player():
+				EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
 
 
 func _process_missile(index: int, target: Node) -> void:
@@ -824,28 +856,10 @@ func friend_in_the_way(target: Spatial, tool_type: String = "") -> bool:
 	var target_radius: float = target.get_apparent_radius() if target.has_method("get_apparent_radius") else 0.0
 	var max_along: float = max(1.0, length - target_radius)
 	var is_laser: bool = tool_type == "laser"
-	var is_player_side: bool = _agent_body.has_method("is_player") and _agent_body.is_player()
-	var self_ai = _agent_body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME) if not is_player_side else null
-	var self_player_role: String = self_ai.player_role() if self_ai != null and self_ai.has_method("player_role") else ""
-	var player_controller = _agent_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_player_side else null
-	var player_ward = player_controller.get("escort_ward") if player_controller != null else null
 	for body in StepCache.group(_agent_body.get_tree(), "agent_body"):
 		if not is_instance_valid(body) or body == _agent_body or body == target or body.get("is_wreck") != false or body.get("is_docked"):
 			continue
-		var same_side: bool = body.get("faction") == faction
-		if not same_side and is_player_side:
-			if body == player_ward:
-				same_side = true
-			else:
-				var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-				same_side = body_ai != null and body_ai.has_method("player_role") and (body_ai.player_role() != "" or (body_ai.has_method("has_player_mate") and body_ai.has_player_mate()))
-		elif not same_side and self_player_role != "":
-			if body.has_method("is_player") and body.is_player():
-				same_side = true
-			else:
-				var body_ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-				same_side = body_ai != null and body_ai.has_method("player_role") and body_ai.player_role() != ""
-		if not same_side:
+		if not Partnership.are_same_side(_agent_body, body):
 			continue
 		var along: float = (body.global_transform.origin - from).dot(direction)
 		if along <= 0.0 or along >= max_along:
@@ -961,24 +975,6 @@ func _process_scanner(index: int) -> void:
 					continue
 				if origin.distance_to(wreck.global_transform.origin) <= wreck.get_signature() * sensors:
 					network.mark_discovery(wreck.global_transform.origin, "Wreck Signal", by_player)
-	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
-	EventBus.emit_signal("scanner_pinged", _agent_body)
-
-
-func _process_fuel_processor(index: int) -> void:
-	if _cycle_timers.get(index, 0.0) > 0.0:
-		return
-	var tool_template = _tools[index]
-	var ore: int = int(_agent_body.cargo.get(Constants.MINING_DEPOSIT, 0)) if _agent_body.get("cargo") is Dictionary else 0
-	if ore < Constants.FUEL_PROC_ORE_PER_CYCLE:
-		deactivate(index, "no_ore")
-		return
-	if not _agent_body.try_spend_power(tool_template.power_per_cycle):
-		deactivate(index, "no_power")
-		return
-	_cycle_timers[index] = tool_template.cycle_time
-	_agent_body.remove_cargo(Constants.MINING_DEPOSIT, Constants.FUEL_PROC_ORE_PER_CYCLE)
-	_agent_body.add_cargo(Constants.FUEL_COMMODITY, Constants.FUEL_PROC_FUEL_PER_CYCLE)
 	emit_signal("tool_cycled", index, _agent_body, 1.0, 0.0)
 	EventBus.emit_signal("scanner_pinged", _agent_body)
 

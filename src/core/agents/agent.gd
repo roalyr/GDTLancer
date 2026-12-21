@@ -25,7 +25,8 @@ var ship_variant: String = ""  # Variant tag from faction roster (e.g. "raider",
 var pilot_level: int = -1  # PilotLevel (Constants PILOT_LEVELS), -1 for none (the player, platforms, evolution's runs)
 var is_platform: bool = false  # A weapon platform (PlatformController): turns, never moves; no one's prey
 var weight_class: String = ""  # Cached ShipLaws.weight_class(ship_template.mass / LAW_SHIP_REF_MASS)
-var wallet: float = 0.0  # WP a non-evolving NPC has (random at spawn; see get_wallet)
+var wallet: float = 0.0  # WP a non-evolving NPC has (random at spawn; see get_funds)
+var cargo_cost: float = 0.0  # Purchase cost of trade cargo carried (NPCs; escorts share the margin)
 var _fit_override: Dictionary = {}  # A fit given at spawn (evolving NPCs' genomes); otherwise random
 
 # --- Hull & Power ---
@@ -74,12 +75,13 @@ var _engine_loudness := 0.0  # Smoothed engine signature share, 0..1: thrust by 
 var _engine_thrust := Vector3.ZERO  # Smoothed engine thrust in ship space (nose -Z), length 0..1: which nozzles burn
 const DecoyScript = preload("res://src/core/agents/components/decoy.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
+const Relation = preload("res://src/core/systems/relation.gd")
 const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when full)
 var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
+var pd_ammo: int = 0  # Point Defense autocannon rounds left (fit_stats pd_ammo when full)
 var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
-var _pd_timer: float = 0.0  # Cooldown for Point Defense autocannon modules
-var _pd_firing_activity: float = 0.0  # Fades over SIG_TOOL_DECAY after a PD shot
 var _despawning: bool = false
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
 var repairer_active: bool = false  # Field repairer actively patching the hull
@@ -352,6 +354,12 @@ func _init_fit() -> void:
 		repair_kits = get_repair_kit_capacity()
 	if is_player():
 		GameState.player_repair_kits = repair_kits
+	if is_player() and GameState.player_pd_ammo >= 0:
+		pd_ammo = int(min(GameState.player_pd_ammo, get_pd_ammo_capacity()))
+	else:
+		pd_ammo = get_pd_ammo_capacity()
+	if is_player():
+		GameState.player_pd_ammo = pd_ammo
 	_repair_buffer = 0.0
 	_refresh_lance()
 
@@ -404,6 +412,7 @@ func apply_fit(new_fit: Dictionary) -> void:
 		GameState.player_fit = fit.duplicate(true)
 	var prev_cap: int = get_decoy_capacity()
 	var prev_kit_cap: int = get_repair_kit_capacity()
+	var prev_pd_cap: int = get_pd_ammo_capacity()
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
 	var new_cap: int = get_decoy_capacity()
 	decoys = int(min(decoys, new_cap)) if prev_cap > 0 else new_cap  # Refit preserves remaining charges (no free refill)
@@ -415,6 +424,10 @@ func apply_fit(new_fit: Dictionary) -> void:
 		GameState.player_repair_kits = repair_kits
 	if new_kit_cap <= 0:
 		_repair_buffer = 0.0
+	var new_pd_cap: int = get_pd_ammo_capacity()
+	pd_ammo = int(min(pd_ammo, new_pd_cap)) if prev_pd_cap > 0 else new_pd_cap
+	if is_player():
+		GameState.player_pd_ammo = pd_ammo
 	if afterburner_lit and not has_afterburner():
 		afterburner_lit = false
 	_apply_fit_stats()
@@ -769,18 +782,8 @@ func is_enemy_of(other) -> bool:
 		return false
 	if _grudges.has(other.get_instance_id()):
 		return true
-	if other.faction == "player":
-		if Standing.is_hostile(faction):
-			return true
-	elif faction == "player":
-		if Standing.is_hostile(other.faction):
-			return true
-	else:
-		if (
-			other.faction in TemplateDatabase.factions.get(faction, {}).get("enemies", [])
-			or faction in TemplateDatabase.factions.get(other.faction, {}).get("enemies", [])
-		):
-			return true
+	if Relation.is_hostile(self, other):
+		return true
 	return Bounty.is_worth_hunting(self, other) or in_territory(other)
 
 
@@ -800,10 +803,7 @@ func is_self_defence_for(attacker) -> bool:
 	if not is_instance_valid(attacker):
 		return false
 	var attacker_is_player: bool = attacker.has_method("is_player") and attacker.is_player()
-	if attacker_is_player:
-		if Standing.is_hostile(faction):
-			return false
-	elif Standing.at_war(faction, attacker.get("faction")):
+	if Relation.is_hostile(self, attacker):
 		return false
 	if _provoked_player and attacker_is_player:
 		return true
@@ -840,6 +840,25 @@ func in_territory(other) -> bool:
 	return false
 
 
+func get_funds() -> float:
+	if is_player():
+		return float(GameState.player_bank)
+	if evo_uid != "" and Evolution.live.has(evo_uid):
+		return float(Evolution.wallet_of(evo_uid))
+	return float(wallet)
+
+
+func credit_funds(amount: int, evo_event: String = "") -> void:
+	if amount <= 0:
+		return
+	if is_player():
+		GameState.player_bank += amount
+	elif evo_uid != "" and Evolution.live.has(evo_uid):
+		Evolution.pay(evo_uid, amount, evo_event)
+	else:
+		wallet += amount
+
+
 func get_faction_color() -> Color:
 	return TemplateDatabase.factions.get(faction, {}).get("color", Constants.COLOR_UI_TARGET_NEUTRAL)
 
@@ -852,14 +871,7 @@ var _friendly_player_damage: float = 0.0
 
 
 func _is_player_partner_of(player) -> bool:
-	if not (is_instance_valid(player) and player.has_method("is_player") and player.is_player()):
-		return false
-	var ai = get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-	if ai != null and ai.has_method("player_role"):
-		if ai.player_role() != "" or (ai.has_method("has_player_mate") and ai.has_player_mate()):
-			return true
-	var controller = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
-	return controller != null and controller.get("escort_ward") == self
+	return Partnership.is_player_partner(self, player)
 
 
 # Shot by another ship: it is now an enemy. Stray fire from its own side or partners is forgiven.
@@ -1258,7 +1270,6 @@ func _compute_signature() -> float:
 		signature += Constants.SIG_TOOL_FIRING * tools.get_firing_activity()
 	if is_instance_valid(tools) and tools.has_method("is_scanner_active") and tools.is_scanner_active():
 		signature += Constants.SIG_SCANNER
-	signature += Constants.SIG_PD_FIRING * _pd_firing_activity
 	for leak in _leaks:
 		if is_instance_valid(leak):
 			signature += Constants.SIG_PER_LEAK * leak.get_pressure()
@@ -1306,12 +1317,14 @@ func get_repair_kit_capacity() -> int:
 
 # Refills repair kits (at a base); the charges added.
 func restock_repair_kits() -> int:
-	var added: int = get_repair_kit_capacity() - repair_kits
+	var added: int = int(max(0, get_repair_kit_capacity() - repair_kits))
 	repair_kits = get_repair_kit_capacity()
 	_repair_buffer = 0.0
 	if is_player():
 		GameState.player_repair_kits = repair_kits
-	return int(max(0, added))
+	if added > 0:
+		_update_mass()
+	return added
 
 
 func get_decoy_capacity() -> int:
@@ -1320,11 +1333,169 @@ func get_decoy_capacity() -> int:
 
 # Refills the launcher (at a base); the charges added.
 func restock_decoys() -> int:
-	var added: int = get_decoy_capacity() - decoys
+	var added: int = int(max(0, get_decoy_capacity() - decoys))
 	decoys = get_decoy_capacity()
 	if is_player():
 		GameState.player_decoys = decoys
-	return int(max(0, added))
+	if added > 0:
+		_update_mass()
+	return added
+
+
+func get_pd_ammo_capacity() -> int:
+	return int(fit_stats.get("pd_ammo", 0))
+
+
+func consume_pd_ammo(rounds: int = 1) -> void:
+	if rounds <= 0 or (is_player() and GameState.cheat("infinite_ammo")):
+		return
+	pd_ammo = int(max(0, pd_ammo - rounds))
+	if is_player():
+		GameState.player_pd_ammo = pd_ammo
+	_update_mass()
+
+
+func restock_pd_ammo(rounds: int = -1) -> int:
+	var room: int = int(max(0, get_pd_ammo_capacity() - pd_ammo))
+	var added: int = room if rounds < 0 else int(min(room, rounds))
+	if added <= 0:
+		return 0
+	pd_ammo += added
+	if is_player():
+		GameState.player_pd_ammo = pd_ammo
+	_update_mass()
+	return added
+
+
+# Unified descriptor for all finite ship consumables (lances, decoys, repair kits, PD ammo, tool magazines).
+func get_charge_slots() -> Array:
+	var slots: Array = []
+	for lance in get_lances():
+		slots.append({
+			"kind": "lance",
+			"category": "utility",
+			"current": int(lance.nails),
+			"capacity": int(lance.lance.count),
+			"unit_mass": float(lance.lance.nail_mass),
+			"unit_value": float(lance.lance.nail_value),
+			"ref": lance,
+		})
+	if get_decoy_capacity() > 0:
+		slots.append({
+			"kind": "decoy",
+			"category": "utility",
+			"current": decoys,
+			"capacity": get_decoy_capacity(),
+			"unit_mass": Constants.LAW_DECOY_CHARGE_MASS,
+			"unit_value": float(Constants.LAW_DECOY_VALUE),
+		})
+	if get_repair_kit_capacity() > 0:
+		slots.append({
+			"kind": "repair_kit",
+			"category": "utility",
+			"current": repair_kits,
+			"capacity": get_repair_kit_capacity(),
+			"unit_mass": Constants.LAW_REPAIRER_KIT_MASS,
+			"unit_value": float(Constants.LAW_REPAIRER_KIT_VALUE),
+		})
+	if get_pd_ammo_capacity() > 0:
+		slots.append({
+			"kind": "pd_ammo",
+			"category": "weapons",
+			"current": pd_ammo,
+			"capacity": get_pd_ammo_capacity(),
+			"unit_mass": Constants.LAW_PD_ROUND_MASS,
+			"unit_value": float(Constants.LAW_PD_ROUND_VALUE),
+		})
+	var tools = _tools_node()
+	if is_instance_valid(tools) and tools.has_method("has_magazine"):
+		for index in range(tools.get_tool_count()):
+			if not tools.has_magazine(index):
+				continue
+			var tmpl = tools.get_tool(index)
+			slots.append({
+				"kind": "tool_ammo",
+				"category": "weapons",
+				"index": index,
+				"current": int(tools.get_ammo(index)),
+				"capacity": int(tools.get_capacity(index)),
+				"unit_mass": float(tmpl.round_mass),
+				"unit_value": float(tmpl.round_value),
+				"ref": tools,
+			})
+	return slots
+
+
+func spent_charge_mass() -> float:
+	var total := 0.0
+	for slot in get_charge_slots():
+		var spent: int = int(max(0, int(slot.capacity) - int(slot.current)))
+		total += float(slot.unit_mass) * spent
+	return total
+
+
+# Unified restock for all finite ship consumables. When `loc` is given, prices come from Market.
+func restock_charges(utility: bool = true, weapons: bool = true, budget: int = -1, loc: String = "", loc_faction: String = "") -> Dictionary:
+	var out := {
+		"lances": 0, "lance_cost": 0,
+		"decoys": 0, "decoy_cost": 0,
+		"repair_kits": 0, "kit_cost": 0,
+		"rounds": 0, "ammo_cost": 0,
+		"total_cost": 0,
+	}
+	var market = load("res://src/core/systems/market.gd") if loc != "" else null
+	var remaining: int = budget
+	var changed := false
+	for slot in get_charge_slots():
+		var cat: String = str(slot.category)
+		if (cat == "utility" and not utility) or (cat == "weapons" and not weapons):
+			continue
+		var want: int = int(max(0, int(slot.capacity) - int(slot.current)))
+		if want <= 0:
+			continue
+		var unit_price: int = int(market.price(float(slot.unit_value), loc, loc_faction)) if market != null else int(round(float(slot.unit_value)))
+		var kind: String = str(slot.kind)
+		if budget >= 0 and kind != "lance":
+			unit_price = int(max(1, unit_price))
+		var take: int = want if remaining < 0 else (want if unit_price <= 0 else int(min(want, max(0, remaining / unit_price))))
+		if take <= 0:
+			continue
+		var cost: int = take * unit_price
+		if remaining >= 0:
+			remaining -= cost
+		out.total_cost += cost
+		changed = true
+		match kind:
+			"lance":
+				var bought: int = slot.ref.restock(take)
+				out.lances += bought
+				out.lance_cost += bought * unit_price
+			"decoy":
+				decoys += take
+				if is_player():
+					GameState.player_decoys = decoys
+				out.decoys += take
+				out.decoy_cost += cost
+			"repair_kit":
+				repair_kits += take
+				_repair_buffer = 0.0
+				if is_player():
+					GameState.player_repair_kits = repair_kits
+				out.repair_kits += take
+				out.kit_cost += cost
+			"pd_ammo":
+				pd_ammo += take
+				if is_player():
+					GameState.player_pd_ammo = pd_ammo
+				out.rounds += take
+				out.ammo_cost += cost
+			"tool_ammo":
+				slot.ref._set_ammo(int(slot.index), int(slot.current) + take)
+				out.rounds += take
+				out.ammo_cost += cost
+	if changed:
+		_update_mass()
+	return out
 
 
 # A missile coming at this ship within DECOY_TRIGGER_TIME of impact draws a decoy (each missile one);
@@ -1347,6 +1518,7 @@ func _launch_decoys() -> void:
 			decoys -= 1
 			if is_player():
 				GameState.player_decoys = decoys
+			_update_mass()
 		var side: Vector3 = offset.cross(Vector3.UP)
 		side = (side.normalized() if side.length_squared() > 0.01 else Vector3.RIGHT) * (1.0 if randf() < 0.5 else -1.0)
 		var decoy = DecoyScript.new()
@@ -1609,11 +1781,7 @@ func _update_mass() -> void:
 	_cached_salvage_value = -1
 	_cached_dps = -1.0
 	var base_mass: float = float(fit_stats.get("mass", ship_template.mass if is_instance_valid(ship_template) else Constants.DEFAULT_SHIP_MASS))
-	for lance in get_lances():
-		base_mass -= lance.spent_mass()
-	var tools = get_node_or_null("ToolController")
-	if tools != null and tools.has_method("spent_ammo_mass"):
-		base_mass -= tools.spent_ammo_mass()
+	base_mass -= spent_charge_mass()
 	mass = max(1.0, base_mass + get_cargo_mass())
 
 
@@ -1654,6 +1822,7 @@ func _step(delta: float) -> void:
 				repair_kits -= 1
 				if is_player():
 					GameState.player_repair_kits = repair_kits
+				_update_mass()
 			_repair_buffer = Constants.LAW_REPAIRER_HP_PER_KIT
 			if not _leaks.empty():
 				var leak = _leaks.pop_front()
@@ -1667,14 +1836,6 @@ func _step(delta: float) -> void:
 				if is_player():
 					GameState.player_hull = hull
 				repairer_active = true
-	if _pd_firing_activity > 0.0:
-		_pd_firing_activity = max(0.0, _pd_firing_activity - delta / Constants.SIG_TOOL_DECAY)
-	var pd_damage: float = float(fit_stats.get("pd_damage", 0.0))
-	if pd_damage > 0.0 and not is_wreck and not is_docked and is_inside_tree():
-		_pd_timer -= delta
-		if _pd_timer <= 0.0:
-			_pd_timer = Constants.PD_TURRET_CYCLE
-			_fire_point_defense(pd_damage)
 	if decoys > 0 and not is_wreck and not is_docked:
 		_decoy_watch -= delta
 		if _decoy_watch <= 0.0:
@@ -1699,25 +1860,6 @@ func _step(delta: float) -> void:
 		var basis: Basis = movement_system._ortho_basis() if is_instance_valid(movement_system) and movement_system.has_method("_ortho_basis") else global_transform.basis.orthonormalized()
 		pushed = basis.xform_inv(movement_system.last_thrust_vector)
 	_engine_thrust = _engine_thrust.linear_interpolate(pushed, smoothing)
-
-
-func _fire_point_defense(pd_damage: float) -> void:
-	var best = null
-	var best_dist: float = Constants.PD_TURRET_RANGE
-	var from_pos: Vector3 = global_transform.origin
-	for missile in StepCache.group(get_tree(), "missile"):
-		if not is_instance_valid(missile) or missile.done or missile.target != self:
-			continue
-		var dist: float = from_pos.distance_to(missile.global_transform.origin)
-		if dist < best_dist:
-			best = missile
-			best_dist = dist
-	if best == null or not try_spend_power(Constants.PD_TURRET_POWER):
-		return
-	_pd_firing_activity = 1.0
-	var destroyed: bool = best.take_hit(pd_damage)
-	if destroyed and is_player():
-		EventBus.emit_signal("attack_action_feedback", true, Strings.t("msg.missile_down"))
 
 
 # Venting gas pushes back on the hull where it leaks; off-centre leaks turn the ship. Not on wrecks:

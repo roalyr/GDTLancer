@@ -11,6 +11,8 @@
 
 extends Reference
 
+const Relation = preload("res://src/core/systems/relation.gd")
+
 
 static func has_standing(faction) -> bool:
 	return faction is String and TemplateDatabase.factions.has(faction) and not TemplateDatabase.factions[faction].get("no_standing", false)
@@ -49,12 +51,11 @@ static func change(faction, amount: float) -> void:
 
 # Whether factions `a` and `b` are at war: either one's `enemies` names the other.
 static func at_war(a, b) -> bool:
-	var factions: Dictionary = TemplateDatabase.factions
-	return a != b and (b in factions.get(a, {}).get("enemies", []) or a in factions.get(b, {}).get("enemies", []))
+	return a != b and a != "player" and b != "player" and Relation.is_hostile(a, b)
 
 
 # The factions with a standing at war with `faction`.
-static func rivals(faction) -> Array:
+static func war_enemies(faction) -> Array:
 	var out: Array = []
 	for other in TemplateDatabase.factions:
 		if has_standing(other) and at_war(faction, other):
@@ -66,7 +67,7 @@ static func on_player_attacked(faction) -> void:
 	if not has_standing(faction):
 		return
 	change(faction, -Constants.STANDING_ATTACK)
-	for other in rivals(faction):
+	for other in war_enemies(faction):
 		change(other, Constants.STANDING_ATTACK_ENEMY)
 
 
@@ -74,5 +75,5 @@ static func on_player_killed(faction) -> void:
 	if not has_standing(faction):
 		return
 	change(faction, -Constants.STANDING_KILL)
-	for other in rivals(faction):
+	for other in war_enemies(faction):
 		change(other, Constants.STANDING_KILL_ENEMY)

@@ -21,6 +21,7 @@ const Genome = preload("res://src/core/evolution/genome.gd")
 const PresetExporter = preload("res://src/core/evolution/preset_exporter.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
+const StationService = preload("res://src/core/systems/station_service.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
 const ShipLaws = preload("res://src/core/systems/ship_laws.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
@@ -451,112 +452,64 @@ func mark_offscreen(uid: String) -> void:
 		live[uid]["offscreen"] = true
 
 
-# A trader docked at `location_id` buys its next cargo (Market.best_trade): as much as its hold takes
-# and its wallet pays for. The cost counts as spent (fitness: what the cargo fetches, less this).
+# A trader docked at `location_id` buys its next cargo (StationService.buy_trade_cargo): as much as
+# its hold takes and its wallet pays for. The cost counts as spent (fitness: what the cargo fetches,
+# less this).
 func trade_buy(body: Node, location_id: String) -> int:
 	var uid: String = str(body.get("evo_uid"))
 	if not live.has(uid):
 		return 0
-	var trade: Dictionary = Market.best_trade(location_id, str(body.faction))
-	if trade.empty():
-		return 0
 	var record: Dictionary = live[uid]
 	if record.has("cargo"):
 		return 0  # A life resumed from a save: its own hold comes back (attach_body), it buys none on top
-	var price: int = int(trade.price)
-	var afford: int = int(floor(max(wallet_of(uid), 0.0) / max(price, 1)))
-	var units: int = body.add_cargo(str(trade.commodity), min(afford, body.get_free_cargo()))
-	if units <= 0:
+	var bought: Dictionary = StationService.buy_trade_cargo(body, location_id, false)
+	if bought.empty():
 		return 0
-	record.spent = float(record.get("spent", 0.0)) + units * price
-	record.cargo_cost = float(record.get("cargo_cost", 0.0)) + units * price  # What its goods cost: its escorts share the margin
+	record.spent = float(record.get("spent", 0.0)) + float(bought.cost)
+	record.cargo_cost = float(record.get("cargo_cost", 0.0)) + float(bought.cost)
 	note(uid, "bought")
-	_log(2, "EVO TRADE %s bought %d %s at %d WP for %s (%d each there)" % [uid, units, trade.commodity, price, trade.to, int(trade.sale)])
-	return units
+	_log(2, "EVO TRADE %s bought %d %s at %d WP for %s (%d each there)" % [uid, int(bought.units), str(bought.commodity), int(bought.price), str(bought.to), int(bought.sale)])
+	return int(bought.units)
 
 
 func get_record(uid: String) -> Dictionary:
 	return live.get(uid, {})
 
 
-# Docked at one of its stations: sells the hold, repairs. Returns true if the ship retires here
-# (Constants NPC_MAX_LIFETIME): its life ends, and the caller removes it.
+# Docked at one of its stations: delegates selling/repair/rearm/wages to StationService, updates
+# evolution fitness records, and returns true if the ship retires here (Constants NPC_MAX_LIFETIME).
 func on_docked(body: Node, location_id: String = "") -> bool:
 	var uid: String = str(body.get("evo_uid"))
 	if not live.has(uid):
 		return false
 	var record: Dictionary = live[uid]
-	var sale: Dictionary = Market.hold_value(body, location_id)  # At the station's cargo price, as the player; what it buys (Havens)
-	var value: int = int(sale.value)
-	var units: int = int(sale.units)
-	var held: int = 0
-	for commodity_id in body.cargo:
-		held += int(body.cargo[commodity_id]) if commodity_id != Constants.FUEL_COMMODITY else 0
-	var goods_cost: float = float(record.get("cargo_cost", 0.0)) * (float(units) / max(held, 1))  # Of what it sells now (traders)
-	var delivered: float = float(sale.mass)
-	for commodity_id in sale.sold:
-		body.remove_cargo(commodity_id, int(body.cargo.get(commodity_id, 0)))
+	var res: Dictionary = StationService.service_docked_ship(body, location_id, true, false)
 	var pool: Dictionary = pools.get(record.faction, {})
-	pool["delivered"] = float(pool.get("delivered", 0.0)) + delivered
+	pool["delivered"] = float(pool.get("delivered", 0.0)) + float(res.delivered_mass)
 	var hull_max: float = max(float(body.hull_max), 1.0)
-	var repaired: float = body.repair_hull() if Havens.offers(location_id, "repair") else 0.0
-	var repair_cost: float = Constants.EVO_REPAIR_COST_SHARE * float(record.get("hull_value", record.cost)) * repaired / hull_max
-	var utility: bool = Havens.offers(location_id, "rearm_utility")
-	var weapons: bool = Havens.offers(location_id, "rearm_weapons")
-	if utility or weapons:
-		repair_cost += _rearm(uid, body, utility, weapons)
+	var repaired: float = float(res.repaired)
+	var repair_cost: float = Constants.EVO_REPAIR_COST_SHARE * float(record.get("hull_value", record.cost)) * repaired / hull_max + float(res.rearm_cost)
+	if int(res.lances) > 0:
+		note(uid, "rearmed")
+	if int(res.rounds) > 0:
+		note(uid, "reloaded")
+	if int(res.patrol_wage) > 0:
+		note(uid, "wage_paid")
+	if record.has("cargo_cost"):
+		record.cargo_cost = max(float(record.cargo_cost) - float(res.goods_cost), 0.0)
 	var ai = body.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 	var escorts: int = ai.get_escorts().size() if ai != null and ai.has_method("get_escorts") else 0
-	var escort_share: int = Wages.pay_escorts(body, int(max(value - goods_cost, 0.0)))  # Its escorts' share of the sale (a trader's: of its margin)
 	var is_wing: bool = ai != null and ai.has_method("player_role") and ai.player_role() == "wing"
-	var wing_share: int = 0
-	if is_wing:
-		wing_share = Wages.pay_wing_member_income(body, int(max(value - goods_cost - escort_share, 0.0)))
-	if record.has("cargo_cost"):
-		record.cargo_cost = max(float(record.cargo_cost) - goods_cost, 0.0)
-	value -= escort_share + wing_share
-	var wage: int = 0
-	if record.get("combat", false) and Havens.faction_of(location_id) == record.faction:
-		wage = Wages.patrol_wage(record.faction, body.get_value(), Wages.take_patrol_time(body, record.faction))
-		if wage > 0:
-			value += wage
-			note(uid, "wage_paid")
-	record.earned = int(record.earned) + value
+	record.earned = int(record.earned) + int(res.net_value)
 	record.spent = float(record.get("spent", 0.0)) + repair_cost
 	record.docks = int(record.docks) + 1
-	_log(2, "EVO DOCK %s sold %d units for %d WP (life total %d), repaired %.0f hull for %.0f WP, age %.0fs, escorts %d took %d, wage %d" % [uid, units, value, record.earned, repaired, repair_cost, game_time - float(record.born), escorts, escort_share, wage])
+	_log(2, "EVO DOCK %s sold %d units for %d WP (life total %d), repaired %.0f hull for %.0f WP, age %.0fs, escorts %d took %d, wage %d" % [uid, int(res.sold_units), int(res.net_value), record.earned, repaired, repair_cost, game_time - float(record.born), escorts, int(res.escort_share), int(res.patrol_wage)])
 	if is_wing:
 		return false  # Wingmen never retire while flying with the player
 	if game_time - float(record.born) >= lifetime_of(uid):
 		_end_life(uid, false, "")
 		return true
 	return false
-
-
-# Lances, rounds and decoys used are bought anew at their value; returns what that cost.
-func _rearm(uid: String, body: Node, utility: bool = true, weapons: bool = true) -> float:
-	var cost := 0.0
-	var rearmed := false
-	if utility:
-		for lance in (body.get_lances() if body.has_method("get_lances") else []):
-			var lances: int = lance.restock()
-			cost += lances * float(lance.lance.nail_value)
-			rearmed = rearmed or lances > 0
-		if rearmed:
-			note(uid, "rearmed")
-		if body.has_method("restock_decoys"):
-			cost += body.restock_decoys() * Constants.LAW_DECOY_VALUE
-		if body.has_method("restock_repair_kits"):
-			cost += body.restock_repair_kits() * Constants.LAW_REPAIRER_KIT_VALUE
-	if weapons:
-		var tools = body.get_node_or_null("ToolController")
-		if tools != null and tools.has_method("restock_ammo"):
-			var added: Dictionary = tools.restock_ammo()
-			for index in added:
-				cost += int(added[index]) * float(tools.get_tool(index).round_value)
-			if not added.empty():
-				note(uid, "reloaded")
-	return cost
 
 
 # `amount` WP into a life's takings (an escort's share: Wages), with its `event` noted.
@@ -935,7 +888,7 @@ static func _apply_fit_overrides(record: Dictionary) -> void:
 	for part_id in record.get("add_parts", []):
 		var pid: String = str(part_id)
 		var tmpl = TemplateDatabase.get_template(pid)
-		if pid == Constants.HARPOON_TEMPLATE_ID or pid == Constants.SCANNER_TEMPLATE_ID or pid == Constants.FUEL_PROC_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
+		if pid == Constants.HARPOON_TEMPLATE_ID or pid == Constants.SCANNER_TEMPLATE_ID or (tmpl != null and tmpl.get("tool_type") != null):
 			_place_fit_part(tools, pid, max_tools)
 		elif tmpl != null:
 			_place_fit_part(modules, pid, max_modules)

@@ -15,6 +15,8 @@ extends Reference
 
 const Standing = preload("res://src/core/systems/standing.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
+const Relation = preload("res://src/core/systems/relation.gd")
+const Partnership = preload("res://src/core/systems/partnership.gd")
 
 
 static func postings(ship) -> Dictionary:
@@ -30,20 +32,14 @@ static func postings(ship) -> Dictionary:
 static func pays(faction, ship) -> bool:
 	if not (Standing.has_standing(faction) and is_instance_valid(ship)):
 		return false
-	if ship.has_method("is_player") and ship.is_player():
-		return not Standing.is_hostile(faction)
-	var own = ship.get("faction")
-	if own == faction:
-		return true
-	return not (own in TemplateDatabase.factions[faction].get("enemies", [])) and not (faction in TemplateDatabase.factions.get(own, {}).get("enemies", []))
+	return not Relation.is_hostile(ship, faction)
 
 
 # Ships of one faction never price each other: a bounty another faction posted on one of them is not
 # its own side's to claim (era 58: the xenohive, at war with no one, hunted their own for the
 # bounties Verdant and Violet posted on them: three deaths in four were at a sibling's hands).
 static func same_side(hunter, ship) -> bool:
-	var own = hunter.get("faction") if is_instance_valid(hunter) else null
-	return own != null and own != "" and own == ship.get("faction")
+	return Partnership.are_same_side(hunter, ship)
 
 
 # Weapon platforms (Agent.is_platform) are no one's prey and no one's price: nothing is paid for one,
@@ -93,7 +89,7 @@ static func on_kill(killer, victim) -> float:
 		var amount: int = int(round(paid))
 		GameState.player_bank += amount
 		EventBus.emit_signal("announcement", Strings.t("msg.bounty_paid", [amount]), "info")
-		Wages.pay_player_escorts(killer, amount, "bounty")
+		Wages.share_player_income_with_wing(killer, amount)
 	else:
 		var ai = killer.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
 		var role: String = ai.player_role() if ai != null and ai.has_method("player_role") else ""
@@ -102,14 +98,6 @@ static func on_kill(killer, victim) -> float:
 		if role == "wing":
 			var shared_out: int = Wages.pay_wing_member_income(killer, amount)
 			kept = max(0.0, float(amount - shared_out))
-		elif role == "hire":
-			var player = Wages._live_player(killer.get_tree()) if killer.is_inside_tree() else null
-			if player != null and killer.global_transform.origin.distance_to(player.global_transform.origin) <= Constants.ESCORT_PAY_RANGE:
-				var player_cut: int = int(round(paid * (1.0 - Constants.HIRE_ESCORT_SHARE)))
-				if player_cut > 0:
-					GameState.player_bank += player_cut
-					EventBus.emit_signal("announcement", Strings.t("msg.bounty_paid", [player_cut]), "info")
-					kept = max(0.0, float(amount - player_cut))
 		if str(killer.get("evo_uid")) == "" and killer.get("wallet") != null:
 			killer.wallet += kept  # Arena pilots are paid through Evolution (agent_disabled)
 		return kept

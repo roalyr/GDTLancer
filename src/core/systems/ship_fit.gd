@@ -179,6 +179,7 @@ static func compute_stats(ship, fit: Dictionary) -> Dictionary:
 		"lance_accel_mass": 0.0,
 		"engine_quiet": 0.0,
 		"pd_damage": 0.0,
+		"pd_ammo": 0.0,
 	}
 	for tool_id in fit.get("tools", []):
 		var tool_template = TemplateDatabase.get_template(str(tool_id))

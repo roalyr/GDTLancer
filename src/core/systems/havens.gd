@@ -4,6 +4,8 @@
 
 extends Reference
 
+const Relation = preload("res://src/core/systems/relation.gd")
+
 
 # The haven entry with id `location_id` in any sector's layout, or {}.
 static func spec(location_id: String) -> Dictionary:
@@ -108,22 +110,4 @@ static func welcome(faction: String, location_id: String) -> bool:
 # The same rule for a haven owned by `owner` ("" neutral), with the factions given (the dev tool
 # passes the faction files as they are on disk).
 static func welcome_at(faction: String, owner: String, factions: Dictionary) -> bool:
-	if owner == faction and owner != "":
-		return true
-	var f_spec: Dictionary = factions.get(faction, {})
-	var o_spec: Dictionary = factions.get(owner, {})
-	if bool(f_spec.get("no_standing", false)) or bool(o_spec.get("no_standing", false)):
-		return false
-	if owner in f_spec.get("enemies", []) or faction in o_spec.get("enemies", []):
-		return false
-	if owner in f_spec.get("rivals", []) or faction in o_spec.get("rivals", []):
-		return false
-	if bool(f_spec.get("outlaw", false)):
-		if bool(f_spec.get("grey_market", false)):
-			return owner == "" or bool(o_spec.get("grey_market", false)) or bool(o_spec.get("open_havens", false))
-		return false
-	if bool(o_spec.get("outlaw", false)):
-		return bool(f_spec.get("grey_market", false)) and bool(o_spec.get("grey_market", false))
-	if owner == "" or bool(o_spec.get("open_havens", false)):
-		return true
-	return bool(f_spec.get("open_havens", false))
+	return Relation.can_dock(faction, owner, factions)

@@ -1407,7 +1407,7 @@ func test_prospector_stays_worker_when_out_of_lances():
 	lance.nails = 0
 	assert_true(ai.is_prospector(), "Miner out of lances is still a prospector")
 	assert_false(ai.can_mine(), "Miner out of lances cannot mine until lance is recovered")
-	assert_true(Wages.is_worker(hostile), "Miner out of lances remains a worker (no fighter hire/wing options)")
+	assert_true(Wages.is_worker(hostile), "Miner out of lances remains a worker (no fighter wing option)")
 
 
 func test_salvage_does_not_reposition_for_loose_lance_in_asteroid():

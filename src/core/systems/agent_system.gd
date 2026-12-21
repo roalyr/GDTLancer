@@ -169,7 +169,6 @@ func replace_player() -> void:
 	var old_body = _player_agent_body
 	var old_ward = null
 	var followers: Array = []
-	var caravan_mates: Array = []
 	if is_instance_valid(old_body):
 		var ctrl = old_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
 		if ctrl != null:
@@ -178,12 +177,8 @@ func replace_player() -> void:
 			if ship == old_body or not is_instance_valid(ship) or ship.get("is_wreck"):
 				continue
 			var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			if ai != null and ai.has_method("player_role"):
-				var role: String = ai.player_role()
-				if role != "":
-					followers.append({"ship": ship, "wing": role == "wing"})
-				elif ai.has_method("has_player_mate") and ai.has_player_mate():
-					caravan_mates.append(ship)
+			if ai != null and ai.has_method("player_role") and ai.player_role() != "":
+				followers.append(ship)
 		EventBus.emit_signal("agent_despawning", old_body)
 		var old_root: Node = old_body.get_parent() if old_body.get_parent() != GlobalRefs.agent_container else old_body
 		old_root.get_parent().remove_child(old_root)
@@ -196,16 +191,11 @@ func replace_player() -> void:
 			var new_ctrl = _player_agent_body.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME)
 			if new_ctrl != null and new_ctrl.has_method("set_escort_ward"):
 				new_ctrl.set_escort_ward(old_ward)
-		for entry in followers:
-			if is_instance_valid(entry.ship) and not entry.ship.get("is_wreck"):
-				var ai = entry.ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-				if ai != null and ai.has_method("follow_player"):
-					ai.follow_player(_player_agent_body, entry.wing)
-		for mate in caravan_mates:
-			if is_instance_valid(mate) and not mate.get("is_wreck"):
-				var ai = mate.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-				if ai != null and ai.has_method("admit_player"):
-					ai.admit_player(_player_agent_body)
+		for fship in followers:
+			if is_instance_valid(fship) and not fship.get("is_wreck"):
+				var ai = fship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
+				if ai != null and ai.has_method("join_player_wing"):
+					ai.join_player_wing(_player_agent_body)
 		EventBus.emit_signal("player_interactions_changed")
 	if GameState.player_docked_at != "":
 		EventBus.emit_signal("player_docked", GameState.player_docked_at)
@@ -221,10 +211,8 @@ func respawn_player_in_place() -> void:
 			if ship == old_body or not is_instance_valid(ship):
 				continue
 			var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-			if ai != null and ai.has_method("release_player"):
-				ai.release_player(true)
-			if ai != null and ai.has_method("dismiss_player"):
-				ai.dismiss_player(true)
+			if ai != null and ai.has_method("leave_player_wing"):
+				ai.leave_player_wing(true)
 		old_body.agent_type = "npc"
 		var old_root: Node = old_body.get_parent() if old_body.get_parent() != GlobalRefs.agent_container else old_body
 		for holder in [old_root, old_body]:

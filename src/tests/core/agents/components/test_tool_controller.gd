@@ -161,15 +161,30 @@ func test_active_scanner_boosts_sensors_and_spikes_signature():
 	assert_almost_eq(shooter.get_signature(), base_sig + Constants.SIG_SCANNER, 0.01)
 
 
-func test_fuel_processor_refines_ore_into_fuel():
-	var proc = load("res://database/compiled/parts/preset_fuel_processor.tres")
-	controller.set_tools([proc])
-	shooter.cargo_capacity = 20
-	shooter.add_cargo(Constants.MINING_DEPOSIT, Constants.FUEL_PROC_ORE_PER_CYCLE)
-	assert_true(controller.activate(0, null).success)
-	controller._physics_process(0.016)
-	assert_eq(int(shooter.cargo.get(Constants.MINING_DEPOSIT, 0)), 0, "Consumed ore")
-	assert_eq(int(shooter.cargo.get(Constants.FUEL_COMMODITY, 0)), Constants.FUEL_PROC_FUEL_PER_CYCLE, "Produced fuel")
+func test_pd_turret_intercepts_with_finite_ammo_and_shared_signature():
+	controller.set_tools([])
+	shooter.fit_stats = {"pd_damage": 8.0, "pd_ammo": 20, "mass": 5000.0}
+	shooter.pd_ammo = 20
+	shooter.power_max = 100.0
+	shooter.power = 100.0
+	shooter._update_mass()
+	var full_mass: float = shooter.mass
+	var missile = load("res://src/core/agents/components/missile.gd").new()
+	missile.setup({"projectile_speed": 100.0, "projectile_accel": 0.0, "turn_rate": 0.0, "round_mass": 10.0, "max_range": 2000.0})
+	missile.launch(target, shooter, shooter.global_transform.origin + Vector3(0, 0, -200.0), Vector3(0, 0, 100.0), 10.0, 10.0)
+	autofree(missile)
+	var before_hp: float = missile.hp
+	controller._point_defence()
+	assert_lt(missile.hp, before_hp, "PD autocannon damaged incoming missile")
+	assert_eq(shooter.pd_ammo, 19, "PD autocannon consumed 1 round")
+	assert_almost_eq(shooter.mass, full_mass - Constants.LAW_PD_ROUND_MASS, 0.01, "Spent PD round reduced ship mass")
+	assert_gt(controller.get_firing_activity(), 0.0, "PD shot drove shared ToolController firing signature")
+	# Empty magazine: PD turret does not fire again.
+	shooter.pd_ammo = 0
+	controller._pd_timer = 0.0
+	var hp_after_empty: float = missile.hp
+	controller._point_defence()
+	assert_almost_eq(missile.hp, hp_after_empty, 0.001, "Empty PD turret cannot fire")
 
 
 func test_discovery_beacons_enforce_cooldown_cap_and_skip_empty_wrecks():

@@ -14,7 +14,6 @@ const TOOL_KINDS = ["laser", "missile", "cannon"]  # Evolved tools; SPECIAL_TOOL
 const SPECIAL_TOOLS = {
 	"harpoon": Constants.HARPOON_TEMPLATE_ID,
 	"scanner": Constants.SCANNER_TEMPLATE_ID,
-	"fuel_processor": Constants.FUEL_PROC_TEMPLATE_ID,
 }
 
 

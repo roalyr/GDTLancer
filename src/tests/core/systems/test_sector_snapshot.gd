@@ -299,7 +299,7 @@ func test_save_load_restores_hostile_combat_state_grudge_and_velocity():
 	GlobalRefs.player_agent_body = null
 
 
-func test_save_load_restores_player_escort_wing_and_caravan():
+func test_save_load_restores_player_escort_and_wing():
 	var AIScript = load("res://src/modules/piloting/ship_controller_ai.gd")
 	var PlayerCtrlScript = load("res://src/modules/piloting/player_controller_ship.gd")
 	var Interactions = load("res://src/core/systems/interactions.gd")
@@ -321,12 +321,11 @@ func test_save_load_restores_player_escort_wing_and_caravan():
 	var trader = _make_ai_ship("verdant", Vector3(200, 0, 0), "trade")
 	var trader_ai = trader.get_node(Constants.AI_CONTROLLER_NODE_NAME)
 	trader_ai._station = station
-	trader_ai.admit_player(player)
 	trader_ai._change_state(AIScript.AIState.DEPART)
 
 	var wingman = _make_ai_ship("verdant", Vector3(-150, 0, 100), "patrol")
 	var wing_ai = wingman.get_node(Constants.AI_CONTROLLER_NODE_NAME)
-	wing_ai.follow_player(player, true)
+	wing_ai.join_player_wing(player)
 
 	pctrl.set_escort_ward(trader)
 
@@ -358,7 +357,6 @@ func test_save_load_restores_player_escort_wing_and_caravan():
 	var r_trader = restored_slots[0].body
 	var r_wing = restored_slots[1].body
 	assert_eq(pctrl.escort_ward, r_trader, "Player escorting trader resumed")
-	assert_true(Interactions.is_active(player, r_trader, "caravan"), "Player caravan resumed")
 	assert_true(Interactions.is_active(player, r_wing, "wing"), "Player wing resumed")
 	assert_eq(r_trader.get_node(Constants.AI_CONTROLLER_NODE_NAME)._station, station, "Trader destination preserved")
 	GlobalRefs.player_agent_body = null
@@ -471,7 +469,7 @@ func test_player_wing_capture_and_agent_system_respawn_round_trip():
 	wing.hull = 150.0
 	wing.add_cargo("ore", 3)
 	var wing_ai = wing.get_node(Constants.AI_CONTROLLER_NODE_NAME)
-	wing_ai.follow_player(player, true)
+	wing_ai.join_player_wing(player)
 
 	GameState.current_sector_id = "sector_cob"
 	GameState.player_wing = SectorSnapshot.capture_player_wing(get_tree())

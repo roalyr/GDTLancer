@@ -11,6 +11,7 @@ base_value = 240
 mass = 120.0
 internal = true
 stat_modifiers = {
+"pd_ammo": 29,
 "pd_damage": 4.44716
 }
 lance = {

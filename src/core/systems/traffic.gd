@@ -260,15 +260,25 @@ func _arrive(record: Dictionary) -> void:
 	record.next = _pick_next(record)
 
 
-# At a hub: sells the hold at the home station's prices, buys fuel to TRAFFIC_FUEL_JUMPS jumps' worth, and is repaired.
+# At a hub: sells the hold at that sector's market prices, buys fuel to TRAFFIC_FUEL_JUMPS jumps' worth, and is repaired.
+func _hub_location_id(sector_id: String) -> String:
+	var havens: Array = TemplateDatabase.sector_layouts.get(sector_id, {}).get("havens", [])
+	for haven in havens:
+		var hid: String = str(haven.get("id", ""))
+		if hid != "":
+			return hid
+	return GameState.home_location_id
+
+
 func _restock(record: Dictionary) -> void:
+	var loc_id: String = _hub_location_id(str(record.get("sector", "")))
 	for commodity_id in record.cargo:
 		var commodity = TemplateDatabase.get_template(commodity_id)
 		if commodity is CommodityTemplate:
-			record.bank = float(record.bank) + int(record.cargo[commodity_id]) * Market.cargo_sale_price(float(commodity.base_value), GameState.home_location_id)
+			record.bank = float(record.bank) + int(record.cargo[commodity_id]) * Market.cargo_sale_price(float(commodity.base_value), loc_id)
 	record.cargo = {}
 	var fuel = TemplateDatabase.get_template(Constants.FUEL_COMMODITY)
-	var price: float = float(Market.price(float(fuel.base_value), GameState.home_location_id)) if fuel is CommodityTemplate else 25.0
+	var price: float = float(Market.price(float(fuel.base_value), loc_id)) if fuel is CommodityTemplate else 25.0
 	var want: int = jump_cost(record) * Constants.TRAFFIC_FUEL_JUMPS - int(record.fuel)
 	var bought: int = int(clamp(want, 0, floor(max(0.0, float(record.bank)) / price)))
 	record.fuel = int(record.fuel) + bought

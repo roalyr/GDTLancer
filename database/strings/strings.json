@@ -340,8 +340,8 @@
     "uk": "ДОВІДКА"
   },
   "help.topic.combat.body": {
-    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys and Point Defense autocannons counter incoming missiles. Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, Fire Control boosts weapon range and tracking, Lance Accelerators boost kinetic lance throw speed, release range, and reload at a continuous power draw, and Field Repairers consume Repair Kits (restocked at stations) to patch hull and seal fuel leaks in flight. Distress beacons draw nearby friendlies and scavengers.",
-    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі та турелі ПРО перехоплюють ракети. Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, СУВ підвищує дальність і наведення зброї, Прискорювачі списа збільшують швидкість кидка, дальність пуску й перезарядку списа за постійної витрати енергії, а Польові ремблоки витрачають ремкомплекти для ремонту та усунення витоків у польоті. Сигнали лиха приваблюють союзників і збирачів."
+    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys and Point Defense autocannons (which consume PD ammunition, restocked at stations) counter incoming missiles. Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, Fire Control boosts weapon range and tracking, Lance Accelerators boost kinetic lance throw speed, release range, and reload at a continuous power draw, and Field Repairers consume Repair Kits (restocked at stations) to patch hull and seal fuel leaks in flight. Distress beacons draw nearby friendlies and scavengers.",
+    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі та турелі ПРО (витрачають набої ПРО, поповнюються на станціях) перехоплюють ракети. Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, СУВ підвищує дальність і наведення зброї, Прискорювачі списа збільшують швидкість кидка, дальність пуску й перезарядку списа за постійної витрати енергії, а Польові ремблоки витрачають ремкомплекти для ремонту та усунення витоків у польоті. Сигнали лиха приваблюють союзників і збирачів."
   },
   "help.topic.combat.title": {
     "en": "Combat & Weapons",
@@ -356,8 +356,8 @@
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, Active Scanners, and Fuel Processors. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
-    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни, активні сканери та паливні процесори. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
+    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, and Active Scanners. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
+    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни та активні сканери. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
@@ -380,8 +380,8 @@
     "uk": "Інтерфейс і цілі"
   },
   "help.topic.interactions.body": {
-    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20 percent of its cargo sales plus patrol time.\n\nHIRE AN ESCORT: Neutral or better fighters guard you closely (within 2.5 km leash) for 10 percent each of your cargo sales and bounties within 3 km.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nCARAVANS: Join a friendly trader's caravan to travel together at your pace.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT). Dock at a faction station to collect. Check PILOT for active work, standings, and bounties.",
-    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20 відсотків від його продажів та час патрулювання.\n\nНАЙМ ЕСКОРТУ: Нейтральні або дружні бійці охороняють вас поруч (повідець 2.5 км) за 10 відсотків кожен від ваших продажів вантажу та нагород у межах 3 км.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nКАРАВАНИ: Приєднуйтесь до каравану дружнього торговця, щоб летіти разом у вашому темпі.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією). Стикуйтесь зі станцією фракції для оплати. Переглядайте активну роботу, репутацію та нагороди у вікні ПІЛОТ."
+    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20 percent of its cargo sales plus patrol time. Escorted traders match your pace automatically.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT). Dock at a faction station to collect. Check PILOT for active work, standings, and bounties.",
+    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20 відсотків від його продажів та час патрулювання. Торговці у супроводі автоматично тримають ваш темп.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією). Стикуйтесь зі станцією фракції для оплати. Переглядайте активну роботу, репутацію та нагороди у вікні ПІЛОТ."
   },
   "help.topic.interactions.title": {
     "en": "INTERACTIONS, WINGS & JOBS",
@@ -396,8 +396,8 @@
     "uk": "Мапа, радіо й торгівля"
   },
   "help.topic.mining.body": {
-    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets, or you can fit a Fuel Processor tool to refine Ore into Fuel in flight.\n\nActive Scanners boost sensor range at high power and signature cost, dropping temporary Discovery Beacons on cold wrecks for Scavengers. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance).",
-    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки, або ж Паливний процесор може переробляти руду на пальне в польоті.\n\nАктивні сканери посилюють сенсори ціною енергії та високої сигнатури, залишаючи тимчасові маяки знахідок на холодних уламках для Scavengers. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0)."
+    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nActive Scanners boost sensor range at high power and signature cost, dropping temporary Discovery Beacons on cold wrecks for Scavengers. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance).",
+    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nАктивні сканери посилюють сенсори ціною енергії та високої сигнатури, залишаючи тимчасові маяки знахідок на холодних уламках для Scavengers. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0)."
   },
   "help.topic.mining.title": {
     "en": "Mining, Salvage & Settings",
@@ -611,21 +611,9 @@
     "en": "ZOOM",
     "uk": "ЗУМ"
   },
-  "interact.about.caravan": {
-    "en": "Travel with it: it keeps your pace",
-    "uk": "Летіть разом: він тримає ваш темп"
-  },
-  "interact.about.caravan_to": {
-    "en": "Travel with it to %s: it keeps your pace",
-    "uk": "Летіть разом до %s: він тримає ваш темп"
-  },
   "interact.about.escort": {
-    "en": "Keep by it and guard it: %d%% of its sales while within %.0f km of it",
-    "uk": "Тримайтеся поруч і охороняйте: %d%% його продажів, поки ви в межах %.0f км"
-  },
-  "interact.about.hire": {
-    "en": "It keeps close and guards you defensively: %d%% each of your cargo sales and bounties within %.0f km",
-    "uk": "Тримається поруч і захищає вас: %d%% від кожного продажу вантажу та нагород у межах %.0f км"
+    "en": "Keep by it and guard it: %d%% of its sales while within %.0f km of it (traders match your pace)",
+    "uk": "Тримайтеся поруч і охороняйте: %d%% його продажів, поки ви в межах %.0f км (торговці тримають ваш темп)"
   },
   "interact.about.patrol": {
     "en": "Accept %s Patrol Duty: earn hourly wages at its pickets and station perimeter",
@@ -655,17 +643,9 @@
     "en": "NOTHING TO ASK OF IT: %s",
     "uk": "НЕМАЄ ПРО ЩО ПРОСИТИ: %s"
   },
-  "interact.option.caravan": {
-    "en": "JOIN ITS CARAVAN",
-    "uk": "ПРИЄДНАТИСЯ ДО КАРАВАНУ"
-  },
   "interact.option.escort": {
     "en": "ESCORT IT",
     "uk": "СУПРОВОДЖУВАТИ"
-  },
-  "interact.option.hire": {
-    "en": "HIRE AS ESCORT",
-    "uk": "НАЙНЯТИ В ЕСКОРТ"
   },
   "interact.option.patrol": {
     "en": "PATROL DUTY",
@@ -682,10 +662,6 @@
   "interact.tab.pilot": {
     "en": "PILOT",
     "uk": "ПІЛОТ"
-  },
-  "interact.why.faction_no_escort": {
-    "en": "Its faction does not escort",
-    "uk": "Його фракція не супроводжує"
   },
   "interact.why.followers_full": {
     "en": "You have %d ships with you already",
@@ -707,21 +683,9 @@
     "en": "Not a fighting ship",
     "uk": "Не бойовий корабель"
   },
-  "interact.why.not_trader": {
-    "en": "Not a trader",
-    "uk": "Не торговець"
-  },
-  "interact.why.not_travelling": {
-    "en": "Not on its way anywhere",
-    "uk": "Нікуди не прямує"
-  },
   "interact.why.not_worker": {
     "en": "Not a worker of a faction that takes escorts",
     "uk": "Не робітник фракції, що приймає ескорт"
-  },
-  "interact.why.only_allies_caravan": {
-    "en": "Only FRIENDLY traders take you in their caravan",
-    "uk": "Лише ДРУЖНІ торговці беруть вас у свій караван"
   },
   "interact.why.only_allies_follow": {
     "en": "Only FRIENDLY factions join your wing",
@@ -740,8 +704,8 @@
     "uk": "Невідомо"
   },
   "jump.confirm.body": {
-    "en": "Jumping will end %d sector-local interaction(s) (escorts, ward, or caravan). Proceed?",
-    "uk": "Стрибок завершить %d секторних взаємодій (ескорт, супровід або караван). Продовжити?"
+    "en": "Jumping will end %d sector-local escort interaction(s). Proceed?",
+    "uk": "Стрибок завершить %d секторних взаємодій супроводу. Продовжити?"
   },
   "jump.confirm.go": {
     "en": "JUMP",
@@ -774,10 +738,6 @@
   "kind.fire_control": {
     "en": "FIRE CTRL",
     "uk": "СУВ"
-  },
-  "kind.fuel_processor": {
-    "en": "FUEL PROC",
-    "uk": "ПАЛИВНИЙ ПРОЦ."
   },
   "kind.harpoon": {
     "en": "HARPOON",
@@ -991,21 +951,9 @@
     "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. DRAG TO MOVE, WHEEL OR + AND − TO ZOOM, TAP TO PICK.",
     "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТЯГНІТЬ, ЩОБ РУХАТИ, КОЛЕСО АБО + І − ДЛЯ МАСШТАБУ, ТОРКНІТЬСЯ, ЩОБ ОБРАТИ."
   },
-  "map.partner.caravan": {
-    "en": "YOUR CARAVAN",
-    "uk": "ВАШ КАРАВАН"
-  },
-  "map.partner.caravan_to": {
-    "en": "YOUR CARAVAN TO %s",
-    "uk": "ВАШ КАРАВАН ДО %s"
-  },
   "map.partner.escort": {
     "en": "YOUR ESCORT WARD",
     "uk": "ПІДОПІЧНИЙ СУПРОВОДУ"
-  },
-  "map.partner.hire": {
-    "en": "HIRED ESCORT",
-    "uk": "НАЙМАНИЙ ЕСКОРТ"
   },
   "map.partner.wing": {
     "en": "YOUR WING (GOLD)",
@@ -1247,10 +1195,6 @@
     "en": "Escort ended: %s was lost",
     "uk": "Супровід завершено: %s втрачено"
   },
-  "msg.escorts_share": {
-    "en": "Your escorts' share: %d WP",
-    "uk": "Частка вашого ескорту: %d WP"
-  },
   "msg.fuel_short": {
     "en": "Not enough fuel to jump: %d of %d units",
     "uk": "Замало пального для стрибка: %d із %d од."
@@ -1306,14 +1250,6 @@
   "msg.home.rounds": {
     "en": "%d rounds for %d WP",
     "uk": "%d снарядів за %d WP"
-  },
-  "msg.interaction_ended.caravan": {
-    "en": "%s: the caravan is over",
-    "uk": "%s: караван завершено"
-  },
-  "msg.interaction_ended.hire": {
-    "en": "%s no longer escorts you",
-    "uk": "%s більше вас не супроводжує"
   },
   "msg.interaction_ended.other": {
     "en": "%s ended the interaction",
@@ -1682,10 +1618,6 @@
   "name.frontier_hauler": {
     "en": "Frontier (Hauler)",
     "uk": "Frontier (Hauler)"
-  },
-  "name.fuel_processor_mk_i": {
-    "en": "Fuel Processor Mk I",
-    "uk": "Паливний процесор Mk I"
   },
   "name.ghost_barge": {
     "en": "Ghost barge",
@@ -2467,6 +2399,10 @@
     "en": "%+d kN thrust",
     "uk": "%+d кН тяги"
   },
+  "part.stat.pd_ammo": {
+    "en": "%d PD rounds",
+    "uk": "%d набоїв ПРО"
+  },
   "part.stat.pd_damage": {
     "en": "%.0f point-defense damage vs missiles",
     "uk": "%.0f шкоди точкової оборони по ракетах"
@@ -2511,10 +2447,6 @@
     "en": "%s, %d m, %.1f t",
     "uk": "%s, %d м, %.1f т"
   },
-  "part.tool_fuel_processor": {
-    "en": "%s, %d ore -> %d fuel, %.0f power/cycle, %.1f t",
-    "uk": "%s, %d руди -> %d пального, %.0f енергії/цикл, %.1f т"
-  },
   "part.tool_harpoon": {
     "en": "%s, %d m, %.1f t — tethers and salvages wrecks",
     "uk": "%s, %d м, %.1f т — притягує й розбирає уламки"
@@ -2551,18 +2483,6 @@
     "en": "Hunters claim them by killing you; they lapse when your ship is lost.",
     "uk": "Мисливці отримують їх, убивши вас; вони згорають, коли ви втрачаєте корабель."
   },
-  "pilot.caravan": {
-    "en": "Caravan: %s",
-    "uk": "Караван: %s"
-  },
-  "pilot.caravan_note": {
-    "en": "Travelling together; it keeps your pace.",
-    "uk": "Спільний переліт; тримає ваш темп."
-  },
-  "pilot.caravan_to": {
-    "en": "Travelling together to %s.",
-    "uk": "Спільний переліт до %s."
-  },
   "pilot.escorting": {
     "en": "Escorting %s",
     "uk": "Супровід: %s"
@@ -2578,14 +2498,6 @@
   "pilot.friendly_pays": {
     "en": "Pays you for time at its pickets.",
     "uk": "Платить вам за час на її пікетах."
-  },
-  "pilot.hired_escort": {
-    "en": "Hired escort: %s",
-    "uk": "Найманий ескорт: %s"
-  },
-  "pilot.hired_escort_note": {
-    "en": "Guards you closely for %d%% of your cargo sales & bounties within 3 km.",
-    "uk": "Охороняє вас поруч за %d%% від продажу вантажу й нагород у межах 3 км."
   },
   "pilot.hostile_means": {
     "en": "Its ships attack you on sight; its stations refuse you.",
@@ -2870,6 +2782,10 @@
   "ship.refit_note": {
     "en": "Refit at home: dock at %s.",
     "uk": "Переспорядження вдома: причальте до %s."
+  },
+  "ship.pd_ammo": {
+    "en": "%d/%d PD rounds",
+    "uk": "%d/%d набоїв ПРО"
   },
   "ship.repair_kits": {
     "en": "repair kits %d/%d",

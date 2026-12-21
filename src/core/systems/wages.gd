@@ -2,8 +2,6 @@
 # - Escorts (NPC wards): an armed ship keeping by a worker of a faction that hires escorts is its
 #   escort. When the worker sells its hold, ESCORT_SHARE of the sale goes to its escorts within
 #   ESCORT_PAY_RANGE, split between them.
-# - Hired Escorts (player): neutral or better armed NPCs keeping close to the player take
-#   HIRE_ESCORT_SHARE each of the player's cargo sales and bounties within ESCORT_PAY_RANGE.
 # - Wing (player): friendly armed NPCs in the player's wing form an equal shared income pool
 #   (distance-independent) across all non-patrol income (player & wingmen cargo sales and bounties).
 # - Patrols: a faction that pays patrol wages pays an armed friendly ship that docks at one of its
@@ -62,41 +60,6 @@ static func pay_escorts(ward, value: int) -> int:
 	for escort in near:
 		_pay(escort, each, Strings.t("msg.escort_pay", [_name(ward), each]))
 	return each * near.size()
-
-
-# The player earned `value` from cargo sales or bounties:
-# 1. Hired escorts ("hire") within ESCORT_PAY_RANGE each take HIRE_ESCORT_SHARE of `value`.
-# 2. The remainder is split equally across the player and all live wingmen ("wing") in the sector.
-# Returns total deducted from the player's bank.
-static func pay_player_escorts(player, value: int, _source_label: String = "cargo") -> int:
-	if not is_instance_valid(player) or value <= 0 or not player.is_inside_tree():
-		return 0
-	var near_hired: Array = []
-	for ship in player.get_tree().get_nodes_in_group("agent_body"):
-		if ship == player or not is_instance_valid(ship) or ship.get("is_wreck"):
-			continue
-		var ai = ship.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME)
-		if ai == null or not ai.has_method("player_role") or ai.player_role() != "hire":
-			continue
-		if ship.global_transform.origin.distance_to(player.global_transform.origin) <= Constants.ESCORT_PAY_RANGE:
-			near_hired.append(ship)
-	var hired_total: int = 0
-	if not near_hired.empty():
-		var each: int = int(round(value * Constants.HIRE_ESCORT_SHARE))
-		if each > 0:
-			var max_payable: int = int(min(value, max(0, GameState.player_bank)))
-			for escort in near_hired:
-				var take: int = int(min(each, max_payable - hired_total))
-				if take <= 0:
-					break
-				GameState.player_bank -= take
-				hired_total += take
-				_pay(escort, take, "")
-			if hired_total > 0:
-				EventBus.emit_signal("announcement", Strings.t("msg.escorts_share", [hired_total]), "warning")
-	var net: int = max(0, value - hired_total)
-	var wing_total: int = share_player_income_with_wing(player, net)
-	return hired_total + wing_total
 
 
 # Splits `value` equally across the player and all live wingmen in the sector (distance-independent).
@@ -320,13 +283,15 @@ static func _name(ship) -> String:
 static func _pay(ship, amount: int, message: String) -> void:
 	if amount <= 0:
 		return
-	if ship.has_method("is_player") and ship.is_player():
+	if ship.has_method("credit_funds"):
+		ship.credit_funds(amount, "escort_paid")
+	elif ship.has_method("is_player") and ship.is_player():
 		GameState.player_bank += amount
-		if message != "":
-			EventBus.emit_signal("announcement", message, "info")
 	else:
 		var uid: String = str(ship.get("evo_uid"))
 		if uid != "":
 			Evolution.pay(uid, amount, "escort_paid")
 		elif ship.get("wallet") != null:
 			ship.wallet += amount
+	if ship.has_method("is_player") and ship.is_player() and message != "":
+		EventBus.emit_signal("announcement", message, "info")
