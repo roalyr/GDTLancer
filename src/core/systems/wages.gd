@@ -59,6 +59,8 @@ static func pay_escorts(ward, value: int) -> int:
 		return 0
 	for escort in near:
 		_pay(escort, each, Strings.t("msg.escort_pay", [_name(ward), each]))
+		if escort.has_method("is_player") and escort.is_player():
+			Standing.on_player_escorted(str(ward.get("faction")), each)
 	return each * near.size()
 
 
@@ -271,6 +273,7 @@ static func collect_player_patrol(ship, faction: String) -> Dictionary:
 		return result
 	take_patrol_time(ship, faction)
 	GameState.player_bank += owed
+	Standing.on_player_patrolled(faction, seconds)
 	result.paid = owed
 	return result
 

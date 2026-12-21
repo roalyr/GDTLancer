@@ -56,6 +56,7 @@ static func repair(game_start: Resource) -> Array:
 		notes.append(Strings.t("save.repair.cargo", [cargo]))
 	_drop_unknown(GameState.player_standing, "faction")
 	_drop_unknown(GameState.player_bounties, "faction")
+	_drop_unknown(GameState.player_bounty_claims, "faction")
 	_drop_unknown(GameState.station_markups, "haven")
 	_drop_unknown(GameState.station_markup_until, "haven")
 	for sector_id in GameState.sector_snapshots.keys():

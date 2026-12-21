@@ -39,6 +39,7 @@ var player_standing: Dictionary = {}
 
 ## Bounties posted on the player (Bounty): faction id -> WP; they lapse when the ship is lost.
 var player_bounties: Dictionary = {}
+var player_bounty_claims: Dictionary = {}  # Faction id -> int WP bounty voucher earned by killing wanted ships
 
 ## Persistent travelling NPCs (Traffic): their records, and when lost ones are replaced (world time).
 var travelers: Array = []
@@ -122,6 +123,7 @@ func reset_state() -> void:
 	player_storage = {}
 	player_standing = {}
 	player_bounties = {}
+	player_bounty_claims = {}
 	player_patrol_time = {}
 	player_patrol_factions = []
 	player_wing = []

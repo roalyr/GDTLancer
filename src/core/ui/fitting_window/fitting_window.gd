@@ -30,6 +30,8 @@ const NoteScene = preload("res://scenes/ui/menus/fitting/fitting_note.tscn")
 const YOUR_SHIP = "your_ship"
 const STORAGE = "storage"
 const TRADE = "trade"
+const JOBS = "jobs"
+const PILOT = "pilot"
 const INFO = "info"
 
 const STORE_TABS = ["ships", "tools", "modules", "cargo"]
@@ -54,6 +56,8 @@ onready var _market_title: Label = $Panel/Overflow/Layout/Body/TradeView/Split/M
 onready var _market_scroll: ScrollContainer = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Scroll
 onready var _store: VBoxContainer = $Panel/Overflow/Layout/Body/TradeView/Split/MarketSide/Scroll/List
 onready var _preview: Control = $Panel/Overflow/Layout/Body/TradeView/Split/YourSide/HullPreview
+onready var _pilot_view: HBoxContainer = $Panel/Overflow/Layout/Body/PilotView
+onready var _jobs_view: HBoxContainer = $Panel/Overflow/Layout/Body/JobsView
 onready var _info_view: VBoxContainer = $Panel/Overflow/Layout/Body/InfoView
 onready var _info_map: Control = $Panel/Overflow/Layout/Body/InfoView/MapPanel
 onready var _status: Label = $Panel/Overflow/Layout/Status
@@ -76,9 +80,13 @@ func _ready() -> void:
 	$Panel/Overflow/Layout/Tabs/TabYourShip.connect("pressed", self, "show_view", [YOUR_SHIP])
 	$Panel/Overflow/Layout/Tabs/TabStorage.connect("pressed", self, "show_view", [STORAGE])
 	$Panel/Overflow/Layout/Tabs/TabTrade.connect("pressed", self, "show_view", [TRADE])
+	$Panel/Overflow/Layout/Tabs/TabJobs.connect("pressed", self, "show_view", [JOBS])
+	$Panel/Overflow/Layout/Tabs/TabPilot.connect("pressed", self, "show_view", [PILOT])
 	$Panel/Overflow/Layout/Tabs/TabInfo.connect("pressed", self, "show_view", [INFO])
 	_your_ship_view.connect("unfit_requested", self, "_on_unfit")
 	_your_ship_view.connect("fit_requested", self, "_on_fit_from_cargo")
+	_jobs_view.connect("status_changed", self, "_on_pilot_status")
+	_pilot_view.connect("status_changed", self, "_on_pilot_status")
 	_trades_panel = TradeRoutesView.new()
 	_trades_panel.name = "TradesPanel"
 	_trades_panel.visible = false
@@ -134,10 +142,14 @@ func refresh() -> void:
 	TabLook.show(tabs.get_node("TabYourShip"), Strings.t("fit.tab.your_ship"), view == YOUR_SHIP)
 	TabLook.show(tabs.get_node("TabStorage"), Strings.t("fit.tab.storage"), view == STORAGE)
 	TabLook.show(tabs.get_node("TabTrade"), Strings.t("fit.tab.trade"), view == TRADE)
+	TabLook.show(tabs.get_node("TabJobs"), Strings.t("fit.tab.jobs"), view == JOBS)
+	TabLook.show(tabs.get_node("TabPilot"), Strings.t("fit.tab.pilot"), view == PILOT)
 	TabLook.show(tabs.get_node("TabInfo"), Strings.t("fit.tab.info"), view == INFO)
 	_your_ship_view.visible = view == YOUR_SHIP
 	_storage_view.visible = home and view == STORAGE
 	_trade_view.visible = view == TRADE
+	_jobs_view.visible = view == JOBS
+	_pilot_view.visible = view == PILOT
 	_info_view.visible = view == INFO
 	match view:
 		YOUR_SHIP:
@@ -146,6 +158,10 @@ func refresh() -> void:
 			_rebuild_storage(ship_body)
 		TRADE:
 			_rebuild_trade(ship_body, equip_ok)
+		JOBS:
+			_jobs_view.populate(ship_body, GameState.player_docked_at)
+		PILOT:
+			_pilot_view.populate(ship_body, true, GameState.player_docked_at)
 		INFO:
 			_refresh_info()
 
@@ -680,6 +696,11 @@ func _on_sell(part_id: String) -> void:
 
 func _on_fit(part_id: String) -> void:
 	_report(Fitting.fit_part(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.fitted", [Fitting.part_name(part_id)]))
+
+
+func _on_pilot_status(text: String) -> void:
+	_status.text = text
+	refresh()
 
 
 func _on_unfit(kind: String, slot: int) -> void:

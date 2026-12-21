@@ -73,7 +73,12 @@ func _texts(window) -> String:
 	if single_list != null:
 		list_nodes.append(single_list)
 	else:
-		for path in ["Panel/Overflow/Layout/YourShipView/Fitted/Scroll/List", "Panel/Overflow/Layout/YourShipView/Cargo/Scroll/List"]:
+		for path in [
+			"Panel/Overflow/Layout/YourShipView/Fitted/Scroll/List",
+			"Panel/Overflow/Layout/YourShipView/Cargo/Scroll/List",
+			"Panel/Overflow/Layout/PilotView/Factions/Scroll/List",
+			"Panel/Overflow/Layout/PilotView/Right/Scroll/List",
+		]:
 			var n: Node = window.get_node_or_null(path)
 			if n != null:
 				list_nodes.append(n)

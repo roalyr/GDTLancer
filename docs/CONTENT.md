@@ -77,7 +77,7 @@ Where each kind lives: [Where things live](#where-things-live). Words you don't 
 ## Factions
 
 **Where:** `database/factions/<id>.tres`. Each file is a `FactionTemplate`, and it sets:
-- its name and colour, who it is at war with (`enemies`), and the player's starting standing with it. A war named on either side counts for both. When the player hits or kills a faction's ship, every faction at war with it thinks better of the player (`STANDING_ATTACK_ENEMY`, `STANDING_KILL_ENEMY`);
+- its name and colour, who it is at war with (`enemies`), and the player's starting standing with it. A war named on either side counts for both. When the player hits or kills a faction's ship, every faction at war with it thinks better of the player (`STANDING_ATTACK_ENEMY`, `STANDING_KILL_ENEMY`). Trading raises standing up to `STANDING_TRADE_MAX` (below `STANDING_FRIENDLY`); escorting workers (`STANDING_ESCORT_PER_1000_WP`), collecting patrol wages (`STANDING_PATROL_PER_HOUR`), and redeeming bounty vouchers (`STANDING_BOUNTY_PER_1000_WP`) raise standing further. Destroying wanted ships awards bounty vouchers redeemed in a station's `JOBS` tab (`100%` at the issuing faction, or via an `open_havens`/`grey_market` broker divided by `BOUNTY_BROKER_FEE`). Player-posted bounties can be paid off in the `PILOT` tab (`1.0×` direct or `BOUNTY_BROKER_FEE` via broker), lifting hostile standing to `BOUNTY_AMNESTY_STANDING`;
 - whether it calls for help (`distress`), hires escorts (`escorts`) and pays patrol wages (`patrol_wages`);
 - whether its havens welcome other factions as a neutral one does (`open_havens`, as the Free Port does). An open faction's own ships may also dock at any haven not at war with it;
 - its paints (`hull_material`, `station_material`);

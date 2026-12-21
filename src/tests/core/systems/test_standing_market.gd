@@ -143,11 +143,24 @@ func test_the_player_collects_a_posting_from_a_faction_that_is_not_hostile_and_c
 	var ace = _ship("raiders")
 	ace.bounties = {"verdant": 300.0, "raiders": 50.0}
 	GameState.player_bank = 0
+	GameState.player_bounty_claims = {}
 	ace.apply_damage(500.0, player)
-	var expected: float = 300.0 + Constants.BOUNTY_WAR_SHARE * ace.get_value()  # Raiders is hostile so its own posting isn't paid
-	assert_eq(GameState.player_bank, int(round(expected)))
+	var expected_war: int = int(round(Constants.BOUNTY_WAR_SHARE * ace.get_value()))
+	var expected_total: int = 300 + expected_war
+	var held: int = 0
+	for f in GameState.player_bounty_claims:
+		held += int(GameState.player_bounty_claims[f])
+	assert_eq(GameState.player_bank, 0, "Kill awards vouchers, not instant cash")
+	assert_eq(held, expected_total, "Vouchers hold the claimable posted + war bounty")
 	assert_true(ace.bounties.empty(), "Postings lapse with the ship")
 	assert_true(GameState.player_bounties.has("raiders"), "Raiders post on the player")
+	TemplateDatabase.sector_layouts["test_voucher_sector"] = {"havens": [{"id": "tv_verdant", "faction": "verdant", "services": {}}]}
+	var Bounty = load("res://src/core/systems/bounty.gd")
+	for f in GameState.player_bounty_claims.keys():
+		Bounty.redeem_player_claim(player, f, "tv_verdant")
+	TemplateDatabase.sector_layouts.erase("test_voucher_sector")
+	assert_gt(GameState.player_bank, 0, "Redeeming vouchers pays bank")
+	assert_true(GameState.player_bounty_claims.empty(), "Redeemed vouchers cleared")
 
 
 func test_ships_hunt_a_ship_with_a_claimable_posting_worth_their_while():

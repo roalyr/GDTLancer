@@ -618,11 +618,18 @@ const STANDING_ATTACK = 0.03  # Lost with a ship's faction the first time the pl
 const STANDING_KILL = 0.12  # Lost with a ship's faction when the player kills it
 const STANDING_KILL_ENEMY = 0.04  # Gained with each faction at war with the victim's (either side's enemies naming the other)
 const STANDING_ATTACK_ENEMY = 0.01  # Gained with each of those the first time the player hits the ship
+const STANDING_TRADE_MAX = 0.45  # Trade standing soft cap (below STANDING_FRIENDLY = 0.6)
+const STANDING_TRADE_PER_1000_WP = 0.015  # Standing gained per 1000 WP of cargo sold at a faction's station
+const STANDING_ESCORT_PER_1000_WP = 0.04  # Standing gained with ward's faction per 1000 WP escort payout
+const STANDING_PATROL_PER_HOUR = 0.05  # Standing gained per hour of patrol wages collected
+const STANDING_BOUNTY_PER_1000_WP = 0.03  # Standing gained with posting faction per 1000 WP bounty claimed (capped at 0.10/kill)
 
 # Bounties (Bounty): shares of the ship's value (Agent.get_value).
 const BOUNTY_WAR_SHARE = 0.35  # Paid by a faction for a ship of a faction it is at war with
 const BOUNTY_POST_SHARE = 0.15  # Posted by a faction on whoever kills one of its ships, per kill
 const BOUNTY_HUNT_SHARE = 0.05  # Ships go after a ship carrying a claimable posting worth this much of their own value
+const BOUNTY_BROKER_FEE = 1.25  # Multiplier when paying off a bounty via an open-haven or grey-market broker
+const BOUNTY_AMNESTY_STANDING = -0.55  # Standing floor restored when paying off a hostile faction's bounty (just above STANDING_HOSTILE)
 
 # Fuel (Fuel): a jump burns ceil(ship mass / FUEL_MASS_PER_UNIT) units from the hold.
 const FUEL_COMMODITY = "commodity_fuel"

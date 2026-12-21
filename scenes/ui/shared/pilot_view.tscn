@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://src/core/ui/helpers/pilot_view.gd" type="Script" id=1]
+
+[node name="PilotView" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 20
+script = ExtResource( 1 )
+
+[node name="Factions" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 8
+
+[node name="Scroll" type="ScrollContainer" parent="Factions"]
+rect_min_size = Vector2( 0, 240 )
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="List" type="VBoxContainer" parent="Factions/Scroll"]
+size_flags_horizontal = 3
+custom_constants/separation = 6
+
+[node name="Right" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_constants/separation = 8
+
+[node name="Scroll" type="ScrollContainer" parent="Right"]
+rect_min_size = Vector2( 0, 240 )
+size_flags_vertical = 3
+scroll_horizontal_enabled = false
+
+[node name="List" type="VBoxContainer" parent="Right/Scroll"]
+size_flags_horizontal = 3
+custom_constants/separation = 6

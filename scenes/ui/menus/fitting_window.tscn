@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=2]
+[gd_scene load_steps=8 format=2]
 
 [ext_resource path="res://src/core/ui/fitting_window/fitting_window.gd" type="Script" id=1]
 [ext_resource path="res://assets/themes/main_theme.tres" type="Theme" id=2]
 [ext_resource path="res://scenes/ui/menus/fitting/hull_preview.tscn" type="PackedScene" id=3]
 [ext_resource path="res://scenes/ui/shared/your_ship_view.tscn" type="PackedScene" id=4]
 [ext_resource path="res://scenes/ui/shared/map_panel.tscn" type="PackedScene" id=5]
+[ext_resource path="res://scenes/ui/shared/pilot_view.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scenes/ui/shared/jobs_view.tscn" type="PackedScene" id=7]
 
 [node name="FittingWindow" type="Control"]
 visible = false
@@ -87,6 +89,20 @@ rect_min_size = Vector2( 0, 64 )
 size_flags_horizontal = 3
 focus_mode = 0
 text = "TRADE"
+
+[node name="TabJobs" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "JOBS"
+
+[node name="TabPilot" type="Button" parent="Panel/Overflow/Layout/Tabs"]
+theme_type_variation = "TabButton"
+rect_min_size = Vector2( 0, 64 )
+size_flags_horizontal = 3
+focus_mode = 0
+text = "PILOT"
 
 [node name="TabInfo" type="Button" parent="Panel/Overflow/Layout/Tabs"]
 theme_type_variation = "TabButton"
@@ -240,6 +256,12 @@ focus_mode = 0
 text = "GALAXY MAP"
 
 [node name="MapPanel" parent="Panel/Overflow/Layout/Body/InfoView" instance=ExtResource( 5 )]
+visible = false
+
+[node name="PilotView" parent="Panel/Overflow/Layout/Body" instance=ExtResource( 6 )]
+visible = false
+
+[node name="JobsView" parent="Panel/Overflow/Layout/Body" instance=ExtResource( 7 )]
 visible = false
 
 [node name="Status" type="Label" parent="Panel/Overflow/Layout"]

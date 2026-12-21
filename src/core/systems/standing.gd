@@ -77,3 +77,32 @@ static func on_player_killed(faction) -> void:
 	change(faction, -Constants.STANDING_KILL)
 	for other in war_enemies(faction):
 		change(other, Constants.STANDING_KILL_ENEMY)
+
+
+static func on_player_traded(faction: String, wp_value: int) -> void:
+	if not has_standing(faction) or wp_value <= 0:
+		return
+	var cur: float = of(faction)
+	if cur >= Constants.STANDING_TRADE_MAX:
+		return
+	var gain: float = min(Constants.STANDING_TRADE_MAX - cur, float(wp_value) / 1000.0 * Constants.STANDING_TRADE_PER_1000_WP)
+	if gain > 0.0001:
+		change(faction, gain)
+
+
+static func on_player_escorted(faction: String, payout_wp: int) -> void:
+	if not has_standing(faction) or payout_wp <= 0:
+		return
+	change(faction, float(payout_wp) / 1000.0 * Constants.STANDING_ESCORT_PER_1000_WP)
+
+
+static func on_player_patrolled(faction: String, seconds: float) -> void:
+	if not has_standing(faction) or seconds < 1.0:
+		return
+	change(faction, clamp(seconds, 0.0, Constants.PATROL_WAGE_MAX_TIME) / 3600.0 * Constants.STANDING_PATROL_PER_HOUR)
+
+
+static func on_player_claimed_bounty(faction: String, amount: float) -> void:
+	if not has_standing(faction) or amount <= 0.0:
+		return
+	change(faction, min(0.10, amount / 1000.0 * Constants.STANDING_BOUNTY_PER_1000_WP))

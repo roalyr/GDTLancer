@@ -196,6 +196,7 @@ func lose_ship() -> void:
 	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
 	GameState.player_hull_scars = []
 	GameState.player_bounties = {}  # Lapse with the ship (a killer has collected them)
+	GameState.player_bounty_claims = {}  # Unredeemed vouchers lapse with the ship
 	GameState.player_patrol_time = {}
 	GameState.player_patrol_factions = []
 	GameState.player_wing = []
@@ -353,6 +354,7 @@ func _serialize_game_state() -> Dictionary:
 		"player_storage": GameState.player_storage.duplicate(),
 		"player_standing": GameState.player_standing.duplicate(),
 		"player_bounties": GameState.player_bounties.duplicate(),
+		"player_bounty_claims": GameState.player_bounty_claims.duplicate(),
 		"player_patrol_time": GameState.player_patrol_time.duplicate(),
 		"player_patrol_factions": GameState.player_patrol_factions.duplicate(),
 		"player_wing": GameState.player_wing.duplicate(true),
@@ -420,7 +422,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	GameState.traffic_replacements = saved_replacements if saved_replacements is Array else []
 	GameState.traffic_next_id = int(save_data.get("traffic_next_id", 0))
 	GameState.world_time = float(save_data.get("world_time", 0.0))
-	for key in ["player_standing", "player_bounties", "player_patrol_time", "station_markups", "station_markup_until"]:
+	for key in ["player_standing", "player_bounties", "player_bounty_claims", "player_patrol_time", "station_markups", "station_markup_until"]:
 		var saved = save_data.get(key, {})
 		var values: Dictionary = {}
 		if saved is Dictionary:

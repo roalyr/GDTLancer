@@ -348,16 +348,16 @@
     "uk": "Бій і зброя"
   },
   "help.topic.factions.body": {
-    "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Freelancers have loose affiliation and react individually rather than swarming. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
-    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Freelancers не мають жорсткої координації й реагують індивідуально. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+    "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Trading at a faction’s stations raises standing up to a Neutral cap (below Friendly). Escorting workers, collecting patrol wages, and redeeming bounty vouchers raise standing further and can reach Friendly. Destroying wanted ships awards bounty vouchers that you turn in at a station’s JOBS tab for WP and standing (100% at the issuing faction’s station, or via an open-haven/grey-market broker for a fee; vouchers lapse if your ship is lost). You can pay off your own bounties at the posting faction’s station (or via an open-haven or grey-market broker for a fee); clearing a hostile faction’s bounty also restores docking access. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
+    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Торгівля на станціях фракції піднімає репутацію до нейтральної межі (нижче дружньої). Супровід робітників, отримання платні за патрулювання та здача талонів нагород піднімають репутацію вище аж до дружньої. Знищення розшукуваних кораблів дає талони нагород, які здаються у вкладці ЗАВДАННЯ на станції (100% у фракції-замовника або через посередника у відкритому порту чи на сірому ринку з комісією; талони згорають при втраті корабля). Власні нагороди можна сплатити на станції фракції-замовника (або через посередника у відкритому порту чи на сірому ринку з комісією); сплата ворожої нагороди також відновлює доступ до доків. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
   },
   "help.topic.factions.title": {
     "en": "Factions & Sub-Capitals",
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, and Active Scanners. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
-    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни та активні сканери. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
+    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), JOBS (station Patrol Duty, active work, sector wanted list, and turning in bounty vouchers), PILOT (faction standings, relations, and paying off bounties on you), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, and Active Scanners. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
+    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів), ЗАВДАННЯ (патрулювання станції, активна робота, розшук у секторі та здача талонів нагород), ПІЛОТ (репутація, відносини фракцій та сплата нагород за вас) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни та активні сканери. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
@@ -380,8 +380,8 @@
     "uk": "Інтерфейс і цілі"
   },
   "help.topic.interactions.body": {
-    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20 percent of its cargo sales plus patrol time. Escorted traders match your pace automatically.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT). Dock at a faction station to collect. Check PILOT for active work, standings, and bounties.",
-    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20 відсотків від його продажів та час патрулювання. Торговці у супроводі автоматично тримають ваш темп.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією). Стикуйтесь зі станцією фракції для оплати. Переглядайте активну роботу, репутацію та нагороди у вікні ПІЛОТ."
+    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20 percent of its cargo sales plus patrol time. Escorted traders match your pace automatically.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and redeemed bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT or a docked station’s JOBS tab). Dock at a faction station to collect wages and turn in bounty vouchers in JOBS. Check PILOT for faction standings and bounties on you.",
+    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20 відсотків від його продажів та час патрулювання. Торговці у супроводі автоматично тримають ваш темп.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й зданих нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією або у вкладці ЗАВДАННЯ на станції). Стикуйтесь зі станцією фракції для оплати й здачі талонів нагород у ЗАВДАННЯ. Переглядайте репутацію та нагороди за вас у вкладці ПІЛОТ."
   },
   "help.topic.interactions.title": {
     "en": "INTERACTIONS, WINGS & JOBS",
@@ -2479,9 +2479,85 @@
     "en": "None.",
     "uk": "Немає."
   },
+  "bounty.err.cannot_claim_here": {
+    "en": "Cannot turn in this bounty voucher at this station",
+    "uk": "На цій станції не можна здати цей талон нагороди"
+  },
+  "bounty.err.cannot_pay_here": {
+    "en": "Cannot clear this bounty at this station",
+    "uk": "На цій станції не можна зняти цю нагороду"
+  },
+  "jobs.claim": {
+    "en": "CLAIM (%d WP)",
+    "uk": "ОТРИМАТИ (%d WP)"
+  },
+  "jobs.claim_broker": {
+    "en": "BROKER (%d WP)",
+    "uk": "ПОСЕРЕДНИК (%d WP)"
+  },
+  "jobs.claimed": {
+    "en": "Claimed %s bounty: %d WP",
+    "uk": "Отримано нагороду %s: %d WP"
+  },
+  "jobs.patrol_section": {
+    "en": "STATION PATROL DUTY",
+    "uk": "ПАТРУЛЮВАННЯ СТАНЦІЇ"
+  },
+  "jobs.patrol_unavailable": {
+    "en": "This station does not offer Patrol Duty.",
+    "uk": "Ця станція не пропонує патрулювання."
+  },
+  "jobs.vouchers": {
+    "en": "BOUNTY VOUCHERS",
+    "uk": "ТАЛОНИ НАГОРОД"
+  },
+  "jobs.vouchers_none": {
+    "en": "No bounty vouchers held. Destroy wanted ships to earn vouchers.",
+    "uk": "Немає талонів нагород. Знищуйте розшукувані кораблі, щоб отримати талони."
+  },
+  "msg.bounty_voucher": {
+    "en": "Bounty voucher earned: %d WP (turn in at a station's JOBS tab)",
+    "uk": "Отримано талон нагороди: %d WP (здайте у вкладці ЗАВДАННЯ на станції)"
+  },
   "pilot.bounties_note": {
     "en": "Hunters claim them by killing you; they lapse when your ship is lost.",
     "uk": "Мисливці отримують їх, убивши вас; вони згорають, коли ви втрачаєте корабель."
+  },
+  "pilot.bounty_board": {
+    "en": "WANTED IN SECTOR",
+    "uk": "РОЗШУК У СЕКТОРІ"
+  },
+  "pilot.bounty_board_none": {
+    "en": "No wanted ships in this sector.",
+    "uk": "У цьому секторі немає розшукуваних кораблів."
+  },
+  "pilot.bounty_broker": {
+    "en": "BROKER (%d WP)",
+    "uk": "ПОСЕРЕДНИК (%d WP)"
+  },
+  "pilot.bounty_paid_off": {
+    "en": "Cleared %s bounty for %d WP",
+    "uk": "Знято нагороду %s за %d WP"
+  },
+  "pilot.bounty_payoff": {
+    "en": "PAY OFF (%d WP)",
+    "uk": "СПЛАТИТИ (%d WP)"
+  },
+  "pilot.bounty_target": {
+    "en": "TARGET",
+    "uk": "ЦІЛЬ"
+  },
+  "pilot.bounty_untracked": {
+    "en": "untracked in sector",
+    "uk": "поза сенсорами в секторі"
+  },
+  "pilot.bounty_war": {
+    "en": "war bounty",
+    "uk": "воєнна нагорода"
+  },
+  "pilot.closed_docks": {
+    "en": "Closed docks: %s.",
+    "uk": "Закриті доки: %s."
   },
   "pilot.escorting": {
     "en": "Escorting %s",
@@ -3362,6 +3438,14 @@
   "fit.tab.trade": {
     "en": "TRADE",
     "uk": "ТОРГІВЛЯ"
+  },
+  "fit.tab.jobs": {
+    "en": "JOBS",
+    "uk": "ЗАВДАННЯ"
+  },
+  "fit.tab.pilot": {
+    "en": "PILOT",
+    "uk": "ПІЛОТ"
   },
   "fit.tab.info": {
     "en": "INFO",

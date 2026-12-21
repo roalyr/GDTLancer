@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=4 format=2]
 
 [ext_resource path="res://assets/themes/main_theme.tres" type="Theme" id=1]
 [ext_resource path="res://src/core/ui/info_window/pilot_window.gd" type="Script" id=2]
+[ext_resource path="res://scenes/ui/shared/pilot_view.tscn" type="PackedScene" id=3]
 
 [node name="PilotWindow" type="Control"]
 pause_mode = 2
@@ -58,14 +59,7 @@ __meta__ = {
 [node name="Summary" type="Label" parent="Panel/Overflow/Layout"]
 autowrap = true
 
-[node name="Scroll" type="ScrollContainer" parent="Panel/Overflow/Layout"]
-rect_min_size = Vector2( 0, 240 )
-size_flags_vertical = 3
-scroll_horizontal_enabled = false
-
-[node name="List" type="VBoxContainer" parent="Panel/Overflow/Layout/Scroll"]
-size_flags_horizontal = 3
-custom_constants/separation = 6
+[node name="PilotView" parent="Panel/Overflow/Layout" instance=ExtResource( 3 )]
 
 [node name="Note" type="Label" parent="Panel/Overflow/Layout"]
 theme_type_variation = "SmallNoteLabel"
