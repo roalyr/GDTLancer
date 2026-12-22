@@ -6,13 +6,18 @@ const Standing = preload("res://src/core/systems/standing.gd")
 const Bounty = preload("res://src/core/systems/bounty.gd")
 const Relation = preload("res://src/core/systems/relation.gd")
 const AgentScript = preload("res://src/core/agents/agent.gd")
+const BeaconNetworkScript = preload("res://src/scenes/game_world/sector_layout/beacon_network.gd")
+const BeaconScript = preload("res://src/scenes/game_world/sector_layout/beacon.gd")
 const FittingWindowScene = preload("res://scenes/ui/menus/fitting_window.tscn")
+const PilotWindowScene = preload("res://scenes/ui/menus/pilot_window.tscn")
 
 var _saved_bank: int = 0
 var _saved_standing: Dictionary = {}
 var _saved_bounties: Dictionary = {}
 var _saved_claims: Dictionary = {}
 var _saved_docked: String = ""
+var _saved_patrol: Array = []
+var _saved_world_time: float = 0.0
 
 
 func before_each():
@@ -21,9 +26,13 @@ func before_each():
 	_saved_bounties = GameState.player_bounties.duplicate()
 	_saved_claims = GameState.player_bounty_claims.duplicate()
 	_saved_docked = GameState.player_docked_at
+	_saved_patrol = GameState.player_patrol_factions.duplicate()
+	_saved_world_time = GameState.world_time
 	GameState.player_standing = {}
 	GameState.player_bounties = {}
 	GameState.player_bounty_claims = {}
+	GameState.player_patrol_factions = []
+	GameState.world_time = 1000.0
 	TemplateDatabase.sector_layouts["dbb_sector"] = {
 		"havens": [
 			{"id": "dbb_violet", "faction": "violet", "services": {}},
@@ -39,6 +48,8 @@ func after_each():
 	GameState.player_bounties = _saved_bounties
 	GameState.player_bounty_claims = _saved_claims
 	GameState.player_docked_at = _saved_docked
+	GameState.player_patrol_factions = _saved_patrol
+	GameState.world_time = _saved_world_time
 	TemplateDatabase.sector_layouts.erase("dbb_sector")
 
 
@@ -84,19 +95,136 @@ func test_bounty_payoff_direct_broker_and_hostile_amnesty():
 	assert_true(Relation.can_dock("player", "violet"), "Docking access restored")
 
 
-func test_live_wanted_ships_sorted_by_claimable_payout():
+func _make_network(beacon_name: String = "Alpha Picket", beacon_pos: Vector3 = Vector3(1000, 0, 0)):
+	var net = BeaconNetworkScript.new()
+	add_child_autofree(net)
+	var b = BeaconScript.new()
+	b.kind = "patrol"
+	b.faction = "violet"
+	b.beacon_name = beacon_name
+	net.add_child(b)
+	b.global_transform.origin = beacon_pos
+	net.register(b)
+	return {"net": net, "beacon": b}
+
+
+func test_live_wanted_ships_sorted_by_claimable_payout_and_filtered_by_kind_and_intel():
+	var env: Dictionary = _make_network("Delta Relay", Vector3(20000, 0, 0))
+	var net = env.net
 	var player := _ship("player", Vector3.ZERO, true)
-	var low := _ship("freeport", Vector3(500, 0, 0))
+	player.fit_stats = {"sensor_strength": 1.0}
+	var low := _ship("freeport", Vector3(200, 0, 0))
 	low.bounties = {"violet": 200}
-	var high := _ship("freeport", Vector3(800, 0, 0))
+	var high := _ship("freeport", Vector3(300, 0, 0))
 	high.bounties = {"violet": 900}
+	var unseen := _ship("freeport", Vector3(50000, 0, 0))
+	unseen.bounties = {"violet": 5000}
+	var sighted := _ship("freeport", Vector3(60000, 0, 0))
+	sighted.bounties = {"violet": 1500}
+	net.report_bounty_sighting(sighted, "violet", Vector3(20000, 0, 0), true)
+	var war_target := _ship("raiders", Vector3(400, 0, 0))
+	war_target.ship_template = ShipTemplate.new()
+	war_target.ship_template.base_value = 1000
 	var wreck := _ship("freeport", Vector3(300, 0, 0))
 	wreck.bounties = {"violet": 5000}
 	wreck.is_wreck = true
-	var wanted: Array = Bounty.live_wanted_ships(get_tree(), player)
-	assert_eq(wanted.size(), 2, "Excludes player and wrecks")
-	assert_eq(wanted[0].ship, high, "Highest payout first")
-	assert_eq(wanted[1].ship, low)
+
+	var posted: Array = Bounty.live_wanted_ships(get_tree(), player, "posted")
+	assert_eq(posted.size(), 3, "Includes detected and sighted posted ships, excludes unseen/war/wrecks")
+	assert_eq(posted[0].ship, sighted, "Highest payout first (sighted)")
+	assert_eq(posted[1].ship, high)
+	assert_eq(posted[2].ship, low)
+	assert_true(Bounty.format_sighting_text(posted[0]).find("Delta Relay") >= 0, "Shows last-seen landmark")
+
+	var war: Array = Bounty.live_wanted_ships(get_tree(), player, "war")
+	assert_eq(war.size(), 1, "War tab lists only war targets")
+	assert_eq(war[0].ship, war_target)
+
+
+func test_bounty_sightings_per_faction_kill_site_and_expiry():
+	var env: Dictionary = _make_network("Beacon One", Vector3(5000, 0, 0))
+	var net = env.net
+	var killer := _ship("freeport", Vector3(5100, 0, 0))
+	var victim := _ship("violet", Vector3(5200, 0, 0))
+	victim.ship_template = ShipTemplate.new()
+	victim.ship_template.base_value = 1000
+	Bounty.on_kill(killer, victim)
+	victim.is_wreck = true
+	var v_seen: Dictionary = net.freshest_bounty_sighting(killer, ["violet"])
+	assert_false(v_seen.empty(), "Kill stamps sighting for victim faction")
+	assert_eq(v_seen.faction, "violet")
+	assert_eq(v_seen.place, "Beacon One")
+	assert_true(net.freshest_bounty_sighting(killer, ["verdant"]).empty(), "Other factions do not receive victim faction sighting")
+
+	GameState.world_time += 60.0
+	net.report_bounty_sighting(killer, "verdant", Vector3(5000, 0, 0), true)
+	var freshest: Dictionary = net.freshest_bounty_sighting(killer, ["violet", "verdant"])
+	assert_eq(freshest.faction, "verdant", "Multi-faction lookup picks freshest eligible sighting")
+
+	GameState.world_time += Constants.BOUNTY_INTEL_TTL + 10.0
+	net.update_bounty_sightings(get_tree())
+	assert_true(net.freshest_bounty_sighting(killer, ["violet", "verdant"]).empty(), "Expired sightings pruned")
+
+
+func test_player_reports_sightings_only_for_friendly_and_on_duty_factions():
+	var env: Dictionary = _make_network("Relay West", Vector3.ZERO)
+	var net = env.net
+	var player := _ship("player", Vector3.ZERO, true)
+	player.fit_stats = {"sensor_strength": 5.0}
+	var wanted := _ship("freeport", Vector3(100, 0, 0))
+	wanted.bounties = {"violet": 500, "verdant": 500, "freelancers": 500}
+	GameState.player_standing = {
+		"violet": Constants.STANDING_FRIENDLY,
+		"verdant": 0.0,
+		"freelancers": -0.8,
+	}
+	GameState.player_patrol_factions = ["verdant"]
+	net.update_bounty_sightings(get_tree())
+	assert_false(net.freshest_bounty_sighting(wanted, ["violet"]).empty(), "Reports for FRIENDLY faction")
+	assert_false(net.freshest_bounty_sighting(wanted, ["verdant"]).empty(), "Reports for Patrol Duty faction")
+	assert_true(net.freshest_bounty_sighting(wanted, ["freelancers"]).empty(), "Does not report for hostile faction")
+
+
+func test_beacon_network_interest_adds_bounty_lead_bonus():
+	var env: Dictionary = _make_network("Picket North", Vector3(1000, 0, 0))
+	var net = env.net
+	var b = env.beacon
+	var wanted := _ship("freeport", Vector3(1050, 0, 0))
+	wanted.bounties = {"violet": 500}
+	var ship_spec := {"faction": "violet", "job": "patrol", "keen": 1.0}
+	var base_interest: float = net.interest(b, ship_spec)
+	net.report_bounty_sighting(wanted, "violet", Vector3(1000, 0, 0), true)
+	var lead_interest: float = net.interest(b, ship_spec)
+	assert_gt(lead_interest, base_interest, "Fresh bounty sighting increases patrol interest at that beacon")
+
+
+func test_jobs_view_and_pilot_view_three_tabs_and_no_target_button():
+	var player := _ship("player", Vector3.ZERO, true)
+	player.fit = {"tools": [], "modules": []}
+	player.fit_stats = {}
+	var prev_body = GlobalRefs.player_agent_body
+	GlobalRefs.player_agent_body = player
+	GameState.player_docked_at = "dbb_open"
+	var fw = FittingWindowScene.instance()
+	add_child_autofree(fw)
+	fw.show_view(fw.JOBS)
+	var jv = fw._jobs_view
+	assert_eq(jv._bounty_tab, "vouchers")
+	jv._tab_posted.emit_signal("pressed")
+	assert_eq(jv._bounty_tab, "posted")
+	jv._tab_war.emit_signal("pressed")
+	assert_eq(jv._bounty_tab, "war")
+
+	var pw = PilotWindowScene.instance()
+	add_child_autofree(pw)
+	pw.refresh()
+	var pv = pw._pilot_view
+	assert_false(pv.has_signal("target_selected"), "No target_selected signal on PilotView")
+	pv._on_bounty_tab_pressed("posted")
+	assert_eq(pv._bounty_tab, "posted")
+	pv._on_bounty_tab_pressed("war")
+	assert_eq(pv._bounty_tab, "war")
+	GlobalRefs.player_agent_body = prev_body
 
 
 func test_fitting_window_has_jobs_and_pilot_tabs_split():

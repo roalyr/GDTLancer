@@ -4,7 +4,6 @@
 extends HBoxContainer
 
 signal status_changed(text)
-signal target_selected(ship)
 
 const Standing = preload("res://src/core/systems/standing.gd")
 const Wages = preload("res://src/core/systems/wages.gd")
@@ -12,6 +11,7 @@ const Bounty = preload("res://src/core/systems/bounty.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
 const TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
 const Interactions = preload("res://src/core/systems/interactions.gd")
+const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 const ModalWindow = preload("res://src/core/ui/helpers/modal_window.gd")
 const InfoWindow = preload("res://src/core/ui/info_window/info_window.gd")
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
@@ -32,6 +32,7 @@ onready var _right_list: VBoxContainer = $Right/Scroll/List
 var _ship_body = null
 var _docked: bool = false
 var _docked_location_id: String = ""
+var _bounty_tab: String = "vouchers"
 
 
 func populate(ship_body, docked: bool = false, docked_location_id: String = "") -> void:
@@ -43,9 +44,8 @@ func populate(ship_body, docked: bool = false, docked_location_id: String = "") 
 	_fill_standing()
 	_fill_bounties()
 	if not _docked:
-		_fill_vouchers()
-		_fill_bounty_board()
 		_fill_work()
+		_fill_bounty_tabs_section()
 
 
 func reset_scroll() -> void:
@@ -145,8 +145,40 @@ func _fill_bounties() -> void:
 		_add_note(_right_list, Strings.t("pilot.bounties_note"))
 
 
+func _fill_bounty_tabs_section() -> void:
+	_add_heading(_right_list, Strings.t("pilot.bounty_board"))
+	var tabs := HBoxContainer.new()
+	tabs.add_constant_override("separation", 6)
+	for pair in [
+		["vouchers", "bounty.tab.vouchers"],
+		["posted", "bounty.tab.posted"],
+		["war", "bounty.tab.war"],
+	]:
+		var btn := Button.new()
+		btn.theme_type_variation = "TabButton"
+		btn.focus_mode = FOCUS_NONE
+		btn.size_flags_horizontal = SIZE_EXPAND_FILL
+		TabLook.show(btn, Strings.t(pair[1]), _bounty_tab == pair[0])
+		btn.connect("pressed", self, "_on_bounty_tab_pressed", [pair[0]])
+		tabs.add_child(btn)
+	_right_list.add_child(tabs)
+	match _bounty_tab:
+		"posted":
+			_fill_bounty_board("posted")
+		"war":
+			_fill_bounty_board("war")
+		_:
+			_fill_vouchers()
+
+
+func _on_bounty_tab_pressed(tab: String) -> void:
+	if _bounty_tab == tab:
+		return
+	_bounty_tab = tab
+	populate(_ship_body, _docked, _docked_location_id)
+
+
 func _fill_vouchers() -> void:
-	_add_heading(_right_list, Strings.t("jobs.vouchers"))
 	var keys: Array = GameState.player_bounty_claims.keys()
 	keys.sort()
 	var any: bool = false
@@ -159,16 +191,18 @@ func _fill_vouchers() -> void:
 		_add_row(_right_list, "%s  %s" % [fname, Strings.t("unit.wp", [amount])], "")
 	if not any:
 		_add_note(_right_list, Strings.t("jobs.vouchers_none"))
+	else:
+		_add_note(_right_list, Strings.t("jobs.vouchers_note"))
 
 
-func _fill_bounty_board() -> void:
-	_add_heading(_right_list, Strings.t("pilot.bounty_board"))
+func _fill_bounty_board(kind: String) -> void:
+	var empty_key: String = "bounty.posted_none" if kind == "posted" else "bounty.war_none"
 	if not is_instance_valid(_ship_body) or not is_inside_tree():
-		_add_note(_right_list, Strings.t("pilot.bounty_board_none"))
+		_add_note(_right_list, Strings.t(empty_key))
 		return
-	var wanted: Array = Bounty.live_wanted_ships(get_tree(), _ship_body)
+	var wanted: Array = Bounty.live_wanted_ships(get_tree(), _ship_body, kind)
 	if wanted.empty():
-		_add_note(_right_list, Strings.t("pilot.bounty_board_none"))
+		_add_note(_right_list, Strings.t(empty_key))
 		return
 	var shown: int = 0
 	for entry in wanted:
@@ -178,22 +212,20 @@ func _fill_bounty_board() -> void:
 		var target = entry.ship
 		var title: String = "%s  %s" % [Interactions.name_of(target), Strings.t("unit.wp", [entry.payout])]
 		var parts: Array = []
-		if bool(entry.detected):
-			parts.append(Strings.t("unit.km", [float(entry.distance) / 1000.0]))
-		else:
-			parts.append(Strings.t("pilot.bounty_untracked"))
-		if int(entry.war) > 0:
-			parts.append("%s (%s)" % [Strings.t("pilot.bounty_war"), Strings.t("unit.wp", [entry.war])])
-		for f in entry.posted:
-			var fname: String = str(TemplateDatabase.factions.get(f, {}).get("name", f))
-			parts.append("%s (%s)" % [fname, Strings.t("unit.wp", [entry.posted[f]])])
-		var row: Control = _add_row(_right_list, title, PoolStringArray(parts).join(" · "))
-		if not _docked:
-			var btn: Button = RowButtonScene.instance()
-			btn.text = Strings.t("pilot.bounty_target")
-			btn.focus_mode = FOCUS_NONE
-			btn.connect("pressed", self, "_on_target_pressed", [target])
-			row.get_node("Row").add_child(btn)
+		var seen_text: String = Bounty.format_sighting_text(entry)
+		if seen_text != "":
+			parts.append(seen_text)
+		if kind == "posted":
+			for f in entry.posted:
+				var fname: String = str(TemplateDatabase.factions.get(f, {}).get("name", f))
+				parts.append("%s (%s)" % [fname, Strings.t("unit.wp", [entry.posted[f]])])
+		elif kind == "war":
+			var wf_names: Array = []
+			for wf in entry.get("war_factions", []):
+				wf_names.append(str(TemplateDatabase.factions.get(wf, {}).get("name", wf)))
+			if not wf_names.empty():
+				parts.append("%s (%s)" % [Strings.t("pilot.bounty_war"), PoolStringArray(wf_names).join(", ")])
+		_add_row(_right_list, title, PoolStringArray(parts).join(" · "))
 
 
 func _fill_work() -> void:
@@ -235,11 +267,6 @@ func _on_payoff_pressed(faction: String, cost: int) -> void:
 	var msg: String = err if err != "" else Strings.t("pilot.bounty_paid_off", [fname, cost])
 	populate(_ship_body, _docked, _docked_location_id)
 	emit_signal("status_changed", msg)
-
-
-func _on_target_pressed(ship) -> void:
-	if is_instance_valid(ship):
-		emit_signal("target_selected", ship)
 
 
 func _find_station(location_id: String):

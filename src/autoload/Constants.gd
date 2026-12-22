@@ -630,6 +630,9 @@ const BOUNTY_POST_SHARE = 0.15  # Posted by a faction on whoever kills one of it
 const BOUNTY_HUNT_SHARE = 0.05  # Ships go after a ship carrying a claimable posting worth this much of their own value
 const BOUNTY_BROKER_FEE = 1.25  # Multiplier when paying off a bounty via an open-haven or grey-market broker
 const BOUNTY_AMNESTY_STANDING = -0.55  # Standing floor restored when paying off a hostile faction's bounty (just above STANDING_HOSTILE)
+const BOUNTY_INTEL_TTL = 300.0  # s before a faction's last-seen sighting of a wanted ship expires
+const BOUNTY_STATION_SENSOR_STRENGTH = 1.5  # Passive sensor strength of a dockable station for bounty sightings
+const CHOICE_BOUNTY_LEAD = 4.0  # BeaconNetwork interest bonus for a fresh faction-reported bounty sighting
 
 # Fuel (Fuel): a jump burns ceil(ship mass / FUEL_MASS_PER_UNIT) units from the hold.
 const FUEL_COMMODITY = "commodity_fuel"

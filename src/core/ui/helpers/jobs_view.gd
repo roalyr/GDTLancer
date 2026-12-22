@@ -1,5 +1,5 @@
 # JobsView: shared docked JOBS tab for assigned work (Patrol Duty, wing, escort, accrued patrol
-# wages) and bounties (redeemable bounty vouchers + live sector wanted list).
+# wages) and 3-tab bounties (VOUCHERS, POSTED, WAR).
 
 extends HBoxContainer
 
@@ -10,6 +10,7 @@ const Wages = preload("res://src/core/systems/wages.gd")
 const Bounty = preload("res://src/core/systems/bounty.gd")
 const Havens = preload("res://src/core/systems/havens.gd")
 const Interactions = preload("res://src/core/systems/interactions.gd")
+const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 const ModalWindow = preload("res://src/core/ui/helpers/modal_window.gd")
 const InfoWindow = preload("res://src/core/ui/info_window/info_window.gd")
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
@@ -23,9 +24,19 @@ onready var _work_scroll: ScrollContainer = $Work/Scroll
 onready var _work_list: VBoxContainer = $Work/Scroll/List
 onready var _bounties_scroll: ScrollContainer = $Bounties/Scroll
 onready var _bounties_list: VBoxContainer = $Bounties/Scroll/List
+onready var _tab_vouchers: Button = $Bounties/Tabs/TabVouchers
+onready var _tab_posted: Button = $Bounties/Tabs/TabPosted
+onready var _tab_war: Button = $Bounties/Tabs/TabWar
 
 var _ship_body = null
 var _docked_location_id: String = ""
+var _bounty_tab: String = "vouchers"
+
+
+func _ready() -> void:
+	_tab_vouchers.connect("pressed", self, "_on_bounty_tab_pressed", ["vouchers"])
+	_tab_posted.connect("pressed", self, "_on_bounty_tab_pressed", ["posted"])
+	_tab_war.connect("pressed", self, "_on_bounty_tab_pressed", ["war"])
 
 
 func populate(ship_body, docked_location_id: String = "") -> void:
@@ -35,8 +46,29 @@ func populate(ship_body, docked_location_id: String = "") -> void:
 	_clear_list(_bounties_list)
 	_fill_patrol_duty()
 	_fill_work()
-	_fill_vouchers()
-	_fill_bounty_board()
+	_update_bounty_tabs()
+	match _bounty_tab:
+		"posted":
+			_fill_bounty_board("posted")
+		"war":
+			_fill_bounty_board("war")
+		_:
+			_fill_vouchers()
+
+
+func _on_bounty_tab_pressed(tab: String) -> void:
+	if _bounty_tab == tab:
+		return
+	_bounty_tab = tab
+	populate(_ship_body, _docked_location_id)
+	if is_instance_valid(_bounties_scroll):
+		_bounties_scroll.scroll_vertical = 0
+
+
+func _update_bounty_tabs() -> void:
+	TabLook.show(_tab_vouchers, Strings.t("bounty.tab.vouchers"), _bounty_tab == "vouchers")
+	TabLook.show(_tab_posted, Strings.t("bounty.tab.posted"), _bounty_tab == "posted")
+	TabLook.show(_tab_war, Strings.t("bounty.tab.war"), _bounty_tab == "war")
 
 
 func reset_scroll() -> void:
@@ -121,16 +153,20 @@ func _fill_vouchers() -> void:
 			row.get_node("Row").add_child(btn)
 	if not any:
 		_add_note(_bounties_list, Strings.t("jobs.vouchers_none"))
+	else:
+		_add_note(_bounties_list, Strings.t("jobs.vouchers_note"))
 
 
-func _fill_bounty_board() -> void:
-	_add_heading(_bounties_list, Strings.t("pilot.bounty_board"))
+func _fill_bounty_board(kind: String) -> void:
+	var heading_key: String = "bounty.tab.posted" if kind == "posted" else "bounty.tab.war"
+	var empty_key: String = "bounty.posted_none" if kind == "posted" else "bounty.war_none"
+	_add_heading(_bounties_list, Strings.t(heading_key))
 	if not is_instance_valid(_ship_body) or not is_inside_tree():
-		_add_note(_bounties_list, Strings.t("pilot.bounty_board_none"))
+		_add_note(_bounties_list, Strings.t(empty_key))
 		return
-	var wanted: Array = Bounty.live_wanted_ships(get_tree(), _ship_body)
+	var wanted: Array = Bounty.live_wanted_ships(get_tree(), _ship_body, kind)
 	if wanted.empty():
-		_add_note(_bounties_list, Strings.t("pilot.bounty_board_none"))
+		_add_note(_bounties_list, Strings.t(empty_key))
 		return
 	var shown: int = 0
 	for entry in wanted:
@@ -140,15 +176,19 @@ func _fill_bounty_board() -> void:
 		var target = entry.ship
 		var title: String = "%s  %s" % [Interactions.name_of(target), Strings.t("unit.wp", [entry.payout])]
 		var parts: Array = []
-		if bool(entry.detected):
-			parts.append(Strings.t("unit.km", [float(entry.distance) / 1000.0]))
-		else:
-			parts.append(Strings.t("pilot.bounty_untracked"))
-		if int(entry.war) > 0:
-			parts.append("%s (%s)" % [Strings.t("pilot.bounty_war"), Strings.t("unit.wp", [entry.war])])
-		for f in entry.posted:
-			var fname: String = str(TemplateDatabase.factions.get(f, {}).get("name", f))
-			parts.append("%s (%s)" % [fname, Strings.t("unit.wp", [entry.posted[f]])])
+		var seen_text: String = Bounty.format_sighting_text(entry)
+		if seen_text != "":
+			parts.append(seen_text)
+		if kind == "posted":
+			for f in entry.posted:
+				var fname: String = str(TemplateDatabase.factions.get(f, {}).get("name", f))
+				parts.append("%s (%s)" % [fname, Strings.t("unit.wp", [entry.posted[f]])])
+		elif kind == "war":
+			var wf_names: Array = []
+			for wf in entry.get("war_factions", []):
+				wf_names.append(str(TemplateDatabase.factions.get(wf, {}).get("name", wf)))
+			if not wf_names.empty():
+				parts.append("%s (%s)" % [Strings.t("pilot.bounty_war"), PoolStringArray(wf_names).join(", ")])
 		_add_row(_bounties_list, title, PoolStringArray(parts).join(" · "))
 
 

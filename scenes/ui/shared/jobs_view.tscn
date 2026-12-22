@@ -27,6 +27,37 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 custom_constants/separation = 8
 
+[node name="Tabs" type="HBoxContainer" parent="Bounties"]
+margin_right = 190.0
+margin_bottom = 32.0
+custom_constants/separation = 6
+
+[node name="TabVouchers" type="Button" parent="Bounties/Tabs"]
+margin_right = 59.0
+margin_bottom = 32.0
+focus_mode = 0
+size_flags_horizontal = 3
+theme_type_variation = "TabButton"
+text = "VOUCHERS"
+
+[node name="TabPosted" type="Button" parent="Bounties/Tabs"]
+margin_left = 65.0
+margin_right = 124.0
+margin_bottom = 32.0
+focus_mode = 0
+size_flags_horizontal = 3
+theme_type_variation = "TabButton"
+text = "POSTED"
+
+[node name="TabWar" type="Button" parent="Bounties/Tabs"]
+margin_left = 130.0
+margin_right = 190.0
+margin_bottom = 32.0
+focus_mode = 0
+size_flags_horizontal = 3
+theme_type_variation = "TabButton"
+text = "WAR"
+
 [node name="Scroll" type="ScrollContainer" parent="Bounties"]
 rect_min_size = Vector2( 0, 240 )
 size_flags_vertical = 3

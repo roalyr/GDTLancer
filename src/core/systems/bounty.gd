@@ -23,7 +23,20 @@ const StepCache = preload("res://src/core/utils/step_cache.gd")
 
 class _PayoutSort:
 	static func desc(a: Dictionary, b: Dictionary) -> bool:
-		return int(a.payout) > int(b.payout)
+		if int(a.payout) != int(b.payout):
+			return int(a.payout) > int(b.payout)
+		if bool(a.detected) != bool(b.detected):
+			return bool(a.detected)
+		var age_a: float = float(a.sighting.get("age", INF))
+		var age_b: float = float(b.sighting.get("age", INF))
+		return age_a < age_b
+
+
+static func _network(node: Node):
+	if not is_instance_valid(node) or not node.is_inside_tree():
+		return null
+	var net_script = load("res://src/scenes/game_world/sector_layout/beacon_network.gd")
+	return net_script.of(node) if net_script != null else null
 
 
 static func postings(ship) -> Dictionary:
@@ -106,10 +119,15 @@ static func on_kill(killer, victim) -> float:
 	var paid: float = claimable(killer, victim)
 	var victim_faction = victim.get("faction")
 	var self_defence: bool = victim.has_method("is_self_defence_for") and victim.is_self_defence_for(killer)
+	var net = _network(killer)
+	if net != null and net.has_method("clear_bounty_sightings"):
+		net.clear_bounty_sightings(victim)
 	if Standing.has_standing(victim_faction) and killer.get("faction") != victim_faction and not is_platform(killer) and not self_defence:
 		var posted: Dictionary = postings(killer)
 		var amount: float = Constants.BOUNTY_POST_SHARE * _value(victim)
 		posted[victim_faction] = float(posted.get(victim_faction, 0.0)) + amount
+		if net != null and net.has_method("report_bounty_sighting"):
+			net.report_bounty_sighting(killer, str(victim_faction), victim.global_transform.origin, true)
 		if is_player_killer:
 			EventBus.emit_signal("announcement", Strings.t("msg.bounty_posted", [TemplateDatabase.factions[victim_faction].get("name", victim_faction), int(posted[victim_faction])]), "warning")
 	postings(victim).clear()
@@ -138,36 +156,96 @@ static func on_kill(killer, victim) -> float:
 		return kept
 
 
-static func live_wanted_ships(tree: SceneTree, hunter) -> Array:
+static func live_wanted_ships(tree: SceneTree, hunter, kind: String = "all") -> Array:
 	if tree == null or not is_instance_valid(hunter):
 		return []
 	var here: Vector3 = hunter.global_transform.origin
+	var net = _network(hunter)
 	var out: Array = []
 	for ship in StepCache.group(tree, "agent_body"):
 		if not is_instance_valid(ship) or ship == hunter or ship.get("is_wreck") != false or ship.get("is_docked") or is_platform(ship):
 			continue
 		if ship.has_method("is_player") and ship.is_player():
 			continue
-		var payout: float = claimable(hunter, ship)
-		if payout <= 0.0:
+		if same_side(hunter, ship):
 			continue
 		var claimable_posted := {}
+		var posted_total: int = 0
 		var ship_postings: Dictionary = postings(ship)
 		for f in ship_postings:
 			var amt: float = float(ship_postings[f])
 			if amt > 0.0 and pays(f, hunter):
-				claimable_posted[str(f)] = int(round(amt))
+				var r: int = int(round(amt))
+				claimable_posted[str(f)] = r
+				posted_total += r
+		var war_amt: int = int(round(war_bounty(hunter, ship)))
+		var war_factions: Array = []
+		if war_amt > 0:
+			var victim_faction = ship.get("faction")
+			for f in TemplateDatabase.factions:
+				if victim_faction in TemplateDatabase.factions[f].get("enemies", []) and pays(f, hunter):
+					war_factions.append(str(f))
+		var payout: int = 0
+		var eligible: Array = []
+		if kind == "posted":
+			if posted_total <= 0:
+				continue
+			payout = posted_total
+			eligible = claimable_posted.keys()
+		elif kind == "war":
+			if war_amt <= 0:
+				continue
+			payout = war_amt
+			eligible = war_factions
+		else:
+			payout = posted_total + war_amt
+			if payout <= 0:
+				continue
+			eligible = claimable_posted.keys()
+			for wf in war_factions:
+				if not (wf in eligible):
+					eligible.append(wf)
 		var detected: bool = hunter.has_method("detects") and hunter.detects(ship)
+		var sighting: Dictionary = net.freshest_bounty_sighting(ship, eligible) if (net != null and net.has_method("freshest_bounty_sighting")) else {}
+		if not detected and sighting.empty():
+			continue
 		out.append({
 			"ship": ship,
-			"payout": int(round(payout)),
-			"war": int(round(war_bounty(hunter, ship))),
+			"payout": payout,
+			"war": war_amt,
+			"war_factions": war_factions,
 			"posted": claimable_posted,
 			"detected": detected,
 			"distance": here.distance_to(ship.global_transform.origin),
+			"sighting": sighting,
 		})
 	out.sort_custom(_PayoutSort, "desc")
 	return out
+
+
+static func format_sighting_text(entry: Dictionary) -> String:
+	if bool(entry.get("detected", false)):
+		return Strings.t("bounty.on_sensors", [float(entry.get("distance", 0.0)) / 1000.0])
+	var sighting: Dictionary = entry.get("sighting", {})
+	if sighting.empty():
+		return ""
+	var age: float = float(sighting.get("age", 0.0))
+	var age_text: String = Strings.t("bounty.just_now") if age < 15.0 else Strings.t("bounty.ago", [_duration_text(age)])
+	var rep_id: String = str(sighting.get("faction", ""))
+	var rep_name: String = str(TemplateDatabase.factions.get(rep_id, {}).get("name", rep_id))
+	return Strings.t("bounty.last_seen", [str(sighting.get("place", "")), age_text, rep_name])
+
+
+static func _duration_text(seconds: float) -> String:
+	var total: int = int(max(0.0, seconds))
+	var hours: int = total / 3600
+	var minutes: int = (total % 3600) / 60
+	var secs: int = total % 60
+	if hours > 0:
+		return "%dh %dm" % [hours, minutes]
+	if minutes > 0:
+		return "%dm %ds" % [minutes, secs]
+	return "%ds" % secs
 
 
 static func payoff_cost(faction: String, docked_location_id: String) -> int:

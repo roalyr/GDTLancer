@@ -1,5 +1,5 @@
 # PilotWindow (scenes/ui/menus/pilot_window.tscn): the HUD's PILOT button. Uses the shared
-# PilotView in in-space mode (read-only standing + live bounty board with TARGET + active work).
+# PilotView in in-space mode (standing, bounties on you, active work, and 3-tab bounties).
 
 extends "res://src/core/ui/helpers/modal_window.gd"
 
@@ -14,7 +14,6 @@ onready var _pilot_view: HBoxContainer = $Panel/Overflow/Layout/PilotView
 
 func _ready() -> void:
 	._ready()
-	_pilot_view.connect("target_selected", self, "_on_target_selected")
 
 
 func _on_open() -> void:
@@ -35,14 +34,6 @@ func refresh() -> void:
 
 static func standing_meaning(faction: String, word: String) -> String:
 	return PilotView.standing_meaning(faction, word)
-
-
-func _on_target_selected(ship) -> void:
-	var player = GlobalRefs.player_agent_body
-	var ctrl = player.get_node_or_null(Constants.PLAYER_INPUT_HANDLER_NAME) if is_instance_valid(player) else null
-	if ctrl != null and ctrl.has_method("_set_selected_target") and is_instance_valid(ship):
-		ctrl._set_selected_target(ship)
-	close()
 
 
 func _station_name(location_id: String) -> String:

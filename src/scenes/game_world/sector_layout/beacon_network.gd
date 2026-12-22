@@ -21,6 +21,10 @@ const StepCache = preload("res://src/core/utils/step_cache.gd")
 const FrameProfiler = preload("res://src/core/utils/frame_profiler.gd")
 
 const Wages = preload("res://src/core/systems/wages.gd")
+const Bounty = preload("res://src/core/systems/bounty.gd")
+const Standing = preload("res://src/core/systems/standing.gd")
+const Relation = preload("res://src/core/systems/relation.gd")
+const Havens = preload("res://src/core/systems/havens.gd")
 const BeaconScript = preload("res://src/scenes/game_world/sector_layout/beacon.gd")
 
 var time: float = 0.0  # s this network has run
@@ -38,6 +42,7 @@ var _beacon_origins: PoolVector3Array = PoolVector3Array()
 var _links_count: int = 0
 var distress_serial: int = 0  # Counts maydays called: a patrol that has not seen the latest chooses again
 var _last_discovery_time: float = -INF  # Sector time of the last new NPC discovery beacon
+var bounty_sightings: Dictionary = {}  # ship instance_id -> {"ship": WeakRef, "by_faction": {faction_id: {"place": String, "beacon": Node, "pos": Vector3, "time": float}}}
 
 
 func _ready() -> void:
@@ -167,6 +172,7 @@ func _update(dt: float) -> void:
 	for old_id in _at.keys():
 		if not active_ids.has(old_id):
 			_at.erase(old_id)
+	update_bounty_sightings()
 
 
 func _count_fields() -> void:
@@ -193,6 +199,7 @@ func _on_agent_damaged(body, amount, source) -> void:
 
 
 func _on_agent_disabled(body) -> void:
+	clear_bounty_sightings(body)
 	if not is_instance_valid(body) or not body.is_inside_tree() or body.is_in_group("ore_chunk"):
 		return
 	var beacon = nearest(body.global_transform.origin, Constants.BEACON_HEAT_RADIUS)
@@ -210,6 +217,249 @@ func nearest(point: Vector3, within: float = INF, by_radius: bool = false):
 		if distance <= reach and distance < best_distance:
 			best = beacon
 			best_distance = distance
+	return best
+
+
+# --- Bounty sightings (faction-scoped intel) ---
+
+func _nearest_place(pos: Vector3) -> Dictionary:
+	var best_name: String = ""
+	var best_beacon: Node = null
+	var best_dist_sq: float = INF
+	var tree: SceneTree = get_tree() if is_inside_tree() else null
+	if tree != null:
+		for station in StepCache.group(tree, "dockable_station"):
+			if not is_instance_valid(station) or not station.is_inside_tree():
+				continue
+			var d_sq: float = pos.distance_squared_to(station.global_transform.origin)
+			if d_sq < best_dist_sq:
+				var st_name: String = str(station.get("station_name")) if station.get("station_name") != null else ""
+				if st_name == "":
+					st_name = str(station.name)
+				best_dist_sq = d_sq
+				best_name = st_name
+				best_beacon = _nearest_permanent_beacon(station.global_transform.origin)
+	for beacon in beacons:
+		if not is_instance_valid(beacon):
+			continue
+		if not (beacon.kind in ["patrol", "field", "landmark", "entry", "haven"]):
+			continue
+		var d_sq: float = pos.distance_squared_to(beacon.global_transform.origin)
+		if d_sq < best_dist_sq:
+			best_dist_sq = d_sq
+			best_name = beacon.get_display_name() if beacon.has_method("get_display_name") else str(beacon.name)
+			best_beacon = beacon
+	if tree != null:
+		for jp in StepCache.group(tree, "jump_point"):
+			if not is_instance_valid(jp) or not jp.is_inside_tree():
+				continue
+			var d_sq: float = pos.distance_squared_to(jp.global_transform.origin)
+			if d_sq < best_dist_sq:
+				var jp_name: String = ""
+				for prop in ["jump_name", "display_name"]:
+					var val = jp.get(prop)
+					if val != null and str(val) != "":
+						jp_name = str(val)
+						break
+				if jp_name == "":
+					jp_name = str(jp.name)
+				best_dist_sq = d_sq
+				best_name = jp_name
+				best_beacon = _nearest_permanent_beacon(jp.global_transform.origin)
+	if best_name == "":
+		best_name = Strings.t("bounty.deep_space")
+	return {"place": best_name, "beacon": best_beacon}
+
+
+func _nearest_permanent_beacon(pos: Vector3) -> Node:
+	var best: Node = null
+	var best_dist_sq: float = INF
+	for beacon in beacons:
+		if not is_instance_valid(beacon):
+			continue
+		if not (beacon.kind in ["patrol", "field", "landmark", "entry", "haven"]):
+			continue
+		var d_sq: float = pos.distance_squared_to(beacon.global_transform.origin)
+		if d_sq < best_dist_sq:
+			best_dist_sq = d_sq
+			best = beacon
+	return best
+
+
+func report_bounty_sighting(ship: Node, faction: String, at: Vector3 = Vector3.ZERO, use_custom_pos: bool = false) -> void:
+	if not is_instance_valid(ship) or ship.get("is_wreck") != false or ship.get("is_docked"):
+		return
+	if faction == "" or not Standing.has_standing(faction):
+		return
+	var pos: Vector3 = at if use_custom_pos else ship.global_transform.origin
+	var near: Dictionary = _nearest_place(pos)
+	var id: int = ship.get_instance_id()
+	if not bounty_sightings.has(id):
+		bounty_sightings[id] = {"ship": weakref(ship), "by_faction": {}}
+	bounty_sightings[id].ship = weakref(ship)
+	bounty_sightings[id].by_faction[faction] = {
+		"place": str(near.place),
+		"beacon": near.beacon,
+		"pos": pos,
+		"time": GameState.world_time,
+	}
+
+
+func clear_bounty_sightings(ship: Node) -> void:
+	if is_instance_valid(ship):
+		bounty_sightings.erase(ship.get_instance_id())
+
+
+func freshest_bounty_sighting(ship: Node, factions: Array) -> Dictionary:
+	if not is_instance_valid(ship):
+		return {}
+	var id: int = ship.get_instance_id()
+	if not bounty_sightings.has(id):
+		return {}
+	var by_faction: Dictionary = bounty_sightings[id].by_faction
+	var best_faction: String = ""
+	var best_rec: Dictionary = {}
+	var best_time: float = -INF
+	var now: float = GameState.world_time
+	for f in factions:
+		var fid: String = str(f)
+		if not by_faction.has(fid):
+			continue
+		var rec: Dictionary = by_faction[fid]
+		var age: float = max(0.0, now - float(rec.time))
+		if age > Constants.BOUNTY_INTEL_TTL:
+			continue
+		if float(rec.time) > best_time:
+			best_time = float(rec.time)
+			best_faction = fid
+			best_rec = rec
+	if best_faction == "":
+		return {}
+	return {
+		"faction": best_faction,
+		"place": str(best_rec.place),
+		"beacon": best_rec.beacon,
+		"pos": best_rec.pos,
+		"time": best_time,
+		"age": max(0.0, now - best_time),
+	}
+
+
+func update_bounty_sightings(tree: SceneTree = null) -> void:
+	var t: SceneTree = tree if tree != null else (get_tree() if is_inside_tree() else null)
+	if t == null:
+		return
+	var now: float = GameState.world_time
+	for id in bounty_sightings.keys():
+		var entry: Dictionary = bounty_sightings[id]
+		var ref: WeakRef = entry.ship
+		var s = ref.get_ref() if ref != null else null
+		if not is_instance_valid(s) or s.get("is_wreck") != false or s.get("is_docked"):
+			bounty_sightings.erase(id)
+			continue
+		var by_faction: Dictionary = entry.by_faction
+		for f in by_faction.keys():
+			if now - float(by_faction[f].time) > Constants.BOUNTY_INTEL_TTL:
+				by_faction.erase(f)
+		if by_faction.empty():
+			bounty_sightings.erase(id)
+	var bodies: Array = []
+	for body in StepCache.group(t, "agent_body"):
+		if is_instance_valid(body) and body.get("is_wreck") == false and not body.get("is_docked"):
+			bodies.append(body)
+	var wanted_list: Array = []
+	var fkeys: Array = TemplateDatabase.factions.keys()
+	for s in bodies:
+		if Bounty.is_platform(s):
+			continue
+		var posted: Dictionary = Bounty.postings(s)
+		var sf = s.get("faction")
+		var interested: Array = []
+		for f in fkeys:
+			if not Standing.has_standing(f):
+				continue
+			if float(posted.get(f, 0.0)) > 0.0 or (sf in TemplateDatabase.factions[f].get("enemies", [])):
+				interested.append(str(f))
+		if not interested.empty():
+			wanted_list.append({"ship": s, "factions": interested})
+	if wanted_list.empty():
+		return
+	for station in StepCache.group(t, "dockable_station"):
+		if not is_instance_valid(station) or not station.is_inside_tree():
+			continue
+		var st_faction: String = str(station.get("faction")) if station.get("faction") != null else ""
+		if st_faction == "":
+			st_faction = Havens.faction_of(str(station.get("location_id")))
+		if st_faction == "" or not Standing.has_standing(st_faction):
+			continue
+		var st_pos: Vector3 = station.global_transform.origin
+		for w in wanted_list:
+			if not (st_faction in w.factions):
+				continue
+			var ws: Node = w.ship
+			if not ws.has_method("get_signature"):
+				continue
+			var reach: float = ws.get_signature() * Constants.BOUNTY_STATION_SENSOR_STRENGTH
+			if st_pos.distance_squared_to(ws.global_transform.origin) <= reach * reach:
+				report_bounty_sighting(ws, st_faction)
+	for obs in bodies:
+		var rep_factions: Array = []
+		if obs.has_method("is_player") and obs.is_player():
+			for f in fkeys:
+				if Standing.has_standing(f) and (Standing.of(f) >= Constants.STANDING_FRIENDLY or (f in GameState.player_patrol_factions)):
+					rep_factions.append(str(f))
+		else:
+			var of = obs.get("faction")
+			if of is String and Standing.has_standing(of):
+				rep_factions.append(of)
+		if rep_factions.empty():
+			continue
+		for w in wanted_list:
+			var ws: Node = w.ship
+			if ws == obs or Bounty.same_side(obs, ws):
+				continue
+			var overlap: Array = []
+			for f in rep_factions:
+				if f in w.factions:
+					overlap.append(f)
+			if overlap.empty():
+				continue
+			if obs.has_method("detects") and obs.detects(ws):
+				for f in overlap:
+					report_bounty_sighting(ws, f)
+
+
+func _bounty_lead_bonus(beacon: Node, ship: Dictionary) -> float:
+	var faction: String = str(ship.get("faction", ""))
+	if faction == "" or TemplateDatabase.factions.get(faction, {}).get("no_standing", false):
+		return 0.0
+	var now: float = GameState.world_time
+	var keen: float = float(ship.get("keen", 1.0))
+	var best: float = 0.0
+	for entry in bounty_sightings.values():
+		var ref: WeakRef = entry.ship
+		var target = ref.get_ref() if ref != null else null
+		if not is_instance_valid(target) or target.get("is_wreck") != false or target.get("is_docked"):
+			continue
+		if str(target.get("faction")) == faction:
+			continue
+		var posted: Dictionary = Bounty.postings(target)
+		var tf = target.get("faction")
+		var by_faction: Dictionary = entry.by_faction
+		for f in by_faction:
+			var rec: Dictionary = by_faction[f]
+			if rec.beacon != beacon:
+				continue
+			var age: float = now - float(rec.time)
+			if age > Constants.BOUNTY_INTEL_TTL:
+				continue
+			if Relation.is_hostile(faction, f):
+				continue
+			var has_price: bool = float(posted.get(f, 0.0)) > 0.0 or (tf in TemplateDatabase.factions.get(f, {}).get("enemies", []))
+			if not has_price:
+				continue
+			var fresh: float = clamp(1.0 - max(0.0, age) / Constants.BOUNTY_INTEL_TTL, 0.0, 1.0)
+			best = max(best, Constants.CHOICE_BOUNTY_LEAD * fresh * keen)
 	return best
 
 
@@ -445,10 +695,11 @@ func interest(beacon: Node, ship: Dictionary) -> float:
 		"scavenge":
 			return beacon.heat + 0.1 * beacon.traffic
 		"hunt":
+			var lead: float = _bounty_lead_bonus(beacon, ship)
 			if beacon.kind == "haven" and beacon.faction == faction:
-				return 0.0
+				return lead
 			var guards: int = int(beacon.presence.get(beacon.faction, 0)) if beacon.faction != "" and beacon.faction != faction else 0
-			return (beacon.traffic + Constants.CHOICE_HUNT_FLOOR) / (1.0 + guards) * stale
+			return (beacon.traffic + Constants.CHOICE_HUNT_FLOOR) / (1.0 + guards) * stale + lead
 		_:  # Patrol
 			var base := 0.0
 			match beacon.kind:
@@ -461,7 +712,7 @@ func interest(beacon: Node, ship: Dictionary) -> float:
 					base = Constants.CHOICE_FIELD
 				"landmark":
 					base = Constants.CHOICE_LANDMARK
-			return base * stale * (1.0 + beacon.heat)
+			return base * stale * (1.0 + beacon.heat) + _bounty_lead_bonus(beacon, ship)
 
 
 static func _at_war(faction: String, other: String) -> bool:
