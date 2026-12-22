@@ -220,6 +220,41 @@ func test_approach_ignores_weapon_hold_for_non_ship_targets():
 	assert_eq(nav_system._current_command.type, nav_system.CommandType.STOPPING, "Approaches close to rock instead of holding at weapon range")
 
 
+func test_approach_closes_radially_before_matching_tangential_velocity():
+	var CommandApproach = load("res://src/core/agents/components/navigation_system/command_approach.gd")
+	var direction := Vector3(0, 0, -1)
+	var top_speed: float = 200.0
+
+	# 1. Far outside safe_distance against a fast tangential target: pure radial closing.
+	var far_wanted: Vector3 = CommandApproach.approach_velocity(direction, top_speed, Vector3(200.0, 0, 0), top_speed)
+	assert_almost_eq(far_wanted.dot(direction), top_speed, 0.01, "Far approach uses full top speed radially")
+	assert_almost_eq(far_wanted.x, 0.0, 0.01, "Far approach does not drift tangentially")
+	assert_almost_eq(far_wanted.length(), top_speed, 0.01, "Far approach stays within top speed")
+
+	# 2. Inside braking distance against a tangential target: preserves closing, caps tangent to budget.
+	var braking_closing: float = 120.0
+	var brake_wanted: Vector3 = CommandApproach.approach_velocity(direction, braking_closing, Vector3(200.0, 0, 0), top_speed)
+	assert_almost_eq(brake_wanted.dot(direction), braking_closing, 0.01, "Braking approach keeps full radial closing speed")
+	assert_almost_eq(brake_wanted.x, sqrt(top_speed * top_speed - braking_closing * braking_closing), 0.01, "Braking approach spends remaining budget tangentially")
+	assert_lt(brake_wanted.length(), top_speed + 0.01, "Braking approach stays within top speed")
+
+	# 3. Target moving away and tangentially: spends full top speed radially to catch up.
+	var away_wanted: Vector3 = CommandApproach.approach_velocity(direction, 150.0, Vector3(150.0, 0, -100.0), top_speed)
+	assert_almost_eq(away_wanted.dot(direction), top_speed, 0.01, "Chasing receding target spends full speed radially")
+	assert_almost_eq(away_wanted.x, 0.0, 0.01, "Chasing receding target drops tangent when radial fills budget")
+
+	# 4. Target moving diagonally toward the ship far outside safe_distance: closes at full speed radially.
+	var diag_target_vel := Vector3(150.0, 0, 100.0)
+	var target_radial: float = diag_target_vel.dot(direction)
+	var max_closing: float = top_speed + max(0.0, -target_radial)
+	var move = MovementSystem.new()
+	add_child_autofree(move)
+	var closing: float = move.arrival_speed(2000.0, max_closing, 100.0)
+	var diag_wanted: Vector3 = CommandApproach.approach_velocity(direction, closing, diag_target_vel, top_speed)
+	assert_almost_eq(diag_wanted.dot(direction), top_speed, 0.01, "Diagonal closing target still gets full radial approach speed")
+	assert_almost_eq(diag_wanted.x, 0.0, 0.01, "Diagonal closing target far away does not pull ship tangentially")
+
+
 func test_orbit_holds_the_distance_it_was_given_around_a_moving_target():
 	var Orbit = load("res://src/core/agents/components/navigation_system/command_orbit.gd")
 	var cmd = {"distance": 2000.0}

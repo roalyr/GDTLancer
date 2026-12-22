@@ -27,6 +27,20 @@ static func is_live_ship(target) -> bool:
 	return is_instance_valid(target) and target.has_method("get_faction_color") and not target.get("is_wreck")
 
 
+# Velocity that closes radially first and only spends the remaining speed budget matching the
+# target's tangential velocity as closing eases near safe_distance.
+static func approach_velocity(direction: Vector3, closing: float, target_velocity: Vector3, top_speed: float) -> Vector3:
+	if top_speed <= 0.0:
+		return target_velocity + direction * closing
+	var target_radial: float = target_velocity.dot(direction)
+	var radial_speed: float = clamp(target_radial + closing, -top_speed, top_speed)
+	var tangent: Vector3 = target_velocity - direction * target_radial
+	var tangent_len: float = tangent.length()
+	var tangent_budget: float = sqrt(max(0.0, top_speed * top_speed - radial_speed * radial_speed))
+	var matched_tangent: Vector3 = tangent * min(1.0, tangent_budget / tangent_len) if tangent_len > 0.001 else Vector3.ZERO
+	return direction * radial_speed + matched_tangent
+
+
 func execute(delta: float):
 	if not is_instance_valid(_movement_system) or not is_instance_valid(_agent_body):
 		return
@@ -84,10 +98,14 @@ func execute(delta: float):
 		_movement_system.request_velocity_pid(_target_velocity, delta)
 		return
 	cmd["holding"] = false
-	# Nose on its travel velocity (or the target when slow); the velocity its own plus toward it, as fast as it can still stop at the approach
-	# distance ("How a ship is flown": no flip to brake)
-	var closing: float = _movement_system.arrival_speed(distance - safe_distance, _movement_system.top_speed(), _movement_system.acceleration())
-	var wanted: Vector3 = _target_velocity + direction * closing
+	# Close radially first, matching tangential motion with the remaining speed budget as closing
+	# eases near the approach distance ("How a ship is flown": no flip to brake).
+	var top_speed: float = _movement_system.top_speed()
+	var accel: float = _movement_system.acceleration()
+	var target_radial: float = _target_velocity.dot(direction)
+	var max_closing: float = top_speed + max(0.0, -target_radial)
+	var closing: float = _movement_system.arrival_speed(distance - safe_distance, max_closing, accel)
+	var wanted: Vector3 = approach_velocity(direction, closing, _target_velocity, top_speed)
 	var heading: Vector3 = wanted.normalized() if wanted.length() > Constants.VELOCITY_ALIGN_MIN_SPEED else direction
 	if heading != Vector3.ZERO:
 		_movement_system.request_rotation_to_pid(heading, delta)
