@@ -348,48 +348,48 @@
     "uk": "ДОВІДКА"
   },
   "help.topic.combat.body": {
-    "en": "Weapons include Lasers (hitscan energy beams), Cannons (kinetic projectiles with ammo), and Guided Missiles.\n\nMissiles actively track their locked target, detonate if they lose lock, and self-destruct at maximum range so fast ships can outrun or evade them.\n\nDecoys and Point Defense autocannons (which consume PD ammunition, restocked at stations) counter incoming missiles. Sensors extend detection range, Thermal Shrouds cut your signature at a power cost, Fire Control boosts weapon range and tracking, Lance Accelerators boost kinetic lance throw speed, release range, and reload at a continuous power draw, and Field Repairers consume Repair Kits (restocked at stations) to patch hull and seal fuel leaks in flight. Distress beacons draw nearby friendlies and scavengers.",
-    "uk": "Озброєння поділяється на лазери (променева енергетична зброя), гармати (кінетичні снаряди з боєзапасом) та керовані ракети.\n\nРакети супроводжують захоплену ціль, вибухають при втраті захоплення та самоліквідуються на максимальній дальності, тому швидкі кораблі можуть від них відірватися.\n\nХибні цілі та турелі ПРО (витрачають набої ПРО, поповнюються на станціях) перехоплюють ракети. Сенсори збільшують дальність виявлення, Теплоекрани зменшують сигнатуру ціною енергії, СУВ підвищує дальність і наведення зброї, Прискорювачі списа збільшують швидкість кидка, дальність пуску й перезарядку списа за постійної витрати енергії, а Польові ремблоки витрачають ремкомплекти для ремонту та усунення витоків у польоті. Сигнали лиха приваблюють союзників і збирачів."
+    "en": "- Lasers: hitscan energy beams.\n- Cannons: kinetic projectiles using ammo.\n- Guided Missiles: track locked target; detonate on lost lock or max range.\n- PD autocannons & Decoys: counter incoming missiles (toggleable on HUD; consume ammo).\n- Utility modules: Sensors, Thermal Shrouds, Fire Control, Lance Accelerators, Field Repairers (Repair Kits).\n- Distress beacons draw nearby friendlies and scavengers.",
+    "uk": "- Лазери: миттєві енергетичні промені.\n- Гармати: кінетичні снаряди з боєзапасом.\n- Керовані ракети: супроводжують ціль; вибухають при втраті захоплення або на макс. дальності.\n- Турелі ПРО і Пастки: перехоплюють ракети (перемикаються на HUD; витрачають боєзапас).\n- Модулі: Сенсори, Теплоекрани, СУВ, Прискорювачі списа, Польові ремблоки (ремкомплекти).\n- Сигнали лиха приваблюють союзників і збирачів."
   },
   "help.topic.combat.title": {
     "en": "Combat & Weapons",
     "uk": "Бій і зброя"
   },
   "help.topic.factions.body": {
-    "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Trading at a faction’s stations raises standing up to a Neutral cap (below Friendly). Escorting workers, collecting patrol wages, and redeeming bounty vouchers raise standing further and can reach Friendly. Destroying wanted ships awards per-faction bounty vouchers that you turn in at a station’s JOBS tab for WP and standing (100% at the issuing faction’s station, or via an open-haven/grey-market broker for a fee; vouchers lapse if your ship is lost). Lawful and outlaw bounty boards do not intersect (neither enforces the other’s bounties), and rival postings are ignored; Friendly factions ignore third-party bounties on you, and civilian ships do not hunt bounties. The bounties board splits into VOUCHERS, POSTED, and WAR tabs and shows only targets on your sensors or last seen by a non-hostile faction’s ships, Active Scanners, or stations; when Friendly or on Patrol Duty, your own sensors automatically report sightings to those factions. You can pay off your own bounties at the posting faction’s station (or via an open-haven or grey-market broker for a fee); clearing a hostile faction’s bounty also restores docking access. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
-    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Торгівля на станціях фракції піднімає репутацію до нейтральної межі (нижче дружньої). Супровід робітників, отримання платні за патрулювання та здача талонів нагород піднімають репутацію вище аж до дружньої. Знищення розшукуваних кораблів дає фракційні талони нагород, які здаються у вкладці ЗАВДАННЯ на станції (100% у фракції-замовника або через посередника у відкритому порту чи на сірому ринку з комісією; талони згорають при втраті корабля). Дошки нагород законних і злочинних фракцій не перетинаються (вони не виконують замовлення одна одної), а нагороди суперників ігноруються; дружні фракції не полюють на вас за чужими нагородами, а цивільні кораблі не займаються полюванням за головами. Дошка нагород поділена на вкладки ТАЛОНИ, РОЗШУК і ВІЙНА та показує лише цілі на ваших сенсорах або востаннє помічені кораблями, активними сканерами чи станціями неворожих фракцій; коли ви дружні або на патрулюванні, ваші сенсори автоматично передають їм помічені цілі. Власні нагороди можна сплатити на станції фракції-замовника (або через посередника у відкритому порту чи на сірому ринку з комісією); сплата ворожої нагороди також відновлює доступ до доків. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+    "en": "- 7 factions: Verdant Prospectors, Agri-Forge Violet Group, Freelancers, Scavengers, Raiders, Syndicate, and roaming Hive.\n- Standing rises via trade (capped below Friendly), escorts, war kills, redeemed bounty vouchers, and patrol wages (once Friendly).\n- Kills award per-faction bounty vouchers; redeem in JOBS (100% at issuer or broker fee; lapse on ship loss).\n- 3-tab board (VOUCHERS, POSTED, WAR): shows only sensor contacts or faction-reported last-seen sightings.\n- Friendly / on-duty players automatically report sightings to those factions.\n- Lawful and outlaw bounty boards do not intersect; rivals ignore each other’s postings; Friendly factions ignore third-party bounties on you; civilian ships do not hunt bounties.\n- Pay off your own bounties in PILOT (amnesty lifts hostile standing to restore docking).\n- Sub-capital flagships lead autonomous faction wings.",
+    "uk": "- 7 фракцій: Verdant Prospectors, Agri-Forge Violet Group, Freelancers, Scavengers, Raiders, Syndicate та мандрівний Hive.\n- Репутація зростає через торгівлю (межа нижче дружньої), супровід, воєнні вбивства, здачу талонів нагород і патрулювання (після дружньої).\n- Знищення розшукуваних дає фракційні талони нагород; здаються в ЗАВДАННЯ (100% у замовника або через посередника; згорають при втраті корабля).\n- 3 вкладки (ТАЛОНИ, РОЗШУК, ВІЙНА): лише цілі на сенсорах або востаннє помічені фракціями.\n- Дружні гравці та гравці на патрулюванні автоматично передають помічені цілі цим фракціям.\n- Дошки законних і злочинних фракцій не перетинаються; суперники ігнорують замовлення одне одного; дружні фракції не полюють на вас за чужими нагородами; цивільні кораблі не полюють.\n- Сплачуйте власні нагороди в ПІЛОТ (амністія відновлює доступ до доків).\n- Субкапітальні флагмани очолюють крила фракцій."
   },
   "help.topic.factions.title": {
     "en": "Factions & Sub-Capitals",
     "uk": "Фракції та субкапітали"
   },
   "help.topic.fitting.body": {
-    "en": "When docked, use YOUR SHIP (fit and unfit parts directly with your ship hold), STORAGE (home station only: transfer items between ship cargo and station storage), TRADE (buy and sell tools, modules, ships, and commodities), JOBS (station Patrol Duty, active work, and 3-tab bounties: VOUCHERS, POSTED, and WAR), PILOT (faction standings, relations, and paying off bounties on you), and INFO (trade routes and maps). Home ports, faction Shipyards, and stations with friendly faction standing offer ship and equipment markets alongside cargo; other stations offer Commodities, INFO, and repairs.\n\nOutposts and Refineries provide partial rearm for utility gear (kinetic lances, decoys, and repair kits), while full hubs, Shipyards, and dens also restock weapon ammunition in full on docking.\n\nHulls split their slot budget 1-to-2 between weapon hardpoints and module bays (at least 2 module bays on any hull). Tools include weapons, Harpoons, and Active Scanners. Modules include Plating, Thrusters, RCS Thrusters, Power Cells, Cargo Pods, Sensors, Thermal Shrouds, Decoy Launchers, Afterburners, Fire Control, Field Repairers, Salvage Winches, Lance Accelerators, and Point Defense.\n\nFitting status accounts for afterburner thrust in top speed. Stacking ship-wide utility modules (Sensors, Thermal Shrouds, Fire Control, Salvage Winches, Lance Accelerators, and Thruster stealth) applies diminishing returns across slots.",
-    "uk": "Після стиковки доступні вкладки ВАШ КОРАБЕЛЬ (встановлення та зняття обладнання безпосередньо через трюм), СКЛАД (лише домашня станція: переміщення предметів між трюмом і складом), ТОРГІВЛЯ (купівля та продаж інструментів, модулів, кораблів і товарів), ЗАВДАННЯ (патрулювання станції, активна робота та 3 вкладки нагород: ТАЛОНИ, РОЗШУК і ВІЙНА), ПІЛОТ (репутація, відносини фракцій та сплата нагород за вас) та ІНФО (торгові маршрути й мапи). Домашні станції, фракційні верфі та станції з дружньою репутацією пропонують ринки кораблів і обладнання разом із вантажами; інші станції пропонують товари, ІНФО та ремонт.\n\nАванпости й переробні заводи поповнюють спецзасоби (кінетичні списи, пастки та ремкомплекти), тоді як великі вузли, верфі й лігва повністю поповнюють боєзапас зброї під час стиковки.\n\nКорпуси ділять бюджет слотів у співвідношенні 1 до 2 між збройовими точками та відсіками модулів (щонайменше 2 модулі на будь-якому корпусі). Інструменти включають зброю, гарпуни та активні сканери. Серед модулів: броня, двигуни, двигуни орієнтації, енергокомірки, вантажні відсіки, сенсори, теплоекрани, пастки, форсаж, СУВ, польові ремблоки, трофейні лебідки, прискорювачі списа та ПРО.\n\nСтатус оснащення враховує форсаж у максимальній швидкості. Встановлення кількох однотипних модулів дає спадну віддачу."
+    "en": "- Docked tabs: YOUR SHIP, STORAGE (home only), TRADE, JOBS (Patrol Duty, work, 3-tab bounties), PILOT (standing, payoff), INFO (routes & maps).\n- Commodities: stations list NO DEMAND when unbought, or SELL BACK at a loss if they sell that item.\n- Markets: home stations, shipyards, and friendly stations sell ships and gear.\n- Rearm: outposts/refineries restock utilities; hubs, shipyards, and dens also restock weapon ammo.\n- Slots: 1:2 tool-to-module budget (min 2 module bays).\n- Stacking ship-wide utility modules applies diminishing returns.",
+    "uk": "- Вкладки станції: ВАШ КОРАБЕЛЬ, СКЛАД (лише вдома), ТОРГІВЛЯ, ЗАВДАННЯ (патрулювання, робота, 3 вкладки нагород), ПІЛОТ (репутація, сплата), ІНФО (маршрути й мапи).\n- Товари: станції показують НЕМАЄ ПОПИТУ або ПОВЕРНУТИ у збиток, якщо продають цей товар.\n- Ринки: домашні станції, верфі та дружні станції продають кораблі й обладнання.\n- Поповнення: аванпости й заводи поповнюють спецзасоби; вузли, верфі й лігва також поповнюють боєзапас зброї.\n- Слоти: співвідношення 1:2 зброя/модулі (мін. 2 модулі).\n- Кілька однотипних модулів дають спадну віддачу."
   },
   "help.topic.fitting.title": {
     "en": "Docking & Fitting",
     "uk": "Станція і спорядження"
   },
   "help.topic.flight.body": {
-    "en": "Steer your ship with keyboard and mouse controls or autopilot commands (APPROACH, FLEE, ORBIT, MANUAL, STOP), and set throttle or engage the afterburner for bursts of speed.\n\nApproach a station or jump route within docking/jump range and press DOCK / TRAVEL to dock or initiate a sector jump. Jumps consume starship fuel based on ship mass.\n\nYou can also start a sector jump directly from the Global Map by selecting an adjacent connected sector and pressing TRAVEL.\n\nThe SAFETY toggle (ON by default) keeps autopilot out of hazard zones (such as star radiation) and prevents weapons or lance charges from hitting non-hostile ships. Turn SAFETY OFF to fly into hazards or fire freely.",
-    "uk": "Керуйте кораблем за допомогою клавіатури й миші або команд автопілота (ЗБЛИЖЕННЯ, ВІДСТУП, ОРБІТА, РУЧНИЙ, СТОП), регулюйте тягу та вмикайте форсаж для прискорення.\n\nПідлетіть до станції або точки стрибка в межах радіуса взаємодії та натисніть СТИКОВКА / СТРИБОК. Стрибок витрачає пальне залежно від маси корабля.\n\nТакож можна розпочати переліт безпосередньо з Глобальної мапи, обравши сусідній з’єднаний сектор і натиснувши СТРИБОК.\n\nПеремикач ЗАПОБІЖНИК (УВІМК. за замовчуванням) утримує автопілот поза небезпечними зонами (зокрема радіацією зір) і не дає зброї чи списам бити по неворожих кораблях. Вимкніть ЗАПОБІЖНИК, щоб залітати в небезпеки або стріляти без обмежень."
+    "en": "- Controls: keyboard/mouse or autopilot (APPROACH, FLEE, ORBIT, MANUAL, STOP), throttle, afterburner.\n- DOCK / TRAVEL at stations or jump points (jumps burn fuel by ship mass).\n- Jump directly from the Global Map by selecting an adjacent sector and pressing TRAVEL.\n- SAFETY (ON by default): avoids hazards and blocks fire on non-hostiles.",
+    "uk": "- Керування: клавіатура/миша або автопілот (ЗБЛИЖЕННЯ, ВІДСТУП, ОРБІТА, РУЧНИЙ, СТОП), тяга, форсаж.\n- СТИКОВКА / СТРИБОК біля станцій і точок стрибка (витрачає пальне за масою корабля).\n- Переліт також доступний із Глобальної мапи (оберіть сусідній сектор і СТРИБОК).\n- ЗАПОБІЖНИК (УВІМК. за замовчуванням): оминає небезпеки та блокує вогонь по неворожим."
   },
   "help.topic.flight.title": {
     "en": "Flight & Controls",
     "uk": "Політ і керування"
   },
   "help.topic.hud.body": {
-    "en": "The HUD shows your hull, power, speed, target bracket, edge pips/directional arrows for off-screen targets, directional damage flashes, and bottom tool buttons (up to 10 tools and 10 modules per ship).\n\nShip diamond markers scale with hull weight class (1.0x for light ships up to 2.0x for sub-capitals), while weapon platforms use smaller rectangles.\n\nWhen a target is locked, weapon tool buttons display a range pip whenever the target is within that weapon’s maximum range.\n\nNPC pilot rank pips under a target bracket indicate rookie-to-ace skill and judgement. Sub-capital ships are flown by unranked crews with 100% judgement and show no rank pips.",
-    "uk": "HUD показує міцність корпусу, енергію, швидкість, маркер цілі, крайові мітки й стрілки напрямку для позаекранних цілей, спалахи напрямку влучань та нижні кнопки інструментів (до 10 інструментів і 10 модулів на корабель).\n\nРомбоподібні маркери кораблів масштабуються залежно від класу ваги корпусу (від 1.0x для легких до 2.0x для субкапітальних), а збройові платформи позначаються меншими прямокутниками.\n\nКоли ціль захоплена, на кнопках зброї з’являється індикатор дальності, щойно ціль потрапляє в межі максимальної дальності цієї зброї.\n\nПозначки рангу під маркером NPC показують рівень пілота від новачка до аса. Субкапітальні кораблі керуються безранговими екіпажами зі 100% точністю оцінки та не мають позначок рангу."
+    "en": "- Bars & cues: hull, power, speed, sig, target brackets, off-screen arrows, damage flashes.\n- Bottom bar: weapons (range pips when locked), LANCE, BURN, PD (ON/OFF + ammo), DECOY (ON/OFF + ammo), SAFETY.\n- Markers: ship diamonds scale by weight class; weapon platforms are rectangles.\n- Rank pips show NPC skill (sub-capitals are unranked).",
+    "uk": "- Індикатори: корпус, енергія, швидкість, сигнатура, маркери цілей, стрілки напрямку, спалахи влучань.\n- Нижня панель: зброя (індикатор дальності), СПИС, ФОРСАЖ, ПРО (УВІМК/ВИМК + набої), ПАСТКИ (УВІМК/ВИМК + запас), ЗАПОБІЖНИК.\n- Маркери: ромби кораблів масштабуються за вагою; платформи — прямокутники.\n- Позначки рангу показують навички NPC (субкапітали без рангу)."
   },
   "help.topic.hud.title": {
     "en": "HUD & Targeting",
     "uk": "Інтерфейс і цілі"
   },
   "help.topic.interactions.body": {
-    "en": "Select any live ship or station and press INTERACT (I) to open the Interactions window.\n\nESCORT A WORKER: Guard a non-hostile miner, trader, or scavenger within 3 km to earn 20 percent of its cargo sales plus patrol time. Escorted traders match your pace automatically.\n\nLEAD A WING: Friendly fighters join your wing (gold filled diamonds, always visible on HUD & Map). All cargo sales and redeemed bounties split equally across the wing. Wingmen act autonomously, share targets, dock to repair/sell, and jump with you between sectors.\n\nPATROL DUTY: Armed friendly pilots earn hourly wages at faction patrol pickets (and station perimeters when Patrol Duty is active via station INTERACT or a docked station’s JOBS tab). Dock at a faction station to collect wages and turn in bounty vouchers in JOBS. Check PILOT for faction standings and bounties on you.",
-    "uk": "Виберіть будь-який корабель або станцію і натисніть ЗВ'ЯЗОК (I), щоб відкрити вікно взаємодій.\n\nСУПРОВІД РОБІТНИКА: Охороняйте неворожого шахтаря, торговця чи сміттяра в межах 3 км, щоб отримувати 20 відсотків від його продажів та час патрулювання. Торговці у супроводі автоматично тримають ваш темп.\n\nЛАНКА: Дружні бійці приєднуються до вашої ланки (золоті заповнені ромби, завжди видимі на HUD і Карті). Усі доходи від вантажу й зданих нагород діляться порівну. Ведені діють автономно, ділять цілі, стикуються для ремонту й торгівлі та стрибають з вами між секторами.\n\nПАТРУЛЮВАННЯ: Озброєні дружні пілоти отримують погодинну платню на патрульних пікетах (та поблизу станцій при активному патрулюванні через ЗВ'ЯЗОК зі станцією або у вкладці ЗАВДАННЯ на станції). Стикуйтесь зі станцією фракції для оплати й здачі талонів нагород у ЗАВДАННЯ. Переглядайте репутацію та нагороди за вас у вкладці ПІЛОТ."
+    "en": "- Select a live ship or station and press INTERACT (I).\n- ESCORT WORKER: guard a non-hostile worker within 3 km for 20% of sales + standing.\n- LEAD A WING: friendly fighters split sales and redeemed bounties, and jump with you.\n- PATROL DUTY: armed friendly pilots earn hourly wages at pickets and station perimeters (toggle via station INTERACT or docked JOBS).",
+    "uk": "- Виберіть корабель або станцію і натисніть ЗВ'ЯЗОК (I).\n- СУПРОВІД РОБІТНИКА: охороняйте неворожого робітника в межах 3 км (20% від продажів + репутація).\n- ЛАНКА: дружні бійці ділять дохід від продажів і нагород та стрибають з вами.\n- ПАТРУЛЮВАННЯ: озброєні дружні пілоти отримують погодинну платню на пікетах і біля станцій (через ЗВ'ЯЗОК або вкладку ЗАВДАННЯ)."
   },
   "help.topic.interactions.title": {
     "en": "INTERACTIONS, WINGS & JOBS",
@@ -404,16 +404,16 @@
     "uk": "Мапа, радіо й торгівля"
   },
   "help.topic.mining.body": {
-    "en": "Prospectors crack asteroid shells with kinetic lances, extract exposed cores with mining lasers while managing heat, and haul ore chunks using harpoons (boosted by Salvage Winch modules). Refineries process raw Ore and Scrap Metal into Starship Fuel and Alloy Billets.\n\nActive Scanners boost sensor range at high power and signature cost, dropping temporary Discovery Beacons on cold wrecks for Scavengers. Human wrecks yield three tiers of salvage scaled by hull size: Scrap Metal, Salvaged Parts, and rare Intact Components. Hive wrecks yield Xeno-Biotech, while deep-space derelicts hold Relic Alloys.\n\nIn Options, you can tune Wreck LOD (default LOD0, or lower detail levels for performance).",
-    "uk": "Старателі розколюють оболонку астероїдів кінетичними списами, видобувають оголене ядро буровими лазерами з контролем нагріву та притягують шматки руди гарпунами (які підсилюються Трофейною лебідкою). Переробні заводи перетворюють руду та металобрухт на паливо й сплавні заготовки.\n\nАктивні сканери посилюють сенсори ціною енергії та високої сигнатури, залишаючи тимчасові маяки знахідок на холодних уламках для Scavengers. Уламки людських кораблів дають три рівні трофеїв залежно від розміру корпусу: Металобрухт, Вцілілі деталі та рідкісні Неушкоджені компоненти. Уламки Hive дають Ксенобіотех, а стародавні рештки — Реліктові сплави.\n\nУ налаштуваннях можна обрати рівень деталізації уламків (за замовчуванням LOD0)."
+    "en": "- Crack asteroids with kinetic lances, mine exposed cores with lasers, haul ore with harpoons (boosted by Salvage Winches).\n- Refineries convert Ore and Scrap Metal into Fuel and Alloy Billets.\n- Active Scanners extend sensors (and bounty sightings) and mark cold wrecks with Discovery Beacons.\n- Salvage tiers: Scrap Metal, Salvaged Parts, Intact Components, Xeno-Biotech (Hive), Relic Alloys (derelicts).\n- Wreck LOD is tunable in Options.",
+    "uk": "- Розколюйте астероїди списами, видобувайте ядра лазерами, тягніть руду гарпунами (підсилюються Трофейною лебідкою).\n- Заводи перетворюють руду й брухт на паливо та сплави.\n- Активні сканери збільшують дальність сенсорів (і помічання нагород) та ставлять маяки на холодні уламки.\n- Трофеї: Металобрухт, Вцілілі деталі, Неушкоджені компоненти, Ксенобіотех (Hive), Реліктові сплави.\n- Деталізація уламків (Wreck LOD) налаштовується в Опціях."
   },
   "help.topic.mining.title": {
     "en": "Mining, Salvage & Settings",
     "uk": "Видобуток і налаштування"
   },
   "help.topic.overview.body": {
-    "en": "GDTLancer is an open-sector space sandbox.\n\nYou start in a Basalt (Skiff) industrial hull with standard equipment, starting starship fuel in your cargo hold, empty station storage, and 1000 WP in the bank.\n\nIf your ship is destroyed, the live sector state (NPCs, asteroid timers, and wrecks) is preserved. You are resupplied at a station with a Basalt (Skiff) and standard equipment (with no free fuel), while your station storage and bank balance remain intact.",
-    "uk": "GDTLancer — це космічна пісочниця з відкритими секторами.\n\nВи починаєте на промисловому корпусі Basalt (Skiff) зі стандартним спорядженням, початковим запасом пального в трюмі, порожнім складом станції та 1000 WP на рахунку.\n\nЯкщо ваш корабель знищено, стан живого сектора (NPC, таймери астероїдів та уламки) зберігається. Вас відновлюють на станції з кораблем Basalt (Skiff) і стандартним спорядженням (без безкоштовного пального), а склад і рахунок у банку повністю зберігаються."
+    "en": "- Open-sector space sandbox.\n- Start: Basalt (Skiff), standard gear, starting fuel, empty storage, 1000 WP.\n- On ship loss: live sector, bank, and station storage stay; respawn in Basalt (Skiff) without free fuel; unredeemed bounty vouchers lapse.",
+    "uk": "- Космічна пісочниця з відкритими секторами.\n- Старт: Basalt (Skiff), стандартне спорядження, стартове пальне, порожній склад, 1000 WP.\n- При втраті корабля: сектор, банк і склад зберігаються; відновлення на Basalt (Skiff) без безкоштовного пального; нездані талони нагород згорають."
   },
   "help.topic.overview.title": {
     "en": "Overview",
@@ -636,16 +636,16 @@
     "uk": "%s: «%s» завершено"
   },
   "interact.no_ship": {
-    "en": "NO SHIP SELECTED",
-    "uk": "КОРАБЕЛЬ НЕ ОБРАНО"
+    "en": "NO TARGET SELECTED",
+    "uk": "ЦІЛЬ НЕ ОБРАНО"
   },
   "interact.note.ask": {
     "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. TAP AN OPTION TO ASK IT, AGAIN TO END IT.",
     "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТОРКНІТЬСЯ ВАРІАНТА, ЩОБ ПОПРОСИТИ, ЩЕ РАЗ — ЩОБ ПРИПИНИТИ."
   },
   "interact.note.pilot": {
-    "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. WHAT ANYONE MAY KNOW OF THIS PILOT.",
-    "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ТЕ, ЩО БУДЬ-ХТО МОЖЕ ЗНАТИ ПРО ЦЬОГО ПІЛОТА."
+    "en": "THE GAME IS PAUSED WHILE THIS IS OPEN. PUBLIC INFO ON THIS TARGET.",
+    "uk": "ГРУ ПРИЗУПИНЕНО, ПОКИ ЦЕ ВІКНО ВІДКРИТЕ. ВІДКРИТІ ДАНІ ПРО ЦЮ ЦІЛЬ."
   },
   "interact.nothing": {
     "en": "NOTHING TO ASK OF IT: %s",
@@ -668,8 +668,8 @@
     "uk": "ПРОХАННЯ"
   },
   "interact.tab.pilot": {
-    "en": "PILOT",
-    "uk": "ПІЛОТ"
+    "en": "INFO",
+    "uk": "ІНФО"
   },
   "interact.why.followers_full": {
     "en": "You have %d ships with you already",
@@ -1156,12 +1156,12 @@
     "uk": "%s оголошує нагороду за вас: %d WP"
   },
   "msg.decoy.missed": {
-    "en": "Decoy out (%d left): the missile kept on",
-    "uk": "Пастку випущено (лишилось %d): ракета не відхилилась"
+    "en": "Decoy missed (%d left)",
+    "uk": "Пастка не спрацювала (лишилось %d)"
   },
   "msg.decoy.taken": {
-    "en": "Decoy out (%d left): the missile took it",
-    "uk": "Пастку випущено (лишилось %d): ракета пішла на неї"
+    "en": "Decoy lured missile (%d left)",
+    "uk": "Пастка відвела ракету (лишилось %d)"
   },
   "msg.dock.cannot": {
     "en": "Can not dock with target",
@@ -1176,8 +1176,8 @@
     "uk": "Оберіть станцію, щоб причалити"
   },
   "msg.dock.too_far": {
-    "en": "Too far to dock: %.0f m to the station, %.0f m needed",
-    "uk": "Задалеко для причалювання: %.0f м до станції, треба %.0f м"
+    "en": "Too far to dock (%.0f m / %.0f m)",
+    "uk": "Задалеко для стиковки (%.0f м / %.0f м)"
   },
   "msg.escort_out_of_range": {
     "en": "Out of pay range of %s (%.0f km)",
@@ -1208,36 +1208,36 @@
     "uk": "Замало пального для стрибка: %d із %d од."
   },
   "msg.harpoon.hold_full": {
-    "en": "Hold full: nothing more can be stripped. The harpoon keeps towing; sell cargo at a station",
-    "uk": "Трюм повний: більше нічого не зняти. Гарпун і далі буксирує; продайте вантаж на станції"
+    "en": "Hold full: towing continues",
+    "uk": "Трюм повний: буксирування триває"
   },
   "msg.harpoon.missed": {
     "en": "Harpoon: missed, winching in",
     "uk": "Гарпун: промах, намотує трос"
   },
   "msg.harpoon.no_power": {
-    "en": "Harpoon: not enough energy to fire",
-    "uk": "Гарпун: замало енергії для пострілу"
+    "en": "Harpoon: no power",
+    "uk": "Гарпун: немає енергії"
   },
   "msg.harpoon.nothing_left": {
-    "en": "Harpoon: nothing left to strip, cable released",
-    "uk": "Гарпун: знімати більше нічого, трос відпущено"
+    "en": "Harpoon: nothing left to strip",
+    "uk": "Гарпун: знімати більше нічого"
   },
   "msg.harpoon.snapped": {
     "en": "Harpoon: the cable snapped",
     "uk": "Гарпун: трос обірвався"
   },
   "msg.harpoon.stripped": {
-    "en": "Harpoon: stripped clean, %d units into the hold, cable released",
-    "uk": "Гарпун: знято все, %d од. у трюм, трос відпущено"
+    "en": "Harpoon: stripped %d units",
+    "uk": "Гарпун: знято %d од."
   },
   "msg.harpoon.stripped_one": {
-    "en": "Harpoon: stripped clean, %d unit into the hold, cable released",
-    "uk": "Гарпун: знято все, %d од. у трюм, трос відпущено"
+    "en": "Harpoon: stripped %d unit",
+    "uk": "Гарпун: знято %d од."
   },
   "msg.holding": {
-    "en": "Holding at weapon range: %s off, as your weapons on it reach. Switch them off to fly all the way in",
-    "uk": "Тримаюсь на дистанції зброї: %s, куди дістає ваша зброя. Вимкніть її, щоб підлетіти впритул"
+    "en": "Holding at weapon range (%s)",
+    "uk": "Дистанція зброї (%s)"
   },
   "msg.home.decoys": {
     "en": "%d decoys for %d WP",
@@ -1276,16 +1276,16 @@
     "uk": "Спис увійшов: %d шкоди"
   },
   "msg.lance.made_safe": {
-    "en": "Lance made safe: it arms only at an asteroid or a hostile",
-    "uk": "Спис на запобіжнику: зводиться лише на астероїд чи ворога"
+    "en": "Lance made safe",
+    "uk": "Спис на запобіжнику"
   },
   "msg.lance.only_ships_rocks": {
     "en": "The lance strikes only ships and rocks",
     "uk": "Спис б'є лише по кораблях і скелях"
   },
   "msg.lance.ore_broken": {
-    "en": "Ore broken off: burn each piece's crust off, let it cool, harpoon it. The lance is in the rock: make the lance safe and fly by it slowly, or harpoon it out",
-    "uk": "Руду відколото: випаліть кірку з кожного шматка, дайте охолонути, візьміть гарпуном. Спис у скелі: поставте спис на запобіжник і повільно пролетіть поруч або витягніть гарпуном"
+    "en": "Ore broken off",
+    "uk": "Руду відколото"
   },
   "msg.lance.reason.angle": {
     "en": "at %d degrees",
@@ -1304,12 +1304,12 @@
     "uk": "скелю вироблено"
   },
   "msg.lance.safety_only_at": {
-    "en": "Safety on: the lance arms only at an asteroid or a hostile (SAFETY to arm)",
-    "uk": "Запобіжник: спис зводиться лише на астероїд чи ворога (ЗАПОБІЖНИК, щоб звести)"
+    "en": "Safety ON: target not hostile or rock",
+    "uk": "Запобіжник: ціль не ворог і не скеля"
   },
   "msg.lance.safety_select": {
-    "en": "Safety on: select an asteroid or a hostile to arm the lance",
-    "uk": "Запобіжник: оберіть астероїд чи ворога, щоб звести спис"
+    "en": "Safety ON: select an asteroid or hostile",
+    "uk": "Запобіжник: оберіть астероїд чи ворога"
   },
   "msg.lance_charge": {
     "en": "%s ship charging you with a lance!",
@@ -1328,8 +1328,8 @@
     "uk": "Ракету збито"
   },
   "msg.missile_inbound": {
-    "en": "Missile inbound! Lasers shoot it down; a rock in its path stops it",
-    "uk": "Ракета летить! Лазери її збивають; скеля на шляху її зупиняє"
+    "en": "Missile inbound!",
+    "uk": "Ракета летить!"
   },
   "msg.on_patrol": {
     "en": "%s: on %s patrol, paid at its havens",
@@ -1352,8 +1352,8 @@
     "uk": "Плата за патруль від %s: %d WP"
   },
   "msg.radiation.in": {
-    "en": "RADIATION: the nearer the star, the more hull it burns",
-    "uk": "РАДІАЦІЯ: що ближче до зорі, то більше корпусу вона випалює"
+    "en": "RADIATION WARNING",
+    "uk": "РАДІАЦІЙНА НЕБЕЗПЕКА"
   },
   "msg.radiation.out": {
     "en": "Out of the radiation",
@@ -1364,24 +1364,24 @@
     "uk": "Знову вдома на новому кораблі. Рахунок і склад збережено: %d WP"
   },
   "msg.safety.not_hostile": {
-    "en": "Safety on: not hostile (SAFETY to fire)",
-    "uk": "Запобіжник: не ворог (ЗАПОБІЖНИК, щоб стріляти)"
+    "en": "Safety ON: target not hostile",
+    "uk": "Запобіжник: ціль не ворожа"
   },
   "msg.safety.off": {
-    "en": "Safety off: weapons fire on any ship; autopilot may enter hazard zones",
-    "uk": "Запобіжник вимкнено: зброя стріляє по будь-якому кораблю; автопілот може заходити в небезпечні зони"
+    "en": "Safety OFF",
+    "uk": "Запобіжник ВИМК."
   },
   "msg.safety.on": {
-    "en": "Safety on: weapons hold fire on non-hostiles; autopilot avoids hazard zones",
-    "uk": "Запобіжник увімкнено: зброя не стріляє по неворогах; автопілот обминає небезпечні зони"
+    "en": "Safety ON",
+    "uk": "Запобіжник УВІМК."
   },
   "msg.save_updated": {
     "en": "Save updated: %s",
     "uk": "Збереження оновлено: %s"
   },
   "msg.select_ship_to_interact": {
-    "en": "Select a ship to interact with",
-    "uk": "Оберіть корабель для взаємодії"
+    "en": "Select a ship or station to interact with",
+    "uk": "Оберіть корабель або станцію для взаємодії"
   },
   "msg.select_to_approach": {
     "en": "Select something to approach",
@@ -1396,16 +1396,16 @@
     "uk": "Оберіть, навколо чого кружляти"
   },
   "msg.tool.crust": {
-    "en": "%s: burn the crust off with a laser first",
-    "uk": "%s: спершу випаліть кірку лазером"
+    "en": "%s: crusted ore",
+    "uk": "%s: руда в кірці"
   },
   "msg.tool.empty": {
-    "en": "%s empty: refill at a base, or salvage a wreck that carried the same",
-    "uk": "%s: порожньо. Поповніть на базі або зніміть з уламка, що мав таке саме"
+    "en": "%s: empty",
+    "uk": "%s: порожньо"
   },
   "msg.tool.hot": {
-    "en": "%s: the ore is still hot, wait for it to cool",
-    "uk": "%s: руда ще гаряча, зачекайте, поки охолоне"
+    "en": "%s: ore too hot",
+    "uk": "%s: руда ще гаряча"
   },
   "msg.tool.needs_harpoon": {
     "en": "%s needs a wreck or bared ore selected",
@@ -1428,8 +1428,8 @@
     "uk": "Цей інструмент поки не працює"
   },
   "msg.tool.off_sensors": {
-    "en": "%s: the target is off the sensors, close in",
-    "uk": "%s: ціль поза сенсорами, підлетіть ближче"
+    "en": "%s: target off sensors",
+    "uk": "%s: ціль поза сенсорами"
   },
   "msg.tool.retracting": {
     "en": "Harpoon cable still winching in",
@@ -1456,8 +1456,8 @@
     "uk": "Частка пулу ланки від %s: %d WP"
   },
   "msg.worked_out": {
-    "en": "Worked out: ore back in %s; pick another rock",
-    "uk": "Вироблено: руда повернеться за %s; оберіть іншу скелю"
+    "en": "Worked out: ore back in %s",
+    "uk": "Вироблено: руда за %s"
   },
   "name.active_scanner_mk_i": {
     "en": "Active Scanner Mk I",
@@ -2568,8 +2568,8 @@
     "uk": "Зберігаються за фракціями. Здаються на станції фракції-замовника (100%) або через посередника з комісією; згорають при втраті корабля."
   },
   "msg.bounty_voucher": {
-    "en": "Bounty voucher earned: %d WP (turn in at a station's JOBS tab)",
-    "uk": "Отримано талон нагороди: %d WP (здайте у вкладці ЗАВДАННЯ на станції)"
+    "en": "Bounty voucher: +%d WP",
+    "uk": "Талон нагороди: +%d WP"
   },
   "pilot.bounties_note": {
     "en": "Hunters claim them by killing you; they lapse when your ship is lost.",

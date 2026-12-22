@@ -40,6 +40,8 @@ Reference for anyone changing how the UI's text is sized: every piece of text in
 | 19 | ButtonTool4/Label                          | TOOL 4         | `Label` (default 22) |           |
 | 20 | ButtonLance/Label                          | LANCE          | `Label` (default 22) |           |
 | 21 | ButtonAfterburner/Label                    | BURN           | `Label` (default 22) |           |
+| 21b | ButtonPD/Label                            | PD             | `SmallLabel` (small 18) |        |
+| 21c | ButtonDecoy/Label                         | DECOY          | `SmallLabel` (small 18) |        |
 | 22 | ButtonSafety/Label                         | SAFETY         | `Label` (default 22) |           |
 | 23 | ButtonHudLook/LabelButtonHudLook           | HUD / STANDARD | `Label` (default 22) |           |
 | 24 | LabelContainer/LabelThrustSlider           | THRUST         | `Label` (default 22) |           |
@@ -79,8 +81,8 @@ Reference for anyone changing how the UI's text is sized: every piece of text in
 | #  | Where                                     | Shows                      | Look (font)                            | Change to |
 |----|-------------------------------------------|----------------------------|----------------------------------------|-----------|
 | 40 | ButtonMenu                                | MENU                       | `Button` (default 22)                  |           |
-| 41 | TabFitting                                | [FITTING]                  | `TabButton` (default 22, lighter fill) |           |
-| 42 | TabMarket                                 | MARKET                     | `TabButton` (default 22, lighter fill) |           |
+| 41 | TabYourShip                               | [YOUR SHIP]                | `TabButton` (default 22, lighter fill) |           |
+| 42 | TabStorage / TabTrade / TabJobs / TabPilot / TabInfo | STORAGE, TRADE, JOBS, PILOT, INFO | `TabButton` (default 22, lighter fill) |           |
 | 43 | Header/Title                              | HOME STATION               | `Label` (default 22)                   |           |
 | 44 | ButtonUndock                              | UNDOCK                     | `CloseButton` (large 33, amber)        |           |
 | 45 | Ship/Title                                | SHIP - tap a slot to unfit | `HeadingLabel` (large 33, amber)       |           |
@@ -111,7 +113,7 @@ Reference for anyone changing how the UI's text is sized: every piece of text in
 | 60 | Header/Title       | INTERACT                                  | `TitleLabel` (large 33)                   |           |
 | 61 | ButtonClose        | CLOSE                                     | `CloseButton` (large 33, amber)           |           |
 | 62 | ButtonAsk          | ASK                                       | `LargeTabButton` (large 33, lighter fill) |           |
-| 63 | ButtonPilot        | PILOT                                     | `LargeTabButton` (large 33, lighter fill) |           |
+| 63 | ButtonPilot        | INFO                                      | `LargeTabButton` (large 33, lighter fill) |           |
 | 64 | Layout/Side        | ALLIED                                    | `NoteLabel` (default 22, faded)           |           |
 | 65 | Options/Option     | OPTION: OFF                               | `LargeButton` (large 33)                  |           |
 | 66 | Options/OptionNote | —                                         | `NoteLabel` (default 22, faded)           |           |

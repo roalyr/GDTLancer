@@ -319,6 +319,17 @@ func test_cargo_buyback_price_and_no_standing_gain():
 	TemplateDatabase.assets_commodities = saved_comm
 
 
+func test_every_standing_faction_has_a_path_to_friendly():
+	for faction in TemplateDatabase.factions:
+		if not Standing.has_standing(faction):
+			continue
+		var spec: Dictionary = TemplateDatabase.factions[faction]
+		var starts_friendly: bool = float(spec.get("standing", 0.0)) >= Constants.STANDING_FRIENDLY
+		var has_escorts: bool = bool(spec.get("escorts", false))
+		var has_standing_enemy: bool = not Standing.war_enemies(faction).empty()
+		assert_true(starts_friendly or has_escorts or has_standing_enemy, "%s has a reliable path to FRIENDLY" % faction)
+
+
 func test_fitting_window_has_jobs_and_pilot_tabs_split():
 	var player := _ship("player", Vector3.ZERO, true)
 	player.fit = {"tools": [], "modules": []}
