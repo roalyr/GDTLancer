@@ -127,7 +127,7 @@ func test_dev_options_change_what_happens_not_what_npcs_read():
 	ship.power = 10.0
 	var signature: float = ship.get_signature()
 	tools.open_dev()
-	assert_eq(tools._list.get_child_count(), DebugTools.CHEATS.size(), "A switch each")
+	assert_eq(tools._list.get_child_count(), DebugTools.CHEATS.size() + 1, "A switch each plus RESUPPLY AMMO")
 	tools.toggle_cheat("no_damage")
 	tools.toggle_cheat("infinite_energy")
 	ship.apply_damage(30.0)
@@ -225,3 +225,16 @@ func test_a_hull_swap_keeps_place_speed_and_the_parts_that_still_fit():
 	TemplateDatabase.assets_ships = saved_ships
 	GlobalRefs.agent_spawner = saved_spawner
 	GlobalRefs.player_agent_body = null
+
+
+func test_dev_resupply_ammo_refills_pd_and_decoys():
+	ship.fit_stats = {"pd_ammo": 40, "decoy_charges": 4}
+	ship.pd_ammo = 5
+	ship.decoys = 1
+	tools.open_dev()
+	tools.resupply_ammo()
+	assert_eq(ship.pd_ammo, 40, "Refills PD ammo to capacity")
+	assert_eq(ship.decoys, 4, "Refills decoys to capacity")
+	assert_string_contains(tools._status.text, "RESUPPLIED")
+	tools.resupply_ammo()
+	assert_string_contains(tools._status.text, "ALREADY FULL")

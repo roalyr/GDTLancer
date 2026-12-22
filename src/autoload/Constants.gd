@@ -469,7 +469,7 @@ const VIEW_NEAR = 1
 const VIEW_MID = 2
 const VIEW_FAR = 3
 const VIEW_DOT = 4
-const VIEW_BAND_SHARES = [0.33, 0.12, 0.04, 0.013]  # Screen share to reach CLOSE, NEAR, MID, FAR
+const VIEW_BAND_SHARES = [0.33, 0.12, 0.04, 0.006]  # Screen share to reach CLOSE, NEAR, MID, FAR
 const VIEW_BAND_HYSTERESIS = 0.1  # Share of a threshold to pass beyond before switching back
 # Levels of detail by band (CLOSE, NEAR, MID, FAR, DOT), clamped to the levels a model has.
 const LOD_LEVEL_BY_BAND = [0, 0, 1, 2, 3]  # Low-poly models (ships): keep detail long

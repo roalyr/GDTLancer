@@ -1004,3 +1004,45 @@ func test_drawn_cable_interpolates_rope_between_physics_steps():
 	drawn = tether.drawn_points(points)
 	assert_eq(drawn[2], Vector3(0, 4, -100), "Attached end stays locked to shifted towed body")
 	Interp.set_enabled(get_tree(), was_interp)
+
+
+func test_laser_beam_stays_toplevel_and_origin_matches_far_rotated_shooter():
+	var LaserBeam = load("res://src/core/agents/effects/laser_beam.gd")
+	var beam_probe = LaserBeam.new()
+	assert_true(beam_probe.is_set_as_toplevel(), "LaserBeam is top-level before add_child")
+	assert_eq(beam_probe.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "LaserBeam opts out of interpolation before add_child")
+	beam_probe.free()
+	shooter.global_transform = Transform(Basis(Vector3.UP, 1.1), Vector3(20000, 500, -15000))
+	target.global_transform = Transform(Basis(Vector3.UP, -0.7), Vector3(20200, 520, -15050))
+	controller.activate(0, target)
+	controller._physics_process(0.016)
+	var beams := _beams()
+	assert_eq(beams.size(), 1)
+	var beam = beams[0]
+	assert_almost_eq(beam.global_transform.origin, shooter.global_transform.origin, Vector3.ONE * 0.01, "Beam transform anchored at shooter origin, not world zero")
+	assert_almost_eq(beam.get_end_points()[0], shooter.global_transform.origin, Vector3.ONE * 0.01)
+	assert_lt(beam.get_end_points()[1].distance_to(target.global_transform.origin), 60.0)
+
+
+func test_pd_enabled_toggle_stops_pd_autocannon_from_firing():
+	var Missile = load("res://src/core/agents/components/missile.gd")
+	var AgentScript = load("res://src/core/agents/agent.gd")
+	var ship = AgentScript.new()
+	ship.fit_stats = {"pd_damage": 20.0, "pd_ammo": 10}
+	ship.pd_ammo = 10
+	ship.pd_enabled = false
+	ship.power_max = 100.0
+	ship.power = 100.0
+	add_child_autofree(ship)
+	var tc = ToolControllerScript.new()
+	ship.add_child(tc)
+	var m = Missile.new()
+	m.target = ship
+	m.hp = 50.0
+	add_child_autofree(m)
+	m.global_transform.origin = Vector3(100, 0, 0)
+	tc._point_defence()
+	assert_eq(ship.pd_ammo, 10, "PD disabled: does not fire or spend ammo")
+	ship.pd_enabled = true
+	tc._point_defence()
+	assert_eq(ship.pd_ammo, 9, "PD enabled: fires and spends 1 round")

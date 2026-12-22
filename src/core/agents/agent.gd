@@ -79,8 +79,10 @@ const Partnership = preload("res://src/core/systems/partnership.gd")
 const Relation = preload("res://src/core/systems/relation.gd")
 const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 var decoys: int = 0  # Decoy launcher charges left (fit_stats decoy_charges when full)
+var decoys_enabled: bool = true  # Decoy launcher toggle (HUD ButtonDecoy)
 var repair_kits: int = 0  # Field Repairer charges left (fit_stats repair_kits when full)
 var pd_ammo: int = 0  # Point Defense autocannon rounds left (fit_stats pd_ammo when full)
+var pd_enabled: bool = true  # Point Defense autocannon toggle (HUD ButtonPD)
 var _repair_buffer: float = 0.0  # Remaining HP from the currently active repair kit
 var _despawning: bool = false
 var afterburner_lit: bool = false  # Afterburner on: extra thrust, power drain, a hot plume
@@ -1834,7 +1836,7 @@ func _step(delta: float) -> void:
 				if is_player():
 					GameState.player_hull = hull
 				repairer_active = true
-	if decoys > 0 and not is_wreck and not is_docked:
+	if decoys_enabled and decoys > 0 and not is_wreck and not is_docked:
 		_decoy_watch -= delta
 		if _decoy_watch <= 0.0:
 			_decoy_watch = 0.1

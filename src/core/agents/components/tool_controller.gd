@@ -622,7 +622,8 @@ func _point_defence() -> void:
 	var fit_stats = _agent_body.get("fit_stats")
 	var pd_damage: float = float(fit_stats.get("pd_damage", 0.0)) if fit_stats is Dictionary else 0.0
 	var pd_ammo_left: int = int(_agent_body.get("pd_ammo")) if _agent_body.get("pd_ammo") != null else 0
-	var pd_ready: bool = pd_damage > 0.0 and _pd_timer <= 0.0 and pd_ammo_left > 0
+	var pd_on: bool = _agent_body.get("pd_enabled") != false
+	var pd_ready: bool = pd_on and pd_damage > 0.0 and _pd_timer <= 0.0 and pd_ammo_left > 0
 	if not free_laser and not pd_ready:
 		return
 	var missiles: Array = StepCache.group(get_tree(), MissileScript.GROUP)

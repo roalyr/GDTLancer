@@ -65,6 +65,8 @@ onready var label_hud_look: Label = $ScreenControls/CenterRightZone/ButtonHudLoo
 onready var tool_buttons: Array = _tool_button_nodes()
 onready var button_lance: TextureButton = $ScreenControls/TemporaryToolZone/ButtonLance
 onready var button_afterburner: TextureButton = $ScreenControls/TemporaryToolZone/ButtonAfterburner
+onready var button_pd: TextureButton = $ScreenControls/TemporaryToolZone/ButtonPD
+onready var button_decoy: TextureButton = $ScreenControls/TemporaryToolZone/ButtonDecoy
 onready var button_safety: TextureButton = $ScreenControls/TemporaryToolZone/ButtonSafety
 var fitting_window: Control = null
 var interaction_window: Control = null  # INTERACT: what the selected ship may be asked (InteractionWindow)
@@ -218,12 +220,14 @@ func _ready():
 
 	_pointer_router = PointerRouterClass.new(self)
 	add_child(_pointer_router)
-	for button in tool_buttons + [button_lance, button_afterburner, button_safety]:
+	for button in tool_buttons + [button_lance, button_afterburner, button_pd, button_decoy, button_safety]:
 		UiScale.set_base(button, {"rect_min_size": Vector2(Constants.HUD_TOOL_BUTTON_WIDTH, Constants.HUD_TOOL_BUTTON_HEIGHT)})
 	for index in range(tool_buttons.size()):
 		tool_buttons[index].connect("pressed", self, "_on_tool_button_pressed", [index])
 	button_lance.connect("pressed", self, "_on_lance_button_pressed")
 	button_afterburner.connect("pressed", self, "_on_afterburner_button_pressed")
+	button_pd.connect("pressed", self, "_on_pd_button_pressed")
+	button_decoy.connect("pressed", self, "_on_decoy_button_pressed")
 	button_safety.connect("pressed", self, "_on_safety_button_pressed")
 	button_hud_look.connect("pressed", self, "_on_ButtonHudLook_pressed")
 	Settings.connect("changed", self, "_on_settings_changed")
@@ -311,6 +315,8 @@ func _update_hud() -> void:
 			_update_tool_buttons()
 			_update_lance_button()
 			_update_afterburner_button()
+			_update_pd_button()
+			_update_decoy_button()
 			_update_safety_button()
 			_layout_tool_rows()
 			_update_dock_button_label()
@@ -848,7 +854,7 @@ const TOOL_KEYS = 10
 
 func _numbered_tool_items() -> Array:
 	var shown: Array = []
-	for item in tool_buttons + [button_lance, button_afterburner, button_safety]:
+	for item in tool_buttons + [button_lance, button_afterburner, button_pd, button_decoy, button_safety]:
 		if item.visible:
 			shown.append(item)
 	return shown
@@ -856,7 +862,7 @@ func _numbered_tool_items() -> Array:
 
 func _number_tool_items() -> void:
 	var number := 0
-	for item in tool_buttons + [button_lance, button_afterburner, button_safety]:
+	for item in tool_buttons + [button_lance, button_afterburner, button_pd, button_decoy, button_safety]:
 		var label: Label = item.get_node_or_null("Key")
 		if label == null:
 			label = Label.new()
@@ -883,7 +889,7 @@ func _number_tool_items() -> void:
 # Spreads the shown buttons over rows of at most TOOL_ROW_MAX, the first ones highest; only when
 # what is shown changes.
 func _layout_tool_rows() -> void:
-	var items: Array = tool_buttons + [button_lance, button_afterburner, button_safety]
+	var items: Array = tool_buttons + [button_lance, button_afterburner, button_pd, button_decoy, button_safety]
 	var shown: Array = []
 	for item in items:
 		if item.visible:
@@ -1057,23 +1063,64 @@ func _on_lance_button_pressed() -> void:
 
 
 # The AFTERBURN button, after the lance (only with an afterburner fitted): ON (highlighted) and the
-# top speed it gives, or OFF; with a decoy launcher, the decoys left under it.
+# top speed it gives, or OFF.
 func _update_afterburner_button() -> void:
 	var player = GlobalRefs.player_agent_body
 	var fitted: bool = is_instance_valid(player) and player.has_method("has_afterburner") and player.has_afterburner()
-	var decoys: bool = is_instance_valid(player) and player.has_method("get_decoy_capacity") and player.get_decoy_capacity() > 0
-	button_afterburner.visible = fitted or decoys
-	if not button_afterburner.visible:
+	button_afterburner.visible = fitted
+	if not fitted:
 		return
-	var text: String = Strings.t("hud.burner.label", [Strings.t("hud.on") if player.afterburner_lit else Strings.t("hud.off"), int(player.get_burst_top_speed())]) if fitted else Strings.t("hud.burner.none")
-	if decoys:
-		text += "\n" + Strings.t("hud.burner.decoys", [player.decoys])
+	var text: String = Strings.t("hud.burner.label", [Strings.t("hud.on") if player.afterburner_lit else Strings.t("hud.off"), int(player.get_burst_top_speed())])
 	button_afterburner.get_node("Label").text = text
-	_apply_button_toggle_state(button_afterburner, fitted and player.afterburner_lit, true)
+	_apply_button_toggle_state(button_afterburner, player.afterburner_lit, true)
 
 
 func _on_afterburner_button_pressed() -> void:
 	EventBus.emit_signal("player_afterburner_pressed")
+
+
+func _update_pd_button() -> void:
+	var player = GlobalRefs.player_agent_body
+	var cap: int = player.get_pd_ammo_capacity() if is_instance_valid(player) and player.has_method("get_pd_ammo_capacity") else 0
+	button_pd.visible = cap > 0
+	if not button_pd.visible:
+		return
+	var enabled: bool = player.get("pd_enabled") != false
+	var ammo: int = int(player.get("pd_ammo")) if player.get("pd_ammo") != null else 0
+	var text: String = Strings.t("hud.pd.label", [Strings.t("hud.on") if enabled else Strings.t("hud.off"), ammo, cap])
+	var label: Label = button_pd.get_node("Label")
+	if label.text != text:
+		label.text = text
+	_apply_button_toggle_state(button_pd, enabled and ammo > 0, true)
+
+
+func _on_pd_button_pressed() -> void:
+	var player = GlobalRefs.player_agent_body
+	if is_instance_valid(player) and player.get("pd_enabled") != null:
+		player.pd_enabled = not player.pd_enabled
+		_update_pd_button()
+
+
+func _update_decoy_button() -> void:
+	var player = GlobalRefs.player_agent_body
+	var cap: int = player.get_decoy_capacity() if is_instance_valid(player) and player.has_method("get_decoy_capacity") else 0
+	button_decoy.visible = cap > 0
+	if not button_decoy.visible:
+		return
+	var enabled: bool = player.get("decoys_enabled") != false
+	var count: int = int(player.get("decoys")) if player.get("decoys") != null else 0
+	var text: String = Strings.t("hud.decoy.label", [Strings.t("hud.on") if enabled else Strings.t("hud.off"), count, cap])
+	var label: Label = button_decoy.get_node("Label")
+	if label.text != text:
+		label.text = text
+	_apply_button_toggle_state(button_decoy, enabled and count > 0, true)
+
+
+func _on_decoy_button_pressed() -> void:
+	var player = GlobalRefs.player_agent_body
+	if is_instance_valid(player) and player.get("decoys_enabled") != null:
+		player.decoys_enabled = not player.decoys_enabled
+		_update_decoy_button()
 
 
 # The SAFETY button, last in the tool rows: ON (highlighted) while allied and neutral ships are

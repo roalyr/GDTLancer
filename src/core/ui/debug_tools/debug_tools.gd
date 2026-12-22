@@ -321,6 +321,7 @@ func open_dev() -> void:
 		var button: Button = _button("%s: %s" % [cheat[1], "ON" if on else "OFF"], self, "toggle_cheat", [cheat[0]])
 		button.modulate = Constants.UI_SWITCH_ON_MODULATE if on else Constants.UI_SWITCH_OFF_MODULATE
 		_list.add_child(button)
+	_list.add_child(_button("RESUPPLY AMMO", self, "resupply_ammo", []))
 
 
 func toggle_cheat(name: String) -> void:
@@ -329,6 +330,16 @@ func toggle_cheat(name: String) -> void:
 	else:
 		GameState.dev_cheats[name] = true
 	open_dev()
+
+
+func resupply_ammo() -> void:
+	var player = GlobalRefs.player_agent_body
+	if not is_instance_valid(player) or not player.has_method("restock_charges"):
+		_status.text = "NO PLAYER SHIP"
+		return
+	var res: Dictionary = player.restock_charges(true, true)
+	var total: int = int(res.get("rounds", 0)) + int(res.get("decoys", 0)) + int(res.get("lances", 0)) + int(res.get("repair_kits", 0))
+	_status.text = "RESUPPLIED ALL AMMO & CHARGES" if total > 0 else "ALREADY FULL"
 
 
 # --- JUMP ---

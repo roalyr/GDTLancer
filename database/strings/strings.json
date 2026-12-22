@@ -435,17 +435,17 @@
     "en": "SIG",
     "uk": "СИГ"
   },
-  "hud.burner.decoys": {
-    "en": "DECOYS %d",
-    "uk": "ПАСТКИ %d"
-  },
   "hud.burner.label": {
     "en": "BURN %s\n%d m/s",
     "uk": "ФОРСАЖ %s\n%d м/с"
   },
-  "hud.burner.none": {
-    "en": "NO BURNER",
-    "uk": "БЕЗ ФОРСАЖУ"
+  "hud.decoy.label": {
+    "en": "DECOY %s\n%d/%d",
+    "uk": "ПАСТКИ %s\n%d/%d"
+  },
+  "hud.pd.label": {
+    "en": "PD %s\n%d/%d",
+    "uk": "ПРО %s\n%d/%d"
   },
   "hud.button.approach": {
     "en": "APPROACH",

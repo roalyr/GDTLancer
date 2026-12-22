@@ -376,3 +376,63 @@ func test_weapon_tool_buttons_show_range_pip_when_target_in_max_range() -> void:
 	assert_false(hud.tool_buttons[2].get_node("RangePip").visible, "Target cleared: harpoon pip hidden")
 
 
+class FakePDShip extends Spatial:
+	var pd_ammo: int = 36
+	var pd_cap: int = 0
+	var pd_enabled: bool = true
+
+	func get_pd_ammo_capacity() -> int:
+		return pd_cap
+
+
+func test_pd_button_shows_ammo_and_toggles_enabled() -> void:
+	var hud = MainHUDScene.instance()
+	add_child_autofree(hud)
+	yield(get_tree(), "idle_frame")
+	var prev_body = GlobalRefs.player_agent_body
+	var ship := FakePDShip.new()
+	add_child_autofree(ship)
+	GlobalRefs.player_agent_body = ship
+	hud._update_pd_button()
+	assert_false(hud.button_pd.visible, "Hidden without PD module")
+	ship.pd_cap = 40
+	hud._update_pd_button()
+	assert_true(hud.button_pd.visible, "Visible with PD module")
+	assert_string_contains(hud.button_pd.get_node("Label").text, "36/40")
+	hud.button_pd.emit_signal("pressed")
+	assert_false(ship.pd_enabled, "Pressing ButtonPD toggles pd_enabled off")
+	hud.button_pd.emit_signal("pressed")
+	assert_true(ship.pd_enabled, "Pressing ButtonPD again toggles pd_enabled on")
+	GlobalRefs.player_agent_body = prev_body
+
+
+class FakeDecoyShip extends Spatial:
+	var decoys: int = 3
+	var decoy_cap: int = 0
+	var decoys_enabled: bool = true
+
+	func get_decoy_capacity() -> int:
+		return decoy_cap
+
+
+func test_decoy_button_shows_ammo_and_toggles_enabled() -> void:
+	var hud = MainHUDScene.instance()
+	add_child_autofree(hud)
+	yield(get_tree(), "idle_frame")
+	var prev_body = GlobalRefs.player_agent_body
+	var ship := FakeDecoyShip.new()
+	add_child_autofree(ship)
+	GlobalRefs.player_agent_body = ship
+	hud._update_decoy_button()
+	assert_false(hud.button_decoy.visible, "Hidden without decoy launcher")
+	ship.decoy_cap = 4
+	hud._update_decoy_button()
+	assert_true(hud.button_decoy.visible, "Visible with decoy launcher")
+	assert_string_contains(hud.button_decoy.get_node("Label").text, "3/4")
+	hud.button_decoy.emit_signal("pressed")
+	assert_false(ship.decoys_enabled, "Pressing ButtonDecoy toggles decoys_enabled off")
+	hud.button_decoy.emit_signal("pressed")
+	assert_true(ship.decoys_enabled, "Pressing ButtonDecoy again toggles decoys_enabled on")
+	GlobalRefs.player_agent_body = prev_body
+
+

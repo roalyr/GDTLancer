@@ -464,6 +464,42 @@ align = 1
 valign = 1
 autowrap = true
 
+[node name="ButtonPD" type="TextureButton" parent="ScreenControls/TemporaryToolZone"]
+visible = false
+margin_left = 880.0
+margin_right = 980.0
+margin_bottom = 100.0
+rect_min_size = Vector2( 126, 70 )
+texture_normal = ExtResource( 4 )
+expand = true
+
+[node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonPD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = "SmallLabel"
+text = "PD"
+align = 1
+valign = 1
+autowrap = true
+
+[node name="ButtonDecoy" type="TextureButton" parent="ScreenControls/TemporaryToolZone"]
+visible = false
+margin_left = 880.0
+margin_right = 980.0
+margin_bottom = 100.0
+rect_min_size = Vector2( 126, 70 )
+texture_normal = ExtResource( 4 )
+expand = true
+
+[node name="Label" type="Label" parent="ScreenControls/TemporaryToolZone/ButtonDecoy"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = "SmallLabel"
+text = "DECOY"
+align = 1
+valign = 1
+autowrap = true
+
 [node name="ButtonSafety" type="TextureButton" parent="ScreenControls/TemporaryToolZone"]
 visible = false
 margin_left = 880.0
