@@ -11,7 +11,7 @@ faction = ""
 skill = 0.5
 behavior = {
 "burn": 0.3,
-"caution": 0.5,
+"caution": 0.8,
 "disengage": 0.8,
 "engage": 2.5,
 "haul": 0.25,
@@ -20,9 +20,9 @@ behavior = {
 "pursuit": 1.0,
 "quiet": 0.3,
 "range": 1.0,
-"retreat_hull": 0.4,
-"return_fire": 0.5,
-"teamwork": 1.0,
+"retreat_hull": 0.45,
+"return_fire": 0.9,
+"teamwork": 1.7,
 "trade": 1.0
 }
 role = "missile-fighter"
@@ -33,14 +33,14 @@ weight_class = "subcapital"
 default_role = "trade"
 archetype = "missile-fighter subcapital"
 temperament = "cautious"
-traits = [  ]
+traits = [ "shoots back", "team player", "wary" ]
 lives = 19
 fitness = 0.0663661
-origin = "epoch_trade_subcapital_42 (era 81)"
+origin = "epoch_trade_subcapital_42 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.3,
-"caution": 0.5,
+"caution": 0.8,
 "disengage": 0.8,
 "engage": 2.5,
 "haul": 0.25,
@@ -49,9 +49,9 @@ genome = {
 "pursuit": 1.0,
 "quiet": 0.3,
 "range": 1.0,
-"retreat_hull": 0.4,
-"return_fire": 0.5,
-"teamwork": 1.0,
+"retreat_hull": 0.45,
+"return_fire": 0.9,
+"teamwork": 1.7,
 "trade": 1.0
 },
 "hull_line": "logistics",
@@ -92,6 +92,12 @@ genome = {
 "mass": 600.0
 },
 "kind": "repairer",
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "pd_turret",
 "type": 3
 } ],
 "mutated_layer": "seed",

@@ -18,14 +18,16 @@ quirk = "relentless territorial hunter"
 looks = "a medium missile rack, light and medium cannons"
 ship_scene = ExtResource( 2 )
 genes = {
-"mercy": 0.6,
-"pursuit": 0.5,
-"teamwork": 1.8
+"burn": 0.1,
+"engage": 0.65,
+"mercy": 0.05,
+"quiet": 0.85,
+"retreat_hull": 0.15
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_medium", "preset_laser_medium" ]
+remove_parts = [ "preset_missile_medium", "preset_cannon_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.46051,

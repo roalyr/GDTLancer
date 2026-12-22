@@ -25,8 +25,8 @@ tool_slots_medium = 0
 tool_slots_large = 3
 module_slots = 3
 module_slot_size = "large"
-equipped_tools = [ "preset_cannon_light", "preset_laser_light", "preset_missile_light" ]
-equipped_modules = [ "preset_power_cell_heavy", "preset_plating_heavy", "preset_repairer_medium" ]
+equipped_tools = [ "preset_cannon_heavy", "preset_cannon_heavy", "preset_laser_heavy" ]
+equipped_modules = [ "preset_plating_heavy", "preset_repairer_heavy", "preset_afterburner_heavy" ]
 salvage_yield = {
 "commodity_intact_components": 10,
 "commodity_salvaged_parts": 29,

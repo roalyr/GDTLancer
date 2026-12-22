@@ -18,12 +18,15 @@ quirk = "returns fire while running"
 looks = "two medium lasers, two light missile racks"
 ship_scene = ExtResource( 2 )
 genes = {
-"return_fire": 0.9
+"caution": 0.8,
+"retreat_hull": 0.5,
+"return_fire": 0.9,
+"teamwork": 1.6
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_medium", "preset_missile_medium", "preset_missile_medium" ]
+remove_parts = [ "preset_laser_light", "preset_missile_light", "preset_missile_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.115492,

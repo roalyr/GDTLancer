@@ -12,17 +12,17 @@ skill = 0.5
 behavior = {
 "burn": 0.3,
 "caution": 0.5,
-"disengage": 0.8,
+"disengage": 0.2,
 "engage": 0.8,
 "haul": 0.25,
 "mercy": 0.5,
 "prospect": 0.0,
 "pursuit": 1.0,
 "quiet": 0.3,
-"range": 1.0,
+"range": 1.35,
 "retreat_hull": 0.0,
 "return_fire": 0.5,
-"teamwork": 1.5,
+"teamwork": 1.7,
 "trade": 0.0
 }
 role = "missile-cannon-fighter"
@@ -33,25 +33,25 @@ weight_class = "subcapital"
 default_role = "patrol"
 archetype = "missile-cannon-fighter subcapital"
 temperament = "measured"
-traits = [  ]
+traits = [ "stubborn", "standoff", "team player" ]
 lives = 10
 fitness = 0.0401355
-origin = "orca_patrol_subcapital_60 (era 81)"
+origin = "orca_patrol_subcapital_60 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.3,
 "caution": 0.5,
-"disengage": 0.8,
+"disengage": 0.2,
 "engage": 0.8,
 "haul": 0.25,
 "mercy": 0.5,
 "prospect": 0.0,
 "pursuit": 1.0,
 "quiet": 0.3,
-"range": 1.0,
+"range": 1.35,
 "retreat_hull": 0.0,
 "return_fire": 0.5,
-"teamwork": 1.5,
+"teamwork": 1.7,
 "trade": 0.0
 },
 "hull_line": "combat",
@@ -120,12 +120,6 @@ genome = {
 "kind": "laser",
 "type": 3
 }, {
-"genes": {
-"energy": 6.5,
-"mass": 450.0
-},
-"kind": "laser",
-"type": 2
 }, {
 "genes": {
 "count": 38.5,
@@ -153,6 +147,13 @@ genome = {
 }, {
 }, {
 }, {
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
 } ],
 "weight_class": "subcapital"
 }

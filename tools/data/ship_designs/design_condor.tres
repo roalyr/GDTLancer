@@ -18,14 +18,15 @@ quirk = "stands its ground, leads a group"
 looks = "three heavy cannons, two lasers, two missile racks"
 ship_scene = ExtResource( 2 )
 genes = {
-"disengage": 0.6,
+"disengage": 0.2,
+"range": 1.35,
 "retreat_hull": 0.0,
-"teamwork": 1.2
+"teamwork": 1.6
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_missile_heavy", "preset_laser_heavy" ]
+remove_parts = [ "preset_missile_medium", "preset_laser_medium" ]
 base_genome = {
 "behavior": {
 "burn": 0.008562,

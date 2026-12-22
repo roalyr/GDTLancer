@@ -18,14 +18,17 @@ quirk = "stays with friends"
 looks = "a heavy missile rack, a medium laser, a medium lance, heavy plating, heavy decoys and sensor"
 ship_scene = ExtResource( 2 )
 genes = {
-"teamwork": 1.8
+"caution": 0.8,
+"engage": 2.2,
+"return_fire": 0.85,
+"teamwork": 1.6
 }
 shares = {
 "engine": 0.18,
 "structure": 0.5
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_lance_heavy", "preset_pd_turret_heavy", "preset_power_cell_heavy" ]
+remove_parts = [ "preset_lance_medium" ]
 base_genome = {
 "behavior": {
 "burn": 0.078005,

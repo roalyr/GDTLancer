@@ -34,13 +34,13 @@ roster = [ {
 "add_parts": [ "preset_harpoon" ],
 "archetype": "hornet",
 "job": "hunt",
-"remove_parts": [ "preset_cannon_light" ],
+"remove_parts": [ "preset_laser_light" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon" ],
 "archetype": "boar",
 "job": "hunt",
-"remove_parts": [ "preset_cannon_light" ],
+"remove_parts": [ "preset_cannon_medium" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon", "preset_missile_heavy", "preset_decoy_heavy" ],
@@ -51,7 +51,7 @@ roster = [ {
 "retreat_hull": 0.35
 },
 "job": "hunt",
-"remove_parts": [ "preset_missile_medium", "preset_missile_medium", "preset_fire_control_medium" ],
+"remove_parts": [ "preset_missile_heavy", "preset_missile_heavy", "preset_fire_control_heavy" ],
 "share": 0.75
 }, {
 "add_parts": [ "preset_harpoon" ],
@@ -66,7 +66,7 @@ roster = [ {
 "pursuit": 1.8
 },
 "job": "hunt",
-"remove_parts": [ "preset_cannon_light" ],
+"remove_parts": [ "preset_laser_light" ],
 "share": 0.25
 }, {
 "add_parts": [ "preset_harpoon" ],
@@ -82,7 +82,7 @@ roster = [ {
 "add_parts": [ "preset_harpoon", "preset_lance_light", "preset_lance_accel_light" ],
 "archetype": "hornet",
 "job": "hunt",
-"remove_parts": [ "preset_cannon_light", "preset_power_cell_light", "preset_rcs_light" ],
+"remove_parts": [ "preset_laser_light", "preset_decoy_light", "preset_afterburner_light" ],
 "share": 0.25,
 "variant": "lancer"
 }, {
@@ -90,25 +90,52 @@ roster = [ {
 "archetype": "tiger",
 "behavior": {
 "disengage": 0.4,
-"pursuit": 1.0,
+"pursuit": 1,
 "retreat_hull": 0.4
 },
 "job": "hunt",
-"remove_parts": [ "preset_missile_medium", "preset_missile_medium", "preset_fire_control_medium" ],
+"remove_parts": [ "preset_missile_heavy", "preset_missile_heavy", "preset_fire_control_heavy" ],
 "share": 0.25,
 "variant": "raider"
 }, {
 "add_parts": [ "preset_harpoon", "preset_afterburner_medium" ],
 "archetype": "boar",
 "job": "hunt",
-"remove_parts": [ "preset_cannon_medium", "preset_fire_control_medium" ],
+"remove_parts": [ "preset_cannon_medium", "preset_plating_medium" ],
 "share": 0.25,
 "variant": "burner"
 }, {
 "add_parts": [ "preset_harpoon", "preset_thermal_shroud_heavy", "preset_afterburner_heavy" ],
 "archetype": "condor",
 "job": "hunt",
-"remove_parts": [ "preset_cannon_heavy", "preset_sensor_heavy", "preset_fire_control_heavy" ],
+"remove_parts": [ "preset_cannon_heavy", "preset_fire_control_heavy" ],
 "share": 0.25,
 "variant": "raider"
+}, {
+"add_parts": [ "preset_lance_heavy", "preset_lance_accel_heavy", "preset_afterburner_heavy" ],
+"archetype": "tiger",
+"behavior": {
+"burn": 0.05,
+"engage": 0.45,
+"mercy": 0,
+"pursuit": 2.6,
+"retreat_hull": 0.1
+},
+"job": "hunt",
+"remove_parts": [ "preset_missile_heavy", "preset_cannon_medium", "preset_missile_heavy", "preset_power_cell_heavy", "preset_fire_control_heavy", "preset_sensor_heavy" ],
+"share": 0.2,
+"variant": "spear"
+}, {
+"add_parts": [ "preset_missile_heavy", "preset_missile_heavy", "preset_missile_heavy", "preset_missile_heavy", "preset_sensor_heavy", "preset_afterburner_heavy" ],
+"archetype": "condor",
+"behavior": {
+"caution": 0.85,
+"quiet": 0.7,
+"range": 1.5,
+"retreat_hull": 0.45
+},
+"job": "hunt",
+"remove_parts": [ "preset_cannon_heavy", "preset_cannon_heavy", "preset_laser_heavy", "preset_laser_heavy", "preset_pd_turret_heavy", "preset_fire_control_heavy" ],
+"share": 0.18,
+"variant": "salvo"
 } ]

@@ -13,14 +13,14 @@ behavior = {
 "burn": 0.0,
 "caution": 0.8,
 "disengage": 0.1,
-"engage": 2.0,
+"engage": 1.8,
 "haul": 0.266828,
 "mercy": 0.43847,
 "prospect": 0.0,
 "pursuit": 1.76301,
 "quiet": 0.85,
-"range": 1.5,
-"retreat_hull": 0.002872,
+"range": 1.45,
+"retreat_hull": 0.2,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
 "trade": 0.061759
@@ -42,14 +42,14 @@ genome = {
 "burn": 0.0,
 "caution": 0.8,
 "disengage": 0.1,
-"engage": 2.0,
+"engage": 1.8,
 "haul": 0.266828,
 "mercy": 0.43847,
 "prospect": 0.0,
 "pursuit": 1.76301,
 "quiet": 0.85,
-"range": 1.5,
-"retreat_hull": 0.002872,
+"range": 1.45,
+"retreat_hull": 0.2,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
 "trade": 0.061759
@@ -64,16 +64,18 @@ genome = {
 "kind": "power_cell",
 "type": 3
 }, {
-"genes": {
-"mass": 250.0
-},
-"kind": "fire_control",
-"type": 2
+}, {
 }, {
 "genes": {
 "mass": 500.0
 },
-"kind": "winch",
+"kind": "fire_control",
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "sensor",
 "type": 3
 } ],
 "mutated_layer": "loadout",
@@ -90,19 +92,21 @@ genome = {
 "type": 3
 },
 "tools": [ {
-"genes": {
-"count": 80.0,
-"mass": 150.0,
-"round_mass": 2.0
-},
-"kind": "cannon",
-"type": 1
+}, {
 }, {
 "genes": {
-"count": 4.0,
-"round_mass": 100.034
+"count": 3.0,
+"round_mass": 260.0
 },
 "kind": "missile",
+"type": 3
+}, {
+"genes": {
+"count": 60.0,
+"mass": 310.645,
+"round_mass": 5.172
+},
+"kind": "cannon",
 "type": 2
 }, {
 "genes": {

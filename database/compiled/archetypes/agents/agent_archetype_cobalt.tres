@@ -58,12 +58,6 @@ genome = {
 "job": "mine",
 "model": "cobalt",
 "modules": [ {
-"genes": {
-"count": 4.0,
-"nail_mass": 350.0
-},
-"kind": "lance",
-"type": 3
 }, {
 "genes": {
 "count": 4.0,
@@ -88,6 +82,12 @@ genome = {
 "mass": 600.0
 },
 "kind": "repairer",
+"type": 3
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "lance_accel",
 "type": 3
 } ],
 "mutated_layer": "hull",

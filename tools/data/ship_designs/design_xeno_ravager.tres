@@ -18,15 +18,17 @@ quirk = "absorbs punishment while closing"
 looks = "three missile racks (light x2, heavy) and a medium cannon"
 ship_scene = ExtResource( 2 )
 genes = {
-"caution": 0.8,
-"engage": 2.0,
-"quiet": 0.85,
-"range": 1.5
+"burn": 0.15,
+"disengage": 0.15,
+"engage": 0.55,
+"mercy": 0.0,
+"range": 0.7,
+"retreat_hull": 0.05
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_cannon_heavy", "preset_cannon_heavy", "preset_laser_heavy", "preset_repairer_heavy", "preset_afterburner_heavy" ]
+remove_parts = [ "preset_cannon_light", "preset_laser_light", "preset_missile_light", "preset_power_cell_heavy", "preset_repairer_medium" ]
 base_genome = {
 "behavior": {
 "burn": 0.0,

@@ -18,14 +18,17 @@ quirk = "swarms around Hive harvesters"
 looks = "two light cannons and a light laser (tracers and a beam)"
 ship_scene = ExtResource( 2 )
 genes = {
-"mercy": 0.05,
-"pursuit": 1.8,
-"retreat_hull": 0.4
+"burn": 0.1,
+"engage": 0.5,
+"mercy": 0.0,
+"pursuit": 2.4,
+"retreat_hull": 0.1,
+"teamwork": 1.7
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_cannon_light", "preset_rcs_light" ]
+remove_parts = [ "preset_laser_light", "preset_decoy_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.603535,

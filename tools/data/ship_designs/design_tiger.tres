@@ -19,14 +19,14 @@ looks = "three missile racks (light x2, heavy) and a medium cannon"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.8,
-"engage": 2.0,
-"quiet": 0.85,
-"range": 1.5
+"engage": 1.8,
+"range": 1.45,
+"retreat_hull": 0.2
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_cannon_medium", "preset_missile_heavy", "preset_fire_control_heavy", "preset_sensor_heavy" ]
+remove_parts = [ "preset_cannon_light", "preset_missile_medium", "preset_fire_control_medium", "preset_winch_heavy" ]
 base_genome = {
 "behavior": {
 "burn": 0.0,

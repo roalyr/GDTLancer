@@ -76,25 +76,25 @@ roster = [ {
 }, {
 "add_parts": [ "preset_pd_turret_heavy" ],
 "archetype": "tiger",
-"remove_parts": [ "preset_fire_control_medium" ],
+"remove_parts": [ "preset_fire_control_heavy" ],
 "share": 0.15,
 "variant": "defender"
 }, {
 "add_parts": [ "preset_afterburner_light" ],
 "archetype": "hornet",
-"remove_parts": [ "preset_rcs_light" ],
+"remove_parts": [ "preset_decoy_light" ],
 "share": 0.15,
 "variant": "burner"
 }, {
 "add_parts": [ "preset_lance_medium", "preset_lance_accel_medium" ],
 "archetype": "boar",
-"remove_parts": [ "preset_power_cell_medium", "preset_fire_control_medium" ],
+"remove_parts": [ "preset_repairer_medium", "preset_plating_medium" ],
 "share": 0.15,
 "variant": "lancer"
 }, {
 "add_parts": [ "preset_repairer_heavy", "preset_plating_heavy" ],
 "archetype": "condor",
-"remove_parts": [ "preset_sensor_heavy", "preset_fire_control_heavy" ],
+"remove_parts": [ "preset_pd_turret_heavy", "preset_fire_control_heavy" ],
 "share": 0.15,
 "variant": "brawler"
 }, {
@@ -108,7 +108,7 @@ roster = [ {
 "add_parts": [ "preset_pd_turret_heavy", "preset_repairer_heavy" ],
 "archetype": "cobalt",
 "job": "mine",
-"remove_parts": [ "preset_sensor_heavy", "preset_cargo_pod_heavy" ],
+"remove_parts": [ "preset_lance_heavy", "preset_lance_accel_heavy" ],
 "share": 0.15,
 "variant": "defender"
 }, {
@@ -133,10 +133,16 @@ roster = [ {
 "share": 0.15,
 "variant": "fortress"
 }, {
-"add_parts": [ "preset_laser_heavy", "preset_missile_heavy" ],
+"add_parts": [ "preset_cannon_heavy", "preset_cannon_heavy", "preset_cannon_heavy", "preset_cannon_heavy", "preset_fire_control_heavy" ],
 "archetype": "condor",
+"behavior": {
+"caution": 0.85,
+"engage": 1.6,
+"range": 1.5,
+"retreat_hull": 0.5
+},
 "job": "patrol",
-"remove_parts": [ "preset_cannon_heavy", "preset_cannon_heavy" ],
+"remove_parts": [ "preset_missile_heavy", "preset_missile_heavy", "preset_laser_heavy", "preset_laser_heavy", "preset_pd_turret_heavy" ],
 "share": 0.15,
 "variant": "sniper"
 } ]

@@ -83,7 +83,7 @@ roster = [ {
 "add_parts": [ "preset_scanner", "preset_winch_heavy" ],
 "archetype": "cobalt",
 "job": "scavenge",
-"remove_parts": [ "preset_laser_medium", "preset_sensor_heavy" ],
+"remove_parts": [ "preset_laser_medium", "preset_lance_accel_heavy" ],
 "share": 0.25,
 "variant": "salvager"
 } ]

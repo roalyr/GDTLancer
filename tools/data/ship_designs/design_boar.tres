@@ -18,14 +18,15 @@ quirk = "lets runners go; it's guarding, not hunting"
 looks = "a medium missile rack, light and medium cannons"
 ship_scene = ExtResource( 2 )
 genes = {
-"mercy": 0.6,
-"pursuit": 0.5,
+"disengage": 0.2,
+"retreat_hull": 0.1,
+"return_fire": 0.85,
 "teamwork": 1.8
 }
 shares = {
 }
-add_parts = [ "preset_repairer_medium" ]
-remove_parts = [ "preset_fire_control_light" ]
+add_parts = [ "preset_repairer_medium", "preset_plating_medium", "preset_cannon_medium" ]
+remove_parts = [ "preset_fire_control_light", "preset_power_cell_medium", "preset_laser_medium" ]
 base_genome = {
 "behavior": {
 "burn": 0.553011,

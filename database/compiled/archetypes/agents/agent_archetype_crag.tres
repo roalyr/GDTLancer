@@ -11,9 +11,9 @@ faction = ""
 skill = 0.5
 behavior = {
 "burn": 0.078005,
-"caution": 0.942462,
+"caution": 0.8,
 "disengage": 0.1,
-"engage": 0.536517,
+"engage": 2.2,
 "haul": 0.565011,
 "mercy": 0.464855,
 "prospect": 0.832149,
@@ -21,8 +21,8 @@ behavior = {
 "quiet": 0.128696,
 "range": 1.37075,
 "retreat_hull": 0.77914,
-"return_fire": 0.612422,
-"teamwork": 1.8,
+"return_fire": 0.85,
+"teamwork": 1.6,
 "trade": 0.827191
 }
 role = "prospector"
@@ -33,16 +33,16 @@ weight_class = "superheavy"
 default_role = "mine"
 archetype = "prospector superheavy"
 temperament = "cautious"
-traits = [ "quick to fight", "stubborn", "standoff", "skittish", "team player", "wary" ]
+traits = [ "stubborn", "standoff", "skittish", "shoots back", "team player", "wary" ]
 lives = 11
 fitness = -0.13212
 origin = "crag_mine_superheavy_119i1 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.078005,
-"caution": 0.942462,
+"caution": 0.8,
 "disengage": 0.1,
-"engage": 0.536517,
+"engage": 2.2,
 "haul": 0.565011,
 "mercy": 0.464855,
 "prospect": 0.832149,
@@ -50,20 +50,14 @@ genome = {
 "quiet": 0.128696,
 "range": 1.37075,
 "retreat_hull": 0.77914,
-"return_fire": 0.612422,
-"teamwork": 1.8,
+"return_fire": 0.85,
+"teamwork": 1.6,
 "trade": 0.827191
 },
 "hull_line": "industrial",
 "job": "mine",
 "model": "crag",
 "modules": [ {
-"genes": {
-"count": 2.781,
-"nail_mass": 300.238
-},
-"kind": "lance",
-"type": 2
 }, {
 "genes": {
 "mass": 400.0
@@ -108,6 +102,25 @@ genome = {
 "type": 3
 }, {
 }, {
+}, {
+"genes": {
+"count": 4.0,
+"nail_mass": 350.0
+},
+"kind": "lance",
+"type": 3
+}, {
+"genes": {
+"mass": 500.0
+},
+"kind": "pd_turret",
+"type": 3
+}, {
+"genes": {
+"mass": 600.0
+},
+"kind": "power_cell",
+"type": 3
 } ],
 "mutated_layer": "hull",
 "ship": {

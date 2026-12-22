@@ -76,27 +76,26 @@ roster = [ {
 }, {
 "add_parts": [ "preset_lance_accel_heavy" ],
 "archetype": "cobalt",
-"remove_parts": [ "preset_sensor_heavy" ],
+"remove_parts": [ "preset_repairer_heavy" ],
 "share": 0.25,
 "variant": "lancer"
 }, {
 "add_parts": [ "preset_pd_turret_medium" ],
 "archetype": "boar",
-"remove_parts": [ "preset_fire_control_medium" ],
+"remove_parts": [ "preset_plating_medium" ],
 "share": 0.2,
 "variant": "defender"
 }, {
 "add_parts": [ "preset_scanner" ],
 "archetype": "quartz",
 "job": "mine",
-"remove_parts": [ "preset_cannon_light" ],
 "share": 0.2,
 "variant": "scout"
 }, {
 "add_parts": [ "preset_pd_turret_heavy" ],
 "archetype": "condor",
 "job": "patrol",
-"remove_parts": [ "preset_sensor_heavy" ],
+"remove_parts": [ "preset_fire_control_heavy" ],
 "share": 0.2,
 "variant": "defender"
 }, {
@@ -117,7 +116,20 @@ roster = [ {
 "add_parts": [ "preset_lance_heavy", "preset_lance_accel_heavy" ],
 "archetype": "crag",
 "job": "mine",
-"remove_parts": [ "preset_lance_medium", "preset_decoy_heavy" ],
+"remove_parts": [ "preset_power_cell_heavy", "preset_decoy_heavy" ],
 "share": 0.15,
 "variant": "lancer"
+}, {
+"add_parts": [ "preset_plating_heavy", "preset_repairer_heavy", "preset_pd_turret_heavy", "preset_decoy_heavy" ],
+"archetype": "crag",
+"behavior": {
+"disengage": 0.15,
+"retreat_hull": 0.05,
+"return_fire": 1,
+"teamwork": 1.8
+},
+"job": "mine",
+"remove_parts": [ "preset_lance_heavy", "preset_thruster_medium", "preset_sensor_medium", "preset_cargo_pod_heavy", "preset_power_cell_heavy" ],
+"share": 0.15,
+"variant": "bastion"
 } ]

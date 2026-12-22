@@ -18,12 +18,14 @@ quirk = "shoots back, sticks with friends"
 looks = "light and medium missile racks, a light laser, a medium lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
-"return_fire": 0.9
+"caution": 0.75,
+"prospect": 0.85,
+"return_fire": 0.8
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_medium", "preset_scanner", "preset_winch_medium" ]
+remove_parts = [ "preset_cannon_medium", "preset_laser_light", "preset_winch_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.283229,

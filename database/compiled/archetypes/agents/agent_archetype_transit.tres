@@ -11,7 +11,7 @@ faction = ""
 skill = 0.5
 behavior = {
 "burn": 0.115492,
-"caution": 0.746342,
+"caution": 0.8,
 "disengage": 1.45506,
 "engage": 3.88276,
 "haul": 0.180753,
@@ -20,9 +20,9 @@ behavior = {
 "pursuit": 0.863887,
 "quiet": 0.0,
 "range": 1.18254,
-"retreat_hull": 0.420022,
+"retreat_hull": 0.5,
 "return_fire": 0.9,
-"teamwork": 1.64486,
+"teamwork": 1.6,
 "trade": 1.0
 }
 role = "missile-fighter"
@@ -33,14 +33,14 @@ weight_class = "heavy"
 default_role = "trade"
 archetype = "missile-fighter heavy"
 temperament = "cautious"
-traits = [ "picks its fights", "shoots back", "team player", "loud" ]
+traits = [ "picks its fights", "skittish", "shoots back", "team player", "wary", "loud" ]
 lives = 16
 fitness = -0.0290397
 origin = "transit_trade_heavy_22 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
-"caution": 0.746342,
+"caution": 0.8,
 "disengage": 1.45506,
 "engage": 3.88276,
 "haul": 0.180753,
@@ -49,9 +49,9 @@ genome = {
 "pursuit": 0.863887,
 "quiet": 0.0,
 "range": 1.18254,
-"retreat_hull": 0.420022,
+"retreat_hull": 0.5,
 "return_fire": 0.9,
-"teamwork": 1.64486,
+"teamwork": 1.6,
 "trade": 1.0
 },
 "hull_line": "logistics",
@@ -84,26 +84,8 @@ genome = {
 "type": 4
 },
 "tools": [ {
-"genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
 }, {
-"genes": {
-"energy": 2.511,
-"mass": 150.0
-},
-"kind": "laser",
-"type": 1
 }, {
-"genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
 }, {
 }, {
 "genes": {
@@ -111,6 +93,27 @@ genome = {
 "mass": 450.0
 },
 "kind": "laser",
+"type": 2
+}, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
+}, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
 "type": 2
 } ],
 "weight_class": "heavy"

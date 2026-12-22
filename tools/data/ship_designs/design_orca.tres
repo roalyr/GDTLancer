@@ -18,11 +18,15 @@ quirk = "rallies nearby friendly combat craft"
 looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
+"disengage": 0.2,
+"range": 1.35,
+"retreat_hull": 0.0,
+"teamwork": 1.7
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_heavy" ]
+remove_parts = [ "preset_laser_medium" ]
 base_genome = {
 "behavior": {
 "burn": 0.3,

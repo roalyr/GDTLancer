@@ -10,17 +10,17 @@ ship_template_id = "preset_ship_archetype_xeno_ravager"
 faction = ""
 skill = 0.5
 behavior = {
-"burn": 0.0,
+"burn": 0.15,
 "caution": 0.8,
-"disengage": 0.1,
-"engage": 2.0,
+"disengage": 0.15,
+"engage": 0.55,
 "haul": 0.266828,
-"mercy": 0.43847,
+"mercy": 0.0,
 "prospect": 0.0,
 "pursuit": 1.76301,
 "quiet": 0.85,
-"range": 1.5,
-"retreat_hull": 0.002872,
+"range": 0.7,
+"retreat_hull": 0.05,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
 "trade": 0.0
@@ -32,24 +32,24 @@ hull_class = "behemoth"
 weight_class = "heavy"
 default_role = "patrol"
 archetype = "missile-cannon-fighter heavy"
-temperament = "measured"
-traits = [ "stubborn", "standoff", "wary", "sneaky" ]
+temperament = "aggressive"
+traits = [ "quick to fight", "stubborn", "ruthless", "wary", "sneaky" ]
 lives = 13
 fitness = -0.0823098
 origin = "xeno_ravager_patrol_heavy_336i2 (era 81), tuned by hand"
 genome = {
 "behavior": {
-"burn": 0.0,
+"burn": 0.15,
 "caution": 0.8,
-"disengage": 0.1,
-"engage": 2.0,
+"disengage": 0.15,
+"engage": 0.55,
 "haul": 0.266828,
-"mercy": 0.43847,
+"mercy": 0.0,
 "prospect": 0.0,
 "pursuit": 1.76301,
 "quiet": 0.85,
-"range": 1.5,
-"retreat_hull": 0.002872,
+"range": 0.7,
+"retreat_hull": 0.05,
 "return_fire": 0.518008,
 "teamwork": 0.866994,
 "trade": 0.0
@@ -58,11 +58,6 @@ genome = {
 "job": "patrol",
 "model": "xeno_ravager",
 "modules": [ {
-"genes": {
-"mass": 600.0
-},
-"kind": "power_cell",
-"type": 3
 }, {
 "genes": {
 "mass": 2000.0
@@ -70,11 +65,18 @@ genome = {
 "kind": "plating",
 "type": 3
 }, {
+}, {
 "genes": {
-"mass": 300.0
+"mass": 600.0
 },
 "kind": "repairer",
-"type": 2
+"type": 3
+}, {
+"genes": {
+"mass": 800.0
+},
+"kind": "afterburner",
+"type": 3
 } ],
 "mutated_layer": "loadout",
 "ship": {
@@ -90,27 +92,31 @@ genome = {
 "type": 3
 },
 "tools": [ {
+}, {
+}, {
+}, {
 "genes": {
-"count": 80.0,
-"mass": 150.0,
-"round_mass": 2.0
+"count": 38.5,
+"mass": 701.101,
+"round_mass": 16.606
 },
 "kind": "cannon",
-"type": 1
+"type": 3
 }, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"count": 38.5,
+"mass": 701.101,
+"round_mass": 16.606
+},
+"kind": "cannon",
+"type": 3
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
 },
 "kind": "laser",
-"type": 1
-}, {
-"genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
+"type": 3
 } ],
 "weight_class": "heavy"
 }

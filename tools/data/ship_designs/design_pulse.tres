@@ -18,13 +18,17 @@ quirk = "flees anything"
 looks = "a bare hull"
 ship_scene = ExtResource( 2 )
 genes = {
+"burn": 0.05,
+"caution": 0.9,
+"quiet": 0.85,
+"retreat_hull": 0.65
 }
 shares = {
 "engine": 0.32,
 "hold": 0.27
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_afterburner_light" ]
+remove_parts = [ "preset_winch_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.8,

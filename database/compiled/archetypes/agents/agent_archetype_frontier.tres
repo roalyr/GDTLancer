@@ -11,7 +11,7 @@ faction = ""
 skill = 0.5
 behavior = {
 "burn": 0.115492,
-"caution": 0.765222,
+"caution": 0.85,
 "disengage": 1.45332,
 "engage": 3.73416,
 "haul": 0.180753,
@@ -20,9 +20,9 @@ behavior = {
 "pursuit": 0.572641,
 "quiet": 0.10064,
 "range": 0.991874,
-"retreat_hull": 0.547139,
-"return_fire": 0.6,
-"teamwork": 2.0,
+"retreat_hull": 0.5,
+"return_fire": 0.85,
+"teamwork": 1.8,
 "trade": 0.994714
 }
 role = "missile-fighter"
@@ -33,14 +33,14 @@ weight_class = "superheavy"
 default_role = "trade"
 archetype = "missile-fighter superheavy"
 temperament = "cautious"
-traits = [ "picks its fights", "skittish", "team player", "loud" ]
+traits = [ "picks its fights", "skittish", "shoots back", "team player", "wary", "loud" ]
 lives = 10
 fitness = -0.329807
 origin = "frontier_trade_superheavy_7 (era 80), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.115492,
-"caution": 0.765222,
+"caution": 0.85,
 "disengage": 1.45332,
 "engage": 3.73416,
 "haul": 0.180753,
@@ -49,9 +49,9 @@ genome = {
 "pursuit": 0.572641,
 "quiet": 0.10064,
 "range": 0.991874,
-"retreat_hull": 0.547139,
-"return_fire": 0.6,
-"teamwork": 2.0,
+"retreat_hull": 0.5,
+"return_fire": 0.85,
+"teamwork": 1.8,
 "trade": 0.994714
 },
 "hull_line": "logistics",
@@ -64,10 +64,11 @@ genome = {
 "kind": "cargo_pod",
 "type": 3
 }, {
+}, {
 "genes": {
-"mass": 2000.0
+"mass": 500.0
 },
-"kind": "plating",
+"kind": "pd_turret",
 "type": 3
 } ],
 "mutated_layer": "seed",
@@ -84,35 +85,34 @@ genome = {
 "type": 4
 },
 "tools": [ {
-"genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
 }, {
-"genes": {
-"count": 3.0,
-"round_mass": 260.0
-},
-"kind": "missile",
-"type": 3
 }, {
-"genes": {
-"count": 3.5,
-"round_mass": 39.03
-},
-"kind": "missile",
-"type": 1
+}, {
+}, {
+}, {
+}, {
 }, {
 }, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
+"type": 2
 }, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
+}, {
+"genes": {
+"energy": 6.5,
+"mass": 450.0
+},
+"kind": "laser",
+"type": 2
 }, {
 "genes": {
 "count": 4.0,
@@ -121,6 +121,12 @@ genome = {
 "kind": "missile",
 "type": 2
 }, {
+"genes": {
+"count": 4.0,
+"round_mass": 100.034
+},
+"kind": "missile",
+"type": 2
 } ],
 "weight_class": "superheavy"
 }

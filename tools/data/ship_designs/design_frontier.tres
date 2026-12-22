@@ -18,13 +18,15 @@ quirk = "waits longest for a caravan"
 looks = "four missile racks (light x2, medium x2) and a light laser"
 ship_scene = ExtResource( 2 )
 genes = {
-"return_fire": 0.6,
-"teamwork": 2.0
+"caution": 0.85,
+"retreat_hull": 0.5,
+"return_fire": 0.85,
+"teamwork": 1.8
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_medium", "preset_laser_medium", "preset_laser_medium", "preset_missile_medium", "preset_missile_medium", "preset_pd_turret_heavy" ]
+remove_parts = [ "preset_missile_light", "preset_missile_heavy", "preset_missile_light", "preset_laser_light", "preset_missile_medium", "preset_plating_heavy" ]
 base_genome = {
 "behavior": {
 "burn": 0.115492,

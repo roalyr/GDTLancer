@@ -18,14 +18,16 @@ quirk = "chases runners, never spares"
 looks = "two light cannons and a light laser (tracers and a beam)"
 ship_scene = ExtResource( 2 )
 genes = {
+"burn": 0.15,
+"engage": 0.6,
 "mercy": 0.05,
-"pursuit": 1.8,
-"retreat_hull": 0.4
+"pursuit": 2.2,
+"retreat_hull": 0.25
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_light", "preset_afterburner_light" ]
+remove_parts = [ "preset_cannon_light", "preset_power_cell_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.603535,

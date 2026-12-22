@@ -18,12 +18,14 @@ quirk = "feeds Hive growth with raw mass"
 looks = "light and medium missile racks, a light laser, a medium lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
-"return_fire": 0.9
+"disengage": 0.25,
+"haul": 0.7,
+"return_fire": 0.85
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_winch_medium", "preset_repairer_medium" ]
+remove_parts = [ "preset_winch_light", "preset_power_cell_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.283229,

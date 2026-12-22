@@ -12,17 +12,17 @@ skill = 0.5
 behavior = {
 "burn": 0.3,
 "caution": 0.5,
-"disengage": 0.8,
+"disengage": 0.25,
 "engage": 2.0,
-"haul": 0.75,
+"haul": 0.7,
 "mercy": 0.5,
 "prospect": 1.0,
 "pursuit": 1.0,
 "quiet": 0.3,
 "range": 1.0,
 "retreat_hull": 0.4,
-"return_fire": 0.5,
-"teamwork": 1.0,
+"return_fire": 0.9,
+"teamwork": 1.6,
 "trade": 0.0
 }
 role = "prospector"
@@ -32,26 +32,26 @@ hull_class = "carrier"
 weight_class = "subcapital"
 default_role = "mine"
 archetype = "prospector subcapital"
-temperament = "cautious"
-traits = [ "hoards" ]
+temperament = "measured"
+traits = [ "stubborn", "shoots back", "team player" ]
 lives = 14
 fitness = -0.193412
-origin = "dune_mine_subcapital_109 (era 81)"
+origin = "dune_mine_subcapital_109 (era 81), tuned by hand"
 genome = {
 "behavior": {
 "burn": 0.3,
 "caution": 0.5,
-"disengage": 0.8,
+"disengage": 0.25,
 "engage": 2.0,
-"haul": 0.75,
+"haul": 0.7,
 "mercy": 0.5,
 "prospect": 1.0,
 "pursuit": 1.0,
 "quiet": 0.3,
 "range": 1.0,
 "retreat_hull": 0.4,
-"return_fire": 0.5,
-"teamwork": 1.0,
+"return_fire": 0.9,
+"teamwork": 1.6,
 "trade": 0.0
 },
 "hull_line": "industrial",
@@ -143,13 +143,14 @@ genome = {
 }, {
 }, {
 }, {
+}, {
+}, {
 "genes": {
-"energy": 2.511,
-"mass": 150.0
+"energy": 6.5,
+"mass": 450.0
 },
 "kind": "laser",
-"type": 1
-}, {
+"type": 2
 } ],
 "weight_class": "subcapital"
 }

@@ -18,10 +18,14 @@ quirk = "anchors inter-haven bulk trade convoys"
 looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
+"caution": 0.8,
+"retreat_hull": 0.45,
+"return_fire": 0.9,
+"teamwork": 1.7
 }
 shares = {
 }
-add_parts = [  ]
+add_parts = [ "preset_pd_turret_heavy" ]
 remove_parts = [  ]
 base_genome = {
 "behavior": {

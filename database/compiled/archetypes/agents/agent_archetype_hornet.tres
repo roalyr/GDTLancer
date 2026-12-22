@@ -10,17 +10,17 @@ ship_template_id = "preset_ship_archetype_hornet"
 faction = ""
 skill = 0.5
 behavior = {
-"burn": 0.603535,
+"burn": 0.15,
 "caution": 0.527037,
 "disengage": 0.1,
-"engage": 3.94288,
+"engage": 0.6,
 "haul": 0.145953,
 "mercy": 0.05,
 "prospect": 0.054148,
-"pursuit": 1.8,
+"pursuit": 2.2,
 "quiet": 0.047539,
 "range": 1.12022,
-"retreat_hull": 0.4,
+"retreat_hull": 0.25,
 "return_fire": 0.30372,
 "teamwork": 0.723458,
 "trade": 0.0
@@ -32,24 +32,24 @@ hull_class = "interceptor"
 weight_class = "light"
 default_role = "patrol"
 archetype = "cannon-fighter light"
-temperament = "measured"
-traits = [ "picks its fights", "stubborn", "ruthless", "loud" ]
+temperament = "aggressive"
+traits = [ "stubborn", "relentless", "ruthless", "loud" ]
 lives = 15
 fitness = -0.133891
 origin = "hornet_patrol_light_191i1 (era 81), tuned by hand"
 genome = {
 "behavior": {
-"burn": 0.603535,
+"burn": 0.15,
 "caution": 0.527037,
 "disengage": 0.1,
-"engage": 3.94288,
+"engage": 0.6,
 "haul": 0.145953,
 "mercy": 0.05,
 "prospect": 0.054148,
-"pursuit": 1.8,
+"pursuit": 2.2,
 "quiet": 0.047539,
 "range": 1.12022,
-"retreat_hull": 0.4,
+"retreat_hull": 0.25,
 "return_fire": 0.30372,
 "teamwork": 0.723458,
 "trade": 0.0
@@ -58,16 +58,17 @@ genome = {
 "job": "patrol",
 "model": "hornet",
 "modules": [ {
-"genes": {
-"mass": 124.313
-},
-"kind": "power_cell",
-"type": 1
 }, {
 "genes": {
 "mass": 100.0
 },
 "kind": "decoy",
+"type": 1
+}, {
+"genes": {
+"mass": 167.938
+},
+"kind": "afterburner",
 "type": 1
 } ],
 "mutated_layer": "loadout",
@@ -91,12 +92,12 @@ genome = {
 "kind": "laser",
 "type": 1
 }, {
+}, {
 "genes": {
-"count": 80.0,
-"mass": 150.0,
-"round_mass": 2.0
+"energy": 2.511,
+"mass": 150.0
 },
-"kind": "cannon",
+"kind": "laser",
 "type": 1
 } ],
 "weight_class": "light"

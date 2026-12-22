@@ -23,8 +23,8 @@ genes = {
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_lance_accel_heavy" ]
+remove_parts = [ "preset_lance_heavy" ]
 base_genome = {
 "behavior": {
 "burn": 0.093339,

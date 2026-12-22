@@ -18,11 +18,15 @@ quirk = "strips entire asteroid clusters and wreck fields in one sortie"
 looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
+"disengage": 0.25,
+"haul": 0.7,
+"return_fire": 0.9,
+"teamwork": 1.6
 }
 shares = {
 }
-add_parts = [  ]
-remove_parts = [  ]
+add_parts = [ "preset_laser_medium" ]
+remove_parts = [ "preset_laser_light" ]
 base_genome = {
 "behavior": {
 "burn": 0.3,
