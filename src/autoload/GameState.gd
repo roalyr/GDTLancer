@@ -33,6 +33,7 @@ var player_fit: Dictionary = {}
 
 ## Parts kept at the home port, not fitted: part id -> count.
 var player_storage: Dictionary = {}
+var player_storage_ammo: Dictionary = {}  # Part id -> [rounds left per unit] (PartAmmo)
 
 ## The player's standing with each faction (Standing): faction id -> -1..1; missing means its start.
 var player_standing: Dictionary = {}
@@ -77,6 +78,7 @@ var player_tool_ammo: Array = []  # [[tool id, rounds left] per tool slot] (Tool
 
 ## Player hold: commodity id -> units.
 var player_cargo: Dictionary = {}
+var player_cargo_ammo: Dictionary = {}  # Part id -> [rounds left per unit] (PartAmmo)
 
 ## Currently loaded zone node.
 var current_zone_instance: Node = null
@@ -117,10 +119,12 @@ func reset_state() -> void:
 	player_pd_ammo = -1
 	player_tool_ammo = []
 	player_cargo = {}
+	player_cargo_ammo = {}
 	home_location_id = ""
 	player_bank = 0
 	player_fit = {}
 	player_storage = {}
+	player_storage_ammo = {}
 	player_standing = {}
 	player_bounties = {}
 	player_bounty_claims = {}

@@ -76,7 +76,7 @@ func execute(delta: float):
 		cmd.running_up = false
 		_straight_at(target_pos, direction, distance, delta)
 		return
-	var strike_at: float = strike_range(target_node)
+	var strike_at: float = strike_range(target_node, closing)
 	var throws: int = _agent_body.get_lance_throws() if _agent_body.has_method("get_lance_throws") else 0
 	if not cmd.started:  # Once, as the charge starts: from how it moves now, can it charge?
 		cmd.started = true
@@ -115,40 +115,60 @@ func execute(delta: float):
 		var aim_pos: Vector3 = target_pos + side * (_agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target_node) + Constants.NAV_CHARGE_PASS_CLEARANCE)
 		var aim_offset: Vector3 = aim_pos - _agent_body.global_transform.origin
 		var aim_direction: Vector3 = aim_offset.normalized() if aim_offset.length() > 0.01 else direction
-		var speed: float = max(_movement_system.get_velocity().length(), Constants.NAV_CHARGE_MIN_LEAD_SPEED)
+		var speed: float = max(max(_movement_system.get_velocity().length(), _movement_system.top_speed() * 0.7), Constants.NAV_CHARGE_MIN_LEAD_SPEED)
 		var lead_time: float = intercept_time(aim_offset, _target_velocity, speed)
 		if lead_time < 0.0:
 			lead_time = distance / max(closing, Constants.NAV_CHARGE_MIN_LEAD_SPEED)  # It cannot catch it at that speed: lead as it closes
 		lead_time = min(lead_time, Constants.NAV_CHARGE_MAX_LEAD_TIME)
 		var lead: Vector3 = (aim_pos + _target_velocity * lead_time - _agent_body.global_transform.origin).normalized()
-		nose = lead
-		var strafe: float = strafe_share(distance, strike_at, _agent_body.weapon_reach_of(target_node))
+		if distance <= strike_at:
+			var launch_speed: float = Constants.LANCE_LAUNCH_SPEED * _lance_accel_factor()
+			nose = strike_nose(direction, _movement_system.get_velocity(), _target_velocity, launch_speed)
+		else:
+			nose = lead
+		var strafe: float = strafe_share(distance, strike_at, gun_reach_of(target_node))
 		cmd["strafe"] = strafe
 		var across: Vector3 = side - direction * side.dot(direction)
-		if strafe > 0.0 and across.length_squared() > 0.0001:  # Approach under its guns: across them
-			# Steers its own velocity, not its thrust: top speed, that angle off the line to the target
-			# (a thrust off a lead already off the line, at a target circling it, only circles with it).
-			var angle: float = deg2rad(Constants.NAV_CHARGE_STRAFE_ANGLE) * strafe
-			var wanted: Vector3 = (direction * cos(angle) + across.normalized() * sin(angle)) * _agent_body.get_top_speed()
-			thrust = wanted - _movement_system.get_velocity()
-			if thrust.length_squared() < 1.0:  # On it: hold it against the drag
-				thrust = wanted
-		else:  # Head-on: lean against the slip with the thrust
-			var relative: Vector3 = _movement_system.get_velocity() - _target_velocity
-			var drift: Vector3 = relative - aim_direction * relative.dot(aim_direction)
-			var gain: float = Constants.NAV_CHARGE_STRIKE_DRIFT_GAIN
-			thrust = (lead - drift / max(relative.length(), Constants.NAV_CHARGE_MIN_LEAD_SPEED) * gain).normalized()
-	_movement_system.request_rotation_to_pid(nose, delta, 1.0 if cmd.running_up else aim_gain(distance))
+		thrust = charge_thrust(lead, aim_direction, across, strafe, distance, strike_at, _movement_system.get_velocity(), _target_velocity, _movement_system.top_speed(), _movement_system.acceleration())
+	_movement_system.request_rotation_to_pid(nose, delta, 1.0 if cmd.running_up else aim_gain(distance, max(Constants.NAV_CHARGE_PID_GAIN_FROM, strike_at)))
 	_movement_system.request_thrust_direction(thrust)
 
 
 
+func _lance_accel_factor() -> float:
+	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
+	return 1.0 + (float(stats.get("lance_accel", 0.0)) if stats is Dictionary else 0.0)
+
+
 # m from the target's centre where the strafe stops and the head-on strike begins:
-# NAV_CHARGE_STRIKE_RANGE times the lance's release range, plus both hulls.
-func strike_range(target) -> float:
+# NAV_CHARGE_STRIKE_RANGE times the lance's release range (or ~0.65 s before release at high closing
+# speed), plus both hulls.
+func strike_range(target, closing_speed: float = 0.0) -> float:
 	var stats = _agent_body.get("fit_stats") if is_instance_valid(_agent_body) else null
 	var range_mult: float = 1.0 + (float(stats.get("lance_accel", 0.0)) * Constants.LAW_LANCE_ACCEL_RANGE_MULT if stats is Dictionary else 0.0)
-	return Constants.NAV_CHARGE_STRIKE_RANGE * Constants.LANCE_RELEASE_RANGE * range_mult + _agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target)
+	var hulls: float = _agent_body.get_apparent_radius() + _nav_sys._get_target_effective_size(target)
+	var base_strike: float = Constants.NAV_CHARGE_STRIKE_RANGE * Constants.LANCE_RELEASE_RANGE * range_mult + hulls
+	var release_at: float = Constants.LANCE_RELEASE_RANGE * range_mult + hulls
+	var timed_strike: float = release_at + max(0.0, closing_speed) * 0.65
+	return max(base_strike, timed_strike)
+
+
+# Drift-compensated nose direction matching LanceController.firing_solution() so fast passes line
+# up inside the aim cone without pointing off to the pass-by hull offset.
+static func strike_nose(direction: Vector3, own_velocity: Vector3, target_velocity: Vector3, launch_speed: float) -> Vector3:
+	if launch_speed <= 0.0:
+		return direction
+	var relative: Vector3 = own_velocity - target_velocity
+	var along: float = relative.dot(direction)
+	var drift: Vector3 = relative - direction * along
+	var drift_len: float = drift.length()
+	var max_drift: float = launch_speed * sin(deg2rad(Constants.LANCE_AIM_CONE))
+	if drift_len > max_drift and drift_len > 0.001:
+		drift = drift * (max_drift / drift_len)
+		drift_len = max_drift
+	var forward: float = sqrt(max(0.0, launch_speed * launch_speed - drift_len * drift_len))
+	var aim: Vector3 = direction * forward - drift
+	return aim.normalized() if aim.length_squared() > 0.0001 else direction
 
 
 # m out a break-off goes before it charges again: the room to build strike speed from rest plus the
@@ -158,13 +178,63 @@ func reengage_range(target) -> float:
 	return min(max(run_up, strike_range(target) + Constants.NAV_CHARGE_STRAFE_EASE + Constants.NAV_CHARGE_TURN_ROOM), Constants.NAV_CHARGE_MAX_RUN_UP)
 
 
-# Share of NAV_CHARGE_STRAFE_ANGLE an approach at `distance` m strafes at: none within `strike_at`,
-# full from NAV_CHARGE_STRAFE_EASE m past it (smoothstep), and none outside the target's weapon
-# `reach` times NAV_CHARGE_STRAFE_REACH (nothing to dodge: straight in).
-static func strafe_share(distance: float, strike_at: float, reach: float) -> float:
-	if reach <= 0.0 or distance > reach * Constants.NAV_CHARGE_STRAFE_REACH:
+# Direct-fire gun reach of `target` (lasers and cannons only; ignores missiles, harpoons, scanners).
+static func gun_reach_of(target) -> float:
+	var reach := 0.0
+	var tools = target.get_node_or_null("ToolController") if is_instance_valid(target) else null
+	if tools == null or not tools.has_method("get_tool_count"):
 		return 0.0
-	var share: float = clamp((distance - strike_at) / Constants.NAV_CHARGE_STRAFE_EASE, 0.0, 1.0)
+	for index in range(tools.get_tool_count()):
+		var tool_template = tools.get_tool(index)
+		if tool_template == null:
+			continue
+		if tool_template.tool_type == "laser":
+			reach = max(reach, float(tool_template.optimal_range) + float(tool_template.falloff))
+		elif tool_template.tool_type == "cannon":
+			reach = max(reach, float(tool_template.optimal_range))
+	return reach
+
+
+# Thrust direction for the approach/dodge/strike phases of a ship charge:
+# - Under guns (strafe > 0): regulates lateral velocity toward top_speed * sin(angle) while
+#   keeping at least 80% of thrust forward (never brakes).
+# - Final strike (distance <= strike_at): cancels sideways drift with NAV_CHARGE_STRIKE_DRIFT_GAIN.
+# - Far approach: 100% thrust straight along lead.
+static func charge_thrust(lead: Vector3, aim_direction: Vector3, across: Vector3, strafe: float, distance: float, strike_at: float, own_velocity: Vector3, target_velocity: Vector3, top_speed: float, accel: float) -> Vector3:
+	if strafe > 0.0 and across.length_squared() > 0.0001:
+		var angle: float = deg2rad(Constants.NAV_CHARGE_STRAFE_ANGLE) * strafe
+		var lat: Vector3 = across - lead * across.dot(lead)
+		lat = lat.normalized() if lat.length_squared() > 0.0001 else across.normalized()
+		var relative: Vector3 = own_velocity - target_velocity
+		var cur_lat: Vector3 = relative - lead * relative.dot(lead)
+		var wanted_lat: Vector3 = lat * min(top_speed * sin(angle), Constants.LANCE_LAUNCH_SPEED * 0.65)
+		var lat_accel: Vector3 = (wanted_lat - cur_lat) / 0.25 + wanted_lat * Constants.LINEAR_DRAG
+		var max_lat_share: float = 0.6 if lat_accel.dot(lat) > 0.0 else 0.85  # Builds dodge with >= 80% forward thrust; cancels excess drift firmly (>= 52% forward, never brakes)
+		var lat_share: Vector3 = lat_accel / max(accel, 1.0)
+		if lat_share.length() > max_lat_share:
+			lat_share = lat_share.normalized() * max_lat_share
+		var fwd_share: float = sqrt(max(0.0, 1.0 - lat_share.length_squared()))
+		return (lead * fwd_share + lat_share).normalized()
+	if distance <= strike_at:
+		var relative: Vector3 = own_velocity - target_velocity
+		var drift: Vector3 = relative - aim_direction * relative.dot(aim_direction)
+		var gain: float = Constants.NAV_CHARGE_STRIKE_DRIFT_GAIN
+		return (lead - drift / max(relative.length(), Constants.NAV_CHARGE_MIN_LEAD_SPEED) * gain).normalized()
+	return lead
+
+
+# Share of NAV_CHARGE_STRAFE_ANGLE an approach at `distance` m strafes at: none within `strike_at`
+# or outside `reach` times NAV_CHARGE_STRAFE_REACH, smoothly ramping in over NAV_CHARGE_STRAFE_EASE
+# from the outer edge and back out into `strike_at`.
+static func strafe_share(distance: float, strike_at: float, reach: float) -> float:
+	if reach <= 0.0:
+		return 0.0
+	var outer: float = reach * Constants.NAV_CHARGE_STRAFE_REACH
+	if distance > outer:
+		return 0.0
+	var inner_u: float = clamp((distance - strike_at) / Constants.NAV_CHARGE_STRAFE_EASE, 0.0, 1.0)
+	var outer_u: float = clamp((outer - distance) / Constants.NAV_CHARGE_STRAFE_EASE, 0.0, 1.0)
+	var share: float = min(inner_u, outer_u)
 	return share * share * (3.0 - 2.0 * share)
 
 
@@ -242,10 +312,11 @@ func _hold_off_rock(rock: Spatial, delta: float) -> void:
 	_movement_system.request_velocity(direction * closing)
 
 
-# Rotation PID gain at `distance` m from the target: 1 from NAV_CHARGE_PID_GAIN_FROM out, easing up to
+# Rotation PID gain at `distance` m from the target: 1 from `from_dist` out, easing up to
 # NAV_CHARGE_PID_GAIN at NAV_CHARGE_PID_GAIN_FULL (turn-arounds at 200-500 m keep the usual, calm aim).
-static func aim_gain(distance: float) -> float:
-	var near: float = clamp((Constants.NAV_CHARGE_PID_GAIN_FROM - distance) / (Constants.NAV_CHARGE_PID_GAIN_FROM - Constants.NAV_CHARGE_PID_GAIN_FULL), 0.0, 1.0)
+static func aim_gain(distance: float, from_dist: float = Constants.NAV_CHARGE_PID_GAIN_FROM) -> float:
+	var start: float = max(from_dist, Constants.NAV_CHARGE_PID_GAIN_FULL + 1.0)
+	var near: float = clamp((start - distance) / (start - Constants.NAV_CHARGE_PID_GAIN_FULL), 0.0, 1.0)
 	return 1.0 + (Constants.NAV_CHARGE_PID_GAIN - 1.0) * near * near * (3.0 - 2.0 * near)  # Smoothstep
 
 

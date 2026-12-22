@@ -137,7 +137,7 @@ func set_tools(tools: Array, ammo: Array = []) -> void:
 	_fill_magazines(ammo)
 
 
-func load_tools_from_ship() -> void:
+func load_tools_from_ship(prev_fit: Dictionary = {}, ammo_hint: Dictionary = {}) -> void:
 	var prev_ammo: Dictionary = _ammo.duplicate()
 	var prev_tools: Array = _tools.duplicate()
 	deactivate_all("refit")
@@ -147,6 +147,8 @@ func load_tools_from_ship() -> void:
 	var ship = _agent_body.get("ship_template")
 	if not is_instance_valid(ship):
 		return
+	var cur_fit = _agent_body.get("fit")
+	var cur_slots: Array = cur_fit.get("tools", []) if cur_fit is Dictionary else []
 	var tool_ids: Array = _agent_body.get_fitted_tool_ids() if _agent_body.has_method("get_fitted_tool_ids") else ship.equipped_tools
 	for tool_id in tool_ids:
 		var tool_template = TemplateDatabase.get_template(tool_id)
@@ -155,7 +157,34 @@ func load_tools_from_ship() -> void:
 		else:
 			printerr("ToolController: Ship '", ship.template_id, "' fits unknown tool '", tool_id, "'")
 	var ammo_init: Array = _saved_player_ammo()
-	if not prev_tools.empty():
+	var added_tool: bool = str(ammo_hint.get("added_kind", "")) == "tools"
+	var added_slot: int = int(ammo_hint.get("slot", -1))
+	var added_ammo: int = int(ammo_hint.get("ammo", -1))
+	var prev_fit_slots: Array = prev_fit.get("tools", []) if not prev_fit.empty() else []
+	if not prev_fit_slots.empty() and not cur_slots.empty():
+		var prev_slot_ammo := {}
+		var old_dense_i: int = 0
+		for s in range(prev_fit_slots.size()):
+			if str(prev_fit_slots[s]) != "":
+				if prev_ammo.has(old_dense_i):
+					prev_slot_ammo[s] = [str(prev_fit_slots[s]), int(prev_ammo[old_dense_i])]
+				old_dense_i += 1
+		ammo_init = []
+		var new_dense_i: int = 0
+		for s in range(cur_slots.size()):
+			var tid: String = str(cur_slots[s])
+			if tid == "":
+				continue
+			var chosen: int = -1
+			if added_tool and s == added_slot and added_ammo >= 0:
+				chosen = added_ammo
+			elif prev_slot_ammo.has(s) and str(prev_slot_ammo[s][0]) == tid:
+				chosen = int(prev_slot_ammo[s][1])
+			elif _has_rounds(_tools[new_dense_i]) and not prev_tools.empty():
+				chosen = 0
+			ammo_init.append(chosen)
+			new_dense_i += 1
+	elif not prev_tools.empty():
 		for index in range(_tools.size()):
 			var tid: String = str(_tools[index].template_id)
 			var preserved: int = -1
@@ -173,6 +202,8 @@ func load_tools_from_ship() -> void:
 					ammo_init.append(-1)
 				ammo_init[index] = 0
 	_fill_magazines(ammo_init)
+	if _agent_body.has_method("is_player") and _agent_body.is_player():
+		_sync_player_tool_ammo()
 
 
 # Full magazines, except where `ammo` (rounds per tool, -1 full) says otherwise.
@@ -248,13 +279,17 @@ func restock_ammo(rounds: int = -1) -> Dictionary:
 	return added
 
 
+func _sync_player_tool_ammo() -> void:
+	var saved: Array = []
+	for i in range(_tools.size()):
+		saved.append([str(_tools[i].template_id), int(_ammo.get(i, -1))])
+	GameState.player_tool_ammo = saved
+
+
 func _set_ammo(index: int, rounds: int) -> void:
 	_ammo[index] = rounds
 	if _agent_body.has_method("is_player") and _agent_body.is_player():
-		var saved: Array = []
-		for i in range(_tools.size()):
-			saved.append([str(_tools[i].template_id), int(_ammo.get(i, -1))])
-		GameState.player_tool_ammo = saved
+		_sync_player_tool_ammo()
 	emit_signal("ammo_changed", index, rounds)
 
 

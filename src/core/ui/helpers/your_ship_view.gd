@@ -10,6 +10,7 @@ signal fit_requested(part_id)
 
 const Fitting = preload("res://src/core/systems/fitting.gd")
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
+const PartAmmo = preload("res://src/core/systems/part_ammo.gd")
 const ShipStats = preload("res://src/core/ui/helpers/ship_stats.gd")
 const ModalWindow = preload("res://src/core/ui/helpers/modal_window.gd")
 const HeadingScene = preload("res://scenes/ui/menus/fitting/fitting_heading.tscn")
@@ -65,18 +66,18 @@ func _fill_tools(ship_body, editable: bool) -> void:
 		var part_id: String = ship_body.fit.tools[i]
 		var size_key: String = str(sizes[i]) if i < sizes.size() else ""
 		var size_word: String = Strings.t("size." + size_key) if size_key != "" else ""
+		var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
+		if part_id != "":
+			if is_instance_valid(tools) and fitted_index < tools.get_tool_count() and tools.has_magazine(fitted_index):
+				detail += "\n" + PartAmmo.format_charge(part_id, tools.get_ammo(fitted_index), tools.get_capacity(fitted_index))
+			fitted_index += 1
 		if editable:
 			var label: String = Strings.t("fit.slot.tool", [size_word, Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")])
-			var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
 			_add_slot_row(label, detail, part_id == "", "tools", i)
 			continue
 		if part_id == "":
 			_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Strings.t("fit.slot.empty")]), "")
 			continue
-		var detail: String = ShipStats.part_detail(part_id)
-		if is_instance_valid(tools) and fitted_index < tools.get_tool_count() and tools.has_magazine(fitted_index):
-			detail += "\n" + Strings.t("ship.rounds", [tools.get_ammo(fitted_index), tools.get_capacity(fitted_index)])
-		fitted_index += 1
 		_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id)]), detail)
 	if ship_body.fit.tools.empty():
 		_add_note(_fitted_list, Strings.t("ship.no_tool_slots"))
@@ -87,13 +88,14 @@ func _fill_modules(ship_body, editable: bool) -> void:
 	var size_word: String = Strings.t("size." + str(ShipFit.module_slot_size(ship_body.ship_template)))
 	for i in range(ship_body.fit.modules.size()):
 		var part_id: String = ship_body.fit.modules[i]
+		var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
+		if part_id != "" and PartAmmo.has_ammo(part_id) and ship_body.has_method("get_fitted_module_display_ammo"):
+			detail += "\n" + PartAmmo.format_charge(part_id, ship_body.get_fitted_module_display_ammo(i))
 		if editable:
 			var label: String = Strings.t("fit.slot.module", [size_word, Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")])
-			var detail: String = ShipStats.part_detail(part_id) if part_id != "" else ""
 			_add_slot_row(label, detail, part_id == "", "modules", i)
 		else:
-			_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")]),
-				ShipStats.part_detail(part_id) if part_id != "" else "")
+			_add_row(_fitted_list, Strings.t("ship.slot", [size_word.capitalize(), Fitting.part_name(part_id) if part_id != "" else Strings.t("fit.slot.empty")]), detail)
 	if ship_body.fit.modules.empty():
 		_add_note(_fitted_list, Strings.t("ship.no_module_slots"))
 	var stores: Array = []
@@ -110,7 +112,8 @@ func _fill_modules(ship_body, editable: bool) -> void:
 
 
 func _fill_hold(ship_body, editable: bool) -> void:
-	_cargo_heading.text = Strings.t("ship.hold", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo)]).to_upper()
+	var ammo_map: Dictionary = ship_body.cargo_ammo if ship_body.get("cargo_ammo") is Dictionary else {}
+	_cargo_heading.text = Strings.t("ship.hold", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo, ammo_map)]).to_upper()
 	var ids: Array = ship_body.cargo.keys()
 	ids.sort()
 	var any := false
@@ -121,6 +124,8 @@ func _fill_hold(ship_body, editable: bool) -> void:
 		any = true
 		var is_equip: bool = Fitting.is_part(item_id)
 		var detail: String = ShipStats.part_detail(item_id) if is_equip else ""
+		if is_equip and PartAmmo.has_ammo(item_id):
+			detail += "\n" + PartAmmo.format_stack(item_id, count, ammo_map)
 		var panel: Control = _add_row(_cargo_list, "%s  x%d" % [Fitting.part_name(item_id), count], detail)
 		if editable and is_equip:
 			var btn: Button = RowButtonScene.instance()

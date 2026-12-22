@@ -13,6 +13,7 @@
 extends Reference
 
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
+const PartAmmo = preload("res://src/core/systems/part_ammo.gd")
 const HomePort = preload("res://src/core/systems/home_port.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const PartCatalog = preload("res://src/core/systems/part_catalog.gd")
@@ -127,13 +128,30 @@ static func price(part_id: String) -> int:
 	return Market.price(_value(part_id), loc, faction)
 
 
-# What it pays for a part or a traded-in hull.
-static func sale_price(part_id: String) -> int:
+# What it pays for a part or a traded-in hull (adjusted for remaining ammo if `ammo >= 0`).
+static func sale_price(part_id: String, ammo: int = -1) -> int:
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
 	var faction: String = docked_faction() if GameState.player_docked_at != "" else ""
 	if faction == "":
 		faction = Havens.faction_of(loc)
-	return Market.part_sale_price(_value(part_id), loc, faction)
+	return Market.part_sale_price(PartAmmo.effective_value(part_id, ammo), loc, faction)
+
+
+static func next_sale_price_in_storage(part_id: String) -> int:
+	var count: int = int(GameState.player_storage.get(part_id, 0))
+	if count <= 0 or not PartAmmo.has_ammo(part_id):
+		return sale_price(part_id)
+	return sale_price(part_id, PartAmmo.peek_emptiest(GameState.player_storage_ammo, part_id, count))
+
+
+static func next_sale_price_in_cargo(ship_body: Node, part_id: String) -> int:
+	if not is_instance_valid(ship_body):
+		return sale_price(part_id)
+	var count: int = int(ship_body.cargo.get(part_id, 0))
+	if count <= 0 or not PartAmmo.has_ammo(part_id):
+		return sale_price(part_id)
+	var ammo_map: Dictionary = ship_body.cargo_ammo if ship_body.get("cargo_ammo") is Dictionary else {}
+	return sale_price(part_id, PartAmmo.peek_emptiest(ammo_map, part_id, count))
 
 
 # What the station docked at pays for a unit of cargo (normal sale, or buyback if it sells the item; 0 if neither).
@@ -154,14 +172,10 @@ static func _value(part_id: String) -> float:
 	return float(part.base_value) if part != null and "base_value" in part else 0.0
 
 
-# Total base value of everything stored in `stock` (commodities including fuel, tools, modules).
-static func inventory_value(stock: Dictionary) -> int:
-	var total: float = 0.0
-	for item_id in stock:
-		var units: int = int(stock[item_id])
-		if units > 0:
-			total += float(units) * _value(str(item_id))
-	return int(round(total))
+# Total base value of everything stored in `stock` (commodities including fuel, tools, modules),
+# pro-rated by remaining ammo when `ammo_map` is provided.
+static func inventory_value(stock: Dictionary, ammo_map: Dictionary = {}) -> int:
+	return PartAmmo.inventory_value(stock, ammo_map)
 
 
 static func part_name(part_id: String) -> String:
@@ -187,6 +201,8 @@ static func buy(part_id: String) -> String:
 		return Strings.t("fit.err.not_enough", [cost])
 	GameState.player_bank -= cost
 	_add_to_storage(part_id, 1)
+	if PartAmmo.has_ammo(part_id):
+		PartAmmo.push(GameState.player_storage_ammo, part_id, -1)
 	EventBus.emit_signal("player_traded", "part")
 	return ""
 
@@ -221,14 +237,31 @@ static func buy_ship(ship_id: String) -> String:
 	if not is_instance_valid(spawner) or not spawner.has_method("replace_player"):
 		return Strings.t("fit.err.cannot_change_ship")
 	GameState.player_bank -= cost
+	var player_body = GlobalRefs.player_agent_body
 	for kind in ["tools", "modules"]:
-		for part_id in GameState.player_fit.get(kind, []):
-			if str(part_id) != "":
-				_add_to_storage(str(part_id), 1)
+		var slots: Array = GameState.player_fit.get(kind, [])
+		for slot in range(slots.size()):
+			var part_id: String = str(slots[slot])
+			if part_id == "":
+				continue
+			_add_to_storage(part_id, 1)
+			if PartAmmo.has_ammo(part_id):
+				var saved_ammo: int = -1
+				if is_instance_valid(player_body):
+					if kind == "tools" and player_body.has_method("get_fitted_part_ammo"):
+						saved_ammo = player_body.get_fitted_part_ammo(kind, slot)
+					elif kind == "modules" and player_body.has_method("get_fitted_module_display_ammo"):
+						saved_ammo = player_body.get_fitted_module_display_ammo(slot)
+				PartAmmo.push(GameState.player_storage_ammo, part_id, saved_ammo)
 	GameState.player_ship_template_id = ship_id
 	GameState.player_fit = new_fit  # Bare, or the hull's default fit
 	GameState.player_hull = -1.0  # Full
 	GameState.player_hull_scars = []  # A new hull is unmarked
+	GameState.player_lance_nails = -1
+	GameState.player_decoys = -1
+	GameState.player_repair_kits = -1
+	GameState.player_pd_ammo = -1
+	GameState.player_tool_ammo = []
 	spawner.replace_player()
 	EventBus.emit_signal("player_traded", "ship")
 	return ""
@@ -284,10 +317,12 @@ static func sell_hold(ship_body: Node) -> Dictionary:
 static func sell(part_id: String) -> String:
 	if not is_available():
 		return Strings.t("fit.err.home_to_sell")
-	if int(GameState.player_storage.get(part_id, 0)) <= 0:
+	var count: int = int(GameState.player_storage.get(part_id, 0))
+	if count <= 0:
 		return Strings.t("fit.err.not_in_storage")
+	var sold_ammo: int = PartAmmo.pop_emptiest(GameState.player_storage_ammo, part_id, count)
 	_add_to_storage(part_id, -1)
-	GameState.player_bank += sale_price(part_id)
+	GameState.player_bank += sale_price(part_id, sold_ammo)
 	EventBus.emit_signal("player_traded", "part")
 	return ""
 
@@ -296,16 +331,21 @@ static func sell(part_id: String) -> String:
 static func fit_part(ship_body: Node, part_id: String) -> String:
 	if not is_available():
 		return Strings.t("fit.err.home_to_refit")
-	if int(GameState.player_storage.get(part_id, 0)) <= 0:
+	var count: int = int(GameState.player_storage.get(part_id, 0))
+	if count <= 0:
 		return Strings.t("fit.err.not_in_storage")
 	var ship = ship_body.ship_template
 	var fit: Dictionary = ship_body.fit.duplicate(true)
 	var part = TemplateDatabase.get_template(part_id)
+	var added_kind := ""
+	var added_slot := -1
 	if part is UtilityToolTemplate:
 		var slot: int = ShipFit.free_tool_slot(ship, fit, part_id)
 		if slot < 0:
 			return Strings.t("fit.err.no_tool_slot", [Strings.t("size." + str(part.mount_size))])
 		fit.tools[slot] = part_id
+		added_kind = "tools"
+		added_slot = slot
 	elif part is ModuleTemplate:
 		if not ShipFit.module_fits_slot(part, ShipFit.module_slot_size(ship)):
 			return Strings.t("fit.err.too_big", [Strings.t("size." + str(ShipFit.module_slot_size(ship)))])
@@ -313,10 +353,13 @@ static func fit_part(ship_body: Node, part_id: String) -> String:
 		if slot < 0:
 			return Strings.t("fit.err.no_module_slot")
 		fit.modules[slot] = part_id
+		added_kind = "modules"
+		added_slot = slot
 	else:
 		return Strings.t("fit.err.unknown_part")
+	var loaded_ammo: int = PartAmmo.pop_fullest(GameState.player_storage_ammo, part_id, count)
 	_add_to_storage(part_id, -1)
-	_apply(ship_body, fit)
+	_apply(ship_body, fit, {"added_kind": added_kind, "slot": added_slot, "ammo": loaded_ammo})
 	return ""
 
 
@@ -327,18 +370,22 @@ static func unfit(ship_body: Node, kind: String, slot: int) -> String:
 	var fit: Dictionary = ship_body.fit.duplicate(true)
 	if slot < 0 or slot >= fit[kind].size() or fit[kind][slot] == "":
 		return Strings.t("fit.err.slot_empty")
+	var part_id: String = str(fit[kind][slot])
 	var next_fit: Dictionary = fit.duplicate(true)
 	next_fit[kind][slot] = ""
 	var next_stats: Dictionary = ShipFit.compute_stats(ship_body.ship_template, next_fit)
 	if ship_body.has_method("cargo_units") and ship_body.cargo_units() > float(next_stats.cargo_capacity):
 		return Strings.t("fit.err.cargo_wont_fit")
-	_add_to_storage(fit[kind][slot], 1)
-	_apply(ship_body, next_fit)
+	var removed_ammo: int = ship_body.get_fitted_part_ammo(kind, slot) if ship_body.has_method("get_fitted_part_ammo") else -1
+	_add_to_storage(part_id, 1)
+	if PartAmmo.has_ammo(part_id):
+		PartAmmo.push(GameState.player_storage_ammo, part_id, removed_ammo)
+	_apply(ship_body, next_fit, {"unfit_kind": kind, "unfit_slot": slot})
 	return ""
 
 
-static func _apply(ship_body: Node, fit: Dictionary) -> void:
-	ship_body.apply_fit(fit)
+static func _apply(ship_body: Node, fit: Dictionary, ammo_hint: Dictionary = {}) -> void:
+	ship_body.apply_fit(fit, ammo_hint)
 	var loc: String = GameState.player_docked_at if GameState.player_docked_at != "" else GameState.home_location_id
 	HomePort.service(ship_body, loc)
 
@@ -370,7 +417,10 @@ static func buy_part_to_cargo(ship_body: Node, part_id: String) -> String:
 	if ship_body.get_free_cargo() <= 0:
 		return Strings.t("fit.err.hold_full")
 	GameState.player_bank -= cost
-	ship_body.add_cargo(part_id, 1)
+	if ship_body.has_method("add_part_to_cargo"):
+		ship_body.add_part_to_cargo(part_id, -1, false)
+	else:
+		ship_body.add_cargo(part_id, 1)
 	EventBus.emit_signal("player_traded", "part")
 	return ""
 
@@ -382,8 +432,10 @@ static func sell_part_from_cargo(ship_body: Node, part_id: String) -> String:
 		return Strings.t("fit.err.unknown_part")
 	if int(ship_body.cargo.get(part_id, 0)) <= 0:
 		return Strings.t("fit.err.none_in_hold")
-	ship_body.remove_cargo(part_id, 1)
-	GameState.player_bank += sale_price(part_id)
+	var sold_ammo: int = ship_body.take_part_from_cargo(part_id, false) if ship_body.has_method("take_part_from_cargo") else -1
+	if not ship_body.has_method("take_part_from_cargo"):
+		ship_body.remove_cargo(part_id, 1)
+	GameState.player_bank += sale_price(part_id, sold_ammo)
 	EventBus.emit_signal("player_traded", "part")
 	return ""
 
@@ -396,11 +448,15 @@ static func fit_from_cargo(ship_body: Node, part_id: String) -> String:
 	var ship = ship_body.ship_template
 	var fit: Dictionary = ship_body.fit.duplicate(true)
 	var part = TemplateDatabase.get_template(part_id)
+	var added_kind := ""
+	var added_slot := -1
 	if part is UtilityToolTemplate:
 		var slot: int = ShipFit.free_tool_slot(ship, fit, part_id)
 		if slot < 0:
 			return Strings.t("fit.err.no_tool_slot", [Strings.t("size." + str(part.mount_size))])
 		fit.tools[slot] = part_id
+		added_kind = "tools"
+		added_slot = slot
 	elif part is ModuleTemplate:
 		if not ShipFit.module_fits_slot(part, ShipFit.module_slot_size(ship)):
 			return Strings.t("fit.err.too_big", [Strings.t("size." + str(ShipFit.module_slot_size(ship)))])
@@ -408,10 +464,14 @@ static func fit_from_cargo(ship_body: Node, part_id: String) -> String:
 		if slot < 0:
 			return Strings.t("fit.err.no_module_slot")
 		fit.modules[slot] = part_id
+		added_kind = "modules"
+		added_slot = slot
 	else:
 		return Strings.t("fit.err.unknown_part")
-	ship_body.remove_cargo(part_id, 1)
-	_apply(ship_body, fit)
+	var loaded_ammo: int = ship_body.take_part_from_cargo(part_id, true) if ship_body.has_method("take_part_from_cargo") else -1
+	if not ship_body.has_method("take_part_from_cargo"):
+		ship_body.remove_cargo(part_id, 1)
+	_apply(ship_body, fit, {"added_kind": added_kind, "slot": added_slot, "ammo": loaded_ammo})
 	return ""
 
 
@@ -427,8 +487,12 @@ static func unfit_to_cargo(ship_body: Node, kind: String, slot: int) -> String:
 	var next_stats: Dictionary = ShipFit.compute_stats(ship_body.ship_template, next_fit)
 	if ship_body.get_cargo_units() + 1 > int(next_stats.cargo_capacity):
 		return Strings.t("fit.err.hold_full")
-	_apply(ship_body, next_fit)
-	_add_cargo_unclamped(ship_body, part_id, 1)
+	var removed_ammo: int = ship_body.get_fitted_part_ammo(kind, slot) if ship_body.has_method("get_fitted_part_ammo") else -1
+	_apply(ship_body, next_fit, {"unfit_kind": kind, "unfit_slot": slot})
+	if ship_body.has_method("add_part_to_cargo"):
+		ship_body.add_part_to_cargo(part_id, removed_ammo, true)
+	else:
+		_add_cargo_unclamped(ship_body, part_id, 1)
 	return ""
 
 
@@ -441,6 +505,12 @@ static func move_to_storage(ship_body: Node, item_id: String, units: int = 1) ->
 	if held <= 0:
 		return Strings.t("fit.err.none_in_hold")
 	var take: int = held if units < 0 else int(min(units, held))
+	if PartAmmo.has_ammo(item_id) and ship_body.has_method("take_part_from_cargo"):
+		for _i in range(take):
+			var moved_ammo: int = ship_body.take_part_from_cargo(item_id, false)
+			_add_to_storage(item_id, 1)
+			PartAmmo.push(GameState.player_storage_ammo, item_id, moved_ammo)
+		return ""
 	var removed: int = ship_body.remove_cargo(item_id, take)
 	if removed <= 0:
 		return Strings.t("fit.err.none_in_hold")
@@ -461,6 +531,14 @@ static func move_from_storage(ship_body: Node, item_id: String, units: int = 1) 
 		return Strings.t("fit.err.hold_full")
 	var want: int = stored if units < 0 else int(min(units, stored))
 	var move: int = int(min(want, free))
+	if PartAmmo.has_ammo(item_id) and ship_body.has_method("add_part_to_cargo"):
+		var cur_stored: int = stored
+		for _i in range(move):
+			var moved_ammo: int = PartAmmo.pop_fullest(GameState.player_storage_ammo, item_id, cur_stored)
+			_add_to_storage(item_id, -1)
+			cur_stored -= 1
+			ship_body.add_part_to_cargo(item_id, moved_ammo, false)
+		return ""
 	var added: int = ship_body.add_cargo(item_id, move)
 	if added <= 0:
 		return Strings.t("fit.err.hold_full")
@@ -499,3 +577,4 @@ static func _add_to_storage(part_id: String, units: int) -> void:
 		GameState.player_storage[part_id] = count
 	else:
 		GameState.player_storage.erase(part_id)
+		GameState.player_storage_ammo.erase(part_id)

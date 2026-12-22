@@ -49,9 +49,11 @@ static func repair(game_start: Resource) -> Array:
 				slots[index] = ""
 				fitted += 1
 	var stored: int = _drop_unknown(GameState.player_storage, "part")
+	_prune_ammo_map(GameState.player_storage_ammo, GameState.player_storage)
 	if fitted + stored > 0:
 		notes.append(Strings.t("save.repair.parts", [fitted + stored, fitted, stored]))
 	var cargo: int = _drop_unknown(GameState.player_cargo, "commodity")
+	_prune_ammo_map(GameState.player_cargo_ammo, GameState.player_cargo)
 	if cargo > 0:
 		notes.append(Strings.t("save.repair.cargo", [cargo]))
 	_drop_unknown(GameState.player_standing, "faction")
@@ -118,3 +120,9 @@ static func _drop_unknown(values: Dictionary, kind: String) -> int:
 			values.erase(key)
 			dropped += 1
 	return dropped
+
+
+static func _prune_ammo_map(ammo_map: Dictionary, stock: Dictionary) -> void:
+	for key in ammo_map.keys():
+		if not stock.has(key) or int(stock[key]) <= 0:
+			ammo_map.erase(key)

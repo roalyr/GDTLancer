@@ -13,6 +13,7 @@ extends "res://src/core/ui/helpers/modal_window.gd"
 const TabLook = preload("res://src/core/ui/helpers/tab_look.gd")
 const Fitting = preload("res://src/core/systems/fitting.gd")
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
+const PartAmmo = preload("res://src/core/systems/part_ammo.gd")
 const PresetClassifier = preload("res://src/core/evolution/preset_classifier.gd")
 const Market = preload("res://src/core/systems/market.gd")
 const ShipStats = preload("res://src/core/ui/helpers/ship_stats.gd")
@@ -167,8 +168,9 @@ func refresh() -> void:
 
 
 func _rebuild_storage(ship_body) -> void:
-	_storage_ship_title.text = Strings.t("fit.storage.ship_cargo_worth", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo)]).to_upper()
-	_storage_station_title.text = Strings.t("fit.storage.station_storage_worth", [Fitting.inventory_value(GameState.player_storage)]).to_upper()
+	var ammo_map: Dictionary = ship_body.cargo_ammo if ship_body.get("cargo_ammo") is Dictionary else {}
+	_storage_ship_title.text = Strings.t("fit.storage.ship_cargo_worth", [ship_body.get_cargo_units(), ship_body.cargo_capacity, Fitting.inventory_value(ship_body.cargo, ammo_map)]).to_upper()
+	_storage_station_title.text = Strings.t("fit.storage.station_storage_worth", [Fitting.inventory_value(GameState.player_storage, GameState.player_storage_ammo)]).to_upper()
 	_clear(_storage_ship_list)
 	_clear(_storage)
 	var ship_ids: Array = ship_body.cargo.keys()
@@ -179,6 +181,8 @@ func _rebuild_storage(ship_body) -> void:
 		if count <= 0:
 			continue
 		var detail: String = ShipStats.part_detail(item_id) if Fitting.is_part(item_id) else ""
+		if Fitting.is_part(item_id) and PartAmmo.has_ammo(item_id):
+			detail += "\n" + PartAmmo.format_stack(item_id, count, ammo_map)
 		var buttons: Array = [[Strings.t("fit.button.to_storage"), false, "_on_to_storage", [item_id, 1]]]
 		if count > 1:
 			buttons.append([Strings.t("fit.button.to_storage_all", [count]), false, "_on_to_storage", [item_id, -1]])
@@ -195,6 +199,8 @@ func _rebuild_storage(ship_body) -> void:
 		var item_id: String = ids[i]
 		var count: int = int(GameState.player_storage[item_id])
 		var detail: String = ShipStats.part_detail(item_id) if Fitting.is_part(item_id) else ""
+		if Fitting.is_part(item_id) and PartAmmo.has_ammo(item_id):
+			detail += "\n" + PartAmmo.format_stack(item_id, count, GameState.player_storage_ammo)
 		var buttons: Array = [[Strings.t("fit.button.to_ship"), ship_body.get_free_cargo() <= 0, "_on_to_ship", [item_id, 1]]]
 		_add_row(_storage, i, "%s  x%d" % [Fitting.part_name(item_id), count], detail, buttons, true)
 
@@ -257,6 +263,7 @@ func _rebuild_trade(ship_body, equip_ok: bool) -> void:
 
 func _fill_your_parts(ship_body, tools: bool) -> void:
 	var row_idx := 0
+	var ammo_map: Dictionary = ship_body.cargo_ammo if ship_body.get("cargo_ammo") is Dictionary else {}
 	var ids: Array = ship_body.cargo.keys()
 	ids.sort()
 	for part_id in ids:
@@ -266,10 +273,13 @@ func _fill_your_parts(ship_body, tools: bool) -> void:
 		var part = TemplateDatabase.get_template(part_id)
 		if not (part is UtilityToolTemplate or part is ModuleTemplate) or (part is UtilityToolTemplate) != tools:
 			continue
+		var detail: String = ShipStats.part_detail(part_id)
+		if PartAmmo.has_ammo(part_id):
+			detail += "\n" + PartAmmo.format_stack(part_id, count, ammo_map)
 		var buttons: Array = [
-			[Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell_part_cargo", [part_id]],
+			[Strings.t("fit.button.sell", [Fitting.next_sale_price_in_cargo(ship_body, part_id)]), false, "_on_sell_part_cargo", [part_id]],
 		]
-		_add_row(_your_list, row_idx, "%s  x%d" % [Fitting.part_name(part_id), count], ShipStats.part_detail(part_id), buttons, true)
+		_add_row(_your_list, row_idx, "%s  x%d" % [Fitting.part_name(part_id), count], detail, buttons, true)
 		row_idx += 1
 	var storage_idx := 0
 	if Fitting.is_home_storage_available():
@@ -288,10 +298,13 @@ func _fill_your_parts(ship_body, tools: bool) -> void:
 			for entry in stored_matches:
 				var part_id: String = entry[0]
 				var count: int = entry[1]
+				var detail: String = ShipStats.part_detail(part_id)
+				if PartAmmo.has_ammo(part_id):
+					detail += "\n" + PartAmmo.format_stack(part_id, count, GameState.player_storage_ammo)
 				var buttons: Array = [
-					[Strings.t("fit.button.sell", [Fitting.sale_price(part_id)]), false, "_on_sell", [part_id]],
+					[Strings.t("fit.button.sell", [Fitting.next_sale_price_in_storage(part_id)]), false, "_on_sell", [part_id]],
 				]
-				_add_row(_your_list, storage_idx, "%s  x%d" % [Fitting.part_name(part_id), count], ShipStats.part_detail(part_id), buttons, true)
+				_add_row(_your_list, storage_idx, "%s  x%d" % [Fitting.part_name(part_id), count], detail, buttons, true)
 				storage_idx += 1
 	if row_idx == 0 and storage_idx == 0:
 		_add_note(_your_list, Strings.t("fit.trade.none_owned"))
@@ -641,7 +654,8 @@ func _on_buy(part_id: String) -> void:
 
 
 func _on_sell_part_cargo(part_id: String) -> void:
-	_report(Fitting.sell_part_from_cargo(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.sold", [Fitting.part_name(part_id), Fitting.sale_price(part_id)]))
+	var earned: int = Fitting.next_sale_price_in_cargo(GlobalRefs.player_agent_body, part_id)
+	_report(Fitting.sell_part_from_cargo(GlobalRefs.player_agent_body, part_id), Strings.t("fit.done.sold", [Fitting.part_name(part_id), earned]))
 
 
 func _on_to_storage(item_id: String, units: int) -> void:
@@ -699,7 +713,8 @@ func _on_sell_hold() -> void:
 
 
 func _on_sell(part_id: String) -> void:
-	_report(Fitting.sell(part_id), Strings.t("fit.done.sold", [Fitting.part_name(part_id), Fitting.sale_price(part_id)]))
+	var earned: int = Fitting.next_sale_price_in_storage(part_id)
+	_report(Fitting.sell(part_id), Strings.t("fit.done.sold", [Fitting.part_name(part_id), earned]))
 
 
 func _on_fit(part_id: String) -> void:

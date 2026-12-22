@@ -189,3 +189,101 @@ func test_a_charge_at_debris_never_breaks_off():
 	for loose in get_tree().get_nodes_in_group("loose_lance"):  # A lance lost in the shove lands outside the container
 		loose.free()
 	assert_lt(off, 15.0, "Straight at it: no strafe, no spiral")
+
+
+class _FakeTool:
+	var tool_type: String = ""
+	var optimal_range: float = 0.0
+	var falloff: float = 0.0
+	func _init(p_type: String, p_opt: float, p_falloff: float = 0.0) -> void:
+		tool_type = p_type
+		optimal_range = p_opt
+		falloff = p_falloff
+
+
+class _FakeTools extends Node:
+	var list: Array = []
+	func get_tool_count() -> int:
+		return list.size()
+	func get_tool(index: int):
+		return list[index]
+
+
+func test_charge_thrust_preserves_forward_speed_and_ignores_missiles():
+	var reach: float = 1200.0
+	var outer: float = reach * Constants.NAV_CHARGE_STRAFE_REACH
+	assert_between(CommandCharge.strafe_share(outer - Constants.NAV_CHARGE_STRAFE_EASE * 0.5, 250.0, reach), 0.4, 0.6, "Smooth ramp-in at outer edge")
+
+	var lead := Vector3(0, 0, -1)
+	var across := Vector3(1, 0, 0)
+	var top_speed: float = 200.0
+	var accel: float = 100.0
+	# Far approach against a fast tangential target: pure thrust along lead, no 3x drift deflection.
+	var far_thrust: Vector3 = CommandCharge.charge_thrust(lead, lead, across, 0.0, 3000.0, 250.0, Vector3.ZERO, Vector3(200.0, 0, 0), top_speed, accel)
+	assert_almost_eq(far_thrust.dot(lead), 1.0, 0.001, "Far approach puts full thrust along lead")
+
+	# Entering strafe band at full forward speed: keeps >= 80% thrust forward and adds lateral dodge.
+	var enter_thrust: Vector3 = CommandCharge.charge_thrust(lead, lead, across, 1.0, 800.0, 250.0, Vector3(0, 0, -top_speed), Vector3.ZERO, top_speed, accel)
+	assert_gt(enter_thrust.dot(lead), 0.79, "Entering strafe band never brakes forward thrust")
+	assert_gt(enter_thrust.dot(across), 0.5, "Entering strafe band accelerates laterally")
+
+	# Steady-state strafe: forward thrust matches cos(angle) and lateral matches sin(angle).
+	var strafe_rad: float = deg2rad(Constants.NAV_CHARGE_STRAFE_ANGLE)
+	var steady_vel := Vector3(top_speed * sin(strafe_rad), 0, -top_speed * cos(strafe_rad))
+	var steady_thrust: Vector3 = CommandCharge.charge_thrust(lead, lead, across, 1.0, 800.0, 250.0, steady_vel, Vector3.ZERO, top_speed, accel)
+	assert_almost_eq(steady_thrust.dot(lead), cos(strafe_rad), 0.001, "Steady strafe forward thrust matches cos(strafe angle)")
+	assert_almost_eq(steady_thrust.dot(across), sin(strafe_rad), 0.001, "Steady strafe lateral thrust matches sin(strafe angle)")
+
+	# Ease-out: counters excess sideways velocity while keeping >= 80% thrust forward.
+	var ease_thrust: Vector3 = CommandCharge.charge_thrust(lead, lead, across, 0.1, 300.0, 250.0, Vector3(80.0, 0, -top_speed), Vector3.ZERO, top_speed, accel)
+	assert_lt(ease_thrust.dot(across), 0.0, "Ease-out cancels excess sideways velocity")
+	assert_gt(ease_thrust.dot(lead), 0.5, "Ease-out keeps positive forward thrust while cancelling drift")
+
+	# Final strike inside strike_at: cancels sideways drift.
+	var strike_thrust: Vector3 = CommandCharge.charge_thrust(lead, lead, across, 0.0, 200.0, 250.0, Vector3(80.0, 0, -top_speed), Vector3.ZERO, top_speed, accel)
+	assert_lt(strike_thrust.dot(Vector3(80.0, 0, 0)), 0.0, "Final strike leans against sideways drift")
+
+	# gun_reach_of ignores missiles and harpoons, using laser optimal+falloff and cannon optimal.
+	var holder := Node.new()
+	add_child_autofree(holder)
+	var tools := _FakeTools.new()
+	tools.name = "ToolController"
+	tools.list = [
+		_FakeTool.new("missile", 4000.0, 0.0),
+		_FakeTool.new("harpoon", 1800.0, 0.0),
+		_FakeTool.new("laser", 900.0, 300.0),
+		_FakeTool.new("cannon", 1100.0, 400.0),
+	]
+	holder.add_child(tools)
+	assert_almost_eq(CommandCharge.gun_reach_of(holder), 1200.0, 0.01, "gun_reach_of ignores missiles/harpoons and uses laser optimal+falloff")
+	tools.list = [_FakeTool.new("missile", 4000.0, 0.0), _FakeTool.new("harpoon", 1800.0, 0.0)]
+	assert_almost_eq(CommandCharge.gun_reach_of(holder), 0.0, 0.01, "Missile-only target has 0 direct-fire gun reach")
+
+
+func test_high_speed_charge_lines_up_nose_and_caps_strafe_drift():
+	var direction := Vector3(0, 0, -1)
+	var launch_speed: float = 150.0
+
+	# 1. Zero drift: points straight at target.
+	var straight: Vector3 = CommandCharge.strike_nose(direction, Vector3(0, 0, -300.0), Vector3.ZERO, launch_speed)
+	assert_almost_eq(straight.dot(direction), 1.0, 0.001, "Zero drift aims straight at target")
+
+	# 2. Moderate sideways drift: matches LanceController.firing_solution() throw vector.
+	var drift := Vector3(100.0, 0, 0)
+	var expected: Vector3 = (direction * sqrt(launch_speed * launch_speed - 100.0 * 100.0) - drift).normalized()
+	var compensated: Vector3 = CommandCharge.strike_nose(direction, Vector3(100.0, 0, -300.0), Vector3.ZERO, launch_speed)
+	assert_almost_eq(compensated.dot(expected), 1.0, 0.001, "strike_nose matches firing_solution throw direction")
+
+	# 3. Extreme drift > launch_speed: clamped to aim cone, stays forward and leans against drift.
+	var clamped: Vector3 = CommandCharge.strike_nose(direction, Vector3(250.0, 0, -300.0), Vector3.ZERO, launch_speed)
+	assert_gt(clamped.dot(direction), 0.45, "Extreme drift stays forward inside aim cone")
+	assert_lt(clamped.x, 0.0, "Extreme drift still leans against sideways slip")
+
+	# 4. High-speed strafe caps lateral velocity at LANCE_LAUNCH_SPEED * 0.65 (97.5 m/s).
+	var cap: float = Constants.LANCE_LAUNCH_SPEED * 0.65
+	var high_thrust: Vector3 = CommandCharge.charge_thrust(direction, direction, Vector3(1, 0, 0), 1.0, 800.0, 400.0, Vector3(cap, 0, -500.0), Vector3.ZERO, 500.0, 250.0)
+	assert_gt(high_thrust.dot(direction), 0.98, "High-speed ship at lateral cap puts >98% thrust forward")
+	assert_lt(high_thrust.x, 0.2, "High-speed ship does not accelerate laterally past cap")
+
+	# 5. aim_gain ramps up early when strike_at is expanded for high closing speed.
+	assert_gt(CommandCharge.aim_gain(350.0, 460.0), 1.0, "aim_gain ramps up early for high-speed strike_at")

@@ -15,6 +15,7 @@
 
 extends Node
 
+const PartAmmo = preload("res://src/core/systems/part_ammo.gd")
 const SaveRepair = preload("res://src/core/systems/save_repair.gd")
 
 const MODE_PLAY = "play"
@@ -32,7 +33,7 @@ const SAVE_FILE_PREFIX = "save_"
 const SAVE_FILE_EXT = ".sav"
 const SAVE_TMP_EXT = ".tmp"  # Being written (save_game)
 const SAVE_BACKUP_EXT = ".bak"  # The save before the last
-const SAVE_FORMAT_VERSION = 3  # 3: unified PD ammo & consumable compaction
+const SAVE_FORMAT_VERSION = 4  # 4: per-part ammo tracking in cargo and storage
 # Slots: the autosave's apart from the player's own, so docking (and a new game, which starts docked)
 # never writes over a game the player saved. Slot 0 is the autosave (docking, a lost ship); slots
 # 1..Constants.SAVE_SLOT_COUNT are the player's, written only when they pick one. Evolution keeps
@@ -194,6 +195,7 @@ func lose_ship() -> void:
 	GameState.player_pd_ammo = -1
 	GameState.player_tool_ammo = []
 	GameState.player_cargo = {}  # No fuel on respawn; bank and storage stay
+	GameState.player_cargo_ammo = {}
 	GameState.player_hull_scars = []
 	GameState.player_bounties = {}  # Lapse with the ship (a killer has collected them)
 	GameState.player_bounty_claims = {}  # Unredeemed vouchers lapse with the ship
@@ -348,10 +350,12 @@ func _serialize_game_state() -> Dictionary:
 		"player_pd_ammo": GameState.player_pd_ammo,
 		"player_tool_ammo": GameState.player_tool_ammo.duplicate(true),
 		"player_cargo": GameState.player_cargo.duplicate(),
+		"player_cargo_ammo": GameState.player_cargo_ammo.duplicate(true),
 		"home_location_id": GameState.home_location_id,
 		"player_bank": GameState.player_bank,
 		"player_fit": GameState.player_fit.duplicate(true),
 		"player_storage": GameState.player_storage.duplicate(),
+		"player_storage_ammo": GameState.player_storage_ammo.duplicate(true),
 		"player_standing": GameState.player_standing.duplicate(),
 		"player_bounties": GameState.player_bounties.duplicate(),
 		"player_bounty_claims": GameState.player_bounty_claims.duplicate(),
@@ -416,6 +420,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	GameState.player_fit = saved_fit if saved_fit is Dictionary else {}
 	var saved_storage = save_data.get("player_storage", {})
 	GameState.player_storage = saved_storage if saved_storage is Dictionary else {}
+	GameState.player_storage_ammo = PartAmmo.sanitize_map(save_data.get("player_storage_ammo", {}))
 	var saved_travelers = save_data.get("travelers", [])
 	GameState.travelers = saved_travelers if saved_travelers is Array else []
 	var saved_replacements = save_data.get("traffic_replacements", [])
@@ -452,6 +457,7 @@ func _deserialize_and_apply_game_state(save_data: Dictionary) -> void:
 	if saved_cargo is Dictionary:
 		for commodity_id in saved_cargo:
 			GameState.player_cargo[str(commodity_id)] = int(saved_cargo[commodity_id])
+	GameState.player_cargo_ammo = PartAmmo.sanitize_map(save_data.get("player_cargo_ammo", {}))
 	GameState.current_sector_id = str(save_data.get("current_sector_id", ""))
 	GameState.player_docked_at = str(save_data.get("player_docked_at", ""))
 	GameState.weapons_safe = bool(save_data.get("weapons_safe", true))

@@ -44,7 +44,8 @@ var wreck_time_ms: int = 0  # When it became a wreck
 var hull_bounds: AABB = AABB(Vector3(-5, -5, -5), Vector3(10, 10, 10))
 
 # --- Cargo & Salvage ---
-var cargo: Dictionary = {}  # Commodity id -> units in the hold
+var cargo: Dictionary = {}  # Commodity or part id -> units in the hold
+var cargo_ammo: Dictionary = {}  # Part id -> [rounds left per unit] (PartAmmo)
 var cargo_capacity: int = 0  # Units
 var salvage: Dictionary = {}  # Wrecks only: commodity id -> units left to strip
 
@@ -55,6 +56,7 @@ const ModelLooks = preload("res://src/scenes/game_world/models/model_looks.gd")
 const ShipModel = preload("res://src/scenes/game_world/models/ship_model.gd")
 const ViewDetail = preload("res://src/core/agents/components/view_detail.gd")
 const ShipFit = preload("res://src/core/systems/ship_fit.gd")
+const PartAmmo = preload("res://src/core/systems/part_ammo.gd")
 const Standing = preload("res://src/core/systems/standing.gd")
 const PilotLevel = preload("res://src/core/systems/pilot_level.gd")
 const Bounty = preload("res://src/core/systems/bounty.gd")
@@ -374,6 +376,15 @@ func _init_hull_and_power() -> void:
 		call_deferred("_update_damage_trails")  # A hurt hull from a save trails embers again (once the model is in)
 	power = power_max
 	cargo = GameState.player_cargo.duplicate() if is_player() else {}
+	cargo_ammo = PartAmmo.sanitize_map(GameState.player_cargo_ammo) if is_player() else {}
+	for item_id in cargo:
+		if PartAmmo.has_ammo(str(item_id)):
+			PartAmmo.sync_list(cargo_ammo, str(item_id), int(cargo[item_id]))
+	for item_id in cargo_ammo.keys():
+		if not cargo.has(item_id) or int(cargo[item_id]) <= 0:
+			cargo_ammo.erase(item_id)
+	if is_player():
+		GameState.player_cargo_ammo = cargo_ammo.duplicate(true)
 	_update_mass()
 
 
@@ -407,8 +418,11 @@ func _apply_fit_to_movement() -> void:
 
 
 # Refit a live ship: new stats, thrust, mass and tools at once. Hull and power keep their
-# current values, capped to the new maximums.
-func apply_fit(new_fit: Dictionary) -> void:
+# current values, capped to the new maximums. Optional `ammo_hint` preserves exact ammo on fit/unfit:
+#   {"added_kind": "tools"|"modules", "slot": int, "ammo": int}
+#   {"unfit_kind": "tools"|"modules", "unfit_slot": int}
+func apply_fit(new_fit: Dictionary, ammo_hint: Dictionary = {}) -> void:
+	var prev_fit: Dictionary = fit.duplicate(true)
 	fit = ShipFit.normalized(ship_template, new_fit)
 	if is_player():
 		GameState.player_fit = fit.duplicate(true)
@@ -416,18 +430,42 @@ func apply_fit(new_fit: Dictionary) -> void:
 	var prev_kit_cap: int = get_repair_kit_capacity()
 	var prev_pd_cap: int = get_pd_ammo_capacity()
 	fit_stats = ShipFit.compute_stats(ship_template, fit)
+	var added_kind: String = str(ammo_hint.get("added_kind", ""))
+	var unfit_kind: String = str(ammo_hint.get("unfit_kind", ""))
+	var added_ammo_kind: String = ""
+	var added_ammo_val: int = int(ammo_hint.get("ammo", -1))
+	if added_kind == "modules":
+		var added_slot: int = int(ammo_hint.get("slot", -1))
+		var mods: Array = fit.get("modules", [])
+		if added_slot >= 0 and added_slot < mods.size() and str(mods[added_slot]) != "":
+			added_ammo_kind = str(PartAmmo.spec(str(mods[added_slot])).get("kind", ""))
 	var new_cap: int = get_decoy_capacity()
-	decoys = int(min(decoys, new_cap)) if prev_cap > 0 else new_cap  # Refit preserves remaining charges (no free refill)
+	if added_ammo_kind == "decoy" and added_ammo_val >= 0:
+		decoys = int(clamp(decoys + added_ammo_val, 0, new_cap))
+	elif unfit_kind == "modules":
+		decoys = int(min(decoys, new_cap))
+	else:
+		decoys = int(min(decoys, new_cap)) if prev_cap > 0 else new_cap
 	if is_player():
 		GameState.player_decoys = decoys
 	var new_kit_cap: int = get_repair_kit_capacity()
-	repair_kits = int(min(repair_kits, new_kit_cap)) if prev_kit_cap > 0 else new_kit_cap
+	if added_ammo_kind == "repair_kit" and added_ammo_val >= 0:
+		repair_kits = int(clamp(repair_kits + added_ammo_val, 0, new_kit_cap))
+	elif unfit_kind == "modules":
+		repair_kits = int(min(repair_kits, new_kit_cap))
+	else:
+		repair_kits = int(min(repair_kits, new_kit_cap)) if prev_kit_cap > 0 else new_kit_cap
 	if is_player():
 		GameState.player_repair_kits = repair_kits
 	if new_kit_cap <= 0:
 		_repair_buffer = 0.0
 	var new_pd_cap: int = get_pd_ammo_capacity()
-	pd_ammo = int(min(pd_ammo, new_pd_cap)) if prev_pd_cap > 0 else new_pd_cap
+	if added_ammo_kind == "pd_ammo" and added_ammo_val >= 0:
+		pd_ammo = int(clamp(pd_ammo + added_ammo_val, 0, new_pd_cap))
+	elif unfit_kind == "modules":
+		pd_ammo = int(min(pd_ammo, new_pd_cap))
+	else:
+		pd_ammo = int(min(pd_ammo, new_pd_cap)) if prev_pd_cap > 0 else new_pd_cap
 	if is_player():
 		GameState.player_pd_ammo = pd_ammo
 	if afterburner_lit and not has_afterburner():
@@ -440,8 +478,8 @@ func apply_fit(new_fit: Dictionary) -> void:
 	_apply_fit_to_movement()
 	var tools = get_node_or_null("ToolController")
 	if is_instance_valid(tools) and tools.has_method("load_tools_from_ship"):
-		tools.load_tools_from_ship()
-	_refresh_lance()
+		tools.load_tools_from_ship(prev_fit, ammo_hint)
+	_refresh_lance(prev_fit, ammo_hint)
 	_mount_parts()
 
 
@@ -495,20 +533,35 @@ func _place_lances() -> void:
 # side by side across the bow when the model has none; the player's keep their lances left across
 # sectors and saves: GameState.player_lance_nails, their total, filled in launcher order); no lance,
 # none. Spent lances lighten the ship.
-func _refresh_lance() -> void:
-	var wanted: Array = []  # [module_id, stats]
-	for module_id in fit.get("modules", []):
-		var module = TemplateDatabase.get_template(str(module_id)) if str(module_id) != "" else null
+func _refresh_lance(prev_fit: Dictionary = {}, ammo_hint: Dictionary = {}) -> void:
+	var wanted: Array = []  # [module_id, stats, slot_index]
+	var modules: Array = fit.get("modules", [])
+	for slot in range(modules.size()):
+		var module_id: String = str(modules[slot])
+		var module = TemplateDatabase.get_template(module_id) if module_id != "" else null
 		if module is ModuleTemplate and not module.lance.empty():
-			wanted.append([str(module_id), module.lance])
+			wanted.append([module_id, module.lance, slot])
 	var current: Array = get_lances()
-	var same: bool = current.size() == wanted.size()
+	var added_lance: bool = str(ammo_hint.get("added_kind", "")) == "modules"
+	var added_slot: int = int(ammo_hint.get("slot", -1))
+	var added_ammo: int = int(ammo_hint.get("ammo", -1))
+	var same: bool = current.size() == wanted.size() and not (added_lance and added_ammo >= 0)
 	for i in range(min(current.size(), wanted.size())):
 		same = same and current[i].module_id == wanted[i][0]
 	if same:
 		return
-	var spawned: bool = current.empty()
+	var spawned: bool = current.empty() and prev_fit.empty()
+	var prev_by_slot := {}
 	var prev_by_id := {}
+	var prev_mods: Array = prev_fit.get("modules", []) if not prev_fit.empty() else []
+	if not prev_mods.empty():
+		var lance_i: int = 0
+		for s in range(prev_mods.size()):
+			var pmid: String = str(prev_mods[s])
+			var pmod = TemplateDatabase.get_template(pmid) if pmid != "" else null
+			if pmod is ModuleTemplate and not pmod.lance.empty() and lance_i < current.size():
+				prev_by_slot[s] = [pmid, int(current[lance_i].nails)]
+				lance_i += 1
 	for controller in current:
 		var mid: String = str(controller.module_id)
 		if not prev_by_id.has(mid):
@@ -528,8 +581,13 @@ func _refresh_lance() -> void:
 	for i in range(wanted.size()):
 		var controller = LanceController.new()
 		add_child(controller)
+		var slot: int = int(wanted[i][2])
 		var nails: int = -1
-		if spawned and left >= 0:
+		if added_lance and slot == added_slot and added_ammo >= 0:
+			nails = int(clamp(added_ammo, 0, int(wanted[i][1].count)))
+		elif prev_by_slot.has(slot) and str(prev_by_slot[slot][0]) == str(wanted[i][0]):
+			nails = int(prev_by_slot[slot][1])
+		elif spawned and left >= 0:
 			nails = int(min(left, int(wanted[i][1].count)))
 			left -= nails
 		elif not spawned and prev_by_id.has(wanted[i][0]) and not prev_by_id[wanted[i][0]].empty():
@@ -1674,16 +1732,149 @@ func get_free_cargo() -> int:
 	return int(max(0, cargo_capacity - get_cargo_units()))
 
 
+func tool_index_for_slot(slot: int) -> int:
+	var tools: Array = fit.get("tools", [])
+	if slot < 0 or slot >= tools.size() or str(tools[slot]) == "":
+		return -1
+	var index: int = 0
+	for i in range(slot):
+		if str(tools[i]) != "":
+			index += 1
+	return index
+
+
+func lance_index_for_slot(slot: int) -> int:
+	var modules: Array = fit.get("modules", [])
+	if slot < 0 or slot >= modules.size() or str(modules[slot]) == "":
+		return -1
+	var mod = TemplateDatabase.get_template(str(modules[slot]))
+	if not (mod is ModuleTemplate and not mod.lance.empty()):
+		return -1
+	var index: int = 0
+	for i in range(slot):
+		var prev_id: String = str(modules[i])
+		var prev_mod = TemplateDatabase.get_template(prev_id) if prev_id != "" else null
+		if prev_mod is ModuleTemplate and not prev_mod.lance.empty():
+			index += 1
+	return index
+
+
+func _pool_current_and_capacity(ammo_kind: String) -> Array:
+	match ammo_kind:
+		"decoy":
+			return [decoys, get_decoy_capacity()]
+		"repair_kit":
+			return [repair_kits, get_repair_kit_capacity()]
+		"pd_ammo":
+			return [pd_ammo, get_pd_ammo_capacity()]
+	return [0, 0]
+
+
+# Ammo/charges that belong to (and leave with) the part currently fitted at `(kind, slot)`, or -1.
+func get_fitted_part_ammo(kind: String, slot: int) -> int:
+	if kind == "tools":
+		var tidx: int = tool_index_for_slot(slot)
+		var tools = get_node_or_null("ToolController")
+		if tidx >= 0 and is_instance_valid(tools) and tools.has_method("has_magazine") and tools.has_magazine(tidx):
+			return int(tools.get_ammo(tidx))
+		return -1
+	if kind == "modules":
+		var modules: Array = fit.get("modules", [])
+		if slot < 0 or slot >= modules.size() or str(modules[slot]) == "":
+			return -1
+		var part_id: String = str(modules[slot])
+		var s: Dictionary = PartAmmo.spec(part_id)
+		if s.empty():
+			return -1
+		var ammo_kind: String = str(s.kind)
+		if ammo_kind == "lance":
+			var lidx: int = lance_index_for_slot(slot)
+			var lances: Array = get_lances()
+			return int(lances[lidx].nails) if lidx >= 0 and lidx < lances.size() else -1
+		var pool: Array = _pool_current_and_capacity(ammo_kind)
+		var current: int = int(pool[0])
+		var total_cap: int = int(pool[1])
+		var slot_cap: int = int(s.capacity)
+		var ship_kept: int = int(min(current, max(0, total_cap - slot_cap)))
+		return int(clamp(current - ship_kept, 0, slot_cap))
+	return -1
+
+
+# Per-slot charge display for fitted modules (sequential allocation across pooled modules).
+func get_fitted_module_display_ammo(slot: int) -> int:
+	var modules: Array = fit.get("modules", [])
+	if slot < 0 or slot >= modules.size() or str(modules[slot]) == "":
+		return -1
+	var part_id: String = str(modules[slot])
+	var s: Dictionary = PartAmmo.spec(part_id)
+	if s.empty():
+		return -1
+	var ammo_kind: String = str(s.kind)
+	if ammo_kind == "lance":
+		var lidx: int = lance_index_for_slot(slot)
+		var lances: Array = get_lances()
+		return int(lances[lidx].nails) if lidx >= 0 and lidx < lances.size() else -1
+	var pool: Array = _pool_current_and_capacity(ammo_kind)
+	var remaining: int = int(pool[0])
+	for i in range(slot + 1):
+		var mid: String = str(modules[i])
+		if mid == "":
+			continue
+		var ms: Dictionary = PartAmmo.spec(mid)
+		if str(ms.get("kind", "")) != ammo_kind:
+			continue
+		var cap: int = int(ms.capacity)
+		var share: int = int(clamp(remaining, 0, cap))
+		if i == slot:
+			return share
+		remaining -= share
+	return 0
+
+
 # Adds up to `units` of a commodity, limited by free hold space; returns how many fit.
 func add_cargo(commodity_id: String, units: int) -> int:
 	var added: int = int(min(units, get_free_cargo()))
 	if added <= 0:
 		return 0
 	cargo[commodity_id] = int(cargo.get(commodity_id, 0)) + added
+	if PartAmmo.has_ammo(commodity_id):
+		PartAmmo.sync_list(cargo_ammo, commodity_id, int(cargo[commodity_id]))
 	if is_player():
 		GameState.player_cargo = cargo.duplicate()
+		GameState.player_cargo_ammo = cargo_ammo.duplicate(true)
 	_update_mass()
 	return added
+
+
+# Adds 1 equipment part to cargo with its exact remaining `ammo` (-1 = full).
+func add_part_to_cargo(part_id: String, ammo: int = -1, unclamped: bool = false) -> bool:
+	if not unclamped and get_free_cargo() <= 0:
+		return false
+	cargo[part_id] = int(cargo.get(part_id, 0)) + 1
+	if PartAmmo.has_ammo(part_id):
+		PartAmmo.push(cargo_ammo, part_id, ammo)
+	if is_player():
+		GameState.player_cargo = cargo.duplicate()
+		GameState.player_cargo_ammo = cargo_ammo.duplicate(true)
+	_update_mass()
+	return true
+
+
+# Removes 1 equipment part from cargo and returns its ammo (-1 if non-ammo part).
+func take_part_from_cargo(part_id: String, prefer_fullest: bool = true) -> int:
+	var held: int = int(cargo.get(part_id, 0))
+	if held <= 0:
+		return -1
+	var popped_ammo: int = PartAmmo.pop_fullest(cargo_ammo, part_id, held) if prefer_fullest else PartAmmo.pop_emptiest(cargo_ammo, part_id, held)
+	cargo[part_id] = held - 1
+	if cargo[part_id] <= 0:
+		cargo.erase(part_id)
+		cargo_ammo.erase(part_id)
+	if is_player():
+		GameState.player_cargo = cargo.duplicate()
+		GameState.player_cargo_ammo = cargo_ammo.duplicate(true)
+	_update_mass()
+	return popped_ammo
 
 
 # Takes up to `units` of a commodity out of the hold; returns how many came out.
@@ -1694,16 +1885,22 @@ func remove_cargo(commodity_id: String, units: int) -> int:
 	cargo[commodity_id] = int(cargo[commodity_id]) - removed
 	if cargo[commodity_id] <= 0:
 		cargo.erase(commodity_id)
+		cargo_ammo.erase(commodity_id)
+	elif PartAmmo.has_ammo(commodity_id):
+		PartAmmo.sync_list(cargo_ammo, commodity_id, int(cargo[commodity_id]))
 	if is_player():
 		GameState.player_cargo = cargo.duplicate()
+		GameState.player_cargo_ammo = cargo_ammo.duplicate(true)
 	_update_mass()
 	return removed
 
 
 func clear_cargo() -> void:
 	cargo.clear()
+	cargo_ammo.clear()
 	if is_player():
 		GameState.player_cargo = {}
+		GameState.player_cargo_ammo = {}
 	_update_mass()
 
 

@@ -69,12 +69,17 @@ func test_save_and_load_restores_all_fields():
 func test_save_and_load_restores_hull_and_cargo():
 	_populate_game_state()
 	GameState.player_hull = 42.5
-	GameState.player_cargo = {"commodity_scrap": 7, "commodity_tech": 1}
+	GameState.player_cargo = {"commodity_scrap": 7, "commodity_tech": 1, "preset_cannon_light": 2}
+	GameState.player_cargo_ammo = {"preset_cannon_light": [80, 12]}
+	GameState.player_storage = {"preset_missile_light": 1}
+	GameState.player_storage_ammo = {"preset_missile_light": [2]}
 	GameStateManager.save_game(TEST_SLOT)
 	GameState.reset_state()
 	GameStateManager.load_game(TEST_SLOT)
 	assert_almost_eq(GameState.player_hull, 42.5, 0.001)
-	assert_eq_deep(GameState.player_cargo, {"commodity_scrap": 7, "commodity_tech": 1})
+	assert_eq_deep(GameState.player_cargo, {"commodity_scrap": 7, "commodity_tech": 1, "preset_cannon_light": 2})
+	assert_eq_deep(GameState.player_cargo_ammo, {"preset_cannon_light": [80, 12]})
+	assert_eq_deep(GameState.player_storage_ammo, {"preset_missile_light": [2]})
 
 
 func test_save_and_load_restores_hull_scars():

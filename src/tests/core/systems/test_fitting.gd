@@ -757,3 +757,139 @@ func test_storage_and_market_multi_buttons_sit_inline_in_row():
 	assert_eq(button_count, 2, "TO STORAGE and ALL (3) sit side-by-side in the same row")
 	GameState.player_docked_at = ""
 	GlobalRefs.player_agent_body = null
+
+
+func test_part_ammo_buy_fit_unfit_preserves_exact_tool_ammo():
+	var cannon := UtilityToolTemplate.new()
+	cannon.template_id = "t_cannon_ammo"
+	cannon.tool_type = "cannon"
+	cannon.mount_size = "small"
+	cannon.ammo = 60
+	cannon.round_value = 8
+	cannon.round_mass = 1.0
+	cannon.base_value = 977
+	cannon.mass = 200.0
+	TemplateDatabase.utility_tools["t_cannon_ammo"] = cannon
+	ship.equipped_tools = []
+	ship.cargo_capacity = 20
+	var body = _player_ship()
+	var tools = body.get_node("ToolController")
+	assert_true(body.add_part_to_cargo("t_cannon_ammo", -1))
+	assert_eq_deep(body.cargo_ammo.get("t_cannon_ammo"), [60])
+	assert_eq(Fitting.fit_from_cargo(body, "t_cannon_ammo"), "")
+	assert_eq(tools.get_ammo(0), 60, "Fitting a full cannon keeps full ammo")
+	tools._set_ammo(0, 17)
+	assert_eq(Fitting.unfit_to_cargo(body, "tools", 0), "")
+	assert_eq_deep(body.cargo_ammo.get("t_cannon_ammo"), [17])
+	assert_eq(Fitting.fit_from_cargo(body, "t_cannon_ammo"), "")
+	assert_eq(tools.get_ammo(0), 17, "Refitting restores exact remaining rounds without free refill or zeroing")
+
+
+func test_part_ammo_pooled_modules_conserve_and_prevent_free_refill():
+	var pod := _module("m_decoy_pod", 200, 100.0, {"decoy_charges": 4})
+	TemplateDatabase.assets_modules["m_decoy_pod"] = pod
+	ship.equipped_modules = ["m_decoy_pod", "m_decoy_pod"]
+	ship.cargo_capacity = 20
+	var body = _player_ship()
+	assert_eq(body.get_decoy_capacity(), 8)
+	body.decoys = 5
+	GameState.player_decoys = 5
+	assert_eq(Fitting.unfit_to_cargo(body, "modules", 1), "")
+	assert_eq(body.decoys, 4, "Ship keeps as many charges as still fit")
+	assert_eq_deep(body.cargo_ammo.get("m_decoy_pod"), [1])
+	body.decoys = 0
+	GameState.player_decoys = 0
+	assert_eq(Fitting.unfit_to_cargo(body, "modules", 0), "")
+	assert_eq_deep(body.cargo_ammo.get("m_decoy_pod"), [1, 0])
+	assert_eq(Fitting.fit_from_cargo(body, "m_decoy_pod"), "")
+	assert_eq(body.decoys, 1, "Refitting pops the fullest module (1), no free refill")
+	assert_eq(Fitting.fit_from_cargo(body, "m_decoy_pod"), "")
+	assert_eq(body.decoys, 1, "Refitting the empty module adds 0 charges")
+
+
+func test_part_ammo_mixed_stack_fits_fullest_and_sells_emptiest_prorated():
+	var rack := UtilityToolTemplate.new()
+	rack.template_id = "t_rack_test"
+	rack.tool_type = "missile"
+	rack.mount_size = "small"
+	rack.ammo = 4
+	rack.round_value = 200
+	rack.round_mass = 50.0
+	rack.base_value = 1000
+	rack.mass = 250.0
+	TemplateDatabase.utility_tools["t_rack_test"] = rack
+	TemplateDatabase.assets_modules["m_decoy_floor"] = _module("m_decoy_floor", 200, 100.0, {"decoy_charges": 4})
+
+	GameState.player_storage = {"t_rack_test": 2}
+	GameState.player_storage_ammo = {"t_rack_test": [4, 1]}
+	var full_price: int = Fitting.sale_price("t_rack_test", 4)
+	var next_price: int = Fitting.next_sale_price_in_storage("t_rack_test")
+	assert_lt(next_price, full_price, "Emptiest rack sells for less than a full rack")
+	var bank_before: int = GameState.player_bank
+	assert_eq(Fitting.sell("t_rack_test"), "")
+	assert_eq(GameState.player_bank - bank_before, next_price, "Sale pays the exact pro-rated price")
+	assert_eq_deep(GameState.player_storage_ammo.get("t_rack_test"), [4])
+
+	var empty_decoy_price: int = Fitting.sale_price("m_decoy_floor", 0)
+	assert_gt(empty_decoy_price, 0, "Empty decoy still retains positive hardware value floor")
+
+
+func test_part_ammo_move_between_cargo_and_storage_preserves_values():
+	var rack := UtilityToolTemplate.new()
+	rack.template_id = "t_rack_move"
+	rack.tool_type = "missile"
+	rack.mount_size = "small"
+	rack.ammo = 4
+	rack.round_value = 200
+	rack.round_mass = 50.0
+	rack.base_value = 1000
+	rack.mass = 250.0
+	TemplateDatabase.utility_tools["t_rack_move"] = rack
+	ship.cargo_capacity = 20
+	var body = _player_ship()
+	assert_true(body.add_part_to_cargo("t_rack_move", 4))
+	assert_true(body.add_part_to_cargo("t_rack_move", 1))
+	assert_eq(Fitting.move_to_storage(body, "t_rack_move", 1), "")
+	assert_eq_deep(body.cargo_ammo.get("t_rack_move"), [4])
+	assert_eq_deep(GameState.player_storage_ammo.get("t_rack_move"), [1])
+	assert_eq(Fitting.move_from_storage(body, "t_rack_move", 1), "")
+	assert_eq_deep(body.cargo_ammo.get("t_rack_move"), [4, 1])
+
+
+func test_your_ship_view_displays_ammo_when_docked_and_in_cargo():
+	var cannon := UtilityToolTemplate.new()
+	cannon.template_id = "t_cannon_ui"
+	cannon.tool_name = "Test Cannon"
+	cannon.tool_type = "cannon"
+	cannon.mount_size = "small"
+	cannon.ammo = 40
+	cannon.round_value = 5
+	cannon.round_mass = 1.0
+	cannon.base_value = 500
+	cannon.mass = 100.0
+	TemplateDatabase.utility_tools["t_cannon_ui"] = cannon
+	TemplateDatabase.assets_modules["m_decoy_ui"] = _module("m_decoy_ui", 200, 100.0, {"decoy_charges": 4})
+	ship.equipped_tools = ["t_cannon_ui"]
+	ship.equipped_modules = ["m_decoy_ui"]
+	ship.cargo_capacity = 20
+	var body = _player_ship()
+	var tools = body.get_node("ToolController")
+	tools._set_ammo(0, 12)
+	body.decoys = 3
+	assert_true(body.add_part_to_cargo("t_cannon_ui", 7))
+	var view = load("res://scenes/ui/helpers/your_ship_view.tscn").instance()
+	add_child_autofree(view)
+	view.populate(body, true, false)
+	var fitted_text := ""
+	for child in view._fitted_list.get_children():
+		var d = child.get_node_or_null("Row/Text/Detail")
+		if d != null:
+			fitted_text += "\n" + d.text
+	var cargo_text := ""
+	for child in view._cargo_list.get_children():
+		var d = child.get_node_or_null("Row/Text/Detail")
+		if d != null:
+			cargo_text += "\n" + d.text
+	assert_string_contains(fitted_text, "12 / 40", "Docked fitted tool shows remaining rounds")
+	assert_string_contains(fitted_text, "3 / 4", "Docked fitted decoy shows remaining charges")
+	assert_string_contains(cargo_text, "7 / 40", "Cargo part shows remaining rounds")
