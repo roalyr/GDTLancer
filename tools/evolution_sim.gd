@@ -26,7 +26,6 @@
 # Vsync is switched off: with it, a monitor gone to sleep (DPMS) stalls every frame and the run with it.
 extends SceneTree
 const Interp = preload("res://src/core/utils/interp.gd")
-const WorldRendering = preload("res://src/scenes/game_world/world_rendering.gd")
 
 var hours := 1.0
 var speed := 6.0
@@ -103,7 +102,7 @@ func _run():
 	var settings = root.get_node_or_null("Settings")
 	if settings != null and settings.has_method("apply_headless_profile"):
 		settings.apply_headless_profile()
-	set_meta(WorldRendering.HEADLESS_SIM_META, true)
+	set_meta(load("res://src/scenes/game_world/world_rendering.gd").HEADLESS_SIM_META, true)
 	var vp: Node = root.find_node("WorldViewport", true, false)
 	if vp is Viewport:
 		vp.render_target_update_mode = Viewport.UPDATE_DISABLED
