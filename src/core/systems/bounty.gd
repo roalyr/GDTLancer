@@ -48,11 +48,28 @@ static func postings(ship) -> Dictionary:
 	return own if own is Dictionary else {}
 
 
+static func faction_pays_faction(issuer_faction: String, hunter_faction: String) -> bool:
+	if not Standing.has_standing(issuer_faction) or hunter_faction == "":
+		return false
+	if hunter_faction == issuer_faction:
+		return true
+	if Relation.score(hunter_faction, issuer_faction) < Relation.RELATION_NEUTRAL:
+		return false
+	var issuer_spec: Dictionary = TemplateDatabase.factions.get(issuer_faction, {})
+	var hunter_spec: Dictionary = TemplateDatabase.factions.get(hunter_faction, {})
+	if bool(issuer_spec.get("outlaw", false)) != bool(hunter_spec.get("outlaw", false)):
+		return false
+	return true
+
+
 # Whether `faction` pays `ship` (a bounty it posted, or its war bounty).
 static func pays(faction, ship) -> bool:
 	if not (Standing.has_standing(faction) and is_instance_valid(ship)):
 		return false
-	return not Relation.is_hostile(ship, faction)
+	if ship.has_method("is_player") and ship.is_player():
+		return not Relation.is_hostile(ship, faction)
+	var hf = ship.get("faction")
+	return hf is String and faction_pays_faction(str(faction), hf)
 
 
 # Ships of one faction never price each other: a bounty another faction posted on one of them is not
@@ -316,8 +333,18 @@ static func is_worth_hunting(hunter, ship) -> bool:
 	var own = hunter.get("faction") if is_instance_valid(hunter) else null
 	if own is String and TemplateDatabase.factions.get(own, {}).get("no_standing", false):
 		return false
+	var ai = hunter.get_node_or_null(Constants.AI_CONTROLLER_NODE_NAME) if is_instance_valid(hunter) else null
+	if ai != null and ai.has_method("get_job") and ai.get_job() in ["trade", "mine", "scavenge"]:
+		return false
+	var tools = hunter.get_node_or_null("ToolController") if is_instance_valid(hunter) else null
+	if tools != null and hunter.has_method("get_damage_per_second") and hunter.get_damage_per_second() <= 0.0:
+		return false
+	var target_is_player: bool = ship.has_method("is_player") and ship.is_player()
+	var friendly_to_player: bool = target_is_player and own is String and Standing.has_standing(own) and Standing.of(own) >= Constants.STANDING_FRIENDLY
 	var posted := 0.0
 	for faction in on_ship:
+		if friendly_to_player and faction != own:
+			continue
 		if pays(faction, hunter):
 			posted += float(on_ship[faction])
 	return posted > 0.0 and posted >= Constants.BOUNTY_HUNT_SHARE * _value(hunter)

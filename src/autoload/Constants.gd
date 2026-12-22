@@ -396,7 +396,7 @@ const HIT_FX_LIFETIME = 1.5  # s
 const HIT_FX_MAX_VAPOR_FACTOR = 1.5  # Vapour count and size grow with intensity up to this many times the authored ones
 # Laser beams (LaserBeam): a faint line per shot from the shooter to where it landed, so it reads
 # who is firing at whom (gameplay; lasers are otherwise invisible in vacuum). Hit-flash colour.
-const LASER_BEAM_BRIGHTNESS = 0.2  # 0..1: barely visible
+const LASER_BEAM_BRIGHTNESS = 0.5  # 0..1: visible gameplay cue
 const LASER_BEAM_DURATION = 0.5  # s to fade out (a laser cycles about once a second)
 
 # Fuel leaks: open where hits land.
@@ -627,7 +627,7 @@ const STANDING_BOUNTY_PER_1000_WP = 0.03  # Standing gained with posting faction
 # Bounties (Bounty): shares of the ship's value (Agent.get_value).
 const BOUNTY_WAR_SHARE = 0.35  # Paid by a faction for a ship of a faction it is at war with
 const BOUNTY_POST_SHARE = 0.15  # Posted by a faction on whoever kills one of its ships, per kill
-const BOUNTY_HUNT_SHARE = 0.05  # Ships go after a ship carrying a claimable posting worth this much of their own value
+const BOUNTY_HUNT_SHARE = 0.25  # Ships go after a ship carrying a claimable posting worth this much of their own value
 const BOUNTY_BROKER_FEE = 1.25  # Multiplier when paying off a bounty via an open-haven or grey-market broker
 const BOUNTY_AMNESTY_STANDING = -0.55  # Standing floor restored when paying off a hostile faction's bounty (just above STANDING_HOSTILE)
 const BOUNTY_INTEL_TTL = 300.0  # s before a faction's last-seen sighting of a wanted ship expires
@@ -735,6 +735,7 @@ const PRICE_MARKUP_MAX = 0.5  # A station's markup is rolled in 0..this
 const PRICE_MARKUP_PERIOD = [1440.0, 2160.0]  # s of world time a markup holds before it is rolled again
 const PRICE_STANDING_SHARE = 0.1  # Standing 1 buys this much cheaper and sells this much dearer; -1 the reverse
 const PRICE_CARGO_SELL_SHARE = 0.8  # What a station pays for cargo, of what it charges (under (1-S)/(1+S): no round trip pays)
+const PRICE_BUYBACK_SHARE = 0.7  # Fraction of station buy price offered when selling back a commodity the station sells (never profitable)
 const PRICE_PART_SELL_SHARE = 0.5  # and for parts and a traded-in hull
 
 # Wrecks pile up in a long fight: past this many, the oldest stripped ones are removed.

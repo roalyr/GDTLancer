@@ -18,7 +18,7 @@ func _ready() -> void:
 		_LOOK["mesh"] = _new_mesh()
 	streak.mesh = _LOOK.mesh
 	streak.rotation_degrees = Vector3(-90, 0, 0)
-	streak.scale = Vector3(size, 1.0, size)
+	streak.scale = Vector3(size, size if visual_only else 1.0, size)
 	add_child(streak)
 
 

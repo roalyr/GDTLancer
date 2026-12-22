@@ -23,6 +23,7 @@ var velocity: Vector3 = Vector3.ZERO
 var flight_time: float = 5.0  # s it flies before it burns out
 var age: float = 0.0
 var done: bool = false
+var visual_only: bool = false
 
 
 func launch(p_shooter: Spatial, p_target: Spatial, position: Vector3, p_velocity: Vector3, p_damage: float, p_flight_time: float) -> void:
@@ -58,6 +59,9 @@ func _fly(delta: float) -> void:
 		return  # Steering ended it (a missile bursting on a decoy)
 	var from: Vector3 = global_transform.origin
 	var to: Vector3 = from + velocity * delta
+	if visual_only:
+		global_transform = Transform(_basis_along(velocity) if velocity.length_squared() > 0.01 else global_transform.basis, to)
+		return
 	var met: Dictionary = _first_ship_on(from, to, delta)
 	var rock: Dictionary = _first_rock_on(from, to)
 	if not rock.empty() and (met.empty() or from.distance_to(rock.position) < from.distance_to(met.point)):

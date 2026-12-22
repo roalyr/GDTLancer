@@ -321,6 +321,10 @@ func _fill_your_cargo(ship_body) -> void:
 		var buttons: Array = []
 		if sale <= 0:
 			buttons.append([Strings.t("fit.button.not_bought"), true, "_on_sell_cargo", [commodity_id, 1]])
+		elif Fitting.is_cargo_buyback(commodity_id):
+			buttons.append([Strings.t("fit.button.sell_back", [sale]), false, "_on_sell_cargo", [commodity_id, 1]])
+			if held > 1:
+				buttons.append([Strings.t("fit.button.sell_back_all", [sale * held]), false, "_on_sell_cargo", [commodity_id, -1]])
 		else:
 			buttons.append([Strings.t("fit.button.sell", [sale]), false, "_on_sell_cargo", [commodity_id, 1]])
 			if held > 1:
@@ -346,6 +350,10 @@ func _fill_your_cargo(ship_body) -> void:
 				var buttons: Array = []
 				if sale <= 0:
 					buttons.append([Strings.t("fit.button.not_bought"), true, "_on_sell_storage_cargo", [commodity_id, 1]])
+				elif Fitting.is_cargo_buyback(commodity_id):
+					buttons.append([Strings.t("fit.button.sell_back", [sale]), false, "_on_sell_storage_cargo", [commodity_id, 1]])
+					if stored > 1:
+						buttons.append([Strings.t("fit.button.sell_back_all", [sale * stored]), false, "_on_sell_storage_cargo", [commodity_id, -1]])
 				else:
 					buttons.append([Strings.t("fit.button.sell", [sale]), false, "_on_sell_storage_cargo", [commodity_id, 1]])
 					if stored > 1:

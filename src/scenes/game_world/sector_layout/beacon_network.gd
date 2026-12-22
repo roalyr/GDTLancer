@@ -453,7 +453,7 @@ func _bounty_lead_bonus(beacon: Node, ship: Dictionary) -> float:
 			var age: float = now - float(rec.time)
 			if age > Constants.BOUNTY_INTEL_TTL:
 				continue
-			if Relation.is_hostile(faction, f):
+			if not Bounty.faction_pays_faction(str(f), faction):
 				continue
 			var has_price: bool = float(posted.get(f, 0.0)) > 0.0 or (tf in TemplateDatabase.factions.get(f, {}).get("enemies", []))
 			if not has_price:

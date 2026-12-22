@@ -780,11 +780,9 @@ func undock() -> void:
 func is_enemy_of(other) -> bool:
 	if not (is_instance_valid(other) and other != self and other.get("faction") != null):
 		return false
-	if _grudges.has(other.get_instance_id()):
+	if _grudges.has(other.get_instance_id()) or Relation.is_hostile(self, other) or in_territory(other):
 		return true
-	if Relation.is_hostile(self, other):
-		return true
-	return Bounty.is_worth_hunting(self, other) or in_territory(other)
+	return Bounty.is_worth_hunting(self, other) and detects(other)
 
 
 var _tools_cache: Node = null

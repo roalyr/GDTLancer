@@ -227,6 +227,98 @@ func test_jobs_view_and_pilot_view_three_tabs_and_no_target_button():
 	GlobalRefs.player_agent_body = prev_body
 
 
+func test_syndicate_outlaw_bounty_ignored_by_lawfuls_and_rivals_and_friendly_standing_protects():
+	var TargetKinds = preload("res://src/core/ui/main_hud/target_kinds.gd")
+	var player := _ship("player", Vector3(50000, 0, 0), true)
+	var syn_hunter := _ship("syndicate", Vector3.ZERO)
+	syn_hunter.ship_template = ShipTemplate.new()
+	syn_hunter.ship_template.base_value = 1000
+	var fl_hunter := _ship("freeport", Vector3.ZERO)
+	fl_hunter.ship_template = ShipTemplate.new()
+	fl_hunter.ship_template.base_value = 1000
+	var vp_hunter := _ship("verdant", Vector3.ZERO)
+	vp_hunter.ship_template = ShipTemplate.new()
+	vp_hunter.ship_template.base_value = 1000
+	var afv_hunter := _ship("violet", Vector3.ZERO)
+	afv_hunter.ship_template = ShipTemplate.new()
+	afv_hunter.ship_template.base_value = 1000
+
+	GameState.player_standing = {"freeport": 0.0, "verdant": 0.0, "violet": 0.0, "syndicate": -0.3}
+	GameState.player_bounties = {"syndicate": 500.0}
+	assert_true(Bounty.is_worth_hunting(syn_hunter, player), "Syndicate enforces its own bounty")
+	assert_false(Bounty.is_worth_hunting(fl_hunter, player), "Lawful Freelancers ignore outlaw Syndicate bounty")
+	assert_false(Bounty.is_worth_hunting(vp_hunter, player), "Verdant ignores rival/outlaw Syndicate bounty")
+	assert_false(Bounty.is_worth_hunting(afv_hunter, player), "Violet ignores rival/outlaw Syndicate bounty")
+
+	# Two-way isolation: outlaw Syndicate also ignores lawful bounties
+	GameState.player_bounties = {"freeport": 500.0}
+	assert_false(Bounty.is_worth_hunting(syn_hunter, player), "Outlaw Syndicate ignores lawful Freelancers bounty")
+	GameState.player_bounties = {"verdant": 500.0}
+	assert_false(Bounty.is_worth_hunting(syn_hunter, player), "Outlaw Syndicate ignores lawful Verdant bounty")
+
+	# Friendly standing protection against third-party lawful bounty
+	GameState.player_bounties = {"verdant": 500.0}
+	GameState.player_standing["freeport"] = Constants.STANDING_FRIENDLY
+	assert_false(Bounty.is_worth_hunting(fl_hunter, player), "Friendly Freelancers ignore third-party Verdant bounty")
+	GameState.player_standing["freeport"] = 0.0
+	assert_true(Bounty.is_worth_hunting(fl_hunter, player), "Neutral Freelancers pursue large enough Verdant bounty")
+
+	# Threshold guard (below BOUNTY_HUNT_SHARE)
+	GameState.player_bounties = {"verdant": 100.0}
+	assert_false(Bounty.is_worth_hunting(fl_hunter, player), "Small bounty below BOUNTY_HUNT_SHARE ignored")
+
+	# Undetected bounty-only hunter stays neutral across Agent, TargetKinds, and ThreatRing until it detects the player
+	var ThreatRing = preload("res://src/core/ui/main_hud/threat_ring.gd")
+	GameState.player_bounties = {"verdant": 500.0}
+	fl_hunter.fit_stats = {"sensor_strength": 0.1}
+	player.global_transform.origin = Vector3(500, 0, 0)
+	player.fit_stats = {"sensor_strength": 10.0}
+	assert_false(fl_hunter.is_enemy_of(player), "Undetected bounty-only hunter is not an enemy yet")
+	assert_eq(TargetKinds.side_of(fl_hunter, player), "neutral", "Undetected bounty-only hunter is neutral on HUD")
+	assert_true(ThreatRing.threats(player, [fl_hunter]).empty(), "Undetected bounty-only hunter does not trigger ThreatRing")
+	player.global_transform.origin = Vector3(10, 0, 0)
+	fl_hunter.fit_stats = {"sensor_strength": 10.0}
+	assert_true(fl_hunter.is_enemy_of(player), "Detected bounty hunter becomes an enemy")
+	assert_eq(TargetKinds.side_of(fl_hunter, player), "hostile", "Detected bounty hunter turns hostile on HUD")
+	assert_eq(ThreatRing.threats(player, [fl_hunter]).size(), 1, "Detected bounty hunter triggers ThreatRing")
+
+
+func test_cargo_buyback_price_and_no_standing_gain():
+	var Market = preload("res://src/core/systems/market.gd")
+	var Fitting = preload("res://src/core/systems/fitting.gd")
+	var ore := CommodityTemplate.new()
+	ore.template_id = "dbb_ore"
+	ore.base_value = 100
+	var saved_comm: Dictionary = TemplateDatabase.assets_commodities
+	TemplateDatabase.assets_commodities = {"dbb_ore": ore}
+	TemplateDatabase.sector_layouts["dbb_sector"]["havens"].append({
+		"id": "dbb_maker",
+		"faction": "violet",
+		"services": {"sells": {"dbb_ore": 1.0}, "buys": {}},
+	})
+	GameState.player_docked_at = "dbb_maker"
+	GameState.station_markups["dbb_maker"] = 0.0
+	GameState.player_standing["violet"] = 0.0
+	var buy_p: int = Market.commodity_buy_price("dbb_ore", "dbb_maker", "violet")
+	var back_p: int = Market.commodity_buyback_price("dbb_ore", "dbb_maker", "violet")
+	assert_gt(back_p, 0, "Offers buyback for commodity it sells")
+	assert_lt(back_p, buy_p, "Buyback is strictly below buy price")
+	assert_true(Fitting.is_cargo_buyback("dbb_ore"))
+
+	var player := _ship("player", Vector3.ZERO, true)
+	player.cargo_capacity = 100
+	player.add_cargo("dbb_ore", 2)
+	var prev_standing: float = Standing.of("violet")
+	GameState.player_bank = 0
+	var hold_res: Dictionary = Market.sell_hold(player, "dbb_maker", "violet")
+	assert_eq(int(hold_res.units), 0, "SELL HOLD does not dump buyback-only cargo")
+	var err: String = Fitting.sell_cargo(player, "dbb_ore", 1)
+	assert_eq(err, "", "Can sell back one unit")
+	assert_eq(GameState.player_bank, back_p)
+	assert_almost_eq(Standing.of("violet"), prev_standing, 0.0001, "Buyback grants no trade standing")
+	TemplateDatabase.assets_commodities = saved_comm
+
+
 func test_fitting_window_has_jobs_and_pilot_tabs_split():
 	var player := _ship("player", Vector3.ZERO, true)
 	player.fit = {"tools": [], "modules": []}

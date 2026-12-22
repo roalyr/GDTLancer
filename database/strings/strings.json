@@ -68,8 +68,8 @@
     "uk": "МЕНЮ"
   },
   "fit.button.not_bought": {
-    "en": "NOT BOUGHT",
-    "uk": "НЕ КУПУЮТЬ"
+    "en": "NO DEMAND",
+    "uk": "НЕМАЄ ПОПИТУ"
   },
   "fit.button.sell": {
     "en": "SELL %d",
@@ -78,6 +78,14 @@
   "fit.button.sell_all": {
     "en": "ALL %d",
     "uk": "УСЕ %d"
+  },
+  "fit.button.sell_back": {
+    "en": "SELL BACK %d",
+    "uk": "ПОВЕРНУТИ %d"
+  },
+  "fit.button.sell_back_all": {
+    "en": "BACK ALL %d",
+    "uk": "ПОВЕРНУТИ ВСЕ %d"
   },
   "fit.button.sell_hold": {
     "en": "SELL HOLD",
@@ -192,8 +200,8 @@
     "uk": "У трюмі цього немає"
   },
   "fit.err.not_bought_here": {
-    "en": "This station does not buy it",
-    "uk": "Ця станція цього не купує"
+    "en": "This station has no demand for this commodity",
+    "uk": "Ця станція не приймає цей товар"
   },
   "fit.err.not_enough": {
     "en": "Not enough banked WP (%d needed)",
@@ -348,8 +356,8 @@
     "uk": "Бій і зброя"
   },
   "help.topic.factions.body": {
-    "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Trading at a faction’s stations raises standing up to a Neutral cap (below Friendly). Escorting workers, collecting patrol wages, and redeeming bounty vouchers raise standing further and can reach Friendly. Destroying wanted ships awards per-faction bounty vouchers that you turn in at a station’s JOBS tab for WP and standing (100% at the issuing faction’s station, or via an open-haven/grey-market broker for a fee; vouchers lapse if your ship is lost). The bounties board splits into VOUCHERS, POSTED, and WAR tabs and shows only targets on your sensors or last seen by a non-hostile faction’s ships, Active Scanners, or stations; when Friendly or on Patrol Duty, your own sensors automatically report sightings to those factions. You can pay off your own bounties at the posting faction’s station (or via an open-haven or grey-market broker for a fee); clearing a hostile faction’s bounty also restores docking access. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
-    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Торгівля на станціях фракції піднімає репутацію до нейтральної межі (нижче дружньої). Супровід робітників, отримання платні за патрулювання та здача талонів нагород піднімають репутацію вище аж до дружньої. Знищення розшукуваних кораблів дає фракційні талони нагород, які здаються у вкладці ЗАВДАННЯ на станції (100% у фракції-замовника або через посередника у відкритому порту чи на сірому ринку з комісією; талони згорають при втраті корабля). Дошка нагород поділена на вкладки ТАЛОНИ, РОЗШУК і ВІЙНА та показує лише цілі на ваших сенсорах або востаннє помічені кораблями, активними сканерами чи станціями неворожих фракцій; коли ви дружні або на патрулюванні, ваші сенсори автоматично передають їм помічені цілі. Власні нагороди можна сплатити на станції фракції-замовника (або через посередника у відкритому порту чи на сірому ринку з комісією); сплата ворожої нагороди також відновлює доступ до доків. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
+    "en": "Seven factions operate across the frontier: Verdant Prospectors (mining and alloys), Agri-Forge Violet Group (supplies and tech), Freelancers (open ports, patrols, and independent haulers), Scavengers (neutral salvage yards), Raiders (predatory outlaws), Syndicate (grey-market smugglers), and the roaming Hive.\n\nAttacking or destroying a faction’s ships lowers your standing with them and pleases their enemies. Trading at a faction’s stations raises standing up to a Neutral cap (below Friendly). Escorting workers, collecting patrol wages, and redeeming bounty vouchers raise standing further and can reach Friendly. Destroying wanted ships awards per-faction bounty vouchers that you turn in at a station’s JOBS tab for WP and standing (100% at the issuing faction’s station, or via an open-haven/grey-market broker for a fee; vouchers lapse if your ship is lost). Lawful and outlaw bounty boards do not intersect (neither enforces the other’s bounties), and rival postings are ignored; Friendly factions ignore third-party bounties on you, and civilian ships do not hunt bounties. The bounties board splits into VOUCHERS, POSTED, and WAR tabs and shows only targets on your sensors or last seen by a non-hostile faction’s ships, Active Scanners, or stations; when Friendly or on Patrol Duty, your own sensors automatically report sightings to those factions. You can pay off your own bounties at the posting faction’s station (or via an open-haven or grey-market broker for a fee); clearing a hostile faction’s bounty also restores docking access. Rival factions close their docks to each other, while grey-market yards welcome smugglers unless standing is hostile. Hive patrols roam between sectors.\n\nMajor cooperatives and Freelancers periodically field one unranked sub-capital flagship at a time. Smaller ships of the same faction and matching role naturally form wings around their sub-capital if not already escorting a ward.",
+    "uk": "На фронтирі діють сім фракцій: Verdant Prospectors (видобуток руди та сплави), Agri-Forge Violet Group (припаси й техніка), Freelancers (відкриті порти, патрулі та вільні перевізники), Scavengers (нейтральні пункти брухту), Raiders (безжальні пірати), Syndicate (сірі контрабандисти) та мандрівний Hive.\n\nАтака або знищення кораблів фракції погіршує репутацію з нею та покращує її з ворогами. Торгівля на станціях фракції піднімає репутацію до нейтральної межі (нижче дружньої). Супровід робітників, отримання платні за патрулювання та здача талонів нагород піднімають репутацію вище аж до дружньої. Знищення розшукуваних кораблів дає фракційні талони нагород, які здаються у вкладці ЗАВДАННЯ на станції (100% у фракції-замовника або через посередника у відкритому порту чи на сірому ринку з комісією; талони згорають при втраті корабля). Дошки нагород законних і злочинних фракцій не перетинаються (вони не виконують замовлення одна одної), а нагороди суперників ігноруються; дружні фракції не полюють на вас за чужими нагородами, а цивільні кораблі не займаються полюванням за головами. Дошка нагород поділена на вкладки ТАЛОНИ, РОЗШУК і ВІЙНА та показує лише цілі на ваших сенсорах або востаннє помічені кораблями, активними сканерами чи станціями неворожих фракцій; коли ви дружні або на патрулюванні, ваші сенсори автоматично передають їм помічені цілі. Власні нагороди можна сплатити на станції фракції-замовника (або через посередника у відкритому порту чи на сірому ринку з комісією); сплата ворожої нагороди також відновлює доступ до доків. Фракції-суперники закривають доки одна для одної, тоді як сірі порти приймають контрабандистів, якщо репутація не ворожа. Патрулі Hive кочують між секторами.\n\nВеликі кооперативи та Freelancers періодично виводять по одному субкапітальному флагману без рангу. Менші кораблі тієї ж фракції та ролі формують крило навколо свого субкапітала, якщо не супроводжують іншу ціль."
   },
   "help.topic.factions.title": {
     "en": "Factions & Sub-Capitals",

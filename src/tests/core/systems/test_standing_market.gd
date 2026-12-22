@@ -229,6 +229,7 @@ func test_fighting_back_against_a_bounty_hunter_keeps_standing_and_posts_no_boun
 	var Bounty = load("res://src/core/systems/bounty.gd")
 	var player = _ship("player", "player")
 	var hunter = _ship("freeport")
+	GameState.player_standing["freeport"] = 0.0  # Neutral: Friendly factions ignore third-party bounties
 	GameState.player_bounties = {"verdant": 1000000.0}
 	assert_true(Bounty.is_worth_hunting(hunter, player), "Freeport hunter pursues Verdant bounty")
 	var before: float = Standing.of("freeport")

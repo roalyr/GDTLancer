@@ -136,9 +136,17 @@ static func sale_price(part_id: String) -> int:
 	return Market.part_sale_price(_value(part_id), loc, faction)
 
 
-# What the station docked at pays for a unit of cargo (0: it does not buy it).
+# What the station docked at pays for a unit of cargo (normal sale, or buyback if it sells the item; 0 if neither).
 static func cargo_sale_price(commodity_id: String) -> int:
-	return Market.commodity_sale_price(commodity_id, GameState.player_docked_at, docked_faction())
+	var normal: int = Market.commodity_sale_price(commodity_id, GameState.player_docked_at, docked_faction())
+	if normal > 0:
+		return normal
+	return Market.commodity_buyback_price(commodity_id, GameState.player_docked_at, docked_faction())
+
+
+static func is_cargo_buyback(commodity_id: String) -> bool:
+	return Market.commodity_sale_price(commodity_id, GameState.player_docked_at, docked_faction()) <= 0 \
+		and Market.commodity_buyback_price(commodity_id, GameState.player_docked_at, docked_faction()) > 0
 
 
 static func _value(part_id: String) -> float:
@@ -254,7 +262,8 @@ static func sell_cargo(ship_body: Node, commodity_id: String, units: int = 1) ->
 	if taken <= 0:
 		return Strings.t("fit.err.none_in_hold")
 	GameState.player_bank += taken * price
-	Standing.on_player_traded(docked_faction(), taken * price)
+	if not is_cargo_buyback(commodity_id):
+		Standing.on_player_traded(docked_faction(), taken * price)
 	Wages.share_player_income_with_wing(ship_body, taken * price)
 	EventBus.emit_signal("player_traded", "cargo")
 	return ""
@@ -476,7 +485,8 @@ static func sell_storage_commodity(commodity_id: String, units: int = 1) -> Stri
 	_add_to_storage(commodity_id, -take)
 	var earned: int = take * unit_price
 	GameState.player_bank += earned
-	Standing.on_player_traded(docked_faction(), earned)
+	if not is_cargo_buyback(commodity_id):
+		Standing.on_player_traded(docked_faction(), earned)
 	if is_instance_valid(GlobalRefs.player_agent_body):
 		Wages.share_player_income_with_wing(GlobalRefs.player_agent_body, earned)
 	EventBus.emit_signal("player_traded", "cargo")

@@ -86,6 +86,16 @@ static func commodity_sale_price(commodity_id: String, location_id: String, fact
 	return cargo_sale_price(float(commodity.base_value) * share, location_id, faction)
 
 
+# Buyback price for a commodity this station sells but does not normally buy (strictly below buy price).
+static func commodity_buyback_price(commodity_id: String, location_id: String, faction: String = "") -> int:
+	if Havens.buys(location_id, commodity_id) > 0.0:
+		return 0
+	var buy_p: int = commodity_buy_price(commodity_id, location_id, faction)
+	if buy_p <= 1:
+		return 0
+	return int(max(1, min(buy_p - 1, int(floor(float(buy_p) * Constants.PRICE_BUYBACK_SHARE)))))
+
+
 # What the hold fetches at the station, all but the fuel and what it does not buy, at a stranger's
 # price (no standing: NPCs). Returns {"value", "units", "mass" (kg), "sold": [commodity ids]}; the
 # hold is left as it is.

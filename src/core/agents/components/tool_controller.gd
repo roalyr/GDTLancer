@@ -675,7 +675,7 @@ func _point_defence() -> void:
 				_agent_body.consume_pd_ammo(1)
 			_pd_timer = Constants.PD_TURRET_CYCLE
 			_last_cycle_ms = OS.get_ticks_msec()
-			_spawn_beam(best, best.global_transform.origin, damage)
+			_spawn_pd_tracer(best)
 			var destroyed: bool = best.take_hit(damage)
 			emit_signal("missile_intercepted", -1, best, destroyed)
 			if destroyed and _agent_body.has_method("is_player") and _agent_body.is_player():
@@ -990,6 +990,20 @@ func _spawn_hit_effect(target: Spatial, hit_point: Vector3, damage: float) -> vo
 	target.add_child(effect)
 	effect.global_transform = Transform(Basis(), hit_point)  # Unscaled even on scaled bodies (asteroids)
 	Interp.placed(effect)
+
+
+func _spawn_pd_tracer(target: Spatial) -> void:
+	if not is_instance_valid(target) or not target.is_inside_tree() or not _agent_body.is_inside_tree() or WorldRendering.is_headless_sim(get_tree()):
+		return
+	var from_pos: Vector3 = _agent_body.global_transform.origin
+	var delta_pos: Vector3 = target.global_transform.origin - from_pos
+	var dist: float = max(1.0, delta_pos.length())
+	var dir: Vector3 = delta_pos / dist
+	var speed: float = 1800.0
+	var shell = ShellScript.new()
+	shell.size = 0.45
+	shell.visual_only = true
+	shell.launch(_agent_body, target, from_pos + dir * (_apparent_radius(_agent_body) + 1.0), dir * speed, 0.0, clamp(dist / speed, 0.05, 0.4))
 
 
 func _spawn_beam(body: Spatial, hit_point: Vector3, damage: float) -> void:
