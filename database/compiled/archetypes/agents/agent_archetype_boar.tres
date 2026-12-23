@@ -31,7 +31,7 @@ hull_line = "combat"
 hull_class = "corvette"
 weight_class = "medium"
 default_role = "escort"
-archetype = "missile-cannon-fighter medium"
+archetype = "boar"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "shoots back", "team player" ]
 lives = 10
@@ -58,8 +58,6 @@ genome = {
 "job": "escort",
 "model": "boar",
 "modules": [ {
-}, {
-}, {
 "genes": {
 "mass": 300.0
 },
@@ -93,7 +91,6 @@ genome = {
 },
 "kind": "cannon",
 "type": 2
-}, {
 }, {
 "genes": {
 "count": 60.0,

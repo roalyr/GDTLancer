@@ -322,7 +322,7 @@ static func build_part_template(part: Dictionary, template_id: String) -> Resour
 # ship from the genes, on the placeholder hull of its family and weight class, whatever its faction.
 static func build(genome: Dictionary, genome_id: String, faction: String) -> Dictionary:
 	var model: String = str(genome.get("model", ""))  # An archetype ("fighter_light")
-	if Evolution.frozen and model != "":
+	if (Evolution.frozen or Evolution.benchmark) and model != "":
 		var preset: Dictionary = preset_build(model, faction)
 		if not preset.empty():
 			return preset

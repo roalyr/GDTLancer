@@ -31,7 +31,7 @@ hull_line = "combat"
 hull_class = "frigate"
 weight_class = "heavy"
 default_role = "patrol"
-archetype = "missile-cannon-fighter heavy"
+archetype = "tiger"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "wary", "sneaky" ]
 lives = 12
@@ -64,8 +64,6 @@ genome = {
 "kind": "power_cell",
 "type": 3
 }, {
-}, {
-}, {
 "genes": {
 "mass": 500.0
 },
@@ -92,15 +90,6 @@ genome = {
 "type": 3
 },
 "tools": [ {
-}, {
-}, {
-"genes": {
-"count": 3.0,
-"round_mass": 260.0
-},
-"kind": "missile",
-"type": 3
-}, {
 "genes": {
 "count": 60.0,
 "mass": 310.645,
@@ -108,6 +97,13 @@ genome = {
 },
 "kind": "cannon",
 "type": 2
+}, {
+"genes": {
+"count": 3.0,
+"round_mass": 260.0
+},
+"kind": "missile",
+"type": 3
 }, {
 "genes": {
 "count": 3.0,

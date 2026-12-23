@@ -31,7 +31,7 @@ hull_line = "industrial"
 hull_class = "carrier"
 weight_class = "subcapital"
 default_role = "mine"
-archetype = "prospector subcapital"
+archetype = "dune"
 temperament = "measured"
 traits = [ "stubborn", "shoots back", "team player" ]
 lives = 14
@@ -139,18 +139,17 @@ genome = {
 "kind": "harpoon",
 "type": 0
 }, {
-}, {
-}, {
-}, {
-}, {
-}, {
-}, {
 "genes": {
 "energy": 6.5,
 "mass": 450.0
 },
 "kind": "laser",
 "type": 2
+}, {
+}, {
+}, {
+}, {
+}, {
 } ],
 "weight_class": "subcapital"
 }

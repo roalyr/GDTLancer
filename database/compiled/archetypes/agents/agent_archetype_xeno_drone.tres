@@ -31,7 +31,7 @@ hull_line = "xeno"
 hull_class = "swarmer"
 weight_class = "light"
 default_role = "patrol"
-archetype = "cannon-fighter light"
+archetype = "xeno_drone"
 temperament = "aggressive"
 traits = [ "quick to fight", "stubborn", "relentless", "ruthless", "team player", "loud" ]
 lives = 12
@@ -58,17 +58,16 @@ genome = {
 "job": "patrol",
 "model": "xeno_drone",
 "modules": [ {
+"genes": {
+"mass": 100.0
+},
+"kind": "rcs",
+"type": 1
 }, {
 "genes": {
 "mass": 167.938
 },
 "kind": "afterburner",
-"type": 1
-}, {
-"genes": {
-"mass": 100.0
-},
-"kind": "rcs",
 "type": 1
 } ],
 "mutated_layer": "seed",
@@ -85,7 +84,6 @@ genome = {
 "type": 1
 },
 "tools": [ {
-}, {
 "genes": {
 "count": 80.0,
 "mass": 150.0,

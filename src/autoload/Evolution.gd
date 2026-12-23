@@ -42,6 +42,7 @@ var _bodies: Dictionary = {}  # NPC uid -> its AgentBody
 var _report_due: float = 0.0
 var active: bool = false  # Havens populated (AgentSystem); time only counts then
 var frozen: bool = Constants.EVO_WORLD_FROZEN  # Havens fly the archetypes, nothing evolves (see above)
+var benchmark: bool = false  # Arena benchmark: spawns only presets + roster variants, no mutations, full scoring & reports
 var log_lives: bool = true  # Writes the life log (off in tests: GUT pre-run hook)
 var log_dir: String = Constants.EVO_LOG_DIR  # Where it goes (a run with a save folder of its own: tools/evolution_sim.gd keeps it there)
 var island: int = 0  # One of several runs side by side (tools/evolution_sim.gd --island, IslandMerge): its new genomes' ids end "i<island>", so none clash
@@ -298,7 +299,7 @@ func begin_life(faction: String, zone_id: String) -> Dictionary:
 			_start(saved)
 			_log(2, "EVO BACK %s %s zone=%s age=%.0fs" % [saved.uid, saved.genome_id, zone_id, game_time - float(saved.born)])
 			return saved
-	var pick: Dictionary = _pick_archetype(faction, zone_id) if frozen else _pick_genome(faction, _preferred_role(faction, zone_id))
+	var pick: Dictionary = _pick_archetype(faction, zone_id) if (frozen or benchmark) else _pick_genome(faction, _preferred_role(faction, zone_id))
 	if pick.empty():
 		return {}  # Play: a faction that flies nothing
 	return _spawn_life_record(faction, zone_id, pick)
@@ -315,7 +316,7 @@ func begin_subcapital_life(faction: String, zone_id: String, archetype_name: Str
 			_start(saved)
 			return saved
 	var pick: Dictionary = {}
-	if frozen:
+	if frozen or benchmark:
 		var genome_id: String = archetype_genome(faction, archetype_name)
 		if genome_id == "":
 			return {}
@@ -1154,10 +1155,16 @@ func print_report() -> void:
 	for faction in pools:
 		var pool: Dictionary = pools[faction]
 		var ranked: Array = []
-		for niche in pool.cells:
-			var genome_id: String = pool.cells[niche]
-			if genomes.has(genome_id):
-				ranked.append([ranked_fitness(genome_id), niche, genome_id])
+		if benchmark:
+			for genome_id in genomes:
+				var e: Dictionary = genomes[genome_id]
+				if str(e.get("faction", "")) == faction and int(e.get("lives", 0)) > 0:
+					ranked.append([ranked_fitness(genome_id), Genome.niche(e.genome), genome_id])
+		else:
+			for niche in pool.cells:
+				var genome_id: String = pool.cells[niche]
+				if genomes.has(genome_id):
+					ranked.append([ranked_fitness(genome_id), niche, genome_id])
 		ranked.sort_custom(self, "_fitter_first")
 		print("[%s] EVO REPORT %s: %d niches, %d lives ended, behaviour %s" % [_clock(), faction, ranked.size(), int(pool.lives),
 			"evolving" if int(pool.lives) >= Constants.EVO_BEHAVIOR_START_LIVES else "fixed until %d lives" % Constants.EVO_BEHAVIOR_START_LIVES])
@@ -1171,7 +1178,7 @@ func print_report() -> void:
 				if not part.empty():
 					var key: String = "%s %s" % [part.kind, ["", "light", "medium", "heavy"][clamp(int(part.type), 0, 3)]]
 					parts[key] = int(parts.get(key, 0)) + 1
-			if i < 8:
+			if i < (25 if benchmark else 8):
 				print("[%s] EVO REPORT   #%d %-22s %s fit %+.2f n=%d kills=%d deaths=%d earned=%d  %s" % [_clock(), i + 1, ranked[i][1], ranked[i][2],
 					ranked[i][0], int(entry.lives), int(entry.kills), int(entry.deaths), int(entry.earned), Genome.describe(entry.genome)])
 		print("[%s] EVO REPORT   roles %s  parts %s" % [_clock(), to_json(roles), to_json(parts)])

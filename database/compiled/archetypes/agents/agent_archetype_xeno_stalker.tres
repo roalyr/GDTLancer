@@ -31,7 +31,7 @@ hull_line = "xeno"
 hull_class = "striker"
 weight_class = "medium"
 default_role = "patrol"
-archetype = "missile-cannon-fighter medium"
+archetype = "xeno_stalker"
 temperament = "measured"
 traits = [ "stubborn", "ruthless", "runs silent", "team player", "sneaky" ]
 lives = 11
@@ -85,8 +85,6 @@ genome = {
 "type": 1
 },
 "tools": [ {
-}, {
-}, {
 "genes": {
 "energy": 6.5,
 "mass": 450.0

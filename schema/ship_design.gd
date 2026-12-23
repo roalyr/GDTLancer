@@ -65,7 +65,14 @@ func genome() -> Dictionary:
 			var group: String = "tools" if PartCatalog.SPECIAL_TOOLS.has(part.kind) or part.kind in PartCatalog.TOOL_KINDS else "modules"
 			if not out.has(group):
 				out[group] = []
-			out[group].append(part)
+			var placed := false
+			for i in range(out[group].size()):
+				if out[group][i].empty():
+					out[group][i] = part
+					placed = true
+					break
+			if not placed:
+				out[group].append(part)
 	return out
 
 

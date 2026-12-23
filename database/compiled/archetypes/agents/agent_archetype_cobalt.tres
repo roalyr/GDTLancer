@@ -31,7 +31,7 @@ hull_line = "industrial"
 hull_class = "tug"
 weight_class = "heavy"
 default_role = "mine"
-archetype = "prospector heavy"
+archetype = "cobalt"
 temperament = "cautious"
 traits = [ "standoff", "skittish", "lets runners go", "shoots back", "wary" ]
 lives = 12
@@ -58,6 +58,11 @@ genome = {
 "job": "mine",
 "model": "cobalt",
 "modules": [ {
+"genes": {
+"mass": 600.0
+},
+"kind": "lance_accel",
+"type": 3
 }, {
 "genes": {
 "count": 4.0,
@@ -82,12 +87,6 @@ genome = {
 "mass": 600.0
 },
 "kind": "repairer",
-"type": 3
-}, {
-"genes": {
-"mass": 600.0
-},
-"kind": "lance_accel",
 "type": 3
 } ],
 "mutated_layer": "hull",

@@ -31,7 +31,7 @@ hull_line = "logistics"
 hull_class = "shuttle"
 weight_class = "light"
 default_role = "trade"
-archetype = "drifter light"
+archetype = "pulse"
 temperament = "cautious"
 traits = [ "picks its fights", "quick to break off", "standoff", "skittish", "relentless", "runs silent", "team player", "wary", "sneaky" ]
 lives = 15
@@ -63,7 +63,6 @@ genome = {
 },
 "kind": "thermal_shroud",
 "type": 1
-}, {
 }, {
 "genes": {
 "mass": 167.938

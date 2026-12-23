@@ -35,6 +35,7 @@ var save_dir := ""
 var new_era := false
 var probe := false
 var frozen := false
+var benchmark := false
 var backup_every := 2.0
 var island := 0
 const EVOSIM_BACKUPS_KEPT = 3
@@ -67,6 +68,8 @@ func _initialize():
 			probe = true
 		elif arg == "--frozen":
 			frozen = true
+		elif arg == "--benchmark":
+			benchmark = true
 		elif arg.begins_with("--island="):
 			island = int(arg.split("=")[1])
 		elif arg.begins_with("--backup-every="):
@@ -85,6 +88,10 @@ func _run():
 	var evolution = root.get_node("Evolution")
 	if frozen and save_dir == "":
 		printerr("EVOSIM --frozen plays the game's world: give it a --save-dir of its own")
+		quit(1)
+		return
+	if benchmark and save_dir == "":
+		printerr("EVOSIM --benchmark needs a --save-dir of its own")
 		quit(1)
 		return
 	if island > 0 and save_dir == "":
@@ -114,6 +121,7 @@ func _run():
 	refs.agent_spawner.run_traffic = false  # No travellers among the evolving NPCs
 	refs.agent_spawner.offscreen.enabled = false  # Every NPC flown: fitness from real fights only
 	evolution.island = island  # Before the save loads: an island past the first drops the ships in flight (Evolution.deserialize)
+	evolution.benchmark = benchmark
 	if not fresh and manager.has_save_file(0):
 		print("EVOSIM loading the saved game")
 		manager.load_game(0)

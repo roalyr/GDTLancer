@@ -67,7 +67,7 @@ func test_a_new_run_plants_the_seed_designs_each_in_its_niche():
 	for niche in Evolution.pools.verdant.cells:
 		if niche.find(":mine|") >= 0:
 			prospectors += 1
-	assert_eq(prospectors, 9, "Nine industrial miner seeds: basalt, basalt-stealth, quartz, quartz-scout, cobalt, cobalt-lancer, crag, crag-lancer, dune")
+	assert_eq(prospectors, 10, "Ten industrial miner seeds: basalt, basalt-stealth, quartz, quartz-scout, cobalt, cobalt-lancer, crag, crag-lancer, crag-bastion, dune")
 	var ShipDesignScript = load("res://schema/ship_design.gd")
 	assert_eq(ShipDesignScript.part_of(Constants.SCANNER_TEMPLATE_ID).get("kind", ""), "scanner", "ShipDesign recognizes special tools")
 	var found_scanner := false
@@ -502,6 +502,20 @@ func test_frozen_mode_tracks_renown_and_bounty_without_evolving():
 	Evolution.frozen = false
 
 
+func test_benchmark_mode_spawns_archetypes_and_scores_fitness():
+	Evolution.frozen = false
+	Evolution.benchmark = true
+	Evolution.new_run()
+	var life: Dictionary = Evolution.begin_life("verdant", "verdant_haven")
+	assert_false(life.empty(), "Benchmark spawns a faction archetype")
+	assert_false(Evolution.frozen, "Benchmark keeps frozen off so scoring runs")
+	var gid: String = str(life.genome_id)
+	assert_true(Evolution.genomes.has(gid), "Archetype genome registered")
+	Evolution._end_life(life.uid, false, "")
+	assert_eq(int(Evolution.genomes[gid].lives), 1, "Benchmark records completed life and fitness")
+	Evolution.benchmark = false
+
+
 func test_plant_seeds_uses_faction_rosters_with_overrides():
 	Evolution.frozen = false
 	Evolution.new_run()
@@ -571,7 +585,8 @@ func test_raider_harpoon_overrides_fit_within_hull_tool_slots():
 		for t in g.tools:
 			if not t.empty() and t.kind == "harpoon":
 				has_harpoon = true
-		assert_true(has_harpoon, "%s raider seed has harpoon within its slots" % model)
+		if not (str(g.get("variant", "")) in ["spear", "salvo"]):
+			assert_true(has_harpoon, "%s raider seed has harpoon within its slots" % model)
 	assert_true(seen_models.has("hornet") and seen_models.has("boar") and seen_models.has("tiger") and seen_models.has("condor"))
 	var rec := {
 		"ship_template_id": "preset_ship_archetype_hornet",

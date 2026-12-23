@@ -31,7 +31,7 @@ hull_line = "combat"
 hull_class = "interceptor"
 weight_class = "light"
 default_role = "patrol"
-archetype = "cannon-fighter light"
+archetype = "hornet"
 temperament = "aggressive"
 traits = [ "stubborn", "relentless", "ruthless", "loud" ]
 lives = 15
@@ -58,17 +58,16 @@ genome = {
 "job": "patrol",
 "model": "hornet",
 "modules": [ {
+"genes": {
+"mass": 167.938
+},
+"kind": "afterburner",
+"type": 1
 }, {
 "genes": {
 "mass": 100.0
 },
 "kind": "decoy",
-"type": 1
-}, {
-"genes": {
-"mass": 167.938
-},
-"kind": "afterburner",
 "type": 1
 } ],
 "mutated_layer": "loadout",
@@ -91,7 +90,6 @@ genome = {
 },
 "kind": "laser",
 "type": 1
-}, {
 }, {
 "genes": {
 "energy": 2.511,

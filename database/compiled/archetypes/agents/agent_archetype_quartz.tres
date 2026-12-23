@@ -31,7 +31,7 @@ hull_line = "industrial"
 hull_class = "cutter"
 weight_class = "medium"
 default_role = "mine"
-archetype = "prospector medium"
+archetype = "quartz"
 temperament = "cautious"
 traits = [ "stubborn", "lets runners go", "shoots back" ]
 lives = 10
@@ -65,7 +65,6 @@ genome = {
 "kind": "lance",
 "type": 2
 }, {
-}, {
 "genes": {
 "mass": 250.0
 },
@@ -86,13 +85,6 @@ genome = {
 "type": 2
 },
 "tools": [ {
-}, {
-}, {
-"genes": {
-},
-"kind": "harpoon",
-"type": 0
-}, {
 "genes": {
 "energy": 6.5,
 "mass": 450.0
@@ -103,6 +95,11 @@ genome = {
 "genes": {
 },
 "kind": "scanner",
+"type": 0
+}, {
+"genes": {
+},
+"kind": "harpoon",
 "type": 0
 } ],
 "weight_class": "medium"

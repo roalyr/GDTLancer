@@ -31,7 +31,7 @@ hull_line = "combat"
 hull_class = "gunship"
 weight_class = "superheavy"
 default_role = "patrol"
-archetype = "missile-cannon-fighter superheavy"
+archetype = "condor"
 temperament = "cautious"
 traits = [ "picks its fights", "stubborn", "standoff", "runs silent", "team player", "wary" ]
 lives = 14
@@ -99,23 +99,6 @@ genome = {
 "kind": "cannon",
 "type": 3
 }, {
-}, {
-"genes": {
-"energy": 16.0,
-"mass": 1100.0
-},
-"kind": "laser",
-"type": 3
-}, {
-}, {
-"genes": {
-"count": 38.5,
-"mass": 701.101,
-"round_mass": 16.606
-},
-"kind": "cannon",
-"type": 3
-}, {
 "genes": {
 "count": 3.0,
 "round_mass": 260.0
@@ -128,6 +111,21 @@ genome = {
 "mass": 1100.0
 },
 "kind": "laser",
+"type": 3
+}, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
+}, {
+"genes": {
+"count": 38.5,
+"mass": 701.101,
+"round_mass": 16.606
+},
+"kind": "cannon",
 "type": 3
 } ],
 "weight_class": "superheavy"

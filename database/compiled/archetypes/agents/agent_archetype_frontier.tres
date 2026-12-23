@@ -31,7 +31,7 @@ hull_line = "logistics"
 hull_class = "hauler"
 weight_class = "superheavy"
 default_role = "trade"
-archetype = "missile-fighter superheavy"
+archetype = "frontier"
 temperament = "cautious"
 traits = [ "picks its fights", "skittish", "shoots back", "team player", "wary", "loud" ]
 lives = 10
@@ -64,7 +64,6 @@ genome = {
 "kind": "cargo_pod",
 "type": 3
 }, {
-}, {
 "genes": {
 "mass": 500.0
 },
@@ -85,14 +84,6 @@ genome = {
 "type": 4
 },
 "tools": [ {
-}, {
-}, {
-}, {
-}, {
-}, {
-}, {
-}, {
-}, {
 "genes": {
 "energy": 6.5,
 "mass": 450.0
@@ -127,6 +118,9 @@ genome = {
 },
 "kind": "missile",
 "type": 2
+}, {
+}, {
+}, {
 } ],
 "weight_class": "superheavy"
 }

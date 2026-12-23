@@ -31,7 +31,7 @@ hull_line = "combat"
 hull_class = "cruiser"
 weight_class = "subcapital"
 default_role = "patrol"
-archetype = "missile-cannon-fighter subcapital"
+archetype = "orca"
 temperament = "measured"
 traits = [ "stubborn", "standoff", "team player" ]
 lives = 10
@@ -120,6 +120,12 @@ genome = {
 "kind": "laser",
 "type": 3
 }, {
+"genes": {
+"energy": 16.0,
+"mass": 1100.0
+},
+"kind": "laser",
+"type": 3
 }, {
 "genes": {
 "count": 38.5,
@@ -147,13 +153,6 @@ genome = {
 }, {
 }, {
 }, {
-}, {
-"genes": {
-"energy": 16.0,
-"mass": 1100.0
-},
-"kind": "laser",
-"type": 3
 } ],
 "weight_class": "subcapital"
 }
