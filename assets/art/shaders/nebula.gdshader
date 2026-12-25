@@ -9,7 +9,7 @@ uniform vec4 albedo_rim : hint_color;
 uniform vec4 albedo_ambient : hint_color;
 
 uniform float normal_intensity : hint_range(-1.0, 1.0) = 1.0;
-uniform float normal_detail_power : hint_range(0.0, 5.0) = 1.0;
+uniform float normal_detail_power : hint_range(0.0, 15.0) = 1.0;
 uniform float normal_detail_factor : hint_range(0.0, 5.0) = 0.1;
 uniform float normal_strength : hint_range(0.0, 5.0) = 1.0;
 uniform float normal_detail_clamp : hint_range(0.0, 1.0) = 1.0;
@@ -17,15 +17,11 @@ uniform float normal_detail_clamp : hint_range(0.0, 1.0) = 1.0;
 uniform float rim_factor : hint_range(0.0, 5.0) = 1.0;
 uniform float rim_strength : hint_range(0.0, 5.0) = 1.0;
 uniform float rim_exponent : hint_range(0.0, 5.0) = 1.0;
-uniform float rim_ambient_exponent : hint_range(0.0, 5.0) = 1.0;
+uniform float rim_ambient_exponent : hint_range(0.0, 15.0) = 1.0;
 
 uniform float fade_distance_near = 1e5;
 uniform float fade_distance_far = 1e6;
 uniform float fade_power = .2;
-
-// Dither and posterization (the dither block).
-uniform float dither_strength = 0.50;
-uniform float posterization_levels = 80.0;
 
 uniform float uv1_blend_sharpness = 10.0;
 

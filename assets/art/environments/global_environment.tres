@@ -5,8 +5,9 @@
 [resource]
 background_mode = 1
 background_sky = SubResource( 1 )
-background_color = Color( 0.0588235, 0.0392157, 0.0745098, 1 )
-ambient_light_color = Color( 0.027451, 0.027451, 0.027451, 1 )
+background_color = Color( 0.0784314, 0.0784314, 0.0784314, 1 )
+ambient_light_color = Color( 1, 1, 1, 1 )
+ambient_light_energy = 0.08
 glow_intensity = 0.5
 glow_strength = 0.95
 glow_blend_mode = 1

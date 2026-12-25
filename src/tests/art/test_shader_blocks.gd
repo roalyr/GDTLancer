@@ -68,5 +68,6 @@ func test_no_shader_uses_bayer_dithering():
 		var text := _read(path)
 		for fn in ["bayer2x2", "bayer8x8", "bayer_at"]:
 			assert_false(fn in text, "%s: %s removed" % [path, fn])
-	for solid_path in [SHADERS + "solid.gdshader", SHADERS + "solid_fading.gdshader"]:
-		assert_false("void light()" in _read(solid_path), "%s: custom light() removed" % solid_path)
+	var solid_text := _read(SHADERS + "solid.gdshader")
+	assert_false("void light()" in solid_text, "solid.gdshader: custom light() removed")
+	assert_false("ALPHA" in solid_text, "solid.gdshader: must stay opaque (no ALPHA) so surfaces cast shadows")

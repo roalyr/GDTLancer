@@ -5,7 +5,7 @@
 [resource]
 resource_name = "engine nozzle glow"
 shader = ExtResource( 1 )
-shader_param/albedo = Color( 0, 0, 0, 1 )
+shader_param/albedo = Color( 0.129412, 0.129412, 0.129412, 1 )
 shader_param/emission = Color( 0.137255, 0.0235294, 0.0627451, 1 )
 shader_param/emission_strength = 1.0
 shader_param/specular = 0.0
@@ -19,9 +19,6 @@ shader_param/detail_normal_strength = 0.0
 shader_param/uv_triplanar_sharpness = 10.0
 shader_param/uv_scale = Vector3( 1, 1, 1 )
 shader_param/uv_offset = Vector3( 0, 0, 0 )
-shader_param/fade_start = 300000.0
-shader_param/fade_end_mul = 5.0
-shader_param/fade_power = 2.0
 shader_param/scale_start = 100000.0
 shader_param/scale_end_mul = 100.0
 shader_param/scale_power = 1.0

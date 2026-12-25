@@ -1,20 +1,30 @@
 [gd_scene load_steps=9 format=2]
 
-[ext_resource path="res://assets/art/shaders/solid_fading.gdshader" type="Shader" id=1]
-[ext_resource path="res://assets/art/textures/sbs-noise_texture_pack-512x512/bw_noise/Cracks 3 - 512x512.png" type="Texture" id=2]
+[ext_resource path="res://assets/art/shaders/solid.gdshader" type="Shader" id=1]
+[ext_resource path="res://assets/art/textures/sbs-noise_texture_pack-512x512/normal_maps/Craters 7 - 512x512.png" type="Texture" id=2]
 [ext_resource path="res://src/core/utils/rotating_object.gd" type="Script" id=3]
-[ext_resource path="res://assets/art/textures/sbs-noise_texture_pack-512x512/normal_maps/Craters 9 - 512x512.png" type="Texture" id=4]
+[ext_resource path="res://assets/art/textures/sbs-noise_texture_pack-512x512/bw_noise/Grainy 12 - 512x512.png" type="Texture" id=4]
 [ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=5]
+
 [sub_resource type="SphereShape" id=1]
-radius = 1000.0
+radius = 500.0
 
 [sub_resource type="ShaderMaterial" id=3]
 shader = ExtResource( 1 )
-shader_param/albedo = Color( 0.0588235, 0.0588235, 0.0588235, 1 )
+shader_param/albedo = Color( 0.568627, 0.568627, 0.568627, 1 )
 shader_param/emission = Color( 0, 0, 0, 1 )
-shader_param/rim_strength = 1.0
-shader_param/rim_exponent = 3.0
-shader_param/rim_intensity = 0.3
+shader_param/emission_strength = 1.0
+shader_param/specular = 0.5
+shader_param/metallic = 0.0
+shader_param/roughness = 1.0
+shader_param/detail_paint_scale = 1.0
+shader_param/detail_paint_strength = -0.053
+shader_param/detail_paint_contrast = 1.0
+shader_param/detail_normal_scale = 1.0
+shader_param/detail_normal_strength = -0.13
+shader_param/uv_triplanar_sharpness = 10.0
+shader_param/uv_scale = Vector3( 1, 1, 1 )
+shader_param/uv_offset = Vector3( 0, 0, 0 )
 shader_param/fade_start = 300000.0
 shader_param/fade_end_mul = 5.0
 shader_param/fade_power = 2.0
@@ -22,6 +32,8 @@ shader_param/scale_start = 100000.0
 shader_param/scale_end_mul = 100.0
 shader_param/scale_power = 1.0
 shader_param/scale_min = 0.5
+shader_param/detail_texture = ExtResource( 4 )
+shader_param/normal_texture = ExtResource( 2 )
 
 [sub_resource type="SphereMesh" id=2]
 
@@ -32,10 +44,13 @@ script = ExtResource( 5 )
 shape = SubResource( 1 )
 
 [node name="Model" type="Spatial" parent="."]
-transform = Transform( 1000, 0, 0, 0, 1000, 0, 0, 0, 1000, 0, 0, 0 )
+transform = Transform( 500, 0, 0, 0, 500, 0, 0, 0, 500, 0, 0, 0 )
 
 [node name="PlanetSurface" type="MeshInstance" parent="Model"]
 material_override = SubResource( 3 )
 mesh = SubResource( 2 )
 skeleton = NodePath("../..")
 script = ExtResource( 3 )
+
+[node name="DirectionalLight" type="DirectionalLight" parent="Model"]
+editor_only = true

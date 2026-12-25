@@ -35,6 +35,8 @@ shader_param/fade_distance_far = 1e+06
 shader_param/fade_power = 0.4
 shader_param/intensity = 0.643
 shader_param/exponent = 3.0
+shader_param/dither_strength = 0.5
+shader_param/posterization_levels = 24.0
 
 [sub_resource type="ShaderMaterial" id=17]
 shader = ExtResource( 9 )
@@ -50,26 +52,28 @@ shader_param/fade_distance_far = 1e+06
 shader_param/fade_power = 0.4
 shader_param/intensity = 0.752
 shader_param/exponent = 3.0
+shader_param/dither_strength = 0.5
+shader_param/posterization_levels = 24.0
 
 [sub_resource type="ShaderMaterial" id=1]
 shader = ExtResource( 2 )
-shader_param/albedo = Color( 0.00392157, 0.384314, 0.384314, 1 )
+shader_param/albedo = Color( 0.329412, 0.65098, 0.588235, 1 )
 shader_param/albedo_rim = Color( 1, 1, 1, 1 )
-shader_param/albedo_ambient = Color( 0.180392, 0.360784, 0, 1 )
-shader_param/normal_intensity = 0.767
-shader_param/normal_detail_power = 5.0
-shader_param/normal_detail_factor = 1.272
-shader_param/normal_strength = 0.344
+shader_param/albedo_ambient = Color( 0.713726, 0.694118, 0.372549, 1 )
+shader_param/normal_intensity = 0.7
+shader_param/normal_detail_power = 6.0
+shader_param/normal_detail_factor = 2.0
+shader_param/normal_strength = 0.2
 shader_param/normal_detail_clamp = 1.0
-shader_param/rim_factor = 1.384
-shader_param/rim_strength = 3.989
-shader_param/rim_exponent = 0.228
-shader_param/rim_ambient_exponent = 4.366
+shader_param/rim_factor = 1.3
+shader_param/rim_strength = 5.0
+shader_param/rim_exponent = 0.0
+shader_param/rim_ambient_exponent = 6.904
 shader_param/fade_distance_near = 100000.0
 shader_param/fade_distance_far = 1e+06
 shader_param/fade_power = 0.3
 shader_param/uv1_blend_sharpness = 10.0
-shader_param/normal_detail_uv1_scale = -3.569
+shader_param/normal_detail_uv1_scale = -1.5
 shader_param/normal_detail_uv1_offset = Vector3( 0, 0, 0 )
 shader_param/scale_start = 100000.0
 shader_param/scale_end_mul = 100.0
@@ -216,10 +220,7 @@ transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, -558000, 11000, 124800 )
 [node name="Large nebulas" type="Spatial" parent="."]
 
 [node name="ClusterA" type="Spatial" parent="Large nebulas"]
-transform = Transform( -0.207212, 0.408861, 0.446669, -0.479269, -0.411242, 0.105134, 0.339467, -0.331031, 0.421079, 8655.56, -193353, -364406 )
-__meta__ = {
-"_edit_lock_": true
-}
+transform = Transform( -0.207212, 0.408861, 0.446669, -0.479269, -0.411242, 0.105134, 0.339467, -0.331031, 0.421079, 19172.5, -128802, -54364.4 )
 
 [node name="spheroid" parent="Large nebulas/ClusterA" instance=ExtResource( 1 )]
 transform = Transform( -29301.6, 181648, 157232, 61826.9, -127991, 381579, 323400, 28707.9, -26908.2, -369209, 124049, -304188 )
@@ -261,10 +262,7 @@ transform = Transform( 1, 1.86265e-09, 1.49012e-08, 1.49012e-08, 1, -7.45058e-09
 material_override = SubResource( 1 )
 
 [node name="ClusterA2" type="Spatial" parent="Large nebulas"]
-transform = Transform( -0.499423, -0.0293612, -0.653852, -0.671697, 0.240053, 0.537996, 0.115365, 0.913515, -0.194197, 85456.2, -1936.12, -322450 )
-__meta__ = {
-"_edit_lock_": true
-}
+transform = Transform( -0.34196, -0.728376, -0.339906, -0.480545, -0.134738, 0.740462, -0.60502, 0.586781, -0.301421, 137275, 75897.1, -110088 )
 
 [node name="spheroid" parent="Large nebulas/ClusterA2" instance=ExtResource( 1 )]
 transform = Transform( -11468.5, 71096, 61539.7, 24198.7, -50095.1, 149348, 126577, 11236.1, -10531.7, -123395, -47571.6, -178471 )
@@ -274,6 +272,7 @@ __meta__ = {
 
 [node name="Spheroid" parent="Large nebulas/ClusterA2/spheroid" index="0"]
 material_override = SubResource( 1 )
+cast_shadow = 0
 
 [node name="spheroid2" parent="Large nebulas/ClusterA2" instance=ExtResource( 1 )]
 transform = Transform( -25264.1, 112869, 115233, -130035, -16147.6, 95796.5, 39008, -136798, 145844, 53942.3, -199760, -287988 )
