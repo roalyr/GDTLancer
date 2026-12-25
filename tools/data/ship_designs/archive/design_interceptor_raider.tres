@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_raider_light"
 display_name = "Thief"
 summary = "A fast thief: it harpoons cargo and runs, and lets its victims go."
-strengths = "fast, cheap"
-weakness = "fragile, runs early"
-quirk = "merciful; it doesn't shoot back while running"
-looks = "two light cannons and a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "mercy": 0.85,

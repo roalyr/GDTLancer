@@ -12,10 +12,6 @@ hull_class = "forager"
 weight_class = "medium"
 default_role = "mine"
 summary = "A medium bio-forager with lances and harpoons for ore and carcass stripping."
-strengths = "mines asteroids and strips wrecks alike"
-weakness = "light defensive armament"
-quirk = "feeds Hive growth with raw mass"
-looks = "light and medium missile racks, a light laser, a medium lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "disengage": 0.25,

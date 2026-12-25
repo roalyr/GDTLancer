@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_scavenger_superheavy"
 display_name = "Ghost barge"
 summary = "Jams sensors with dampers, scatters decoys, and slips in quietly."
-strengths = "hard to lock, decoys"
-weakness = "no armour to speak of"
-quirk = "sneaks"
-looks = "two dampers, three decoy launchers, a heavy thruster, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.9,

@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_scavenger_heavy"
 display_name = "Salvage tug"
 summary = "An armoured tug with decoys: slow, steady, and it never runs."
-strengths = "tough, decoys"
-weakness = "slow"
-quirk = "never runs home"
-looks = "heavy plating, power cells, a light thruster, medium decoys, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 }

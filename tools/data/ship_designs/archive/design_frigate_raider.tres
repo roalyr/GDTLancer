@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_raider_heavy"
 display_name = "Corsair"
 summary = "Long laser beams and a heavy lance; it chases far, spares those who yield, and has a big hold for loot."
-strengths = "reach, big hold"
-weakness = "weak guns for its size"
-quirk = "relentless but merciful"
-looks = "three lasers (heavy, medium x2), a heavy lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "engage": 1.5

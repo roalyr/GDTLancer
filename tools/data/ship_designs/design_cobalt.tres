@@ -12,10 +12,6 @@ hull_class = "tug"
 weight_class = "heavy"
 default_role = "mine"
 summary = "A deep-core miner with two lances and a heavy sensor that finds rock first."
-strengths = "two lances, sees far"
-weakness = "avoids fights"
-quirk = "won't chase anyone"
-looks = "heavy and light lances, heavy and medium lasers, a heavy sensor, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "engage": 2.5,

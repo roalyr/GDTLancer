@@ -15,20 +15,16 @@ export var hull_line: String = ""  # "combat", "industrial", or "logistics"
 export var hull_class: String = ""  # "interceptor", "skiff", "shuttle", "bulk_freighter", etc.
 export var weight_class: String = ""  # "light", "medium", "heavy", "superheavy", or "subcapital"
 export var default_role: String = ""  # "patrol", "escort", "mine", "trade"
-export(String, MULTILINE) var summary: String = ""  # What it is like, in a sentence
-export var strengths: String = ""
-export var weakness: String = ""
-export var quirk: String = ""  # What it does that others don't
-export var looks: String = ""  # How it shows: its weapons, their tracers and beams
+export(String, MULTILINE) var summary: String = ""  # Optional designer note describing the ship's role and character
 export(PackedScene) var ship_scene = null  # The 3D ship model scene (scenes/prefabs/ships/...)
-export var genes: Dictionary = {}  # Pilot gene -> its value instead of the base's (Constants EVO_BEHAVIOR_RANGES)
-export var shares: Dictionary = {}  # Hull share ("structure", "engine", "reactor", "capacitor", "hold") -> its value instead of the base's (relative: the laws take each against their sum)
-export var add_parts: Array = []  # Catalogue part ids it fits on top of the base's ("preset_damper_medium")
-export var remove_parts: Array = []  # Catalogue part ids taken off the base (one each)
-export var base_genome: Dictionary = {}  # The evolved design it starts from (Genome)
-export var base_origin: String = ""  # Its design and era ("trader_medium_21949i2 (era 68)")
-export var base_lives: int = 0  # Lives it flew in evolution
-export var base_fitness: float = 0.0  # Its ranked fitness there (PresetExporter.ranked)
+export var genes: Dictionary = {}  # Pilot behavior gene overrides (replaces the evolved base value)
+export var shares: Dictionary = {}  # Hull mass allocation overrides (structure, engine, reactor, capacitor, hold; relative weights)
+export var add_parts: Array = []  # Parts added on top of the evolved base loadout
+export var remove_parts: Array = []  # Parts removed from the evolved base loadout (one entry per copy removed)
+export var base_genome: Dictionary = {}  # Evolved base genome (set by pick_archetypes; read-only)
+export var base_origin: String = ""  # Evolved source design and era (set by pick_archetypes; read-only)
+export var base_lives: int = 0  # Lives flown in evolution (set by pick_archetypes; read-only)
+export var base_fitness: float = 0.0  # Ranked fitness in evolution (set by pick_archetypes; read-only)
 
 
 # The archetype it makes: its id without "design_" ("trader_medium").

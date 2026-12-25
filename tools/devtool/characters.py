@@ -106,10 +106,10 @@ def catalogue(parts_dir=PARTS_DIR):
 
 
 def part_id(part):
-    """PartCatalog.id: preset_<kind>_<weight>, the harpoon alone."""
+    """PartCatalog.id: preset_<kind>_<weight>, the harpoon and scanner alone."""
     kind = RETIRED.get(part["kind"], part["kind"])
-    if kind == "harpoon":
-        return "preset_harpoon"
+    if kind in ("harpoon", "scanner"):
+        return "preset_%s" % kind
     return "preset_%s_%s" % (kind, TYPES.get(int(part.get("type", 1)), "light"))
 
 

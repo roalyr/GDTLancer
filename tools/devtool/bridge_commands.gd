@@ -420,17 +420,24 @@ func cmd_sector_map(args: Dictionary):
 # pilot, ship (paths), role, temperament, traits, lives, fitness, skill, behavior, scene, length (m),
 # value, hull, cargo, slots, mass (fitted, kg), top_speed, burst_speed (afterburner), accel (m/s2),
 # power, regen, signature, gun_dps (weapons as an observer counts them; ToolController), parts:
-# [{id, name, kind}], flown_by: [faction ids], character: {path, name, summary, strengths, weakness,
-# quirk, looks, genes, shares, add_parts, remove_parts, base_genes (the base's value of each tweaked
-# gene), base_shares (likewise), base_origin} or {} without one (CharacterSheet)}]}.
+# [{id, name, kind}], flown_by: [faction ids], character: {path, name, summary, genes, shares,
+# add_parts, remove_parts, base_genes (the base's value of each tweaked gene), base_shares (likewise),
+# base_origin} or {} without one (ShipDesign)}]}.
 func cmd_archetypes(_args: Dictionary):
-	var rosters := {}  # Archetype -> factions whose havens fly it (FactionRoster)
+	var rosters := {}  # Archetype -> factions that fly it (regular mix + timed subcapitals via FactionRoster)
 	for faction_path in Validator.faction_files().values():
 		var faction = _fresh(faction_path)
-		for name in FactionRoster.mix(faction.to_spec()):
+		var spec: Dictionary = faction.to_spec()
+		for name in FactionRoster.mix(spec):
 			if not rosters.has(name):
 				rosters[name] = []
-			rosters[name].append(faction.template_id)
+			if not faction.template_id in rosters[name]:
+				rosters[name].append(faction.template_id)
+		for name in FactionRoster.subcapital_archetypes(spec):
+			if not rosters.has(name):
+				rosters[name] = []
+			if not faction.template_id in rosters[name]:
+				rosters[name].append(faction.template_id)
 	var out: Array = []
 	for name in Validator.archetype_names():
 		var pilot_path: String = Validator._archetype_agent_path(name)
@@ -523,6 +530,7 @@ func cmd_factions(_args: Dictionary):
 		entry["at_war"] = at_war
 		entry["at_rival"] = at_rival
 		entry["mix"] = FactionRoster.mix(spec)  # Archetype -> share of its havens' spawns
+		entry["subcapital_archetypes"] = FactionRoster.subcapital_archetypes(spec)
 		entry["variant_previews"] = _variant_previews(spec)
 		entry["paint"] = encode(paint.get_shader_param("albedo")) if paint is ShaderMaterial else null
 		entry["havens"] = havens.get(id, [])
@@ -1032,11 +1040,12 @@ func cmd_validate(args: Dictionary):
 	return Validator.all()
 
 
-# Every ship and station model scene, with who uses it and its model check:
-# {"ships": {scene: {"users": [...], "problems": [...]}}, "stations": {...}}.
+# Every ship, station, equipment, ordnance, effect, prefab, and rock model, with who uses it and its model check:
+# {"ships": {scene: {"users": [...], "problems": [...]}}, "stations": {...}, "equipment": {...}, "ordnance": {...},
+# "effects": {...}, "prefabs": {...}, "rocks": {...}}.
 func cmd_models(_args: Dictionary):
 	var used: Dictionary = Validator.models_in_use()
-	var out := {"ships": {}, "stations": {}}
+	var out := {"ships": {}, "stations": {}, "equipment": {}, "ordnance": {}, "effects": {}, "prefabs": {}}
 	for kind in ["ships", "stations"]:
 		var dirs: Array = ["res://scenes/prefabs/ships/", "res://scenes/prefabs/ships/placeholders/"] if kind == "ships" \
 			else ["res://scenes/prefabs/station/", "res://scenes/prefabs/station/placeholders/"]
@@ -1052,6 +1061,62 @@ func cmd_models(_args: Dictionary):
 			out[kind][path] = {"users": used[kind].get(path, []), "problems": problems}
 			if kind == "ships":
 				out[kind][path]["carries"] = ModelCheck.ship_summary(path)  # Nozzles by direction, hardpoints
+	var part_ids: Array = PartCatalog.ids()
+	var part_kinds: Array = Constants.PART_FORMS.keys()
+	part_kinds.sort()
+	for pkind in part_kinds:
+		var users: Array = []
+		var exact: String = "preset_" + str(pkind)
+		var prefix: String = exact + "_"
+		for pid in part_ids:
+			if pid == exact or str(pid).begins_with(prefix):
+				users.append(pid)
+		if users.empty():
+			users.append("ShipModel.mount_parts")
+		out.equipment["part_form:" + str(pkind)] = {
+			"name": str(pkind),
+			"placeholder": true,
+			"script": "res://src/autoload/Constants.gd",
+			"users": users,
+			"problems": [],
+		}
+	out.ordnance["ordnance:missile"] = {
+		"name": "missile",
+		"script": "res://src/core/agents/components/missile.gd",
+		"users": ["missile.gd (in-flight body)"],
+		"problems": [],
+	}
+	out.ordnance["ordnance:lance"] = {
+		"name": "lance",
+		"script": "res://src/core/agents/components/lance_controller.gd",
+		"users": ["lance_controller.gd (seated & loose lance)"],
+		"problems": [],
+	}
+	out.ordnance["ordnance:shell"] = {
+		"name": "shell",
+		"script": "res://src/core/agents/components/shell.gd",
+		"users": ["shell.gd (cannon tracer)"],
+		"problems": [],
+	}
+	out.ordnance["ordnance:decoy"] = {
+		"name": "decoy",
+		"script": "res://src/core/agents/components/decoy.gd",
+		"users": ["decoy.gd (flare)"],
+		"problems": [],
+	}
+	var effect_paths: Array = Validator._files_in("res://scenes/prefabs/effects/", ".tscn")
+	var prefab_paths: Array = []
+	for dir_path in ["res://scenes/prefabs/navigation/", "res://scenes/prefabs/ambient/", "res://scenes/prefabs/celestial/"]:
+		for path in Validator._files_in(dir_path, ".tscn"):
+			prefab_paths.append(path)
+	var all_prefab_paths: Array = effect_paths.duplicate()
+	for p in prefab_paths:
+		all_prefab_paths.append(p)
+	var prefab_users: Dictionary = _scene_users(all_prefab_paths)
+	for path in effect_paths:
+		out.effects[path] = {"users": prefab_users.get(path, []), "problems": []}
+	for path in prefab_paths:
+		out.prefabs[path] = {"users": prefab_users.get(path, []), "problems": []}
 	out["rocks"] = {}  # Every rock model: the asteroid fields' (Constants.FIELD_ROCK_MODELS), and the scenes that place it
 	var placed: Dictionary = _rock_scenes()
 	for path in Validator._files_in("res://assets/models/rocks/", ".glb"):
@@ -1063,6 +1128,41 @@ func cmd_models(_args: Dictionary):
 		if not out.rocks.has(path):
 			out.rocks[path] = {"users": ["asteroid fields"], "problems": ["Listed in FIELD_ROCK_MODELS, but there is no such file"]}
 	return out
+
+
+# Prefab scene path -> scripts/scenes referencing it (excluding res://src/tests/).
+static func _scene_users(target_paths: Array) -> Dictionary:
+	var out := {}
+	if target_paths.empty():
+		return out
+	for p in target_paths:
+		out[p] = []
+	_scan_scene_refs("res://src", ".gd", target_paths, out, "res://src/tests/")
+	_scan_scene_refs("res://scenes", ".tscn", target_paths, out, "")
+	return out
+
+
+static func _scan_scene_refs(dir_path: String, ext: String, target_paths: Array, out: Dictionary, skip_prefix: String) -> void:
+	if skip_prefix != "" and dir_path.begins_with(skip_prefix.trim_suffix("/")):
+		return
+	var dir := Directory.new()
+	if dir.open(dir_path) != OK:
+		return
+	dir.list_dir_begin(true, true)
+	var name: String = dir.get_next()
+	while name != "":
+		var path: String = dir_path.plus_file(name)
+		if dir.current_is_dir():
+			if skip_prefix == "" or not path.begins_with(skip_prefix.trim_suffix("/")):
+				_scan_scene_refs(path, ext, target_paths, out, skip_prefix)
+		elif name.ends_with(ext):
+			var text: String = Validator._text_of(path)
+			for target in target_paths:
+				if target != path and text.find(target) >= 0:
+					if not path in out[target]:
+						out[target].append(path)
+		name = dir.get_next()
+	dir.list_dir_end()
 
 
 # Rock model path -> the scenes under scenes/ that place it (belts and the like), read as text.
@@ -1574,6 +1674,6 @@ func _character(archetype: String) -> Dictionary:
 	var base_shares := {}
 	for share in sheet.shares:
 		base_shares[share] = sheet.base_genome.get("ship", {}).get("shares", {}).get(share)
-	return {"path": path, "name": sheet.display_name, "summary": sheet.summary, "strengths": sheet.strengths, "weakness": sheet.weakness,
-		"quirk": sheet.quirk, "looks": sheet.looks, "genes": sheet.genes, "shares": sheet.shares, "add_parts": Array(sheet.add_parts),
+	return {"path": path, "name": sheet.display_name, "summary": sheet.summary,
+		"genes": sheet.genes, "shares": sheet.shares, "add_parts": Array(sheet.add_parts),
 		"remove_parts": Array(sheet.remove_parts), "base_genes": base_genes, "base_shares": base_shares, "base_origin": sheet.base_origin}

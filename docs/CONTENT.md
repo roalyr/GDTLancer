@@ -182,7 +182,7 @@ Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data
 ### In depth: characters and pilot genes
 
 - **ShipDesign:** `tools/data/ship_designs/design_<model>.tres`, a `ShipDesign`. It holds:
-  - who it is: `display_name` (`"Hornet"`), `hull_line` (`"combat"`), `hull_class` (`"interceptor"`), `default_role` (`"patrol"`), `summary`, `strengths`, `weakness`, `quirk` and `looks`. Its in-game display name is `Model (Class)` (e.g. `"Hornet (Interceptor)"`), which needs a `name.` string in both languages (Strings tab: `name.hornet_interceptor`);
+  - who it is: `display_name` (`"Hornet"`), `hull_line` (`"combat"`), `hull_class` (`"interceptor"`), `default_role` (`"patrol"`), and `summary` (optional designer note). Its in-game display name is `Model (Class)` (e.g. `"Hornet (Interceptor)"`), which needs a `name.` string in both languages (Strings tab: `name.hornet_interceptor`);
   - its base: an evolved genome (`base_genome`), with where it came from, its lives and fitness. `pick_archetypes` sets these from evolution's drafts and leaves the rest of the design alone;
   - its tweaks, each over the base: `genes` (pilot genes, below), `shares` (hull shares, `structure` `engine` `reactor` `capacitor` `hold`, taken relative to their sum), and `add_parts` and `remove_parts` (catalogue part ids, such as `preset_thermal_shroud_medium`).
 - **Built files:** in `database/compiled/archetypes/`. `ships/preset_ship_archetype_<model>.tres` is the hull, its stats, its metadata (`model_name`, `hull_line`, `hull_class`, `weight_class`, `default_role`), its fit and its model (`ship_scene`). `agents/agent_archetype_<model>.tres` is the pilot, with the genome the game flies.

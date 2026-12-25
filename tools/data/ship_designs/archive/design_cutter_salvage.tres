@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_scavenger_medium"
 display_name = "Vulture"
 summary = "The fastest hull of its weight: it circles fights, burns in, finishes cripples with its lance and harpoons the wreck."
-strengths = "fastest medium, a lance"
-weakness = "tiny hold"
-quirk = "stalks fights, no mercy"
-looks = "a medium lance, a light afterburner, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "mercy": 0.1,

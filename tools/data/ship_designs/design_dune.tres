@@ -12,10 +12,6 @@ hull_class = "carrier"
 weight_class = "subcapital"
 default_role = "mine"
 summary = "A sub-capital industrial prospector carrying heavy lances, lasers, and harpoons."
-strengths = "massive hold, heavy lances and harpoons, long-range endurance"
-weakness = "sluggish acceleration and vulnerable without escorts"
-quirk = "strips entire asteroid clusters and wreck fields in one sortie"
-looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
 "disengage": 0.25,

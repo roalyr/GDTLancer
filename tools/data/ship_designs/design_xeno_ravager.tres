@@ -12,10 +12,6 @@ hull_class = "behemoth"
 weight_class = "heavy"
 default_role = "patrol"
 summary = "A heavy organic warship grown to break armored patrols."
-strengths = "heavy weapon mounts and thick carapace"
-weakness = "large signature, easy to spot at range"
-quirk = "absorbs punishment while closing"
-looks = "three missile racks (light x2, heavy) and a medium cannon"
 ship_scene = ExtResource( 2 )
 genes = {
 "burn": 0.15,

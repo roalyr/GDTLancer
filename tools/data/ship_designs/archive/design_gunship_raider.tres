@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_raider_superheavy"
 display_name = "Pirate flagship"
 summary = "Fast for its size, carries every weapon, and pirate packs follow it."
-strengths = "speed for its size, reach"
-weakness = "costly"
-quirk = "leads packs, spares those who yield"
-looks = "heavy and medium cannons, a heavy laser, a heavy missile rack, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "engage": 1.2,

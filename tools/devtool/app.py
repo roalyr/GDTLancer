@@ -319,20 +319,21 @@ def roster_text(faction, characters=None):
             for entry in variants:
                 job = " (%s)" % entry["job"] if entry.get("job") else ""
                 lines.append("  %s/%s%s  share %.2g" % (entry.get("archetype", "?"), entry["variant"], job, float(entry.get("share", 0.0))))
+    subs = faction.get("subcapital_archetypes") or []
+    if subs:
+        sub_labels = ["%s (%s)" % (name, characters[name][0]) if name in characters else name for name in subs]
+        lines.append("")
+        lines.append("[b]Subcapitals:[/b] %s  [dim](timed spawns; edit subcapitals / subcapital_families in Data)[/dim]" % ", ".join(sub_labels))
     return "\n".join(lines)
 
 
 def character_lines(character, price=None):
-    """An archetype's character for the Archetypes tab: name and summary, strengths, weakness and
-    quirk, looks, its tweaks (the base's value -> its own) and their price (characters.py)."""
+    """An archetype's character for the Archetypes tab: name and summary, its tweaks (the base's
+    value -> its own) and their price (characters.py)."""
     if not character:
         return ["[yellow]No ship design[/yellow] (tools/data/ship_designs/): pick_archetypes makes one."]
     lines = ["Design: [b]%s[/b]%s" % (escape(character.get("name") or "(unnamed)"),
                                         (": " + escape(character["summary"])) if character.get("summary") else "")]
-    words = ["%s %s" % (label, escape(character[key])) for key, label in (("strengths", "Strengths:"), ("weakness", "Weakness:"),
-                                                                         ("quirk", "Quirk:"), ("looks", "Looks:")) if character.get(key)]
-    if words:
-        lines.append("  " + " · ".join(words))
     tweaks = []
     for key, base_key, prefix in (("genes", "base_genes", ""), ("shares", "base_shares", "share ")):
         for name in sorted(character.get(key) or {}):
@@ -501,10 +502,11 @@ def traffic_count(faction):
 class Special:
     """How one field gets an editor of its own instead of the generic one: `choices` for a text
     field picked from a list, `pairs` for a {key: number} dictionary edited row by row, `multi`
-    for a list of strings picked from a dropdown, or `roster` for FactionTemplate.roster entries."""
+    for a list of strings picked from a dropdown, `roster` for FactionTemplate.roster entries, or
+    `read_only` for informational fields displayed with optional `display(value)` formatting."""
 
     def __init__(self, choices=None, pairs=None, integer=False, default=1, about=None, total=None, any_key=None, multi=None,
-                 allow_duplicates=False, roster=None):
+                 allow_duplicates=False, roster=None, read_only=False, display=None):
         self.choices = choices or []  # [(value, label)]
         self.pairs = pairs  # [(key, label)] the rows' keys come from; None: not a pairs editor
         self.multi = multi  # [(value, label)] the rows' values come from; None: not a list editor
@@ -514,6 +516,8 @@ class Special:
         self.about = about  # (key, number) -> what that row means, e.g. its price
         self.total = total  # {key: number} -> a line under the rows
         self.any_key = any_key  # (key, label) offered first, e.g. ("*", "anything else")
+        self.read_only = read_only
+        self.display = display  # value -> str for read-only display
 
 
 class PairRow(Horizontal):
@@ -942,6 +946,7 @@ class FieldEditor(Vertical):
     FieldEditor { height: auto; margin: 0 0 1 0; }
     FieldEditor .field-name { text-style: bold; }
     FieldEditor .field-about { color: $text-muted; }
+    FieldEditor .field-readonly { color: $text-muted; padding: 0 1; }
     FieldEditor TextArea { height: 8; }
     FieldEditor .color-row { height: auto; }
     FieldEditor .color-row Input { width: 1fr; }
@@ -965,6 +970,15 @@ class FieldEditor(Vertical):
         kind = field["type"]
         hint = field.get("hint_name", "")
         special = self.special
+        if special is not None and special.read_only:
+            if special.display is not None:
+                text = special.display(value)
+            elif value is None or value == "" or value == {} or value == []:
+                text = "(empty)"
+            else:
+                text = str(value)
+            yield Static(escape(text), classes="field-readonly")
+            return
         if special is not None and special.roster is not None and kind == "Array":
             self.editor = RosterEditor(special, value)
         elif special is not None and special.pairs is not None and kind == "Dictionary":
@@ -1053,6 +1067,8 @@ class FieldEditor(Vertical):
 
     def value(self):
         """The edited value, encoded the way the bridge reads it; ValueError when it does not parse."""
+        if self.editor is None:
+            return self.original
         kind, editor = self.field["type"], self.editor
         if isinstance(editor, RosterEditor):
             return editor.value()
@@ -1107,6 +1123,8 @@ class FieldEditor(Vertical):
         return value
 
     def changed(self):
+        if self.editor is None or (self.special is not None and self.special.read_only):
+            return False
         value = self.value()
         if self.field["type"] == "Object":
             before = self.original.get("path", "") if isinstance(self.original, dict) else ""
@@ -1155,7 +1173,7 @@ class Form(Vertical):
         """`script`: the file's or node's script, for its special editors and not-in-game notices."""
         scroll = self.query_one(".form-fields", VerticalScroll)
         scroll.remove_children()
-        specials = self.app.specials(script) if hasattr(self.app, "specials") else {}
+        specials = self.app.specials(script, values) if hasattr(self.app, "specials") else {}
         active = [f for f in fields if not data.not_in_game(script, f["name"])]
         inactive = [f for f in fields if data.not_in_game(script, f["name"])]
         ordered = active + inactive
@@ -2509,6 +2527,7 @@ class TasksPane(Vertical):
                 Binding("x", "app.stop_evolution", "Stop evolution"), Binding("n", "app.new_era", "New era"),
                 Binding("g", "app.review_changes", "Review and commit"),
                 Binding("o", "app.open_output", "Open newest output"),
+                Binding("t", "app.cycle_task_sort", "Sort"),
                 Binding("ctrl+f", "app.find_tasks", "Find"),
                 Binding("ctrl+r", "app.refresh_status", "Refresh")]
     DEFAULT_CSS = """
@@ -2571,6 +2590,7 @@ class DevApp(App):
         self.model_rows = []
         self._shown_model_rows = []
         self.model_sort = "kind"
+        self.task_sort = "group"
         self._models_report = None
         self.problems = []
         self.open_file = None
@@ -2675,7 +2695,7 @@ class DevApp(App):
         """Typing a digit, q or ? into a field types it. Evolution's keys are there with the maintainer tasks only."""
         typing_blocked = (
             "tab", "quit", "help", "review_changes", "toggle_maintainer", "stop_evolution", "new_era", "open_output",
-            "model", "toggle_field_rock", "edit_model_scene", "cycle_model_sort", "fix_loops", "fix", "look_task",
+            "model", "toggle_field_rock", "edit_model_scene", "cycle_model_sort", "cycle_task_sort", "fix_loops", "fix", "look_task",
             "view_pattern_sheet", "edit_world_scene", "open_world_location", "map_zoom_key", "map_side_toggle",
             "map_visibility_toggle", "parts", "parts_economy", "play_start", "archetype", "toggle_war", "toggle_rival", "edit_faction",
         )
@@ -3066,11 +3086,16 @@ class DevApp(App):
         row = self._current_model()
         if row is None:
             return
-        lines = ["[b]%s[/b]  %s" % (row.name, row.scene if row.scene else "(not imported yet)")]
+        where = row.scene if row.scene else (row.script.replace("res://", "") if row.script else "(not imported yet)")
+        lines = ["[b]%s[/b]  %s" % (row.name, where)]
         if row.glb:
             lines.append("Model: %s%s" % (row.glb, ("  (source %s)" % os.path.relpath(row.blend, tasks.ROOT)) if row.blend else ""))
         elif row.blend:
             lines.append("Source: %s  (press i to import, o to open in Blender)" % os.path.relpath(row.blend, tasks.ROOT))
+        elif row.placeholder and row.kind == "equipment":
+            lines.append("Primitive placeholder in Constants.PART_FORMS (press f to edit shape)")
+        elif not row.scene and row.script:
+            lines.append("Procedural model built in code: %s" % row.script.replace("res://", ""))
         lines.append("Used by: " + (", ".join(user.replace("res://", "") for user in row.users) if row.users else "nothing"))
         if row.carries_line():
             lines.append(row.carries_line())
@@ -3086,6 +3111,8 @@ class DevApp(App):
             return
         if row.kind == "station":
             name, key = "STATION_FORMS", row.name
+        elif row.kind == "equipment":
+            name, key = "PART_FORMS", row.name
         elif row.name.startswith("platform"):
             name, key = "PLATFORM_FORM", None
         else:
@@ -3168,7 +3195,12 @@ class DevApp(App):
         row = self._current_model()
         if row is not None:
             if not str(row.scene).endswith(".tscn"):
-                self.notify("%s has no scene yet: press i to import it first" % row.name, severity="warning")
+                if row.placeholder and row.kind == "equipment":
+                    self.notify("%s is a primitive placeholder: press f to edit PART_FORMS" % row.name, severity="warning")
+                elif row.script:
+                    self.notify("%s is built in code (%s)" % (row.name, row.script.replace("res://", "")), severity="warning")
+                else:
+                    self.notify("%s has no scene yet: press i to import it first" % row.name, severity="warning")
                 return
             self.open_in_editor(row.scene)
 
@@ -3782,16 +3814,16 @@ class DevApp(App):
 
     # --- Special editors ---
 
-    def specials(self, script):
+    def specials(self, script, values=None):
         """{field: Special} for the file or node with `script`: buy lists, the starting kit, and
         fields picked from a list (ships, havens, factions, the body a marker rides with)."""
-        out = self._specials(script)
+        out = self._specials(script, values)
         if os.path.basename(script or "").endswith("_marker.gd") and self.world:
             out["attached_to"] = Special(choices=[("", "(none: its place is its own)")] + [
                 (thing["node"], "%s (%s)" % (thing["name"], thing["kind"])) for thing in self.world.get("things", [])])
         return out
 
-    def _specials(self, script):
+    def _specials(self, script, values=None):
         name = os.path.basename(script or "")
         parts = self.parts_view
         commodities = {row["id"]: row for row in parts.get("commodities", [])}
@@ -3891,7 +3923,7 @@ class DevApp(App):
                             for key, row in sorted(stock.items())]
             return {"enemies": Special(multi=other_factions),
                     "rivals": Special(multi=other_factions),
-                    "subcapital_families": Special(multi=[("combat", "combat"), ("industrial", "industrial"), ("logistics", "logistics")]),
+                    "subcapital_families": Special(multi=[("combat", "combat (orca)"), ("industrial", "industrial (dune)"), ("logistics", "logistics (epoch)")]),
                     "salvage_as": Special(choices=[("", "(none)")] + [(key, "%s (%d WP)" % (row["name"], row["value"])) for key, row in sorted(commodities.items())]),
                     "hull_material": Special(choices=mat_choices),
                     "station_material": Special(choices=mat_choices),
@@ -3912,6 +3944,77 @@ class DevApp(App):
             ranges = self.archetype_view.get("ranges", {})
             part_choices = [(key, "%s (%s)" % (row["name"], row.get("type") or row.get("kind") or "module"))
                             for key, row in sorted(stock.items())]
+            raw_base = (values or {}).get("base_genome")
+            base_genome = raw_base if isinstance(raw_base, dict) else {}
+
+            def _installed_counts(genome, groups=("tools", "modules")):
+                counts = {}
+                for group in groups:
+                    for part in genome.get(group) or []:
+                        if isinstance(part, dict) and part.get("kind"):
+                            pid = characters.part_id(part)
+                            counts[pid] = counts.get(pid, 0) + 1
+                return counts
+
+            def _part_label(pid, count=1):
+                if pid in stock:
+                    row = stock[pid]
+                    base_label = "%s (%s)" % (row["name"], row.get("type") or row.get("kind") or "module")
+                else:
+                    base_label = pid
+                return "%s ×%d" % (base_label, count) if count > 1 else base_label
+
+            base_counts = _installed_counts(base_genome)
+            if values is None:
+                remove_choices = part_choices
+            else:
+                remove_choices = [(pid, _part_label(pid, count)) for pid, count in base_counts.items()]
+
+            base_behavior = base_genome.get("behavior") if isinstance(base_genome.get("behavior"), dict) else {}
+            base_shares = (base_genome.get("ship") or {}).get("shares") if isinstance(base_genome.get("ship"), dict) else {}
+            if not isinstance(base_shares, dict):
+                base_shares = {}
+
+            def _gene_about(key, _value):
+                rng = "%s .. %s" % tuple(ranges[key][:2]) if key in ranges else ""
+                if key in base_behavior and isinstance(base_behavior[key], (int, float)):
+                    base_txt = "base %.2f" % float(base_behavior[key])
+                    return "%s  (%s)" % (base_txt, rng) if rng else base_txt
+                return rng
+
+            def _share_about(key, _value):
+                if key in base_shares and isinstance(base_shares[key], (int, float)):
+                    return "base %.2f" % float(base_shares[key])
+                return ""
+
+            def _format_base_genome(genome):
+                if not isinstance(genome, dict) or not genome:
+                    return "(none — run pick_archetypes)"
+                lines = []
+                ship = genome.get("ship") if isinstance(genome.get("ship"), dict) else {}
+                size = ship.get("size")
+                weight = genome.get("weight_class") or ""
+                hull_bits = []
+                if isinstance(size, (int, float)):
+                    hull_bits.append("size %.2f" % float(size))
+                if weight:
+                    hull_bits.append(str(weight))
+                shares = ship.get("shares") if isinstance(ship.get("shares"), dict) else {}
+                if shares:
+                    share_order = [k for k in ("structure", "engine", "reactor", "capacitor", "hold") if k in shares]
+                    share_order += [k for k in sorted(shares) if k not in share_order]
+                    hull_bits.append("shares: " + ", ".join("%s %.2f" % (k, float(shares[k])) for k in share_order))
+                lines.append("Hull: " + ("  |  ".join(hull_bits) if hull_bits else "(none)"))
+                for label, grp in (("Tools", "tools"), ("Modules", "modules")):
+                    grp_counts = _installed_counts(genome, (grp,))
+                    items = [_part_label(pid, cnt) for pid, cnt in grp_counts.items()]
+                    lines.append("%s: %s" % (label, ", ".join(items) if items else "(none)"))
+                beh = genome.get("behavior") if isinstance(genome.get("behavior"), dict) else {}
+                if beh:
+                    pairs = ", ".join("%s=%.2f" % (k, float(beh[k])) for k in sorted(beh) if isinstance(beh[k], (int, float)))
+                    lines.append("Genes: " + (pairs if pairs else "%d entries" % len(beh)))
+                return "\n".join(lines)
+
             return {"ship_scene": Special(choices=[(row.scene, "%s  %s" % (os.path.basename(row.scene)[:-5], row.scene.replace("res://", "")))
                                                    for row in getattr(self, "model_rows", []) if row.kind == "ship"]),
                     "hull_line": Special(choices=[("combat", "combat"), ("industrial", "industrial"), ("logistics", "logistics"), ("xeno", "xeno")]),
@@ -3919,12 +4022,17 @@ class DevApp(App):
                     "default_role": Special(choices=[("", "(none)"), ("patrol", "patrol"), ("escort", "escort"), ("mine", "mine"),
                                                      ("scavenge", "scavenge"), ("trade", "trade"), ("hunt", "hunt")]),
                     "add_parts": Special(multi=part_choices, allow_duplicates=True),
-                    "remove_parts": Special(multi=part_choices, allow_duplicates=True),
+                    "remove_parts": Special(multi=remove_choices, allow_duplicates=True),
                     "genes": Special(pairs=[(gene, gene) for gene in sorted(ranges)], default=0.5,
-                                     about=lambda key, value: "%s .. %s" % tuple(ranges[key][:2]) if key in ranges else "",
+                                     about=_gene_about,
                                      total=lambda pairs: "Each instead of its base's value (the Archetypes tab shows both)."),
                     "shares": Special(pairs=[(share, share) for share in ("structure", "engine", "reactor", "capacitor", "hold")], default=0.2,
-                                      total=lambda pairs: "Each instead of its base's; relative: the laws take each against their sum.")}
+                                      about=_share_about,
+                                      total=lambda pairs: "Each instead of its base's; relative: the laws take each against their sum."),
+                    "base_origin": Special(read_only=True, display=lambda v: str(v) if v else "(none)"),
+                    "base_lives": Special(read_only=True, display=lambda v: str(int(v or 0))),
+                    "base_fitness": Special(read_only=True, display=lambda v: "%+.3f" % float(v) if isinstance(v, (int, float)) else str(v)),
+                    "base_genome": Special(read_only=True, display=_format_base_genome)}
         if name == "beacon_marker.gd":
             return {"owner_faction": Special(choices=[("", "(none)")] + factions)}
         if name == "location_template.gd":
@@ -4999,6 +5107,13 @@ class DevApp(App):
 
     # --- Tasks ---
 
+    def action_cycle_task_sort(self):
+        modes = ("group", "title", "key")
+        self.task_sort = modes[(modes.index(self.task_sort) + 1) % len(modes)]
+        self._fill_tasks()
+        labels = {"group": "group", "title": "task (A-Z)", "key": "command (A-Z)"}
+        self.notify("Tools sorted by %s" % labels[self.task_sort])
+
     def action_find_tasks(self):
         self.query_one("#tasks-filter", Input).focus()
 
@@ -5011,14 +5126,21 @@ class DevApp(App):
             words = self.query_one("#tasks-filter", Input).value.lower().split()
         except NoMatches:
             words = []
-        table = self.query_one("#tasks", DataTable)
-        table.clear()
+        shown = []
         for task in tasks.TASKS:
             if not (self.maintainer or not task.maintainer):
                 continue
             haystack = " ".join((task.group, task.title, task.key, task.about)).lower()
             if words and not all(word in haystack for word in words):
                 continue
+            shown.append(task)
+        if self.task_sort == "title":
+            shown.sort(key=lambda t: (t.title.lower(), t.key.lower()))
+        elif self.task_sort == "key":
+            shown.sort(key=lambda t: t.key.lower())
+        table = self.query_one("#tasks", DataTable)
+        table.clear()
+        for task in shown:
             table.add_row(task.group, task.title, task.key, key=task.key)
 
     @on(DataTable.RowHighlighted, "#tasks")

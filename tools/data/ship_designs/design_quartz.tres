@@ -12,10 +12,6 @@ hull_class = "cutter"
 weight_class = "medium"
 default_role = "mine"
 summary = "Mines with missiles at hand to keep pirates honest, and shoots back while it runs."
-strengths = "tough, reach"
-weakness = "slow"
-quirk = "shoots back, sticks with friends"
-looks = "light and medium missile racks, a light laser, a medium lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.75,

@@ -12,10 +12,6 @@ hull_class = "bulk_freighter"
 weight_class = "subcapital"
 default_role = "trade"
 summary = "A sub-capital trade vessel with a massive cargo hold and heavy defensive batteries."
-strengths = "immense cargo capacity, reinforced plating, steady long-haul reactor"
-weakness = "unwieldy in close combat and slow to align"
-quirk = "anchors inter-haven bulk trade convoys"
-looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
 "caution": 0.8,

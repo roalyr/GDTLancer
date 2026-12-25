@@ -4,6 +4,8 @@ import os
 import tempfile
 import unittest
 
+from rich.text import Text
+
 from devtool import search
 
 
@@ -42,14 +44,41 @@ class SearchTest(unittest.TestCase):
             self.assertEqual(scn_hits[0]["section"], "node ElaceFreePort")
 
             formatted = search.format_snippet(scn_hits[0])
-            self.assertIn("[bold yellow on grey23]shipyard[/]", formatted)
-            self.assertIn("\\[node name=", formatted)
+            self.assertIsInstance(formatted, Text)
+            self.assertIn('[node name="ElaceFreePort"', formatted.plain)
+            highlighted = [formatted.plain[s.start:s.end] for s in formatted.spans if s.style == "bold yellow on grey23"]
+            self.assertIn("shipyard", highlighted)
 
             # compiled and drafts directories are excluded
             os.makedirs(os.path.join(tmp, "database", "compiled"))
             with open(os.path.join(tmp, "database", "compiled", "gen.tres"), "w") as f:
                 f.write("secret_compiled_token\n")
             self.assertEqual(search.search("secret_compiled_token", scope="all", root=tmp), [])
+
+    def test_format_snippet_handles_brackets_and_backslashes_without_markup_error(self):
+        lines = [
+            (10, '[ext_resource path="res://scenes/prefabs/jump_gate.tscn" type="PackedScene" id=29]'),
+            (11, r"var path = \jump"),
+            (12, "var tag = [jump]"),
+        ]
+        result = {
+            "path": "scenes/levels/game_world/main_game_scene.tscn",
+            "line": 10,
+            "section": "ext_resource",
+            "snippet": lines,
+            "tokens": ["jump"],
+        }
+        formatted = search.format_snippet(result)
+        self.assertIsInstance(formatted, Text)
+        for _, raw in lines:
+            self.assertIn(raw, formatted.plain)
+        highlighted = [formatted.plain[s.start:s.end] for s in formatted.spans if s.style == "bold yellow on grey23"]
+        self.assertEqual(highlighted, ["jump", "jump", "jump"])
+        # Ensure Textual's Content conversion accepts it without raising MarkupError
+        from textual.content import Content
+        rendered = Content.from_rich_text(formatted)
+        for _, raw in lines:
+            self.assertIn(raw, rendered.plain)
 
 
 if __name__ == "__main__":

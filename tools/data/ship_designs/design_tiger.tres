@@ -12,10 +12,6 @@ hull_class = "frigate"
 weight_class = "heavy"
 default_role = "patrol"
 summary = "Hangs back and sneaks, then fires missile volleys from far off."
-strengths = "longest reach, quiet"
-weakness = "light guns up close"
-quirk = "keeps its distance"
-looks = "three missile racks (light x2, heavy) and a medium cannon"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.8,

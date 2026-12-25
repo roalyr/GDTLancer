@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_scavenger_light"
 display_name = "Picker"
 summary = "A tiny, sneaky picker that creeps in for scraps and flees at first sight."
-strengths = "cheap, sneaky"
-weakness = "fragile"
-quirk = "quiet, quick to flee"
-looks = "a harpoon and a light thruster"
 ship_scene = ExtResource( 2 )
 genes = {
 "quiet": 0.8

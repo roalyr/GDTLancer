@@ -12,10 +12,6 @@ hull_class = "freighter"
 weight_class = "heavy"
 default_role = "trade"
 summary = "Two lasers and two missile racks, and it shoots back; it travels in caravans."
-strengths = "armed, big hold"
-weakness = "slow"
-quirk = "returns fire while running"
-looks = "two medium lasers, two light missile racks"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.8,

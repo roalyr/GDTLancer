@@ -12,10 +12,6 @@ hull_class = "gunship"
 weight_class = "superheavy"
 default_role = "patrol"
 summary = "A slow fortress firing every kind of weapon at once; others rally to it."
-strengths = "firepower, toughness"
-weakness = "slowest of all"
-quirk = "stands its ground, leads a group"
-looks = "three heavy cannons, two lasers, two missile racks"
 ship_scene = ExtResource( 2 )
 genes = {
 "disengage": 0.2,

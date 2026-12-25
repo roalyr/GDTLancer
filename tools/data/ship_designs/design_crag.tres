@@ -12,10 +12,6 @@ hull_class = "barge"
 weight_class = "superheavy"
 default_role = "mine"
 summary = "A slow armoured barge with decoys and a heavy missile, mining in company."
-strengths = "toughest miner, decoys"
-weakness = "slow"
-quirk = "stays with friends"
-looks = "a heavy missile rack, a medium laser, a medium lance, heavy plating, heavy decoys and sensor"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.8,

@@ -12,10 +12,6 @@ hull_class = "cruiser"
 weight_class = "subcapital"
 default_role = "patrol"
 summary = "A heavy combat sub-capital with large weapon batteries that rallies faction fighters into a wing."
-strengths = "heavy armor, large weapon batteries, strong wing coordination"
-weakness = "slow turn rate and high signature"
-quirk = "rallies nearby friendly combat craft"
-looks = ""
 ship_scene = ExtResource( 1 )
 genes = {
 "disengage": 0.2,

@@ -12,10 +12,6 @@ hull_class = "shuttle"
 weight_class = "light"
 default_role = "trade"
 summary = "Small and fast; it outruns trouble rather than facing it."
-strengths = "fast"
-weakness = "small hold, fragile"
-quirk = "flees anything"
-looks = "a bare hull"
 ship_scene = ExtResource( 2 )
 genes = {
 "burn": 0.05,

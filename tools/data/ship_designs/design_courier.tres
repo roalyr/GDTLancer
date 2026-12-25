@@ -12,10 +12,6 @@ hull_class = "transport"
 weight_class = "medium"
 default_role = "trade"
 summary = "Jams pursuers with a damper and runs quiet."
-strengths = "hard to lock, big hold"
-weakness = "fragile"
-quirk = "sneaks, spares"
-looks = "a medium damper"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.95,

@@ -1576,6 +1576,91 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await pilot.press("escape")
             await pilot.pause()
 
+    async def test_ship_design_readonly_and_remove_parts(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        sample_values = {
+            "base_origin": "hornet_patrol_light_191i1 (era 81)",
+            "base_lives": 15,
+            "base_fitness": -0.133891,
+            "base_genome": {
+                "weight_class": "light",
+                "ship": {"size": 0.71, "shares": {"structure": 0.31, "engine": 0.35, "reactor": 0.08, "capacitor": 0.07, "hold": 0.19}},
+                "tools": [{"kind": "laser", "type": 1}, {"kind": "laser", "type": 1}, {"kind": "scanner", "type": 0}],
+                "modules": [{"kind": "power_cell", "type": 1}],
+                "behavior": {"engage": 3.94, "mercy": 0.05},
+            },
+            "genes": {"mercy": 0.1},
+            "shares": {"engine": 0.4},
+            "add_parts": [],
+            "remove_parts": [],
+        }
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            sd_specials = app.specials("res://schema/ship_design.gd", sample_values)
+            for key in ("base_genome", "base_origin", "base_lives", "base_fitness"):
+                self.assertTrue(sd_specials[key].read_only, key)
+            rem_choices = dict(sd_specials["remove_parts"].multi)
+            self.assertEqual(set(rem_choices.keys()), {"preset_laser_light", "preset_scanner", "preset_power_cell_light"})
+            self.assertIn("×2", rem_choices["preset_laser_light"])
+            # base values show in genes/shares about labels
+            self.assertIn("base 0.05", sd_specials["genes"].about("mercy", 0.1))
+            self.assertIn("base 0.35", sd_specials["shares"].about("engine", 0.4))
+            # Mount a Form with ship_design.gd fields and verify read-only behavior
+            fields = [
+                {"name": "base_origin", "type": "String", "comment": "Source design"},
+                {"name": "base_lives", "type": "int", "comment": "Lives"},
+                {"name": "base_fitness", "type": "float", "comment": "Fitness"},
+                {"name": "base_genome", "type": "Dictionary", "comment": "Base genome"},
+                {"name": "remove_parts", "type": "Array", "comment": "Remove parts"},
+            ]
+            form = app.query_one("#data-form", devapp.Form)
+            form.show("design_hornet.tres", fields, sample_values, "res://schema/ship_design.gd")
+            await pilot.pause()
+            ro_fields = [f for f in form.fields if f.field["name"].startswith("base_")]
+            self.assertEqual(len(ro_fields), 4)
+            for f in ro_fields:
+                self.assertIsNone(f.editor, f.field["name"])
+                self.assertFalse(f.changed(), f.field["name"])
+            self.assertFalse(form.is_dirty())
+            self.assertEqual(form.changes(), {})
+            # character_lines works cleanly without removed prose fields
+            lines = devapp.character_lines({"name": "Hornet", "summary": "Fast fighter", "genes": {"mercy": 0.05},
+                                            "base_genes": {"mercy": 0.1}, "base_origin": "hornet_1 (era 81)"})
+            self.assertIn("Hornet", lines[0])
+            self.assertIn("mercy 0.10 -> 0.05", "\n".join(lines))
+            # roster_text renders fielded subcapitals when present
+            rtext = devapp.roster_text({"archetype_shares": {"hornet": 1.0}, "mix": {"hornet": 1.0},
+                                        "subcapital_archetypes": ["orca", "dune"]},
+                                       {"hornet": ("Hornet",), "orca": ("Orca",), "dune": ("Dune",)})
+            self.assertIn("Subcapitals:", rtext)
+            self.assertIn("orca (Orca)", rtext)
+            self.assertIn("dune (Dune)", rtext)
+
+    async def test_tasks_flight_shots_visible_and_sortable(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            table = app.query_one("#tasks", DataTable)
+            keys_group = [k.value for k in table.rows.keys()]
+            self.assertIn("flight_shots", keys_group)
+            self.assertIn("ui_shots", keys_group)
+            app.action_cycle_task_sort()
+            await pilot.pause()
+            self.assertEqual(app.task_sort, "title")
+            titles = [tasks.TASKS_BY_KEY[k.value].title.lower() for k in table.rows.keys()]
+            self.assertEqual(titles, sorted(titles))
+            app.action_cycle_task_sort()
+            await pilot.pause()
+            self.assertEqual(app.task_sort, "key")
+            keys_sorted = [k.value.lower() for k in table.rows.keys()]
+            self.assertEqual(keys_sorted, sorted(keys_sorted))
+            app.action_cycle_task_sort()
+            await pilot.pause()
+            self.assertEqual(app.task_sort, "group")
+            self.assertEqual([k.value for k in table.rows.keys()], keys_group)
+
 
 if __name__ == "__main__":
     unittest.main()

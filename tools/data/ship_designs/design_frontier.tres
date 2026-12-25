@@ -12,10 +12,6 @@ hull_class = "hauler"
 weight_class = "superheavy"
 default_role = "trade"
 summary = "The biggest hold of all, bristling with missiles but fragile; it waits for escorts."
-strengths = "biggest hold, missiles"
-weakness = "fragile, slow"
-quirk = "waits longest for a caravan"
-looks = "four missile racks (light x2, medium x2) and a light laser"
 ship_scene = ExtResource( 2 )
 genes = {
 "caution": 0.85,

@@ -8,10 +8,6 @@ script = ExtResource( 1 )
 template_id = "design_raider_medium"
 display_name = "Bruiser"
 summary = "Two medium cannons and no mercy: once it's on you, it doesn't let go."
-strengths = "hits hard, relentless"
-weakness = "fragile"
-quirk = "chases to the end, fights to the last"
-looks = "two medium cannons and a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "mercy": 0.0,

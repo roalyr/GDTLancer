@@ -12,7 +12,7 @@ import shlex
 import shutil
 import subprocess
 
-from rich.markup import escape
+from rich.text import Text
 
 from . import tasks
 
@@ -232,33 +232,45 @@ def search(query, scope="all", root=None, max_results=120):
     return results
 
 
-def _highlight_line(text, tokens):
-    """Escapes Rich markup and highlights literal case-insensitive token matches."""
+def _append_highlighted(out, text, tokens):
+    """Appends `text` to a Rich Text object, highlighting literal case-insensitive token matches."""
     if not tokens:
-        return escape(text)
+        out.append(text)
+        return
     pattern = re.compile("|".join(re.escape(t) for t in sorted(tokens, key=len, reverse=True)), re.I)
-    parts = []
     pos = 0
     for m in pattern.finditer(text):
         if m.start() > pos:
-            parts.append(escape(text[pos:m.start()]))
-        parts.append("[bold yellow on grey23]%s[/]" % escape(m.group(0)))
+            out.append(text[pos:m.start()])
+        out.append(m.group(0), style="bold yellow on grey23")
         pos = m.end()
     if pos < len(text):
-        parts.append(escape(text[pos:]))
-    return "".join(parts)
+        out.append(text[pos:])
 
 
 def format_snippet(result):
-    """Formats a search result dict into Rich markup with highlighted keyword matches."""
-    header = "[bold cyan]%s:%d[/]" % (escape(result["path"]), result["line"])
+    """Formats a search result dict into a Rich Text renderable with highlighted keyword matches."""
+    out = Text()
+    out.append("%s:%d" % (result["path"], result["line"]), style="bold cyan")
     if result.get("section"):
-        header += "  [dim]in[/dim] [bold]%s[/]" % escape(result["section"])
-    out = [header, ""]
+        out.append("  ")
+        out.append("in", style="dim")
+        out.append(" ")
+        out.append(result["section"], style="bold")
+    snippet = result.get("snippet") or []
     target_line = result["line"]
     tokens = result.get("tokens") or []
-    for line_no, text in result.get("snippet") or []:
-        marker = "[bold yellow]>[/]" if line_no == target_line else " "
-        num = "[dim]%4d[/dim]" % line_no
-        out.append("%s %s │ %s" % (marker, num, _highlight_line(text, tokens)))
-    return "\n".join(out)
+    if snippet:
+        out.append("\n\n")
+    for idx, (line_no, text) in enumerate(snippet):
+        if idx > 0:
+            out.append("\n")
+        if line_no == target_line:
+            out.append(">", style="bold yellow")
+        else:
+            out.append(" ")
+        out.append(" ")
+        out.append("%4d" % line_no, style="dim")
+        out.append(" │ ")
+        _append_highlighted(out, text, tokens)
+    return out

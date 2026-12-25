@@ -12,10 +12,6 @@ hull_class = "skiff"
 weight_class = "light"
 default_role = "mine"
 summary = "A cheap little miner that slips away from anything armed."
-strengths = "cheap, careful"
-weakness = "two light lasers are all it has"
-quirk = "sneaks; runs rather than shoots back"
-looks = "two light lasers, a light lance, a harpoon"
 ship_scene = ExtResource( 2 )
 genes = {
 "quiet": 0.7,

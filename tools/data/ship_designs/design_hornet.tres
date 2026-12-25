@@ -12,10 +12,6 @@ hull_class = "interceptor"
 weight_class = "light"
 default_role = "patrol"
 summary = "A fast, fragile fighter: it picks its fight, then chases it down and shows no mercy."
-strengths = "fastest of the lights, hits hard"
-weakness = "fragile"
-quirk = "chases runners, never spares"
-looks = "two light cannons and a light laser (tracers and a beam)"
 ship_scene = ExtResource( 2 )
 genes = {
 "burn": 0.15,
