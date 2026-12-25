@@ -58,7 +58,6 @@ roster = [ {
 "share": 0.25,
 "variant": "defender"
 }, {
-"add_parts": [ "preset_lance_medium", "preset_lance_accel_medium" ],
 "archetype": "xeno_stalker",
 "job": "patrol",
 "share": 0.2,

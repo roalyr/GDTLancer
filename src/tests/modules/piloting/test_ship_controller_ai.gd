@@ -1346,12 +1346,12 @@ func test_roam_beacons_allows_non_haven_ships_to_roam():
 
 func test_bounty_claim_and_flee_destination_radio_lines():
 	watch_signals(EventBus)
-	var hunter = _make_ship(Vector3.ZERO, "syndicate", 50.0)
+	var hunter = _make_ship(Vector3.ZERO, "verdant", 50.0)
 	var hunter_ai: Node = AIScript.new()
 	hunter.add_child(hunter_ai)
 	hunter_ai.initialize({"patrol_center": Vector3.ZERO})
 
-	var wanted = _make_ship(Vector3(500, 0, 0), "raiders", 50.0)
+	var wanted = _make_ship(Vector3(500, 0, 0), "scavengers", 50.0)
 	wanted.bounties = {"freeport": 100000.0}
 	hunter_ai._target_agent = wanted
 	hunter_ai._provoked = false

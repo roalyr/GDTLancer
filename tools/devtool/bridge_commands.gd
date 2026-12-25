@@ -7,7 +7,7 @@
 # ShaderMaterial's shader and shader parameters; a theme's entries, a font's or a style's own). Scenes: scene_nodes, scene_write, scene_add,
 # scene_remove (nodes and their fields, translation included), world_scene, scene_instance,
 # sector_map; sectors and bodies as files: layout_new, sector_new, sector_clone, body_new, body_remove. Views: archetypes,
-# factions, parts, economy, look. Checks: validate, models, sound_slots, check_script. user_dir.
+# factions, parts, economy, galaxy, look. Checks: validate, models, sound_slots, check_script. user_dir.
 
 extends Reference
 
@@ -507,9 +507,12 @@ func cmd_factions(_args: Dictionary):
 	for id in ids:
 		var faction = specs[id]
 		var at_war: Array = []
+		var at_rival: Array = []
 		for other in ids:
 			if other != id and (other in faction.enemies or id in specs[other].enemies):
 				at_war.append(other)
+			if other != id and (other in faction.rivals or id in specs[other].rivals):
+				at_rival.append(other)
 		var paint = _fresh(faction.hull_material) if faction.hull_material != "" else null
 		var entry: Dictionary = values_of(faction)
 		var spec: Dictionary = faction.to_spec()
@@ -518,14 +521,16 @@ func cmd_factions(_args: Dictionary):
 		entry["id"] = id
 		entry["path"] = paths[id]
 		entry["at_war"] = at_war
+		entry["at_rival"] = at_rival
 		entry["mix"] = FactionRoster.mix(spec)  # Archetype -> share of its havens' spawns
+		entry["variant_previews"] = _variant_previews(spec)
 		entry["paint"] = encode(paint.get_shader_param("albedo")) if paint is ShaderMaterial else null
 		entry["havens"] = havens.get(id, [])
 		out.append(entry)
 	return {"factions": out, "archetypes": Validator.archetype_names(), "neutral_havens": havens.get("", [])}
 
 
-# Every weapon, module (the part catalogue, database/parts/: three of each kind) and
+# Every weapon, module (the part catalogue, database/compiled/parts/: three of each kind) and
 # commodity, with its numbers and where it is used: {"weapons": [...], "modules": [...],
 # "commodities": [...], "starts": [{path, id, ship, location, bank, storage}]}.
 # Each item: {id, path, name, origin ("catalogue" or "stock"), value, mass, used_by: [...], ...}.
@@ -691,6 +696,189 @@ func _faction_specs() -> Dictionary:
 		if faction != null:
 			factions[id] = faction.to_spec()
 	return factions
+
+
+# Every sector in database/locations/ for the galaxy overview: {"sectors": [{id, path, name,
+# sector_type, global_position ([x, y, z]), connections, traffic_weight, mineral_density,
+# danger_level, has_layout, layout, havens}]}.
+func cmd_galaxy(_args: Dictionary):
+	var layouts: Dictionary = Validator.layout_files()
+	var out: Array = []
+	var paths: Array = Validator._files_in(Validator.LOCATIONS_DIR, ".tres")
+	for path in paths:
+		var loc = _fresh(path)
+		if not loc is LocationTemplate:
+			continue
+		var sector_id: String = str(loc.template_id)
+		var layout_path: String = str(layouts.get(sector_id, ""))
+		var haven_count := 0
+		if layout_path != "":
+			var root: Node = _edit_instance(layout_path)
+			if root != null:
+				for node in _own_nodes(root):
+					if node.get_script() != null and node.get_script().resource_path.ends_with("haven_marker.gd"):
+						haven_count += 1
+				root.free()
+		var pos: Vector3 = loc.global_position
+		out.append({
+			"id": sector_id,
+			"path": path,
+			"name": str(loc.location_name),
+			"sector_type": str(loc.sector_type),
+			"global_position": [pos.x, pos.y, pos.z],
+			"connections": Array(loc.connections),
+			"traffic_weight": float(loc.traffic_weight),
+			"mineral_density": float(loc.mineral_density),
+			"danger_level": int(loc.danger_level),
+			"has_layout": layout_path != "",
+			"layout": layout_path,
+			"havens": haven_count,
+		})
+	out.sort_custom(self, "_sort_by_id")
+	return {"sectors": out}
+
+
+static func _sort_by_id(a: Dictionary, b: Dictionary) -> bool:
+	return str(a.get("id", "")) < str(b.get("id", ""))
+
+
+# Per-entry spawn share and fitted stat preview for a faction's roster (FactionRoster + ShipFit).
+func _variant_previews(spec: Dictionary) -> Array:
+	var pool: Array = FactionRoster.entries(spec)
+	if pool.empty():
+		return []
+	var shares: Array = []
+	for _i in range(pool.size()):
+		shares.append(0.0)
+	if bool(spec.get("unrated_pilots", false)):
+		var total := 0.0
+		for i in range(pool.size()):
+			var wclass: String = FactionRoster._meta(pool[i].archetype).weight_class
+			var w: float = 0.0 if wclass == Constants.SUBCAPITAL_WEIGHT_CLASS else float(pool[i].share)
+			shares[i] = w
+			total += w
+		if total > 0.0:
+			for i in range(pool.size()):
+				shares[i] /= total
+	else:
+		var levels: Array = FactionRoster.pilot_shares(spec)
+		var level_total := 0.0
+		for s in levels:
+			level_total += float(s)
+		if level_total > 0.0:
+			for level in range(levels.size()):
+				if float(levels[level]) <= 0.0:
+					continue
+				var odds: Array = FactionRoster._entry_odds_for(pool, level)
+				var odd_total := 0.0
+				for w in odds:
+					odd_total += float(w)
+				if odd_total <= 0.0:
+					continue
+				var lweight: float = float(levels[level]) / level_total
+				for i in range(pool.size()):
+					shares[i] += lweight * float(odds[i]) / odd_total
+	var out: Array = []
+	for i in range(pool.size()):
+		var entry: Dictionary = pool[i]
+		var arch: String = str(entry.archetype)
+		var row := {
+			"archetype": arch,
+			"variant": str(entry.get("variant", "")),
+			"job": str(entry.get("job", "")),
+			"share": float(entry.get("share", 0.0)),
+			"spawn_share": float(shares[i]),
+			"behavior": entry.get("behavior", {}).duplicate(true),
+			"add_parts": entry.get("add_parts", []).duplicate(),
+			"remove_parts": entry.get("remove_parts", []).duplicate(),
+			"hull": 0.0,
+			"top_speed": 0.0,
+			"gun_dps": 0.0,
+			"cargo": 0,
+			"mass": 0.0,
+			"warnings": [],
+		}
+		var ship_path: String = Constants.ARCHETYPE_SHIPS_DIR.plus_file("preset_ship_archetype_%s.tres" % arch)
+		var ship = _fresh(ship_path)
+		if ship == null or not (ship is ShipTemplate):
+			row.warnings.append("missing ship template for %s" % arch)
+			out.append(row)
+			continue
+		for pid in Array(ship.equipped_tools) + Array(ship.equipped_modules):
+			if pid != "":
+				var known = TemplateDatabase.get_template(pid)
+				var part = _part(pid)
+				if part != null and (known == null or known.resource_path == part.resource_path):
+					TemplateDatabase.register_evolved(part)
+		var fit: Dictionary = ShipFit.default_fit(ship)
+		var tools: Array = Array(fit.get("tools", []))
+		var modules: Array = Array(fit.get("modules", []))
+		var max_tools: int = int(ship.tool_slots_small + ship.tool_slots_medium + ship.tool_slots_large)
+		var max_modules: int = int(ship.module_slots)
+		var hull_slot_size: String = "large" if ship.weight_class in ["heavy", "superheavy", "subcapital"] else ("medium" if ship.weight_class == "medium" else "small")
+		var size_rank := {"small": 0, "medium": 1, "large": 2}
+		for rem_raw in row.remove_parts:
+			var rem_id: String = str(rem_raw)
+			var ti: int = tools.find(rem_id)
+			if ti >= 0:
+				if max_tools > 0:
+					tools[ti] = ""
+				else:
+					tools.remove(ti)
+			else:
+				var mi: int = modules.find(rem_id)
+				if mi >= 0:
+					if max_modules > 0:
+						modules[mi] = ""
+					else:
+						modules.remove(mi)
+				else:
+					row.warnings.append("remove '%s' not on base %s" % [rem_id, arch])
+		for add_raw in row.add_parts:
+			var add_id: String = str(add_raw)
+			var part = _part(add_id)
+			if part == null:
+				row.warnings.append("unknown part '%s'" % add_id)
+				continue
+			var known = TemplateDatabase.get_template(add_id)
+			if known == null or known.resource_path == part.resource_path:
+				TemplateDatabase.register_evolved(part)
+			var is_tool: bool = add_id == Constants.HARPOON_TEMPLATE_ID or add_id == Constants.SCANNER_TEMPLATE_ID or part is UtilityToolTemplate
+			if is_tool and part.get("mount_size") != null:
+				var ms: String = str(part.mount_size)
+				if size_rank.get(ms, 0) > size_rank.get(hull_slot_size, 0):
+					row.warnings.append("add '%s' exceeds %s slot size" % [add_id, hull_slot_size])
+			elif not is_tool:
+				var mod_size: String = "large" if add_id.ends_with("_heavy") else ("medium" if add_id.ends_with("_medium") else "small")
+				if size_rank.get(mod_size, 0) > size_rank.get(hull_slot_size, 0):
+					row.warnings.append("add '%s' exceeds %s slot size" % [add_id, hull_slot_size])
+			var slots: Array = tools if is_tool else modules
+			var max_slots: int = max_tools if is_tool else max_modules
+			var empty_idx: int = slots.find("")
+			if empty_idx >= 0:
+				slots[empty_idx] = add_id
+			elif max_slots <= 0 or slots.size() < max_slots:
+				slots.append(add_id)
+			elif slots.size() > 0:
+				slots[slots.size() - 1] = add_id
+				row.warnings.append("add '%s' overwrote a %s slot" % [add_id, "tool" if is_tool else "module"])
+		fit["tools"] = tools
+		fit["modules"] = modules
+		var stats: Dictionary = ShipFit.compute_stats(ship, fit)
+		var drag: float = max(float(stats.mass) * Constants.LINEAR_DRAG, 0.001)
+		var dps := 0.0
+		for pid in tools:
+			if pid != "":
+				var tpart = _part(pid)
+				if tpart is UtilityToolTemplate:
+					dps += _tool_dps(tpart)
+		row.hull = float(stats.hull)
+		row.mass = float(stats.mass)
+		row.top_speed = float(stats.linear_thrust) / drag
+		row.gun_dps = dps
+		row.cargo = int(stats.cargo_capacity)
+		out.append(row)
+	return out
 
 
 # A sector's havens as specs (HavenMarker.to_spec) with "node" (the marker's path) and "at" (where it

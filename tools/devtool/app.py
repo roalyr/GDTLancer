@@ -23,9 +23,11 @@ Keys are listed in the footer and on the help screen (?).
 """
 
 from datetime import datetime
+import copy
 import glob
 import json
 import os
+import re
 import time
 import subprocess
 
@@ -43,7 +45,7 @@ from textual.widgets import (Button, DataTable, Footer, Header, Input, Label, Se
 
 from rich.markup import escape
 
-from . import changes, characters, constants, data, economy, evolution, models, strings, tasks, worldmap
+from . import changes, characters, constants, data, economy, evolution, models, search, strings, tasks, worldmap
 from .bridge import Bridge, BridgeError, file_path
 
 RESOURCE_FILES = {  # Resource type -> the files a field of it can point at
@@ -62,6 +64,127 @@ PREFABS = "scenes/prefabs/celestial/*.tscn"  # Shared celestial scenes a sector 
 BODY_KINDS = ("star", "planet", "moon", "belt")
 SECTORS_DIR = "res://scenes/levels/sectors/"
 LOCATIONS_DIR = "res://database/locations/"
+FACTIONS_DIR = "res://database/factions/"
+
+HAVEN_PRESETS = [
+    ("blank", "Blank (empty haven)", {}),
+    ("hub", "Hub / Shipyard", {
+        "model": {"$": "Resource", "path": "res://scenes/prefabs/station/placeholders/haven.tscn"},
+        "seen_anywhere": True,
+        "platforms": 3,
+        "repair": True,
+        "rearm": True,
+        "shipyard": True,
+        "buys": {"*": 0.8},
+        "sells": {"commodity_fuel": 1.0},
+    }),
+    ("outpost", "Outpost (mining / trade)", {
+        "model": {"$": "Resource", "path": "res://scenes/prefabs/station/placeholders/post.tscn"},
+        "seen_anywhere": True,
+        "platforms": 1,
+        "repair": True,
+        "rearm": False,
+        "rearm_utility": True,
+        "rearm_weapons": False,
+        "sells": {"commodity_fuel": 1.1},
+    }),
+    ("refinery", "Refinery", {
+        "model": {"$": "Resource", "path": "res://scenes/prefabs/station/placeholders/refinery.tscn"},
+        "seen_anywhere": True,
+        "platforms": 1,
+        "repair": True,
+        "rearm": False,
+        "rearm_utility": True,
+        "rearm_weapons": False,
+        "buys": {"commodity_ore": 1.4, "commodity_scrap": 1.3},
+        "sells": {"commodity_alloys": 0.9, "commodity_fuel": 0.8},
+    }),
+    ("den", "Den (Raider / Syndicate)", {
+        "model": {"$": "Resource", "path": "res://scenes/prefabs/station/placeholders/den.tscn"},
+        "seen_anywhere": False,
+        "platforms": 1,
+        "repair": True,
+        "rearm": True,
+        "buys": {"*": 0.7},
+        "sells": {"commodity_fuel": 1.2},
+    }),
+    ("hive", "Xenohive", {
+        "faction": "xenohive",
+        "model": {"$": "Resource", "path": "res://scenes/prefabs/station/xenohive_hive.tscn"},
+        "seen_anywhere": False,
+        "platforms": 0,
+        "repair": False,
+        "rearm": False,
+        "buys": {"*": 1.0},
+    }),
+]
+HAVEN_PRESETS_BY_KEY = {key: (label, values) for key, label, values in HAVEN_PRESETS}
+
+BEACON_PRESETS = [
+    ("patrol", "Patrol point", {"kind": "patrol"}),
+    ("field", "Rock field", {"kind": "field", "radius": 6000.0, "rocks": 25}),
+    ("landmark", "Landmark", {"kind": "landmark", "player_visible": True}),
+    ("entry", "Entry beacon", {"kind": "entry", "radius": 8000.0}),
+]
+BEACON_PRESETS_BY_KEY = {key: (label, values) for key, label, values in BEACON_PRESETS}
+
+FACTION_PRESETS = [
+    ("blank", "Blank (minimal faction)", {}),
+    ("house", "Lawful House", {
+        "distress": True, "escorts": True, "patrol_wages": True, "open_havens": True, "subcapitals": True,
+        "starting_standing": 0.0,
+    }),
+    ("freeport", "Open Freeport", {
+        "distress": True, "escorts": True, "patrol_wages": True, "open_havens": True, "loose_affiliation": True,
+        "subcapitals": True, "starting_standing": 0.0,
+    }),
+    ("outlaw", "Outlaw / Raiders", {
+        "outlaw": True, "distress": False, "escorts": False, "patrol_wages": False, "starting_standing": -0.7,
+    }),
+    ("syndicate", "Syndicate / Grey Market", {
+        "outlaw": True, "grey_market": True, "escorts": True, "starting_standing": -0.3,
+    }),
+    ("hive", "Alien Hive", {
+        "no_standing": True, "hive_growth": True, "alien_hud_color": True, "unrated_pilots": True,
+        "silent": True, "territory": 25000.0, "salvage_as": "commodity_biotech",
+    }),
+]
+FACTION_PRESETS_BY_KEY = {key: (label, values) for key, label, values in FACTION_PRESETS}
+
+ROSTER_JOBS = [("", "(any / default)"), ("mine", "mine"), ("scavenge", "scavenge"), ("hunt", "hunt"), ("patrol", "patrol"), ("trade", "trade")]
+
+
+def paint_material_choices():
+    """[(res_path, label)] for hull/station materials: paint_*.tres first, then other library materials."""
+    folder = os.path.join(tasks.ROOT, "assets/art/materials_generic")
+    paints, others = [], []
+    if os.path.isdir(folder):
+        for fname in sorted(os.listdir(folder)):
+            if not fname.endswith(".tres"):
+                continue
+            res = "res://assets/art/materials_generic/" + fname
+            label = fname[:-5]
+            if fname.startswith("paint_"):
+                paints.append((res, label))
+            else:
+                others.append((res, label + " [dim](material)[/dim]"))
+    return [("", "(none)")] + paints + others
+
+
+def humanize_node_name(name):
+    """Splits CamelCase or snake_case node names into Title Case ('VerdantPicketNorth' -> 'Verdant Picket North')."""
+    text = re.sub(r"[_\-]+", " ", str(name or "").strip())
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", text)
+    return " ".join(part.capitalize() if not part.isupper() or len(part) > 2 else part for part in text.split())
+
+
+def snake_id(name):
+    """Converts a node name to lower_snake_case ('ElaceFreePort' -> 'elace_free_port')."""
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(name or "").strip())
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", text)
+    text = re.sub(r"[^a-zA-Z0-9]+", "_", text).strip("_").lower()
+    return text or "haven"
 
 
 def home_sector():
@@ -120,17 +243,26 @@ def title_of(scene):
     """A node name for a new instance of `scene`: "planet_elace_d.tscn" -> "Planet Elace D"."""
     return " ".join(word.capitalize() if len(word) > 1 else word.upper() for word in os.path.basename(scene)[:-5].split("_"))
 FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader"]
-WEIGHTS = ["light", "medium", "heavy", "superheavy"]
+WEIGHTS = ["light", "medium", "heavy", "superheavy", "subcapital"]
+CANONICAL_ORDER = [
+    "hornet", "boar", "tiger", "condor", "orca",
+    "basalt", "quartz", "cobalt", "crag", "dune",
+    "pulse", "courier", "transit", "frontier", "epoch",
+    "xeno_drone", "xeno_stalker", "xeno_ravager", "xeno_harvester",
+]
 GENE_BAR = 30  # Characters of a gene's bar
 
 
 def archetype_order(name):
+    if name in CANONICAL_ORDER:
+        return (0, CANONICAL_ORDER.index(name), name)
     family, _, weight = name.rpartition("_")
-    return (FAMILIES.index(family) if family in FAMILIES else len(FAMILIES), family,
-            WEIGHTS.index(weight) if weight in WEIGHTS else len(WEIGHTS))
+    return (1, FAMILIES.index(family) if family in FAMILIES else len(FAMILIES),
+            WEIGHTS.index(weight) if weight in WEIGHTS else len(WEIGHTS), family)
 
 
 PILOT_LEVELS = ["ROOKIE", "REGULAR", "VETERAN", "ACE"]  # As Constants PILOT_LEVELS
+PILOT_MAX_WEIGHTS = ("light", "medium", "heavy", "superheavy")
 
 
 def shares_line(pairs, what, empty):
@@ -160,6 +292,33 @@ def roster_text(faction, characters=None):
     for name in sorted(set(listed) | set(mix), key=archetype_order):
         lines.append("  %-24s %-16s %5.1f%% -> %5.1f%%  %s" % (name, characters.get(name, ("",))[0], 100.0 * listed.get(name, 0.0) / total,
                                                              100.0 * mix.get(name, 0.0), "#" * int(round(mix.get(name, 0.0) * 40))))
+    previews = faction.get("variant_previews") or []
+    if previews:
+        lines.append("")
+        lines.append("[b]Roster & variants[/b] (%d entries):" % len(previews))
+        for entry in previews:
+            name = entry.get("archetype", "?")
+            if entry.get("variant"):
+                name = "%s/%s" % (name, entry["variant"])
+            job = " (%s)" % entry["job"] if entry.get("job") else ""
+            pct = 100.0 * float(entry.get("spawn_share", 0.0))
+            stats = "hull %.0f · %.0f m/s · %.1f dps · hold %d" % (
+                float(entry.get("hull", 0.0)), float(entry.get("top_speed", 0.0)),
+                float(entry.get("gun_dps", 0.0)), int(entry.get("cargo", 0)))
+            lines.append("  %-26s %5.1f%%%s  [dim]%s[/dim]" % (name, pct, job, stats))
+            if entry.get("behavior"):
+                btext = ", ".join("%s=%.2g" % (k, v) for k, v in sorted(entry["behavior"].items()))
+                lines.append("    [dim]behavior: %s[/dim]" % btext)
+            for warn in entry.get("warnings") or []:
+                lines.append("    [yellow]! %s[/yellow]" % escape(str(warn)))
+    else:
+        variants = [entry for entry in (faction.get("roster") or []) if isinstance(entry, dict) and entry.get("variant")]
+        if variants:
+            lines.append("")
+            lines.append("[b]Named variants[/b] (%d):" % len(variants))
+            for entry in variants:
+                job = " (%s)" % entry["job"] if entry.get("job") else ""
+                lines.append("  %s/%s%s  share %.2g" % (entry.get("archetype", "?"), entry["variant"], job, float(entry.get("share", 0.0))))
     return "\n".join(lines)
 
 
@@ -341,11 +500,16 @@ def traffic_count(faction):
 
 class Special:
     """How one field gets an editor of its own instead of the generic one: `choices` for a text
-    field picked from a list, or `pairs` for a {key: number} dictionary edited row by row."""
+    field picked from a list, `pairs` for a {key: number} dictionary edited row by row, `multi`
+    for a list of strings picked from a dropdown, or `roster` for FactionTemplate.roster entries."""
 
-    def __init__(self, choices=None, pairs=None, integer=False, default=1, about=None, total=None, any_key=None):
+    def __init__(self, choices=None, pairs=None, integer=False, default=1, about=None, total=None, any_key=None, multi=None,
+                 allow_duplicates=False, roster=None):
         self.choices = choices or []  # [(value, label)]
         self.pairs = pairs  # [(key, label)] the rows' keys come from; None: not a pairs editor
+        self.multi = multi  # [(value, label)] the rows' values come from; None: not a list editor
+        self.allow_duplicates = allow_duplicates
+        self.roster = roster  # {"archetypes": [...], "parts": [...], "ranges": {...}} or None
         self.integer, self.default = integer, default
         self.about = about  # (key, number) -> what that row means, e.g. its price
         self.total = total  # {key: number} -> a line under the rows
@@ -460,6 +624,309 @@ class PairsEditor(Vertical):
             total.first().update(self.special.total(pairs) if self.special.total else "")
 
 
+class ListRow(Horizontal):
+    DEFAULT_CSS = """
+    ListRow { height: auto; }
+    ListRow Select { width: 44; }
+    ListRow Button { min-width: 5; width: 5; }
+    """
+
+    def __init__(self, options, value):
+        super().__init__()
+        self.options, self.selected = options, value
+
+    def compose(self) -> ComposeResult:
+        options = list(self.options)
+        if self.selected not in [value for value, _ in options]:
+            options.insert(0, (self.selected, "%s [red](unknown)[/red]" % self.selected))
+        yield Select([(label, value) for value, label in options], value=self.selected, allow_blank=False)
+        yield Button("×", classes="list-remove", tooltip="Remove this item")
+
+    def item(self):
+        return self.query_one(Select).value
+
+
+class ListEditor(Vertical):
+    """A PoolStringArray / Array field as rows: each item picked from a list, with "+ Add" and "×"."""
+
+    DEFAULT_CSS = """
+    ListEditor { height: auto; }
+    ListEditor .list-rows { height: auto; }
+    ListEditor .list-bottom { height: auto; }
+    """
+
+    def __init__(self, special, value):
+        super().__init__()
+        self.special = special
+        self.start = list(value) if isinstance(value, (list, tuple)) else []
+        self.options = list(special.multi or [])
+        self.allow_duplicates = bool(getattr(special, "allow_duplicates", False))
+
+    def compose(self) -> ComposeResult:
+        with Vertical(classes="list-rows"):
+            for item in self.start:
+                yield ListRow(self.options, str(item))
+        with Horizontal(classes="list-bottom"):
+            yield Button("+ Add", classes="list-add")
+
+    def rows(self):
+        return list(self.query(ListRow))
+
+    def value(self):
+        out = []
+        for row in self.rows():
+            item = row.item()
+            if not self.allow_duplicates and item in out:
+                raise ValueError("%s is listed twice" % item)
+            out.append(item)
+        return out
+
+    def _notify_form(self):
+        for ancestor in self.ancestors:
+            if isinstance(ancestor, Form):
+                ancestor._refresh_title()
+                break
+
+    @on(Button.Pressed, ".list-add")
+    def add_row(self, event=None):
+        if event is not None:
+            event.stop()
+        if not self.options:
+            self.app.notify("Nothing to add", severity="warning")
+            return
+        if self.allow_duplicates:
+            choice = self.options[0][0]
+        else:
+            used = {row.query_one(Select).value for row in self.rows()}
+            free = [value for value, _ in self.options if value not in used]
+            if not free:
+                self.app.notify("Every one is listed already", severity="warning")
+                return
+            choice = free[0]
+        self.query_one(".list-rows").mount(ListRow(self.options, choice))
+        self.call_after_refresh(self._notify_form)
+
+    @on(Button.Pressed, ".list-remove")
+    def remove_row(self, event):
+        event.stop()
+        event.button.parent.remove()
+        self.call_after_refresh(self._notify_form)
+
+    @on(Select.Changed)
+    def _changed(self, event):
+        event.stop()
+        self._notify_form()
+
+
+class RosterEntryScreen(ModalScreen):
+    """Edits one FactionTemplate.roster entry: archetype, variant, share, job, add/remove parts, behavior overrides."""
+
+    DEFAULT_CSS = """
+    RosterEntryScreen { align: center middle; }
+    RosterEntryScreen > Vertical { width: 92; max-width: 96%; height: 90%; border: thick $accent; background: $surface; padding: 1 2; }
+    RosterEntryScreen #re-scroll { height: 1fr; }
+    RosterEntryScreen Label { margin-top: 1; }
+    RosterEntryScreen #re-buttons { height: auto; margin-top: 1; }
+    RosterEntryScreen #re-buttons Button { margin-right: 1; }
+    """
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+
+    def __init__(self, entry, meta):
+        super().__init__()
+        self.entry = dict(entry) if isinstance(entry, dict) else {}
+        self.meta = meta or {}
+
+    def compose(self) -> ComposeResult:
+        archetypes = self.meta.get("archetypes") or []
+        parts = self.meta.get("parts") or []
+        ranges = self.meta.get("ranges") or {}
+        arch_val = str(self.entry.get("archetype") or (archetypes[0][0] if archetypes else ""))
+        arch_opts = list(archetypes)
+        if arch_val and arch_val not in [k for k, _ in arch_opts]:
+            arch_opts.insert(0, (arch_val, arch_val))
+        job_val = str(self.entry.get("job") or "")
+        add_sp = Special(multi=parts, allow_duplicates=True)
+        rem_sp = Special(multi=parts, allow_duplicates=True)
+        beh_sp = Special(pairs=[(g, g) for g in sorted(ranges)], default=0.5,
+                         about=lambda k, _v: "%s .. %s" % tuple(ranges[k][:2]) if k in ranges else "")
+        with Vertical():
+            yield Static("[b]Roster Entry[/b]  [dim](empty variant/job/parts/behavior are omitted on save)[/dim]")
+            with VerticalScroll(id="re-scroll"):
+                yield Label("Archetype")
+                yield Select([(label, val) for val, label in arch_opts], value=arch_val, allow_blank=False, id="re-archetype")
+                yield Label("Variant name (optional)")
+                yield Input(value=str(self.entry.get("variant") or ""), placeholder="e.g. stealth, lancer, defender", id="re-variant")
+                yield Label("Share")
+                yield Input(value=str(self.entry.get("share", 0.2)), type="number", id="re-share")
+                yield Label("Job (optional)")
+                yield Select([(label, val) for val, label in ROSTER_JOBS], value=job_val if job_val in [v for v, _ in ROSTER_JOBS] else "",
+                             allow_blank=False, id="re-job")
+                yield Label("Add parts (duplicates allowed)")
+                yield ListEditor(add_sp, list(self.entry.get("add_parts") or []))
+                yield Label("Remove parts (duplicates allowed)")
+                yield ListEditor(rem_sp, list(self.entry.get("remove_parts") or []))
+                yield Label("Behavior gene overrides")
+                yield PairsEditor(beh_sp, dict(self.entry.get("behavior") or {}))
+            with Horizontal(id="re-buttons"):
+                yield Button("Save Entry", variant="primary", id="re-ok")
+                yield Button("Cancel", id="re-cancel")
+
+    @on(Button.Pressed, "#re-ok")
+    def _done(self, _event=None):
+        try:
+            share = float(self.query_one("#re-share", Input).value or 0.0)
+        except ValueError:
+            self.app.notify("Share must be a number", severity="error")
+            return
+        editors = list(self.query(ListEditor))
+        add_parts = editors[0].value() if len(editors) > 0 else []
+        rem_parts = editors[1].value() if len(editors) > 1 else []
+        try:
+            behavior = self.query_one(PairsEditor).value()
+        except ValueError as error:
+            self.app.notify("Behavior: %s" % error, severity="error")
+            return
+        out = {
+            "archetype": self.query_one("#re-archetype", Select).value,
+            "share": share,
+        }
+        variant = self.query_one("#re-variant", Input).value.strip()
+        if variant:
+            out["variant"] = variant
+        job = self.query_one("#re-job", Select).value
+        if job:
+            out["job"] = job
+        if add_parts:
+            out["add_parts"] = add_parts
+        if rem_parts:
+            out["remove_parts"] = rem_parts
+        if behavior:
+            out["behavior"] = behavior
+        self.dismiss(out)
+
+    @on(Button.Pressed, "#re-cancel")
+    def action_cancel(self):
+        self.dismiss(None)
+
+
+class RosterEditor(Vertical):
+    """Structured editor for FactionTemplate.roster: DataTable + Add/Edit/Duplicate/Remove buttons."""
+
+    DEFAULT_CSS = """
+    RosterEditor { height: auto; }
+    RosterEditor .roster-table { height: auto; max-height: 14; }
+    RosterEditor .roster-buttons { height: auto; margin-top: 1; }
+    RosterEditor .roster-buttons Button { min-width: 10; margin-right: 1; }
+    """
+
+    def __init__(self, special, value):
+        super().__init__()
+        self.special = special
+        self.meta = dict(special.roster or {})
+        self.entries = [copy.deepcopy(e) for e in (value if isinstance(value, (list, tuple)) else []) if isinstance(e, dict)]
+
+    def compose(self) -> ComposeResult:
+        table = DataTable(classes="roster-table", cursor_type="row", zebra_stripes=True)
+        table.add_columns("Archetype", "Variant", "Share", "Job", "Parts", "Behavior")
+        yield table
+        with Horizontal(classes="roster-buttons"):
+            yield Button("+ Add", classes="roster-add")
+            yield Button("Edit", classes="roster-edit")
+            yield Button("Duplicate", classes="roster-dup")
+            yield Button("Remove", classes="roster-remove")
+
+    def on_mount(self):
+        self._refresh_table()
+
+    def _refresh_table(self, select_row=None):
+        table = self.query_one(DataTable)
+        table.clear()
+        for idx, entry in enumerate(self.entries):
+            adds = len(entry.get("add_parts") or [])
+            rems = len(entry.get("remove_parts") or [])
+            parts_txt = ("+%d/-%d" % (adds, rems)) if (adds or rems) else "-"
+            beh_txt = ",".join(sorted((entry.get("behavior") or {}).keys())) or "-"
+            table.add_row(str(entry.get("archetype", "?")), str(entry.get("variant", "") or "-"),
+                          "%.2g" % float(entry.get("share", 0.0)), str(entry.get("job", "") or "-"),
+                          parts_txt, beh_txt, key=str(idx))
+        if select_row is not None and 0 <= select_row < len(self.entries):
+            table.move_cursor(row=select_row)
+
+    def _notify_form(self):
+        for ancestor in self.ancestors:
+            if isinstance(ancestor, Form):
+                ancestor.apply_when()
+                break
+
+    def value(self):
+        return [copy.deepcopy(e) for e in self.entries]
+
+    @on(DataTable.RowSelected)
+    def _row_selected(self, event):
+        event.stop()
+        self._edit_index(event.cursor_row)
+
+    def _edit_index(self, idx):
+        if not (0 <= idx < len(self.entries)):
+            return
+
+        def saved(entry):
+            if entry is None:
+                return
+            self.entries[idx] = entry
+            self._refresh_table(idx)
+            self._notify_form()
+        self.app.push_screen(RosterEntryScreen(self.entries[idx], self.meta), saved)
+
+    @on(Button.Pressed, ".roster-add")
+    def _add(self, event):
+        event.stop()
+
+        def saved(entry):
+            if entry is None:
+                return
+            self.entries.append(entry)
+            self._refresh_table(len(self.entries) - 1)
+            self._notify_form()
+        self.app.push_screen(RosterEntryScreen({}, self.meta), saved)
+
+    @on(Button.Pressed, ".roster-edit")
+    def _edit(self, event):
+        event.stop()
+        table = self.query_one(DataTable)
+        if table.cursor_row is not None:
+            self._edit_index(table.cursor_row)
+
+    @on(Button.Pressed, ".roster-dup")
+    def _dup(self, event):
+        event.stop()
+        table = self.query_one(DataTable)
+        idx = table.cursor_row
+        if idx is None or not (0 <= idx < len(self.entries)):
+            return
+        copy = dict(self.entries[idx])
+        if "add_parts" in copy:
+            copy["add_parts"] = list(copy["add_parts"])
+        if "remove_parts" in copy:
+            copy["remove_parts"] = list(copy["remove_parts"])
+        if "behavior" in copy:
+            copy["behavior"] = dict(copy["behavior"])
+        self.entries.insert(idx + 1, copy)
+        self._refresh_table(idx + 1)
+        self._notify_form()
+
+    @on(Button.Pressed, ".roster-remove")
+    def _remove(self, event):
+        event.stop()
+        table = self.query_one(DataTable)
+        idx = table.cursor_row
+        if idx is None or not (0 <= idx < len(self.entries)):
+            return
+        self.entries.pop(idx)
+        self._refresh_table(min(idx, len(self.entries) - 1))
+        self._notify_form()
+
+
 def applies(value, rule):
     """Whether a SHOWN_WHEN rule holds for the other field's value: [values], or {"not": [values]}."""
     if isinstance(rule, dict):
@@ -498,8 +965,12 @@ class FieldEditor(Vertical):
         kind = field["type"]
         hint = field.get("hint_name", "")
         special = self.special
-        if special is not None and special.pairs is not None and kind == "Dictionary":
+        if special is not None and special.roster is not None and kind == "Array":
+            self.editor = RosterEditor(special, value)
+        elif special is not None and special.pairs is not None and kind == "Dictionary":
             self.editor = PairsEditor(special, value)
+        elif special is not None and special.multi is not None and (kind == "Array" or kind == "PoolStringArray"):
+            self.editor = ListEditor(special, value)
         elif special is not None and special.choices and kind == "Object":
             path = value.get("path", "") if isinstance(value, dict) else ""
             choices = list(special.choices)
@@ -583,7 +1054,11 @@ class FieldEditor(Vertical):
     def value(self):
         """The edited value, encoded the way the bridge reads it; ValueError when it does not parse."""
         kind, editor = self.field["type"], self.editor
+        if isinstance(editor, RosterEditor):
+            return editor.value()
         if isinstance(editor, PairsEditor):
+            return editor.value()
+        if isinstance(editor, ListEditor):
             return editor.value()
         if kind == "Object" and isinstance(editor, Select):
             return {"$": "Resource", "path": editor.value} if editor.value else None
@@ -681,8 +1156,11 @@ class Form(Vertical):
         scroll = self.query_one(".form-fields", VerticalScroll)
         scroll.remove_children()
         specials = self.app.specials(script) if hasattr(self.app, "specials") else {}
+        active = [f for f in fields if not data.not_in_game(script, f["name"])]
+        inactive = [f for f in fields if data.not_in_game(script, f["name"])]
+        ordered = active + inactive
         self.fields = [FieldEditor(field, values.get(field["name"], field.get("default")), specials.get(field["name"]),
-                                   data.not_in_game(script, field["name"])) for field in fields]
+                                   data.not_in_game(script, field["name"])) for field in ordered]
         scroll.mount_all(self.fields)
         self.title(title)
         self.result(None)
@@ -825,6 +1303,73 @@ class NameScreen(ModalScreen):
         self.dismiss(self.query_one(Input).value.strip() or None)
 
     @on(Button.Pressed, "#name-cancel")
+    def action_cancel(self):
+        self.dismiss(None)
+
+
+class MarkerCreateScreen(ModalScreen):
+    """Creates a haven or beacon with an optional preset/kind and faction.
+    The name Input is focused on mount so typing a name and pressing Enter works immediately.
+    Dismisses with {"name", "preset", "faction"}, or None."""
+
+    DEFAULT_CSS = """
+    MarkerCreateScreen { align: center middle; }
+    MarkerCreateScreen > Vertical { width: 76; max-width: 95%; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
+    MarkerCreateScreen Label { margin-top: 1; }
+    MarkerCreateScreen #marker-buttons { height: auto; margin-top: 1; }
+    MarkerCreateScreen #marker-buttons Button { margin-right: 1; }
+    """
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+
+    def __init__(self, title, preset_label, presets, default_preset, factions=None, placeholder="CamelCaseName", hide_faction_for=()):
+        super().__init__()
+        self.title_ = title
+        self.preset_label = preset_label
+        self.presets = presets  # [(key, label, values)]
+        self.default_preset = default_preset
+        self.factions = list(factions or [])  # [(id, display_name)]
+        self.placeholder = placeholder
+        self.hide_faction_for = tuple(hide_faction_for)
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Static("[b]%s[/b]" % self.title_)
+            yield Label("Node name (CamelCase)")
+            yield Input(placeholder=self.placeholder, id="marker-name")
+            yield Label(self.preset_label)
+            yield Select([(label, key) for key, label, _ in self.presets], value=self.default_preset, allow_blank=False, id="marker-preset")
+            yield Label("Faction (optional)", id="marker-faction-label")
+            yield Select([("(none / neutral)", "")] + [(label, fid) for fid, label in self.factions], value="", allow_blank=False, id="marker-faction")
+            with Horizontal(id="marker-buttons"):
+                yield Button("Create", variant="primary", id="marker-ok")
+                yield Button("Cancel", id="marker-cancel")
+
+    def _sync_faction_visibility(self):
+        preset = self.query_one("#marker-preset", Select).value
+        show = preset not in self.hide_faction_for
+        self.query_one("#marker-faction-label", Label).display = show
+        self.query_one("#marker-faction", Select).display = show
+
+    @on(Select.Changed, "#marker-preset")
+    def _preset_changed(self, _event):
+        self._sync_faction_visibility()
+
+    def on_mount(self):
+        self._sync_faction_visibility()
+        self.query_one("#marker-name", Input).focus()
+
+    @on(Input.Submitted)
+    @on(Button.Pressed, "#marker-ok")
+    def _done(self, _event=None):
+        name = self.query_one("#marker-name", Input).value.strip()
+        if not name:
+            self.dismiss(None)
+            return
+        preset = self.query_one("#marker-preset", Select).value
+        faction = self.query_one("#marker-faction", Select).value
+        self.dismiss({"name": name, "preset": preset, "faction": faction})
+
+    @on(Button.Pressed, "#marker-cancel")
     def action_cancel(self):
         self.dismiss(None)
 
@@ -1105,8 +1650,8 @@ class ChangesScreen(ModalScreen):
         self.dismiss(None)
 
 
-ECONOMY_VIEWS = [("market", "Market", "m"), ("routes", "Routes", "r"), ("ships", "Hulls", "h"), ("problems", "Problems", "p"),
-                 ("scope", "Scope", "o")]
+ECONOMY_VIEWS = [("market", "Market", "m"), ("routes", "Routes", "r"), ("ships", "Hulls", "h"),
+                 ("activities", "Activities", "a"), ("problems", "Problems", "p"), ("scope", "Scope", "o")]
 
 
 class EconomyScreen(ModalScreen):
@@ -1206,6 +1751,27 @@ class EconomyScreen(ModalScreen):
                               str(row["ship"]["value"]), "%s, %s > %s" % (route["name"], route["from_name"], route["to_name"]) if route else "[dim]none pays[/dim]",
                               "%+.0f" % row["trip"]["wp_hour"] if row["trip"] else "-", economy.duration(row["hours"] * 3600.0))
                 self.rows.append(row)
+        elif self.kind == "activities":
+            table.add_columns("Activity", "Detail", "WP/h or Price", "Notes")
+            if self.ship:
+                mine = economy.mining_estimate(self.ship, view)
+                table.add_row("Mining (ore)", "%d units, %.1f km to %s" % (mine["units"], mine["haul_km"], mine["buyer"] or "-"),
+                              "%+.0f WP/h" % mine["wp_hour"], "trip %s, payback %s" % (economy.duration(mine["trip_s"]), economy.duration(mine["payback_h"] * 3600.0)))
+                self.rows.append(("Mining", "Estimated ore mining for %s: %d WP/trip at %d WP/unit (%s)." % (self.ship["id"], mine["trip_wp"], mine["unit_price"], mine["buyer"] or "no buyer")))
+                bw = economy.bounty_and_wage_estimate(self.ship, view)
+                table.add_row("Patrol wage", "share %.0f%% of ship value/h" % (bw["patrol_roi_hour"] * 100.0),
+                              "%+.0f WP/h" % bw["patrol_wp_hour"], "payback %s" % economy.duration(bw["patrol_payback_h"] * 3600.0))
+                self.rows.append(("Patrol wage", "Armed patrol wage for %s: %.0f WP/h (equals %.1f war kills/h)." % (self.ship["id"], bw["patrol_wp_hour"], bw["kills_for_patrol"])))
+                table.add_row("War / Posted bounty", "equal-value kill",
+                              "%.0f / %.0f WP" % (bw["war_bounty"], bw["post_bounty"]), "%.1f war kills for 1x hull" % bw["kills_for_1h"])
+                self.rows.append(("Bounties", "Equal-value kill bounty: war %.0f WP, posted %.0f WP; escort share %.0f%%." % (bw["war_bounty"], bw["post_bounty"], bw["escort_share"] * 100.0)))
+                rc = economy.running_costs_estimate(self.ship, view)
+                table.add_row("Running costs", "50% / 100% hull repair",
+                              "%.0f / %.0f WP" % (rc["half_repair_wp"], rc["full_repair_wp"]), "trade-in loss %.0f WP" % rc["trade_in_loss_wp"])
+                self.rows.append(("Running costs", "Half-hull repair %.0f WP (%.1f war kills); full %.0f WP; trade-in loss %.0f WP." % (rc["half_repair_wp"], rc["half_repair_bounties"], rc["full_repair_wp"], rc["trade_in_loss_wp"])))
+            for salv in economy.salvage_estimate(view):
+                table.add_row("Salvage: " + salv["name"], "best buyer: " + salv["buyer"], "%d WP/unit" % salv["unit_price"], "")
+                self.rows.append(("Salvage: " + salv["name"], "Best buyer in %s is %s at %d WP/unit." % (view["sector"], salv["buyer"], salv["unit_price"])))
         elif self.kind == "problems":
             table.add_columns("", "Haven", "Commodity", "What")
             for problem in problems:
@@ -1241,6 +1807,8 @@ class EconomyScreen(ModalScreen):
         elif self.kind == "ships":
             text = "[b]%s[/b]: %.0f kg fitted, %.0f kN, hold %d units; worth %d WP with its fit. Times are estimates from its numbers, not flown." % (
                 row["ship"]["id"], row["ship"]["mass"], row["ship"]["thrust"] / 1000.0, row["ship"]["hold"], row["ship"]["value"])
+        elif self.kind == "activities":
+            text = "[b]%s[/b]: %s" % row
         elif self.kind == "problems":
             rule = "a content problem (the Overview lists it)" if row["hard"] else "a warning: the evolution arena keeps its own rules" if view.get("practice") else "a warning"
             text = "%s\n[dim]%s. Fix it in the haven's buys and sells (World; enter opens it).[/dim]" % (row["text"], rule)
@@ -1265,6 +1833,203 @@ class EconomyScreen(ModalScreen):
         self.dismiss({"ship": self.ship["id"] if self.ship else "", "node": None})
 
 
+class GalaxyScreen(ModalScreen):
+    """All sectors from database/locations/ side by side (bridge: galaxy).
+    Enter opens the picked sector in World; l opens its LocationTemplate in Data."""
+
+    DEFAULT_CSS = """
+    GalaxyScreen { align: center middle; }
+    GalaxyScreen > Vertical { width: 95%; height: 85%; border: thick $accent; background: $surface; padding: 0 1; }
+    GalaxyScreen #galaxy-buttons { height: auto; }
+    GalaxyScreen #galaxy-buttons Button { min-width: 12; margin-right: 1; }
+    GalaxyScreen #galaxy-table { height: 1fr; }
+    GalaxyScreen #galaxy-detail { height: auto; max-height: 5; }
+    """
+    BINDINGS = [Binding("escape,q", "cancel", "Close"), Binding("l", "open_location", "Location in Data")]
+
+    def __init__(self, view):
+        super().__init__()
+        self.sectors = list(view.get("sectors", []))
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Label("[b]Galaxy Overview[/b]  ·  %d sector(s)  ·  [dim]Enter: open in World · l: Location in Data · Esc: close[/dim]" % len(self.sectors))
+            with Horizontal(id="galaxy-buttons"):
+                yield Button("Open in World", id="galaxy-open", variant="primary")
+                yield Button("Location (l)", id="galaxy-location")
+                yield Button("Close", id="galaxy-close")
+            table = DataTable(id="galaxy-table", cursor_type="row", zebra_stripes=True)
+            table.add_columns("Sector", "Name", "Position (km)", "Connections", "Traffic", "Minerals", "Danger", "Havens")
+            yield table
+            yield Static("", id="galaxy-detail")
+
+    def on_mount(self):
+        table = self.query_one("#galaxy-table", DataTable)
+        for row in self.sectors:
+            pos = row.get("global_position", [0, 0, 0])
+            pos_str = "%.0f, %.0f, %.0f" % (pos[0] / 1000.0, pos[1] / 1000.0, pos[2] / 1000.0)
+            conns = ", ".join(c.replace("sector_", "") for c in row.get("connections", [])) or "[dim](isolated)[/dim]"
+            haven_str = str(row.get("havens", 0)) if row.get("has_layout") else "[dim]no layout[/dim]"
+            table.add_row(row["id"], row.get("name", ""), pos_str, conns,
+                          "%.1f" % row.get("traffic_weight", 0.0), "%.1f" % row.get("mineral_density", 0.0),
+                          str(row.get("danger_level", 0)), haven_str, key=row["id"])
+        table.focus()
+        self._detail()
+
+    def _current(self):
+        table = self.query_one("#galaxy-table", DataTable)
+        if not self.sectors or table.cursor_row is None or table.cursor_row >= len(self.sectors):
+            return None
+        return self.sectors[table.cursor_row]
+
+    @on(DataTable.RowHighlighted, "#galaxy-table")
+    def _detail(self, _event=None):
+        row = self._current()
+        if row is None:
+            self.query_one("#galaxy-detail", Static).update("")
+            return
+        conns = ", ".join(row.get("connections", [])) or "none"
+        self.query_one("#galaxy-detail", Static).update(
+            "[b]%s[/b] (%s) · type: %s · connections: %s" % (row.get("name", ""), row["id"], row.get("sector_type", "system"), conns))
+
+    @on(DataTable.RowSelected, "#galaxy-table")
+    @on(Button.Pressed, "#galaxy-open")
+    def _open_world(self, _event=None):
+        row = self._current()
+        if row is not None:
+            self.dismiss({"action": "world", "sector": row})
+
+    @on(Button.Pressed, "#galaxy-location")
+    def action_open_location(self):
+        row = self._current()
+        if row is not None:
+            self.dismiss({"action": "location", "sector": row})
+
+    @on(Button.Pressed, "#galaxy-close")
+    def action_cancel(self):
+        self.dismiss(None)
+
+
+class SearchScreen(ModalScreen):
+    """Lazy, human-friendly project search backed by grep (ctrl+k).
+    No regex syntax needed: plain words (all must match) or 'quoted phrases'."""
+
+    DEFAULT_CSS = """
+    SearchScreen { align: center middle; }
+    SearchScreen > Vertical { width: 95%; height: 92%; border: thick $accent; background: $surface; padding: 0 1; }
+    SearchScreen #search-top { height: auto; }
+    SearchScreen #search-query { width: 1fr; }
+    SearchScreen #search-scopes { height: auto; margin-top: 0; }
+    SearchScreen #search-scopes Button { min-width: 10; margin-right: 1; }
+    SearchScreen #search-status { height: auto; color: $text-muted; }
+    SearchScreen #search-results { height: 1fr; max-height: 50%; }
+    SearchScreen #search-preview-scroll { height: 1fr; border: round $panel; padding: 0 1; }
+    SearchScreen #search-buttons { height: auto; }
+    SearchScreen #search-buttons Button { min-width: 10; margin-right: 1; }
+    """
+    BINDINGS = [Binding("escape", "cancel", "Close")]
+
+    def __init__(self, initial_query="", scope="all"):
+        super().__init__()
+        self.scope = scope
+        self.initial_query = initial_query
+        self.results = []
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Static("[b]Project Search[/b]  [dim]Type plain words or \"quoted phrases\" (no regex needed) · Enter searches · Esc closes[/dim]")
+            with Horizontal(id="search-top"):
+                yield Input(value=self.initial_query, placeholder="e.g. shipyard faction  or  \"patrol wage\"  or  HAVEN_BEACON_RADIUS", id="search-query")
+                yield Button("Search", id="search-go", variant="primary")
+            with Horizontal(id="search-scopes"):
+                for key, label in search.SCOPES:
+                    btn = Button(label, id="search-scope-" + key, variant="primary" if key == self.scope else "default")
+                    btn.can_focus = False
+                    yield btn
+            yield Static("Enter keywords and press Enter.", id="search-status")
+            table = DataTable(id="search-results", cursor_type="row", zebra_stripes=True)
+            table.add_columns("File", "Line", "Section / Function", "Match")
+            yield table
+            with VerticalScroll(id="search-preview-scroll"):
+                yield Static("", id="search-preview")
+            with Horizontal(id="search-buttons"):
+                yield Button("Open", id="search-open")
+                yield Button("Close", id="search-close")
+
+    def on_mount(self):
+        self.query_one("#search-query", Input).focus()
+        if self.initial_query.strip():
+            self._run_search()
+
+    @on(Button.Pressed, "#search-scopes Button")
+    def _scope_pressed(self, event):
+        key = event.button.id.replace("search-scope-", "")
+        self.scope = key
+        for skey, _ in search.SCOPES:
+            self.query_one("#search-scope-" + skey, Button).variant = "primary" if skey == key else "default"
+        if self.query_one("#search-query", Input).value.strip():
+            self._run_search()
+
+    @on(Input.Submitted, "#search-query")
+    @on(Button.Pressed, "#search-go")
+    def _run_search(self, _event=None):
+        query = self.query_one("#search-query", Input).value.strip()
+        if not query:
+            self.results = []
+            self.query_one("#search-results", DataTable).clear()
+            self.query_one("#search-preview", Static).update("")
+            self.query_one("#search-status", Static).update("Enter keywords and press Enter.")
+            return
+        self.query_one("#search-status", Static).update("Searching...")
+        self._search_worker(query, self.scope)
+
+    @work(thread=True, exclusive=True, group="search")
+    def _search_worker(self, query, scope):
+        found = search.search(query, scope=scope)
+        self.app.call_from_thread(self._show_search_results, query, scope, found)
+
+    def _show_search_results(self, query, scope, found):
+        if not self.is_mounted:
+            return
+        self.results = found
+        table = self.query_one("#search-results", DataTable)
+        table.clear()
+        for idx, row in enumerate(self.results):
+            table.add_row(escape(row["path"]), str(row["line"]), escape(row["section"] or "-"), escape(row["preview"]), key=str(idx))
+        files = len({r["path"] for r in self.results})
+        self.query_one("#search-status", Static).update(
+            "%d match(es) in %d file(s) [dim](scope: %s)[/dim]" % (len(self.results), files, scope)
+            if self.results else "No matches for %r in %s." % (query, scope))
+        if self.results:
+            table.focus()
+            self._show_preview(0)
+        else:
+            self.query_one("#search-preview", Static).update("")
+
+    def _show_preview(self, idx):
+        if not (0 <= idx < len(self.results)):
+            return
+        self.query_one("#search-preview", Static).update(search.format_snippet(self.results[idx]))
+
+    @on(DataTable.RowHighlighted, "#search-results")
+    def _highlighted(self, event):
+        if event.cursor_row is not None:
+            self._show_preview(event.cursor_row)
+
+    @on(DataTable.RowSelected, "#search-results")
+    @on(Button.Pressed, "#search-open")
+    def _open_result(self, _event=None):
+        table = self.query_one("#search-results", DataTable)
+        idx = table.cursor_row
+        if idx is None or not (0 <= idx < len(self.results)):
+            return
+        self.dismiss(self.results[idx])
+
+    @on(Button.Pressed, "#search-close")
+    def action_cancel(self):
+        self.dismiss(None)
+
+
 HELP = """\
 [b]Keys, the same on every tab[/b]
   1-8         switch tabs (again: sub-tab)    ?          this help
@@ -1272,6 +2037,7 @@ HELP = """\
   enter       open or run what is picked     q          quit (not while typing)
   ctrl+s      save                           ctrl+u     undo the last save (again: the one before)
   ctrl+r      refresh: read the files again  ctrl+n     new (file, marker, model)
+  ctrl+k      lazy project search (scripts, docs, scenes, data; highlights paragraphs/functions)
   Plain letters are a tab's own actions (only on tabs where nothing is typed); the footer lists them.
 
 [b]Tabs[/b]
@@ -1280,11 +2046,10 @@ HELP = """\
   2 World             a sector: its scene's bodies and belts, its layout's markers, on a map (top or side,
                       +/-/0 zoom/fit, v side/top, m show/hide map; e opens the picked body's scene, or the
                       layout, in the Godot editor; l opens its Location data; filters); New sector and
-                      Copy sector buttons; new and copied sectors and bodies are named by the rules;
-                      ctrl+n on a sector with no layout makes one; the Economy button: its market (m),
-                      routes timed for a ship (r; [ and ] change the ship), hulls (h), problems (p),
-                      the 0.x scope (o)
-  3 Factions          wars (pick a cell, w), pilots and archetypes (e: edit in Data), traffic, havens (enter: World)
+                      Copy sector buttons; station & beacon presets on ctrl+n; Economy (m market, r routes,
+                      h hulls, a activities, p problems, o scope) and Galaxy overview buttons
+  3 Factions          war/peace (w), rival/clear (r), new faction with presets (ctrl+n), pilots,
+                      per-variant roster fit previews (e: edit in Data), traffic, havens (enter: World)
   4 Ships & Parts     sub-tabs: Archetypes (the nineteen canonical ship models: e edits ShipDesign, f recompiles, p prices, d duels)
                       and Parts & Economy (weapons w, modules m, commodities c, starting kits k, trade routes t; a compiles parts)
   5 Art & Audio       sub-tabs: Models (import i, Blender o, review sheet s, placeholder shape c, field rock f, scene e)
@@ -1408,9 +2173,58 @@ class ArchetypesPane(Vertical):
         yield Static("Starting Godot...", id="archetype-detail")
 
 
+class FactionCreateScreen(ModalScreen):
+    """Creates a new faction in database/factions/<id>.tres with a starter preset."""
+
+    DEFAULT_CSS = """
+    FactionCreateScreen { align: center middle; }
+    FactionCreateScreen > Vertical { width: 76; max-width: 95%; height: auto; border: thick $accent; background: $surface; padding: 1 2; }
+    FactionCreateScreen Label { margin-top: 1; }
+    FactionCreateScreen #fc-buttons { height: auto; margin-top: 1; }
+    FactionCreateScreen #fc-buttons Button { margin-right: 1; }
+    """
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Static("[b]New Faction[/b]  [dim](saved to database/factions/<id>.tres)[/dim]")
+            yield Label("Faction id (lower_snake_case)")
+            yield Input(placeholder="e.g. iron_guild", id="fc-id")
+            yield Label("Display name")
+            yield Input(placeholder="e.g. Iron Guild", id="fc-name")
+            yield Label("Tag (2-4 letters)")
+            yield Input(placeholder="e.g. IG", id="fc-tag")
+            yield Label("Starter preset")
+            yield Select([(label, key) for key, label, _ in FACTION_PRESETS], value="house", allow_blank=False, id="fc-preset")
+            with Horizontal(id="fc-buttons"):
+                yield Button("Create", variant="primary", id="fc-ok")
+                yield Button("Cancel", id="fc-cancel")
+
+    def on_mount(self):
+        self.query_one("#fc-id", Input).focus()
+
+    @on(Input.Submitted)
+    @on(Button.Pressed, "#fc-ok")
+    def _done(self, _event=None):
+        fid = snake_id(self.query_one("#fc-id", Input).value) if self.query_one("#fc-id", Input).value.strip() else ""
+        if not fid:
+            self.app.notify("Enter a faction id", severity="error")
+            return
+        name = self.query_one("#fc-name", Input).value.strip() or humanize_node_name(fid)
+        tag = self.query_one("#fc-tag", Input).value.strip().upper() or "".join(w[0] for w in name.split() if w)[:3].upper()
+        preset = self.query_one("#fc-preset", Select).value
+        self.dismiss({"id": fid, "display_name": name, "tag": tag, "preset": preset})
+
+    @on(Button.Pressed, "#fc-cancel")
+    def action_cancel(self):
+        self.dismiss(None)
+
+
 class FactionsPane(Horizontal):
     BINDINGS = [
         Binding("w", "app.toggle_war", "War / peace"),
+        Binding("r", "app.toggle_rival", "Rival / clear"),
+        Binding("ctrl+n", "app.new_faction", "New faction"),
         Binding("e", "app.edit_faction", "Faction in Data"),
         Binding("ctrl+r", "app.refresh_views", "Refresh"),
     ]
@@ -1429,10 +2243,10 @@ class FactionsPane(Horizontal):
     def compose(self) -> ComposeResult:
         with Vertical(id="faction-left"):
             table = DataTable(id="factions", cursor_type="row", zebra_stripes=True, cursor_foreground_priority="renderable")
-            table.add_columns("", "Faction", "Name", "Paint", "Standing", "Flags", "Designs", "Havens", "Ships", "Traffic")
+            table.add_columns("", "Faction", "Tag", "Name", "Paint", "Standing", "Flags", "Designs", "Havens", "Ships", "Traffic")
             yield table
-            yield Static("Wars (row against column). Either side's list makes a war; \"(theirs)\": only the column's list has it."
-                         " Pick a cell, w makes war or peace.", classes="caption")
+            yield Static("Diplomacy (row against column). \"(theirs)\": only the column's list has it."
+                         " Pick a cell: w toggles war/peace, r toggles rival/clear.", classes="caption")
             yield DataTable(id="wars", cursor_type="cell")
             yield Static("", id="faction-detail")
         with Vertical(id="faction-right"):
@@ -1604,6 +2418,7 @@ class WorldPane(Horizontal):
                 yield Button("Copy sector", id="sector-clone", tooltip="The open sector copied apart (no connections), its bodies and havens renamed")
                 yield Button("Economy", id="sector-economy", tooltip="The open sector's market, trade routes timed for a ship, hulls' WP an hour, problems")
                 yield Button("Location", id="sector-location", tooltip="Open this sector's Location data (music, connections, position) in Data")
+                yield Button("Galaxy", id="sector-galaxy", tooltip="Overview of all sectors, positions, connections, traffic, and danger")
             tree = Tree("Sectors", id="world-tree")
             tree.show_root = False
             yield tree
@@ -1734,6 +2549,7 @@ class DevApp(App):
     TITLE = "GDTLancer"
     SUB_TITLE = "development tool"
     BINDINGS = [Binding("q", "quit", "Quit"), Binding("question_mark,f1", "help", "Help"),
+                Binding("ctrl+k", "project_search", "Search"),
                 Binding("ctrl+u", "undo_save", "Undo last save"),
                 Binding("tab", "app.focus_next", "Next box", show=False), Binding("shift+tab", "app.focus_previous", "Box before", show=False)] + [
         Binding(TAB_KEYS[index], "tab(%d)" % index, tab, show=False) for index, tab in enumerate(TABS)]
@@ -1861,7 +2677,7 @@ class DevApp(App):
             "tab", "quit", "help", "review_changes", "toggle_maintainer", "stop_evolution", "new_era", "open_output",
             "model", "toggle_field_rock", "edit_model_scene", "cycle_model_sort", "fix_loops", "fix", "look_task",
             "view_pattern_sheet", "edit_world_scene", "open_world_location", "map_zoom_key", "map_side_toggle",
-            "map_visibility_toggle", "parts", "parts_economy", "play_start", "archetype", "toggle_war", "edit_faction",
+            "map_visibility_toggle", "parts", "parts_economy", "play_start", "archetype", "toggle_war", "toggle_rival", "edit_faction",
         )
         if action in typing_blocked and isinstance(self.focused, (Input, TextArea)):
             return False
@@ -2113,17 +2929,36 @@ class DevApp(App):
         self._set_summary("\n".join(lines))
 
     def action_open_problem(self):
-        """The picked problem's file, where it is edited: World for a layout, Models for a model, else Data."""
+        """The picked problem's file, where it is edited: World for a sector/layout, Models for a model, else Data."""
         table = self.query_one("#problems", DataTable)
         if not self.problems or table.cursor_row is None or table.cursor_row >= len(self.problems):
             return
-        section, path, _ = self.problems[table.cursor_row]
+        section, path, problem_text = self.problems[table.cursor_row]
         if not path:
             self.notify("This problem is not in one file", severity="warning")
             return
-        if path.endswith("_layout.tscn"):
-            self._activate_tab("world")
-            self.load_sector(os.path.basename(os.path.dirname(path)), path, ".")
+        if path.startswith(SECTORS_DIR) and path.endswith(".tscn"):
+            sector = os.path.basename(os.path.dirname(path))
+            layout_path = SECTORS_DIR + "%s/%s_layout.tscn" % (sector, sector)
+            if path.endswith("_layout.tscn"):
+                needle = ""
+                match = re.search(r"(?:Haven(?: id)?|Beacon)\s+'([^']+)'", problem_text or "")
+                if match:
+                    needle = match.group(1)
+                else:
+                    econ_match = re.match(r"^(.+?)\s+sells\s+", problem_text or "")
+                    if econ_match:
+                        needle = econ_match.group(1).strip()
+
+                def go_layout():
+                    self._activate_tab("world")
+                    self.load_sector(sector, path, ".", find_needle=needle)
+                self._guard_world_dirty(sector, go_layout)
+            else:
+                def go_scene():
+                    self._activate_tab("world")
+                    self.load_sector(sector, layout_path, SCENE)
+                self._guard_world_dirty(sector, go_scene)
         elif section == "models" or path.endswith(".tscn"):
             self._activate_tab("models-tab")
             for index, row in enumerate(self.model_rows):
@@ -2437,16 +3272,98 @@ class DevApp(App):
     @work(thread=True, exclusive=True, group="form")
     def save_worker(self, path, values):
         before = read_text(path)
+        undo_entries = [(path, before)]
+        synced = []
         try:
+            if path.startswith(LOCATIONS_DIR) and "connections" in values:
+                this_id = os.path.basename(path)[:-len(".tres")]
+                old_vals = self.ask("read", path=path).get("values", {})
+                old_conns = set(old_vals.get("connections") or [])
+                new_conns = set(values["connections"] or [])
+                added = sorted(new_conns - old_conns)
+                removed = sorted(old_conns - new_conns)
+                for other_id in added + removed:
+                    other_path = LOCATIONS_DIR + other_id + ".tres"
+                    if not os.path.exists(file_path(other_path)):
+                        continue
+                    other_before = read_text(other_path)
+                    other_conns = list(self.ask("read", path=other_path).get("values", {}).get("connections") or [])
+                    changed_other = False
+                    if other_id in added and this_id not in other_conns:
+                        other_conns.append(this_id)
+                        changed_other = True
+                    elif other_id in removed and this_id in other_conns:
+                        other_conns = [c for c in other_conns if c != this_id]
+                        changed_other = True
+                    if changed_other:
+                        undo_entries.append((other_path, other_before))
+                        self.ask("write", path=other_path, values={"connections": other_conns})
+                        synced.append(other_id)
+            elif path.startswith(FACTIONS_DIR) and ("enemies" in values or "rivals" in values):
+                this_id = os.path.basename(path)[:-len(".tres")]
+                old_vals = self.ask("read", path=path).get("values", {})
+                # Keep the edited faction itself mutually exclusive between enemies and rivals
+                if "enemies" in values:
+                    added_enemies = set(values["enemies"] or []) - set(old_vals.get("enemies") or [])
+                    if added_enemies:
+                        cur_rivals = list(values.get("rivals", old_vals.get("rivals") or []))
+                        cleaned = [f for f in cur_rivals if f not in added_enemies]
+                        if cleaned != cur_rivals or "rivals" in values:
+                            values["rivals"] = cleaned
+                if "rivals" in values:
+                    added_rivals = set(values["rivals"] or []) - set(old_vals.get("rivals") or [])
+                    if added_rivals:
+                        cur_enemies = list(values.get("enemies", old_vals.get("enemies") or []))
+                        cleaned = [f for f in cur_enemies if f not in added_rivals]
+                        if cleaned != cur_enemies or "enemies" in values:
+                            values["enemies"] = cleaned
+                other_updates = {}
+                for field in ("enemies", "rivals"):
+                    if field not in values:
+                        continue
+                    old_set = set(old_vals.get(field) or [])
+                    new_set = set(values[field] or [])
+                    for other_id in sorted(new_set - old_set):
+                        other_updates.setdefault(other_id, []).append((field, True))
+                    for other_id in sorted(old_set - new_set):
+                        other_updates.setdefault(other_id, []).append((field, False))
+                for other_id, ops in other_updates.items():
+                    other_path = FACTIONS_DIR + other_id + ".tres"
+                    if not os.path.exists(file_path(other_path)):
+                        continue
+                    other_before = read_text(other_path)
+                    other_vals = self.ask("read", path=other_path).get("values", {})
+                    write_other = {}
+                    for field, is_add in ops:
+                        cur = list(write_other.get(field, other_vals.get(field) or []))
+                        if is_add and this_id not in cur:
+                            cur.append(this_id)
+                            write_other[field] = cur
+                            opp = "rivals" if field == "enemies" else "enemies"
+                            opp_cur = list(write_other.get(opp, other_vals.get(opp) or []))
+                            if this_id in opp_cur:
+                                write_other[opp] = [f for f in opp_cur if f != this_id]
+                        elif not is_add and this_id in cur:
+                            write_other[field] = [f for f in cur if f != this_id]
+                    if write_other:
+                        undo_entries.append((other_path, other_before))
+                        self.ask("write", path=other_path, values=write_other)
+                        synced.append(other_id)
             result = self.ask("write", path=path, values=values)
         except BridgeError as error:
+            for u_path, u_text in undo_entries:
+                if u_text is not None:
+                    write_text(u_path, u_text)
             self.call_from_thread(self.notify, "Not saved: %s" % error, severity="error")
             return
-        self._undo_point([(path, before)], lambda: self.load_file(path))
+        self._undo_point(undo_entries, lambda: self.load_file(path))
         if path.startswith("res://tools/data/ship_designs/"):
             self.call_from_thread(self.notify, "Saved %s — press f on Overview (refit_archetypes) to recompile" % os.path.basename(path), severity="warning", timeout=8)
         elif path.startswith("res://tools/data/part_designs/"):
             self.call_from_thread(self.notify, "Saved %s — press a on Overview (apply_laws) to recompile" % os.path.basename(path), severity="warning", timeout=8)
+        elif synced:
+            label = "synced mutual diplomacy" if path.startswith(FACTIONS_DIR) else "synced reciprocal connections"
+            self.call_from_thread(self.notify, "Saved %s (%s: %s)" % (os.path.basename(path), label, ", ".join(synced)))
         else:
             self.call_from_thread(self.notify, "Saved %s (%s)" % (os.path.basename(path), ", ".join(sorted(values))))
         self.load_file(path, result)
@@ -2646,11 +3563,13 @@ class DevApp(App):
         factions = self.faction_view["factions"]
         table = self.query_one("#factions", DataTable)
         table.clear()
+        flag_defs = (("D", "distress"), ("E", "escorts"), ("W", "patrol_wages"), ("N", "no_standing"), ("S", "silent"),
+                     ("O", "open_havens"), ("L", "outlaw"), ("G", "grey_market"), ("A", "loose_affiliation"),
+                     ("H", "hive_growth"), ("C", "subcapitals"), ("U", "unrated_pilots"))
         for faction in factions:
-            flags = "".join(letter for letter, key in (("D", "distress"), ("E", "escorts"), ("W", "patrol_wages"), ("N", "no_standing"), ("S", "silent"), ("O", "open_havens"), ("L", "outlaw"))
-                            if faction.get(key))
+            flags = "".join(letter for letter, key in flag_defs if faction.get(key))
             ships = sum(sum(int(n) for n in haven["ships"].values()) for haven in faction["havens"] if isinstance(haven["ships"], dict))
-            table.add_row(swatch(faction.get("color")), faction["id"], faction.get("display_name", ""), swatch(faction.get("paint")),
+            table.add_row(swatch(faction.get("color")), faction["id"], faction.get("tag", "") or "-", faction.get("display_name", ""), swatch(faction.get("paint")),
                           "%+.2f" % faction.get("starting_standing", 0.0), flags or "-", str(len(faction.get("mix", {}))),
                           str(len(faction["havens"])), str(ships), str(traffic_count(faction)), key=faction["id"])
         wars = self.query_one("#wars", DataTable)
@@ -2666,6 +3585,9 @@ class DevApp(App):
                 elif other["id"] in faction["at_war"]:
                     listed = other["id"] in faction.get("enemies", [])
                     cells.append("[red]WAR[/red]" + ("" if listed else " [dim](theirs)[/dim]"))
+                elif other["id"] in faction.get("at_rival", []):
+                    listed = other["id"] in faction.get("rivals", [])
+                    cells.append("[yellow]RIVAL[/yellow]" + ("" if listed else " [dim](theirs)[/dim]"))
                 else:
                     cells.append("[dim]·[/dim]")
             wars.add_row(faction["id"], *cells, key=faction["id"])
@@ -2701,7 +3623,7 @@ class DevApp(App):
             notes.append("Territory %d m round its havens" % faction["territory"])
         if faction.get("salvage_as"):
             notes.append("Wrecks hold %s" % faction["salvage_as"])
-        notes.append("[dim]Flags: D distress, E escorts, W patrol wages, N no standing (aliens), S silent, O open havens, L outlaw[/dim]")
+        notes.append("[dim]Flags: D distress, E escorts, W patrol wages, N no standing (aliens), S silent, O open havens, L outlaw, G grey market, A loose affiliation, H hive growth, C subcapitals, U unrated pilots[/dim]")
         self.query_one("#faction-detail", Static).update("\n".join(notes))
 
     @on(DataTable.RowSelected, "#havens")
@@ -2713,13 +3635,70 @@ class DevApp(App):
         if faction is None or index >= len(faction["havens"]):
             return
         haven = faction["havens"][index]
-        self._activate_tab("world")
-        self.load_sector(haven["sector"], haven["layout"], haven["node"])
+
+        def go():
+            self._activate_tab("world")
+            self.load_sector(haven["sector"], haven["layout"], haven["node"])
+        self._guard_world_dirty(haven.get("name") or haven["sector"], go)
+
+    def action_project_search(self):
+        def picked(result):
+            if not result:
+                return
+            res_path = result["res"]
+            rel = result["path"]
+            if rel.startswith("scenes/levels/sectors/") and rel.endswith(".tscn"):
+                sector = os.path.basename(os.path.dirname(rel))
+                layout = SECTORS_DIR + "%s/%s_layout.tscn" % (sector, sector)
+
+                def go():
+                    self._activate_tab("world")
+                    self.load_sector(sector, layout, "." if rel.endswith("_layout.tscn") else SCENE)
+                self._guard_world_dirty(sector, go)
+            elif rel == "database/strings/strings.json":
+                self._activate_tab("strings-tab")
+            elif rel == "src/autoload/Constants.gd":
+                self._activate_tab("constants")
+            elif rel.endswith(".tres") and any(res_path in kind.files() for kind in data.KINDS):
+                self.open_in_data(res_path)
+            else:
+                self.notify("%s:%d" % (rel, result["line"]))
+        self.push_screen(SearchScreen(), picked)
 
     def action_edit_faction(self):
         faction = self._faction(self.faction_picked)
         if faction is not None:
             self.open_in_data(faction["path"])
+
+    def action_new_faction(self):
+        def created(answer):
+            if not answer:
+                return
+            self.create_faction_worker(answer)
+        self.push_screen(FactionCreateScreen(), created)
+
+    @work(thread=True, exclusive=True, group="views")
+    def create_faction_worker(self, answer):
+        fid = answer["id"]
+        path = FACTIONS_DIR + fid + ".tres"
+        if os.path.exists(file_path(path)):
+            self.call_from_thread(self.notify, "Faction %s already exists" % fid, severity="error")
+            return
+        _, preset_vals = FACTION_PRESETS_BY_KEY.get(answer["preset"], ("", {}))
+        values = dict(preset_vals)
+        values["template_id"] = fid
+        values["display_name"] = answer["display_name"]
+        values["tag"] = answer["tag"]
+        try:
+            self.ask("create", path=path, script="res://schema/faction_template.gd", values=values)
+        except BridgeError as error:
+            self.call_from_thread(self.notify, "Not created: %s" % error, severity="error")
+            return
+        self._undo_point([(path, None)], self.refresh_views_worker)
+        self.call_from_thread(self.notify, "Created faction %s (%s); ctrl+u undoes" % (fid, answer["preset"]))
+        self.call_from_thread(self._fill_data_tree)
+        self._refresh_views()
+        self.call_from_thread(self.open_in_data, path)
 
     def action_toggle_war(self):
         wars = self.query_one("#wars", DataTable)
@@ -2729,14 +3708,55 @@ class DevApp(App):
             self.notify("Pick a cell of two factions", severity="warning")
             return
         a, b = factions[row], factions[column]
+        writes = {}
         if b["id"] in a["at_war"]:
-            changes = {f["id"]: [e for e in f.get("enemies", []) if e != other["id"]]
-                       for f, other in ((a, b), (b, a)) if other["id"] in f.get("enemies", [])}
+            for f, other in ((a, b), (b, a)):
+                if other["id"] in f.get("enemies", []):
+                    writes[f["path"]] = {"enemies": [e for e in f.get("enemies", []) if e != other["id"]]}
             done = "Peace between %s and %s" % (a["id"], b["id"])
         else:
-            changes = {a["id"]: list(a.get("enemies", [])) + [b["id"]]}
+            for f, other in ((a, b), (b, a)):
+                patch = {}
+                enemies = list(f.get("enemies", []))
+                if other["id"] not in enemies:
+                    enemies.append(other["id"])
+                    patch["enemies"] = enemies
+                rivals = list(f.get("rivals", []))
+                if other["id"] in rivals:
+                    patch["rivals"] = [r for r in rivals if r != other["id"]]
+                if patch:
+                    writes[f["path"]] = patch
             done = "%s and %s are at war" % (a["id"], b["id"])
-        self.factions_worker({self._faction(fid)["path"]: {"enemies": enemies} for fid, enemies in changes.items()}, done)
+        self.factions_worker(writes, done)
+
+    def action_toggle_rival(self):
+        wars = self.query_one("#wars", DataTable)
+        factions = self.faction_view["factions"]
+        row, column = wars.cursor_coordinate.row, wars.cursor_coordinate.column - 1
+        if not (0 <= row < len(factions) and 0 <= column < len(factions)) or row == column:
+            self.notify("Pick a cell of two factions", severity="warning")
+            return
+        a, b = factions[row], factions[column]
+        writes = {}
+        if b["id"] in a.get("at_rival", []):
+            for f, other in ((a, b), (b, a)):
+                if other["id"] in f.get("rivals", []):
+                    writes[f["path"]] = {"rivals": [r for r in f.get("rivals", []) if r != other["id"]]}
+            done = "Cleared rivalry between %s and %s" % (a["id"], b["id"])
+        else:
+            for f, other in ((a, b), (b, a)):
+                patch = {}
+                rivals = list(f.get("rivals", []))
+                if other["id"] not in rivals:
+                    rivals.append(other["id"])
+                    patch["rivals"] = rivals
+                enemies = list(f.get("enemies", []))
+                if other["id"] in enemies:
+                    patch["enemies"] = [e for e in enemies if e != other["id"]]
+                if patch:
+                    writes[f["path"]] = patch
+            done = "%s and %s are now rivals" % (a["id"], b["id"])
+        self.factions_worker(writes, done)
 
     @work(thread=True, exclusive=True, group="views")
     def factions_worker(self, writes, done):
@@ -2780,11 +3800,13 @@ class DevApp(App):
         havens += sorted((haven["id"], haven["name"]) for haven in self.faction_view.get("neutral_havens", []))
         factions = [(f["id"], f.get("display_name", f["id"])) for f in self.faction_view.get("factions", [])]
         if name == "haven_marker.gd":
+            sell_share = constant_number("PRICE_CARGO_SELL_SHARE", 0.8)
+
             def sale(key, factor):
                 if key == "*":
-                    return "anything not listed: %g x its price" % factor
+                    return "anything not listed: %g x %g%% of base price" % (factor, round(sell_share * 100.0))
                 row = commodities.get(key)
-                return "pays %d WP a unit (%d x %g), before standing" % (round(row["value"] * factor), row["value"], factor) if row else ""
+                return "pays %d WP a unit (%d x %g x %g), before standing" % (round(row["value"] * factor * sell_share), row["value"], factor, sell_share) if row else ""
 
             def charge(key, factor):
                 row = commodities.get(key)
@@ -2804,6 +3826,20 @@ class DevApp(App):
                                 default=1.0, about=sale, total=summary, any_key=("*", "* anything else")),
                 "sells": Special(pairs=[(key, "%s (%d WP)" % (row["name"], row["value"])) for key, row in sorted(commodities.items())],
                                  default=1.0, about=charge, total=made),
+                "ships": Special(pairs=factions, integer=True, default=4,
+                                 total=lambda pairs: "%d ships stationed here." % sum(pairs.values()) if pairs else "No ships stationed here."),
+                "prefer_role": Special(choices=[
+                    ("", "(none)"),
+                    ("prospector", "prospector (mining/industrial)"),
+                    ("trader", "trader (logistics)"),
+                    ("scavenger", "scavenger (industrial)"),
+                    ("fighter", "fighter (combat)"),
+                    ("raider", "raider (combat)"),
+                    ("combat", "combat (hull line)"),
+                    ("industrial", "industrial (hull line)"),
+                    ("logistics", "logistics (hull line)"),
+                    ("xeno", "xeno (hull line)"),
+                ]),
                 "faction": Special(choices=[("", "(none: neutral)")] + factions),
                 "model": Special(choices=[(row.scene, "%s  %s" % (os.path.basename(row.scene)[:-5], row.scene.replace("res://", "")))
                                           for row in getattr(self, "model_rows", []) if row.kind == "station"]),
@@ -2831,11 +3867,41 @@ class DevApp(App):
                                              "Every faction at its own starting standing."),
             }
         if name == "faction_template.gd":
-            families = sorted({archetype.rsplit("_", 1)[0] for archetype in self.faction_view.get("archetypes", [])})
-            return {"traffic": Special(pairs=[(family, family) for family in families], integer=True, default=1,
+            current_id = os.path.basename(self.open_file)[:-len(".tres")] if self.open_file else ""
+            traffic_keys = [
+                ("combat", "combat"),
+                ("industrial", "industrial"),
+                ("logistics", "logistics"),
+                ("xeno", "xeno"),
+                ("fighter", "fighter (combat)"),
+                ("raider", "raider (combat)"),
+                ("prospector", "prospector (industrial)"),
+                ("scavenger", "scavenger (industrial)"),
+                ("trader", "trader (logistics)"),
+            ]
+            other_factions = [(fid, label) for fid, label in factions if fid != current_id]
+            mat_choices = paint_material_choices()
+            ship_choices = [("", "(none: use archetype hulls)")] + [
+                (row.scene, "%s  %s" % (os.path.basename(row.scene)[:-5], row.scene.replace("res://", "")))
+                for row in getattr(self, "model_rows", []) if row.kind == "ship"
+            ]
+            arch_choices = [(aname, "%s (%s)" % (aname, self.characters[aname][0]) if aname in self.characters else aname)
+                            for aname in sorted(self.faction_view.get("archetypes", []), key=archetype_order)]
+            part_choices = [(key, "%s (%s)" % (row["name"], row.get("type") or row.get("kind") or "module"))
+                            for key, row in sorted(stock.items())]
+            return {"enemies": Special(multi=other_factions),
+                    "rivals": Special(multi=other_factions),
+                    "subcapital_families": Special(multi=[("combat", "combat"), ("industrial", "industrial"), ("logistics", "logistics")]),
+                    "salvage_as": Special(choices=[("", "(none)")] + [(key, "%s (%d WP)" % (row["name"], row["value"])) for key, row in sorted(commodities.items())]),
+                    "hull_material": Special(choices=mat_choices),
+                    "station_material": Special(choices=mat_choices),
+                    "ship_scene": Special(choices=ship_choices),
+                    "roster": Special(roster={"archetypes": arch_choices, "parts": part_choices,
+                                              "ranges": self.archetype_view.get("ranges", {})}),
+                    "traffic": Special(pairs=traffic_keys, integer=True, default=1,
                                        any_key=("", "any family"),
                                        total=lambda pairs: "%d travellers; a family it flies no archetype of flies any." % sum(pairs.values())),
-                    "pilot_shares": Special(pairs=[(level.lower(), "%s (hulls up to %s)" % (level, WEIGHTS[min(i, len(WEIGHTS) - 1)]))
+                    "pilot_shares": Special(pairs=[(level.lower(), "%s (hulls up to %s)" % (level, PILOT_MAX_WEIGHTS[min(i, len(PILOT_MAX_WEIGHTS) - 1)]))
                                                    for i, level in enumerate(PILOT_LEVELS)], default=0.25,
                                             total=lambda pairs: shares_line(pairs, "pilots", "Empty: the default shares (Constants PILOT_LEVEL_SHARES).")),
                     "archetype_shares": Special(pairs=[(name, "%s (%s)" % (name, self.characters[name][0]) if name in self.characters else name)
@@ -2844,8 +3910,16 @@ class DevApp(App):
                                                 + " A pilot flies only those its level allows (rookies light hulls).")}
         if name == "ship_design.gd":
             ranges = self.archetype_view.get("ranges", {})
+            part_choices = [(key, "%s (%s)" % (row["name"], row.get("type") or row.get("kind") or "module"))
+                            for key, row in sorted(stock.items())]
             return {"ship_scene": Special(choices=[(row.scene, "%s  %s" % (os.path.basename(row.scene)[:-5], row.scene.replace("res://", "")))
                                                    for row in getattr(self, "model_rows", []) if row.kind == "ship"]),
+                    "hull_line": Special(choices=[("combat", "combat"), ("industrial", "industrial"), ("logistics", "logistics"), ("xeno", "xeno")]),
+                    "weight_class": Special(choices=[(w, w) for w in WEIGHTS]),
+                    "default_role": Special(choices=[("", "(none)"), ("patrol", "patrol"), ("escort", "escort"), ("mine", "mine"),
+                                                     ("scavenge", "scavenge"), ("trade", "trade"), ("hunt", "hunt")]),
+                    "add_parts": Special(multi=part_choices, allow_duplicates=True),
+                    "remove_parts": Special(multi=part_choices, allow_duplicates=True),
                     "genes": Special(pairs=[(gene, gene) for gene in sorted(ranges)], default=0.5,
                                      about=lambda key, value: "%s .. %s" % tuple(ranges[key][:2]) if key in ranges else "",
                                      total=lambda pairs: "Each instead of its base's value (the Archetypes tab shows both)."),
@@ -2853,6 +3927,10 @@ class DevApp(App):
                                       total=lambda pairs: "Each instead of its base's; relative: the laws take each against their sum.")}
         if name == "beacon_marker.gd":
             return {"owner_faction": Special(choices=[("", "(none)")] + factions)}
+        if name == "location_template.gd":
+            current_id = os.path.basename(self.open_file)[:-len(".tres")] if self.open_file else ""
+            loc_ids = [os.path.basename(p)[:-len(".tres")] for p in data.KINDS_BY_KEY["locations"].files()]
+            return {"connections": Special(multi=[(lid, lid) for lid in loc_ids if lid != current_id])}
         return {}
 
     # --- Parts ---
@@ -3127,11 +4205,23 @@ class DevApp(App):
             info = (home or laid_out or scened)[0].data  # The game's home, else a sector with a layout
             self.load_sector(info["sector"], info["path"], info["node"])
 
+    def _guard_world_dirty(self, target_desc, action):
+        form = self.query_one("#world-form", Form)
+        if not self.world or not form.is_dirty():
+            action()
+            return
+        picked_name = self.world.get("nodes", {}).get(self.world.get("picked", "."), {}).get("name", self.world.get("picked", "."))
+
+        def answered(yes):
+            if yes:
+                action()
+        self.push_screen(ConfirmScreen("Discard unsaved changes on %s and switch to %s?" % (picked_name, target_desc)), answered)
+
     @on(Tree.NodeExpanded, "#world-tree")
     def _world_expanded(self, event):
         info = event.node.data or {}
         if info and "sector" in info and self.world.get("sector") != info["sector"]:
-            self.load_sector(info["sector"], info["path"], ".")
+            self._guard_world_dirty(info["sector"], lambda: self.load_sector(info["sector"], info["path"], "."))
 
     @on(Tree.NodeSelected, "#world-tree")
     def _world_picked(self, event):
@@ -3139,15 +4229,16 @@ class DevApp(App):
         if not info:
             return
         if "location" in info:
-            self.open_in_data(info["location"])
+            self._guard_world_dirty(os.path.basename(info["location"]), lambda: self.open_in_data(info["location"]))
             return
         if self.world.get("sector") != info["sector"]:
-            self.load_sector(info["sector"], info["path"], info["node"])
-        else:
-            self._show_node(info["node"])
+            self._guard_world_dirty(info["sector"], lambda: self.load_sector(info["sector"], info["path"], info["node"]))
+        elif self.world.get("picked") != info["node"]:
+            node_name = self.world.get("nodes", {}).get(info["node"], {}).get("name", info["node"])
+            self._guard_world_dirty(node_name, lambda: self._show_node(info["node"]))
 
     @work(thread=True, exclusive=True, group="world")
-    def load_sector(self, sector, path, picked=".", result=None):
+    def load_sector(self, sector, path, picked=".", result=None, find_needle=""):
         self.call_from_thread(self._set_loading, "#world-form", True)
         try:
             nodes = self.ask("scene_nodes", path=path) if os.path.exists(file_path(path)) else [
@@ -3159,13 +4250,13 @@ class DevApp(App):
             return
         finally:
             self.call_from_thread(self._set_loading, "#world-form", False)
-        self.call_from_thread(self._show_sector, sector, path, nodes, items, picked, result, things)
+        self.call_from_thread(self._show_sector, sector, path, nodes, items, picked, result, things, find_needle)
 
     @staticmethod
     def _sector_scene(layout_path):
         return layout_path.replace("_layout.tscn", ".tscn")
 
-    def _show_sector(self, sector, path, nodes, items, picked, result, things=()):
+    def _show_sector(self, sector, path, nodes, items, picked, result, things=(), find_needle=""):
         self.world = {"sector": sector, "path": path, "nodes": {node["node"]: node for node in nodes}, "map": items, "picked": ".",
                       "scene": self._sector_scene(path), "things": list(things)}
         tree = self.query_one("#world-tree", Tree)
@@ -3189,12 +4280,28 @@ class DevApp(App):
         for node in nodes:
             if node["node"] == ".":
                 continue
-            kind = os.path.basename(node["script"]).replace("_marker.gd", "") if node["script"] else node["type"]
+            vals = node.get("values", {})
+            script_name = os.path.basename(node["script"]) if node["script"] else ""
+            if script_name == "haven_marker.gd":
+                fac = vals.get("faction") or ""
+                kind = "haven (%s)" % fac if fac else "haven"
+            elif script_name == "beacon_marker.gd":
+                bkind = vals.get("kind") or "landmark"
+                owner = vals.get("owner_faction") or ""
+                kind = "%s (%s)" % (bkind, owner) if (bkind == "patrol" and owner) else bkind
+            else:
+                kind = script_name.replace("_marker.gd", "") if script_name else node["type"]
             label = "%s  [dim]%s[/dim]" % (node["name"], kind)
             parent = tree_nodes.get(node["parent"], sector_node)
             info = {"sector": sector, "path": path, "node": node["node"]}
             tree_nodes[node["node"]] = parent.add(label, data=info, expand=True) if node["node"] in parents else parent.add_leaf(label, data=info)
         sector_node.expand()
+        if find_needle and picked == ".":
+            for node_key, node_info in self.world["nodes"].items():
+                vals = node_info.get("values", {})
+                if find_needle in (node_info.get("name"), vals.get("haven_id"), vals.get("display_name"), vals.get("beacon_name")):
+                    picked = node_key
+                    break
         self._show_node(picked if picked in self.world["nodes"] else ".", result)
         target = tree_nodes.get(self.world["picked"])
         if target is not None:
@@ -3326,6 +4433,31 @@ class DevApp(App):
             return MARKERS + GROUP_MARKERS[name], node_path
         return None, None
 
+    def _existing_haven_ids(self):
+        ids = set()
+        for faction in self.faction_view.get("factions", []):
+            for haven in faction.get("havens", []):
+                if haven.get("id"):
+                    ids.add(haven["id"])
+        for haven in self.faction_view.get("neutral_havens", []):
+            if haven.get("id"):
+                ids.add(haven["id"])
+        for node in self.world.get("nodes", {}).values():
+            hid = node.get("values", {}).get("haven_id")
+            if hid:
+                ids.add(hid)
+        return ids
+
+    @staticmethod
+    def _unique_id(base, existing):
+        if base not in existing:
+            return base
+        root = re.sub(r"_\d+$", "", base)
+        n = 2
+        while "%s_%d" % (root, n) in existing:
+            n += 1
+        return "%s_%d" % (root, n)
+
     def action_new_marker(self):
         if not self.world:
             self.notify("Open a sector first", severity="warning")
@@ -3357,11 +4489,53 @@ class DevApp(App):
         if script is None:
             self.notify("Pick a group (%s) or a marker" % ", ".join(GROUP_MARKERS), severity="warning")
             return
+        factions = [(f["id"], f.get("display_name", f["id"])) for f in self.faction_view.get("factions", [])]
+        script_name = os.path.basename(script)
+        if script_name == "haven_marker.gd":
+            def haven_picked(answer):
+                if not answer:
+                    return
+                name = answer["name"]
+                preset_key = answer["preset"]
+                faction = answer["faction"]
+                _, preset_vals = HAVEN_PRESETS_BY_KEY.get(preset_key, ("", {}))
+                values = copy.deepcopy(preset_vals)
+                if preset_key != "blank":
+                    values["haven_id"] = self._unique_id(snake_id(name), self._existing_haven_ids())
+                    values["display_name"] = humanize_node_name(name)
+                if faction:
+                    values["faction"] = faction
+                eff_faction = values.get("faction", "")
+                if preset_key != "blank" and eff_faction and not values.get("ships"):
+                    count = 5 if preset_key in ("hub", "hive") else 4
+                    values["ships"] = {eff_faction: {"$": "int", "v": count}}
+                if values:
+                    self.world_worker("scene_add", "Added %s" % name, parent=parent, name=name, script=script, values=values)
+                else:
+                    self.world_worker("scene_add", "Added %s" % name, parent=parent, name=name, script=script)
+            self.push_screen(MarkerCreateScreen("New haven under %s" % parent, "Station preset", HAVEN_PRESETS, "blank", factions), haven_picked)
+            return
+        if script_name == "beacon_marker.gd":
+            def beacon_picked(answer):
+                if not answer:
+                    return
+                name = answer["name"]
+                kind_key = answer["preset"]
+                faction = answer["faction"]
+                _, preset_vals = BEACON_PRESETS_BY_KEY.get(kind_key, ("", {}))
+                values = copy.deepcopy(preset_vals)
+                values["beacon_name"] = humanize_node_name(name)
+                if kind_key == "patrol" and faction:
+                    values["owner_faction"] = faction
+                self.world_worker("scene_add", "Added %s" % name, parent=parent, name=name, script=script, values=values)
+            self.push_screen(MarkerCreateScreen("New beacon under %s" % parent, "Beacon kind", BEACON_PRESETS, "patrol", factions,
+                                                hide_faction_for=("field", "landmark", "entry")), beacon_picked)
+            return
 
         def named(name):
             if name:
                 self.world_worker("scene_add", "Added %s" % name, parent=parent, name=name, script=script)
-        self.push_screen(NameScreen("New %s under %s: its node name" % (os.path.basename(script)[:-3], parent), "CamelCaseName"), named)
+        self.push_screen(NameScreen("New %s under %s: its node name" % (script_name[:-3], parent), "CamelCaseName"), named)
 
     def action_copy_marker(self):
         picked = self.world.get("picked", ".")
@@ -3392,9 +4566,18 @@ class DevApp(App):
         if node is None or not node["script"].startswith(MARKERS) or picked == ".":
             self.notify("Pick a marker to copy", severity="warning")
             return
-        values = dict(node["values"])
+        values = copy.deepcopy(node["values"])
         place = values.get("translation", {}).get("v", [0.0, 0.0, 0.0])
         values["translation"] = {"$": "Vector3", "v": [place[0] + COPY_OFFSET, place[1], place[2]]}
+        if os.path.basename(node["script"]) == "haven_marker.gd":
+            existing = self._existing_haven_ids()
+            base_id = values.get("haven_id") or snake_id(node["name"])
+            new_id = self._unique_id(base_id, existing)
+            values["haven_id"] = new_id
+            old_disp = str(values.get("display_name") or "").strip()
+            if old_disp:
+                suffix = new_id.rsplit("_", 1)[-1] if "_" in new_id and new_id.rsplit("_", 1)[-1].isdigit() else "2"
+                values["display_name"] = "%s %s" % (re.sub(r"\s+\d+$", "", old_disp), suffix)
         self.world_worker("scene_add", "Copied %s (%d m along x)" % (node["name"], COPY_OFFSET),
                           parent=node["parent"], name=node["name"], script=node["script"], values=values)
 
@@ -3878,6 +5061,33 @@ class DevApp(App):
     def _sector_location(self):
         self.action_open_world_location()
 
+    @on(Button.Pressed, "#sector-galaxy")
+    def _sector_galaxy(self):
+        self.galaxy_worker()
+
+    @work(thread=True, exclusive=True, group="galaxy")
+    def galaxy_worker(self):
+        try:
+            view = self.ask("galaxy")
+        except BridgeError as error:
+            self.call_from_thread(self.notify, "Galaxy: %s" % error, severity="error")
+            return
+        self.call_from_thread(self.push_screen, GalaxyScreen(view), self._galaxy_done)
+
+    def _galaxy_done(self, picked):
+        if not picked:
+            return
+        row = picked["sector"]
+        if picked["action"] == "location":
+            self.open_in_data(row["path"])
+        elif picked["action"] == "world":
+            layout = row.get("layout") or (SECTORS_DIR + "%s/%s_layout.tscn" % (row["id"], row["id"]))
+
+            def go():
+                self._activate_tab("world")
+                self.load_sector(row["id"], layout, ".")
+            self._guard_world_dirty(row["id"], go)
+
     def action_open_world_location(self):
         """Opens the open (or highlighted) sector's LocationTemplate (music, connections, position) in Data."""
         tree = self.query_one("#world-tree", Tree)
@@ -3925,8 +5135,10 @@ class DevApp(App):
     def _economy_done(self, view, picked):
         self.economy_ship = picked["ship"] or self.economy_ship
         if picked["node"]:
-            self._activate_tab("world")
-            self.load_sector(view["sector"], view["layout"], picked["node"])
+            def go():
+                self._activate_tab("world")
+                self.load_sector(view["sector"], view["layout"], picked["node"])
+            self._guard_world_dirty(view["sector"], go)
 
     def action_review_changes(self):
         def done(line):

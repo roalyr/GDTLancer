@@ -150,8 +150,8 @@ func test_course_buttons_with_nothing_selected_say_so():
 
 
 func test_the_hold_notice_names_the_distance():
-	assert_string_starts_with(PlayerControllerScript.hold_notice(601.0), "Holding at weapon range: 601 m off")
-	assert_string_starts_with(PlayerControllerScript.hold_notice(1800.0), "Holding at weapon range: 1.8 km off")
+	assert_string_starts_with(PlayerControllerScript.hold_notice(601.0), "Holding at weapon range (601 m)")
+	assert_string_starts_with(PlayerControllerScript.hold_notice(1800.0), "Holding at weapon range (1.8 km)")
 
 
 class CommandRecorder:

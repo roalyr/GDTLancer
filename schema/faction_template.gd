@@ -9,7 +9,11 @@ class_name FactionTemplate
 
 # Fields that apply only when another field has some values (the dev tool hides the others):
 # field -> {other field: [values it applies with]} or {other field: {"not": [values it does not]}}.
-const SHOWN_WHEN = {"starting_standing": {"no_standing": [false]}}
+const SHOWN_WHEN = {
+	"starting_standing": {"no_standing": [false]},
+	"subcapital_families": {"subcapitals": [true]},
+	"archetype_shares": {"roster": [[]]},
+}
 
 export var display_name: String = ""  # Its name as the player reads it (its id is the file name)
 export var tag: String = ""  # Short faction tag shown in the top HUD and pilot standings (e.g. "FL", "VAF")

@@ -363,7 +363,7 @@ def _model_sheet(v):
                  "scene=" + res(v["scene"])[:-len(".tscn")])
 
 
-EVOLUTION_OPTIONS = ("probe", "frozen", "save_dir", "save_every", "backup_every")  # Passed on to evolution_sim.gd
+EVOLUTION_OPTIONS = ("probe", "frozen", "benchmark", "save_dir", "save_every", "backup_every")  # Passed on to evolution_sim.gd
 
 
 def evolution_sim_args(v):
@@ -373,6 +373,8 @@ def evolution_sim_args(v):
         args.append("--probe")
     if yes(v.get("frozen", "no")):
         args += ["--frozen", "--new"]
+    if yes(v.get("benchmark", "no")):
+        args.append("--benchmark")
     for key in ("save_dir", "save_every", "backup_every"):
         if str(v.get(key, "")).strip():
             args.append("--%s=%s" % (key.replace("_", "-"), v[key].strip()))
@@ -398,6 +400,8 @@ def _islands(v):
 def _evolution_check(v):
     if yes(v.get("frozen", "no")) and not str(v.get("save_dir", "")).strip():
         return ["A frozen run needs its own save folder (never the game's saves): give Save folder, e.g. user://frozen/"]
+    if yes(v.get("benchmark", "no")) and not str(v.get("save_dir", "")).strip():
+        return ["A benchmark run needs its own save folder: give Save folder, e.g. user://benchmark/"]
     return []
 
 
@@ -606,6 +610,7 @@ TASKS = [
                       Ask("follow", "Run it in this terminal instead (ctrl+c kills it, unsaved time lost)", "flag", "no", fresh=True),
                       Ask("probe", "List NPCs stuck in one activity (every 10 simulated minutes)", "flag", "no", fresh=True),
                       Ask("frozen", "Play mode instead: the game's presets, watched headless (a new run; needs a save folder)", "flag", "no", fresh=True),
+                      Ask("benchmark", "Benchmark mode: no-mutation arena run", "flag", "no", fresh=True),
                       Ask("save_dir", "Save folder (empty: evolution's; another keeps a run apart)", default="", optional=True, fresh=True),
                       Ask("save_every", "Simulated minutes between saves (empty: 15)", "float", default="", optional=True),
                       Ask("backup_every", "Simulated hours between backups (empty: 2)", "float", default="", optional=True)],

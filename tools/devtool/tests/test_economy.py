@@ -72,7 +72,7 @@ class EconomyTest(unittest.TestCase):
         lines = economy.scope_lines(ECONOMY)
         self.assertIn("0..50%", dict((what, about) for what, about, _ in lines)["Markups"])
         statuses = {status for _, _, status in lines}
-        self.assertTrue({"shown", "estimated", "after 0.x"} <= statuses)
+        self.assertTrue({"shown", "estimated", "to estimate"} <= statuses)
         self.assertTrue(statuses <= set(economy.STATUS_COLOURS))
 
     def test_the_report_names_problems_routes_and_hulls(self):
@@ -82,7 +82,7 @@ class EconomyTest(unittest.TestCase):
         self.assertIn("Routes for hauler", text)
         self.assertIn("earns its 3000 WP", text)
         self.assertIn("Role estimates for hauler", text)
-        self.assertIn("after 0.x", text)
+        self.assertIn("to estimate", text)
         self.assertEqual(economy.duration(75), "1:15")
         self.assertEqual(economy.duration(5400), "1.5 h")
 

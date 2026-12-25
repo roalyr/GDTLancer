@@ -65,7 +65,7 @@ class FakeBridge:
             return {"path": args["path"], "class": "FakeTemplate", "values": {
                 "name": "Verdant", "count": 3, "share": 0.25, "on": True, "color": {"$": "Color", "v": [0.5, 1.0, 0.25, 1.0]},
                 "list": ["a", "b"], "paint": ""}}
-        if command in ("write", "scene_write", "scene_add", "scene_remove", "scene_instance"):
+        if command in ("write", "create", "scene_write", "scene_add", "scene_remove", "scene_instance"):
             self.writes.append(dict(args, command=command))
             result = {"path": args["path"], "problems": [], "new": []}
             if command == "scene_add":
@@ -112,12 +112,12 @@ class FakeBridge:
                     "archetypes": [dict(design, name="raider_light"), dict(design, name="fighter_heavy"), dict(design, name="fighter_light")]}
         if command == "factions":
             return {"archetypes": ["fighter_light", "fighter_heavy", "raider_light"], "factions": [
-                {"id": "blue", "path": "res://database/factions/verdant.tres", "display_name": "Blue", "enemies": ["red"], "at_war": ["red"],
+                {"id": "blue", "path": "res://database/factions/verdant.tres", "display_name": "Blue", "tag": "BL", "enemies": ["red"], "at_war": ["red"], "rivals": [], "at_rival": [],
                  "pilot_shares": {"rookie": 0.5, "ace": 0.5}, "archetype_shares": {"fighter_light": 1.0, "fighter_heavy": 1.0},
                  "mix": {"fighter_light": 0.6, "fighter_heavy": 0.4}, "havens": [{"sector": "sector_elace", "layout": LAYOUT, "node": "Havens/Port", "id": "port",
                                                           "name": "Port", "ships": {"blue": 4}}]},
-                {"id": "green", "path": "res://database/factions/xenohive.tres", "display_name": "Green", "enemies": [], "at_war": [], "pilot_shares": {}, "archetype_shares": {}, "mix": {}, "havens": []},
-                {"id": "red", "path": "res://database/factions/violet.tres", "display_name": "Red", "enemies": ["blue"], "at_war": ["blue"], "pilot_shares": {}, "archetype_shares": {}, "mix": {}, "havens": []}]}
+                {"id": "green", "path": "res://database/factions/xenohive.tres", "display_name": "Green", "tag": "GR", "enemies": [], "at_war": [], "rivals": [], "at_rival": [], "pilot_shares": {}, "archetype_shares": {}, "mix": {}, "havens": []},
+                {"id": "red", "path": "res://database/factions/violet.tres", "display_name": "Red", "tag": "RD", "enemies": ["blue"], "at_war": ["blue"], "rivals": [], "at_rival": [], "pilot_shares": {}, "archetype_shares": {}, "mix": {}, "havens": []}]}
         if command == "user_dir":
             return {"path": self.user_dir}
         if command == "parts":
@@ -132,6 +132,16 @@ class FakeBridge:
         if command == "economy":
             self.log.append(("economy", args["sector"]))
             return ECONOMY
+        if command == "galaxy":
+            return {"sectors": [
+                {"id": "sector_elace", "path": "res://database/locations/sector_elace.tres", "name": "Elace", "sector_type": "system",
+                 "global_position": [0.0, 0.0, 0.0], "connections": ["sector_cob"], "traffic_weight": 2.0,
+                 "mineral_density": 2.0, "danger_level": 1, "has_layout": True, "layout": LAYOUT, "havens": 5},
+                {"id": "sector_cob", "path": "res://database/locations/sector_cob.tres", "name": "Cob", "sector_type": "system",
+                 "global_position": [-558000.0, 11000.0, 124800.0], "connections": ["sector_elace"], "traffic_weight": 1.0,
+                 "mineral_density": 3.0, "danger_level": 2, "has_layout": True,
+                 "layout": "res://scenes/levels/sectors/sector_cob/sector_cob_layout.tscn", "havens": 3},
+            ]}
         if command == "look":
             music_field = {"name": "stream", "type": "Object", "hint_name": "resource", "hint_string": "AudioStream", "comment": ""}
             return {"shaders": [{"path": "res://assets/art/shaders/solid.gdshader", "materials": ["res://m.tres"], "scenes": []}],
@@ -823,7 +833,16 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             wars.move_cursor(row=1, column=1)  # green x blue
             app.action_toggle_war()
             await self._started(pilot, app)
-            self.assertEqual(fake.writes, [dict(command="write", path="res://database/factions/xenohive.tres", values={"enemies": ["blue"]})])
+            self.assertEqual(sorted((w["path"], tuple(w["values"]["enemies"])) for w in fake.writes),
+                             [("res://database/factions/verdant.tres", ("red", "green")),
+                              ("res://database/factions/xenohive.tres", ("blue",))], "War writes both lists mutually")
+            fake.writes.clear()
+            wars.move_cursor(row=0, column=3)  # blue x red: enemies -> toggle rival clears enemies and sets rivals
+            app.action_toggle_rival()
+            await self._started(pilot, app)
+            self.assertEqual(sorted((w["path"], tuple(w["values"]["rivals"]), tuple(w["values"]["enemies"])) for w in fake.writes),
+                             [("res://database/factions/verdant.tres", ("red",), ()),
+                              ("res://database/factions/violet.tres", ("blue",), ())], "Rival writes both lists and clears enemies")
             fake.writes.clear()
             app._pick_faction("blue")
             shown = str(app.query_one("#roster").render())
@@ -938,7 +957,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(str(screen.query_one("#economy-table", DataTable).get_row_at(0)[0]), "hauler")
             await pilot.press("o")
             await pilot.pause()
-            self.assertIn("after 0.x", " ".join(str(cell) for row in range(screen.query_one("#economy-table", DataTable).row_count)
+            self.assertIn("to estimate", " ".join(str(cell) for row in range(screen.query_one("#economy-table", DataTable).row_count)
                                                for cell in screen.query_one("#economy-table", DataTable).get_row_at(row)))
             await pilot.press("m")
             await pilot.pause()
@@ -1077,7 +1096,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             form = await self._form_with(pilot, app, fields, {"buys": {"commodity_ore": 1.5}}, MARKER)
             buys = form.fields[0].editor
             row = buys.rows()[0]
-            self.assertIn("pays 30 WP a unit", str(row.query_one(".pair-about").content))
+            self.assertIn("pays 24 WP a unit", str(row.query_one(".pair-about").content))
             self.assertIn("Buys only these 1", str(buys.query_one(".pairs-total").content))
             row.query_one(devapp.Input).value = ""
             await pilot.pause()
@@ -1095,8 +1114,8 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertIn("4 travellers", str(traffic.query_one(".pairs-total").content))
             traffic.add_row()
             await pilot.pause()
-            self.assertEqual(form.changes(), {"traffic": {"": {"$": "int", "v": 4}, "fighter": {"$": "int", "v": 1}}},
-                             "Families from the archetypes; \"\" is any")
+            self.assertEqual(form.changes(), {"traffic": {"": {"$": "int", "v": 4}, "combat": {"$": "int", "v": 1}}},
+                             "Valid traffic hull lines/roles; \"\" is any")
             self.assertEqual(devapp.traffic_count({"traffic": {"": 4, "fighter": 1}}), 5)
 
     async def test_a_field_the_game_does_not_read_says_so(self):
@@ -1107,8 +1126,8 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                       {"name": "connections", "type": "PoolStringArray", "hint_name": "", "hint_string": "", "comment": ""}]
             form = await self._form_with(pilot, app, fields, {"radiation_level": 0.0, "connections": []},
                                          devapp.data.DEFINITIONS + "location_template.gd")
-            self.assertEqual(len(form.fields[0].query(".not-in-game")), 1)
-            self.assertEqual(len(form.fields[1].query(".not-in-game")), 0)
+            self.assertEqual(len(form.fields[0].query(".not-in-game")), 0)
+            self.assertEqual(len(form.fields[1].query(".not-in-game")), 1)
 
     async def test_typing_q_in_a_field_types_it(self):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
@@ -1302,6 +1321,260 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             app.query_one("#tasks-filter", Input).value = "validate"
             await pilot.pause()
             self.assertEqual(app.query_one("#tasks", DataTable).row_count, 1)
+
+    async def test_haven_presets_copy_unique_id_and_buys_preview(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._open_sector(pilot, app)
+            # ctrl+d on a haven assigns a unique haven_id
+            app.action_copy_marker()
+            await self._started(pilot, app)
+            copy = fake.writes[-1]
+            self.assertEqual(copy["command"], "scene_add")
+            self.assertEqual(copy["values"]["haven_id"], "port_2")
+            # buys preview multiplies by PRICE_CARGO_SELL_SHARE (0.8)
+            haven_specials = app.specials(MARKER)
+            sell_share = devapp.constant_number("PRICE_CARGO_SELL_SHARE", 0.8)
+            about = haven_specials["buys"].about("commodity_ore", 1.0)
+            self.assertIn("pays %d WP" % round(20 * 1.0 * sell_share), about)
+            # ships is an integer PairsEditor and prefer_role is a dropdown
+            self.assertTrue(haven_specials["ships"].integer)
+            self.assertIsNotNone(haven_specials["ships"].pairs)
+            self.assertIn("prospector", [v for v, _ in haven_specials["prefer_role"].choices])
+            # MarkerCreateScreen with hub preset populates values
+            app._show_node("Havens")
+            app.action_new_marker()
+            await pilot.pause()
+            self.assertIsInstance(app.screen, devapp.MarkerCreateScreen)
+            app.screen.query_one("#marker-name", Input).value = "TestHub"
+            app.screen.query_one("#marker-preset").value = "hub"
+            app.screen.query_one("#marker-faction").value = "blue"
+            await pilot.press("enter")
+            await self._started(pilot, app)
+            created = fake.writes[-1]
+            self.assertEqual(created["name"], "TestHub")
+            self.assertTrue(created["values"]["shipyard"])
+            self.assertEqual(created["values"]["haven_id"], "test_hub")
+            self.assertEqual(created["values"]["display_name"], "Test Hub")
+            self.assertEqual(created["values"]["faction"], "blue")
+            self.assertEqual(created["values"]["ships"], {"blue": {"$": "int", "v": 5}})
+
+    async def test_galaxy_screen_and_sector_problem_routing(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._open_sector(pilot, app)
+            app.query_one("#sector-galaxy").press()
+            await self._started(pilot, app)
+            self.assertIsInstance(app.screen, devapp.GalaxyScreen)
+            self.assertEqual(app.screen.query_one("#galaxy-table", DataTable).row_count, 2)
+            await pilot.press("escape")
+            await pilot.pause()
+            # action_open_problem routes sector scene .tscn to World, not Models
+            app.problems = [("sectors", "res://scenes/levels/sectors/sector_elace/sector_elace.tscn", "Bad scene")]
+            table = app.query_one("#problems", DataTable)
+            table.clear()
+            table.add_row("sectors", "res://scenes/levels/sectors/sector_elace/sector_elace.tscn", "Bad scene")
+            table.move_cursor(row=0)
+            app.action_open_problem()
+            await self._started(pilot, app)
+            self.assertEqual(app.query_one("#main-tabs").active, "world")
+            self.assertEqual(app.world["picked"], devapp.SCENE)
+
+    async def test_form_sorts_not_in_game_fields_last_and_location_connections(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            app.open_file = "res://database/locations/sector_elace.tres"
+            loc_specials = app.specials("res://schema/location_template.gd")
+            self.assertIsNotNone(loc_specials["connections"].multi)
+            self.assertNotIn("sector_elace", [v for v, _ in loc_specials["connections"].multi])
+            form = app.query_one("#data-form", devapp.Form)
+            fields = [
+                {"name": "is_procedural", "type": "bool", "hint_name": "", "hint_string": "", "comment": ""},
+                {"name": "location_name", "type": "String", "hint_name": "", "hint_string": "", "comment": ""},
+                {"name": "connections", "type": "PoolStringArray", "hint_name": "", "hint_string": "", "comment": ""},
+            ]
+            form.show("Location", fields, {"is_procedural": False, "location_name": "Elace", "connections": ["sector_cob"]},
+                      "res://schema/location_template.gd")
+            await pilot.pause()
+            self.assertEqual([e.field["name"] for e in form.fields], ["location_name", "connections", "is_procedural"])
+            self.assertIsInstance(form.fields[1].editor, devapp.ListEditor)
+
+    async def test_faction_specials_and_roster_variants(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            app.open_file = "res://database/factions/blue.tres"
+            fac_specials = app.specials("res://schema/faction_template.gd")
+            traffic_keys = [k for k, _ in fac_specials["traffic"].pairs]
+            for expected in ("combat", "industrial", "logistics", "xeno", "raider", "scavenger"):
+                self.assertIn(expected, traffic_keys)
+            for field in ("enemies", "rivals", "subcapital_families"):
+                self.assertIsNotNone(fac_specials[field].multi, field)
+            self.assertNotIn("blue", [k for k, _ in fac_specials["enemies"].multi])
+            self.assertIn("commodity_ore", [k for k, _ in fac_specials["salvage_as"].choices])
+            rendered = devapp.roster_text({
+                "pilot_shares": {},
+                "archetype_shares": {"hornet": 0.3},
+                "mix": {"hornet": 1.0},
+                "roster": [{"archetype": "hornet", "share": 0.3, "variant": "stealth", "job": "patrol"}],
+            })
+            self.assertIn("Named variants", rendered)
+            self.assertIn("hornet/stealth (patrol)", rendered)
+
+    async def test_roster_editor_and_faction_create(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            # Filtered dropdowns for hull_material, station_material, ship_scene, and structured roster
+            app.open_file = "res://database/factions/blue.tres"
+            fac_specials = app.specials("res://schema/faction_template.gd")
+            self.assertIsNotNone(fac_specials["roster"].roster)
+            mat_keys = [k for k, _ in fac_specials["hull_material"].choices]
+            self.assertIn("res://assets/art/materials_generic/paint_verdant.tres", mat_keys)
+            self.assertEqual([k for k, _ in fac_specials["station_material"].choices], mat_keys)
+            self.assertIn("res://scenes/prefabs/ships/placeholders/fighter_light.tscn",
+                          [k for k, _ in fac_specials["ship_scene"].choices])
+            # ListEditor with allow_duplicates=True permits duplicate part ids
+            dup_sp = devapp.Special(multi=[("p1", "Part 1"), ("p2", "Part 2")], allow_duplicates=True)
+            led = devapp.ListEditor(dup_sp, ["p1", "p1"])
+            # Mount inside Form to verify value() and RosterEditor behavior
+            form = app.query_one("#data-form", devapp.Form)
+            roster_fields = [
+                {"name": "roster", "type": "Array", "hint_name": "", "hint_string": "", "comment": ""},
+                {"name": "archetype_shares", "type": "Dictionary", "hint_name": "", "hint_string": "", "comment": "",
+                 "when": {"roster": [[]]}},
+            ]
+            form.show("Faction", roster_fields, {
+                "roster": [{"archetype": "fighter_light", "share": 0.3, "variant": "stealth", "add_parts": ["tool_laser", "tool_laser"]}],
+                "archetype_shares": {},
+            }, "res://schema/faction_template.gd")
+            await pilot.pause()
+            await pilot.pause()
+            self.assertIsInstance(form.fields[0].editor, devapp.RosterEditor)
+            self.assertEqual(form.fields[0].editor.value()[0]["add_parts"], ["tool_laser", "tool_laser"])
+            self.assertFalse(form.fields[1].display, "archetype_shares hides when roster is non-empty")
+            # Direct check on allow_duplicates ListEditor
+            await form.query_one(".form-fields").mount(led)
+            await pilot.pause()
+            self.assertEqual(led.value(), ["p1", "p1"])
+            # roster_text renders variant_previews with spawn share %, stats, and warnings
+            rendered = devapp.roster_text({
+                "pilot_shares": {},
+                "archetype_shares": {"hornet": 0.3},
+                "mix": {"hornet": 1.0},
+                "variant_previews": [{
+                    "archetype": "hornet", "variant": "ghost", "job": "hunt", "share": 0.3,
+                    "spawn_share": 0.45, "hull": 120.0, "top_speed": 180.0, "gun_dps": 22.5, "cargo": 10,
+                    "behavior": {"quiet": 0.9}, "warnings": ["remove 'x' not on base hornet"],
+                }],
+            })
+            self.assertIn("Roster & variants", rendered)
+            self.assertIn("hornet/ghost", rendered)
+            self.assertIn("45.0%", rendered)
+            self.assertIn("quiet=0.9", rendered)
+            self.assertIn("remove 'x' not on base hornet", rendered)
+            # ctrl+n on Factions tab opens FactionCreateScreen and creates a preset faction
+            app._activate_tab("factions-tab")
+            await pilot.pause()
+            app.action_new_faction()
+            await pilot.pause()
+            self.assertIsInstance(app.screen, devapp.FactionCreateScreen)
+            app.screen.query_one("#fc-id", Input).value = "iron_guild"
+            app.screen.query_one("#fc-name", Input).value = "Iron Guild"
+            app.screen.query_one("#fc-tag", Input).value = "IG"
+            app.screen.query_one("#fc-preset").value = "hive"
+            await pilot.press("enter")
+            await self._started(pilot, app)
+            created = fake.writes[-1]
+            self.assertEqual(created["command"], "create")
+            self.assertEqual(created["path"], "res://database/factions/iron_guild.tres")
+            self.assertEqual(created["values"]["template_id"], "iron_guild")
+            self.assertEqual(created["values"]["tag"], "IG")
+            self.assertTrue(created["values"]["hive_growth"])
+            self.assertTrue(created["values"]["no_standing"])
+
+    async def test_search_screen_and_consistency_fixes(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            # Canonical archetype ordering
+            self.assertLess(devapp.archetype_order("hornet"), devapp.archetype_order("orca"))
+            self.assertLess(devapp.archetype_order("orca"), devapp.archetype_order("basalt"))
+            self.assertLess(devapp.archetype_order("basalt"), devapp.archetype_order("xeno_drone"))
+            # ShipDesign specials
+            sd_specials = app.specials("res://schema/ship_design.gd")
+            self.assertTrue(sd_specials["add_parts"].allow_duplicates)
+            self.assertTrue(sd_specials["remove_parts"].allow_duplicates)
+            self.assertIn("subcapital", [k for k, _ in sd_specials["weight_class"].choices])
+            self.assertIn("combat", [k for k, _ in sd_specials["hull_line"].choices])
+            # EconomyScreen Activities view
+            app.push_screen(devapp.EconomyScreen(ECONOMY))
+            await pilot.pause()
+            app.screen.action_view("activities")
+            await pilot.pause()
+            self.assertGreater(app.screen.query_one("#economy-table", DataTable).row_count, 0)
+            await pilot.press("escape")
+            await pilot.pause()
+            # Project Search (ctrl+k)
+            app.action_project_search()
+            await pilot.pause()
+            self.assertIsInstance(app.screen, devapp.SearchScreen)
+            app.screen.query_one("#search-query", Input).value = "HAVEN_BEACON_RADIUS"
+            await pilot.press("enter")
+            await self._started(pilot, app)
+            self.assertGreater(len(app.screen.results), 0)
+            self.assertIn("HAVEN_BEACON_RADIUS", str(app.screen.query_one("#search-preview").content))
+            await pilot.press("escape")
+            await pilot.pause()
+
+    async def test_audit_regression_fixes(self):
+        # tasks._evolution_check requires save_dir for benchmark mode
+        self.assertTrue(tasks._evolution_check({"benchmark": "yes", "save_dir": ""}))
+        self.assertEqual(tasks._evolution_check({"benchmark": "yes", "save_dir": "user://bench/"}), [])
+        # strings.placeholders does not misread "20% of sales" as an octal printf placeholder
+        from devtool import strings as strings_mod
+        self.assertEqual(strings_mod.placeholders("within 3 km for 20% of sales + standing."), [])
+        # MarkerCreateScreen keeps faction on blank preset and fills ships on hive preset
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._open_sector(pilot, app)
+            app._show_node("Havens")
+            app.action_new_marker()
+            await pilot.pause()
+            app.screen.query_one("#marker-name", Input).value = "BlankFaction"
+            app.screen.query_one("#marker-preset").value = "blank"
+            app.screen.query_one("#marker-faction").value = "blue"
+            await pilot.press("enter")
+            await self._started(pilot, app)
+            self.assertEqual(fake.writes[-1]["values"]["faction"], "blue")
+            app._show_node("Havens")
+            app.action_new_marker()
+            await pilot.pause()
+            app.screen.query_one("#marker-name", Input).value = "NewHive"
+            app.screen.query_one("#marker-preset").value = "hive"
+            await pilot.press("enter")
+            await self._started(pilot, app)
+            self.assertEqual(fake.writes[-1]["values"]["faction"], "xenohive")
+            self.assertEqual(fake.writes[-1]["values"]["ships"], {"xenohive": {"$": "int", "v": 5}})
+            # BeaconMarker hides faction selector when kind != patrol
+            app._show_node(".")
+            app.world["nodes"]["Beacons"] = {"node": "Beacons", "name": "Beacons", "parent": ".", "script": "", "type": "Spatial", "fields": [], "values": {}}
+            app._show_node("Beacons")
+            app.action_new_marker()
+            await pilot.pause()
+            app.screen.query_one("#marker-preset").value = "field"
+            await pilot.pause()
+            self.assertFalse(app.screen.query_one("#marker-faction").display)
+            await pilot.press("escape")
+            await pilot.pause()
 
 
 if __name__ == "__main__":

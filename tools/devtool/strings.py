@@ -12,7 +12,7 @@ from . import tasks
 PATH = "database/strings/strings.json"
 LANGUAGES = ["en", "uk"]  # As Strings.LANGUAGES; the first is the fallback every key needs
 LANGUAGE_NAMES = {"en": "English", "uk": "Ukrainian"}
-PLACEHOLDER = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[sdifcxXo%]")
+PLACEHOLDER = re.compile(r"%[-+0#]*\d*(?:\.\d+)?[sdifcxXo%]")
 # Where the code names a key outright (Strings.t("key"), a scene's "str" meta, a msg. key kept in a
 # constant); keys built at run time ("options.%s.name", "word.", "name.") are not checked this way.
 KEY_USES = [re.compile(r'Strings\.t\("([a-z0-9_.]+)"'), re.compile(r'"str": "([a-z0-9_.]+)"'),

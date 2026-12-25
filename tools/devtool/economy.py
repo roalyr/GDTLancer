@@ -43,7 +43,7 @@ SCOPE = [
     ("Salvage", "Best buyer price per unit for scrap, salvaged parts, intact components, xeno-biotech and relic alloys", "estimated"),
     ("Bounties and wages", "Patrol pay per hour (of ship value) and war/posted bounties per equal-value kill", "estimated"),
     ("Running costs", "Hull repair share, bounties needed to cover a half-hull repair, and trade-in hull loss", "estimated"),
-    ("Between sectors", "Routes across jumps and their fuel; stock that pays only in another sector becomes a warning (SectorEconomy.STOCK_MUST_PAY_IN_SECTOR)", "after 0.x"),
+    ("Between sectors", "4 sectors are connected and playable, though 0.x still checks in-sector outlets (SectorEconomy.STOCK_MUST_PAY_IN_SECTOR = true)", "to estimate"),
 ]
 STATUS_COLOURS = {"shown": "green", "checked": "green", "estimated": "cyan", "to estimate": "yellow", "after 0.x": "dim"}
 

@@ -86,7 +86,6 @@ roster = [ {
 "share": 0.2,
 "variant": "defender"
 }, {
-"add_parts": [ "preset_scanner" ],
 "archetype": "quartz",
 "job": "mine",
 "share": 0.2,

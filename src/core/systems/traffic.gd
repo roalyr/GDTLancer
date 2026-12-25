@@ -145,7 +145,7 @@ static func best_genome(faction: String, role: String) -> Dictionary:
 					for add_id in picked.get("add_parts", []):
 						var part: Dictionary = ShipDesignScript.part_of(str(add_id))
 						if not part.empty():
-							var group: String = "tools" if part.kind == "harpoon" or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
+							var group: String = "tools" if PartCatalogScript.SPECIAL_TOOLS.has(part.kind) or part.kind in PartCatalogScript.TOOL_KINDS else "modules"
 							if not g.has(group):
 								g[group] = []
 							Evolution._place_genome_part(g[group], part)

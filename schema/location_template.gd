@@ -41,7 +41,7 @@ export(AudioStream) var music_combat = null  # A hostile sees you, or you are un
 ## IDs of connected sectors. These define the sector graph and jump routes.
 export var connections: PoolStringArray = PoolStringArray()
 ## system (a whole star system: star, planets, moons, companions) / deep_space / hazard_zone
-export var sector_type: String = "system"
+export(String, "system", "deep_space", "hazard_zone") var sector_type: String = "system"
 ## Base traveller traffic pull (0.0 = no travellers spawn here; >= Constants.TRAFFIC_HUB_WEIGHT = hub where travellers restock/refuel).
 export var traffic_weight: float = 1.0
 

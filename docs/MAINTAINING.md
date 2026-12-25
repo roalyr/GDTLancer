@@ -7,7 +7,7 @@ The third of the guides the [README](../README.md#documentation) lists, after [G
 
 **How to read it:** the sections go from everyday to rare. Checks and releases come first, then the optional probes and playtests. Evolution comes after them: a long-running balance tool, needed only after a rule change ([When to run evolution](#when-to-run-evolution)); read its sections in order the first time. The development tool's own code comes last.
 
-**Where the tasks are:** the Tools tab (`0`) hides them until you press `m`, which also shows evolution's status and its keys (`x` stops it, `n` starts a new era). From a terminal, `tools/dev.py list` shows them as the Maintainer group.
+**Where the tasks are:** the Tools tab (`8`) hides them until you press `m`, which also shows evolution's status and its keys (`x` stops it, `n` starts a new era). From a terminal, `tools/dev.py list` shows them as the Maintainer group.
 
 **Contents**
 - [Checks: tests, selftest, soak](#checks-tests-selftest-soak)
@@ -91,7 +91,7 @@ It is not worth running for changes that do not reach a fight or a trade: models
 
 ### Running evolution
 
-Everything here is in the Tools tab (`0`) after `m`. The tab then shows evolution's status: running or done, its era, its pace, its save, newest backup and newest log. `x` stops a run, `n` starts a new era.
+Everything here is in the Tools tab (`8`) after `m`. The tab then shows evolution's status: running or done, its era, its pace, its save, newest backup and newest log. `x` stops a run, `n` starts a new era.
 
 - **One process (simplest):** **Run evolution (headless)**. It goes on with the current era, detached: the menu comes back at once, its console goes to `user://evolution/continued_<date>.log`, and `x` stops it. It will not start a second run. Its `follow` option runs it in the terminal instead (`ctrl+c` then kills it, losing what it has not saved).
 - **Islands (faster: several cores and laptops):** **Evolution islands**, action `run`, with the number of segments. See [Islands](#islands-evolution-on-several-machines) below.
@@ -123,7 +123,7 @@ All from Tools, `m`, **Evolution islands**:
 
 ### Watching a run
 
-- **The Tools tab** (`0`, `m`): running or done, the simulated time, the pace, and for islands which island a segment waits for and whether a stop was asked.
+- **The Tools tab** (`8`, `m`): running or done, the simulated time, the pace, and for islands which island a segment waits for and whether a stop was asked.
 - **Evolution report** (Maintainer): the newest life log in words: each faction's niches, its best designs with their fitness, lives, kills, deaths and earnings, and which parts and roles are flown.
 - **The logs**, in `user://evolution/` (`~/.local/share/godot/app_userdata/GDTLancer/evolution/`):
   - `logs/islands_<date>.log`: islands' segments. A good segment ends with `MERGE ok <N> islands ...: <lives> lives ended` and `backup islands_t<hours>h.sav`.
@@ -154,9 +154,9 @@ The content rules flag both when they are needed.
 Do this as often as you like while an era runs (every hour or few), or once at its end. Era `N` is the one in the Tools tab.
 1. Tools, `m`, **Export presets from evolution**: `Minimum lives` 5 (or 10: fewer designs, on firmer evidence), `Empty ... first` yes, `To this folder` `res://tools/data/drafts/era<N>_min5/`. It says "no niche's best has 5 lives yet" when it is too early: try again later.
 2. **Pick archetypes from drafts**, folder `era<N>_min5`.
-3. Overview (`1`): press `f` (the archetypes from their ship designs' new bases), then `c` for `CATALOG.md`. Every rule must be green.
+3. Overview (`1`): press `f` (rebuilds archetypes from their ship designs and rewrites `CATALOG.md`). Every rule must be green.
 4. Tools, **Run the tests**. They must all pass.
-5. Look at what changed: the Archetypes tab (`3`) side by side, `p` to price the designs again (a new base can make a tweak cost more), `d` on two designs to make them duel, and play the game a little.
+5. Look at what changed: Ships & Parts (`4`) > **Archetypes** side by side, `p` to price the designs again (a new base can make a tweak cost more), `d` on two designs to make them duel, and play the game a little.
 6. Commit: Tools, `g`. To keep the old archetypes instead, **Put back this file** on the files under `tools/data/ship_designs/` and `database/compiled/` (or untick them), and commit only the drafts and the catalog.
 7. **Export the debug APK** to try it on a phone.
 
@@ -223,4 +223,4 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
 ## History
 
 - The code was frozen on 2026-11-22. The notes on work left undone then (CPU and GPU optimisation work orders, view-detail and scar-mesh checks in play, the handover playtest) were deleted; they are in git history (last in c03a118).
-- The archetypes' character sheets were `docs/PRESETS.md` until 2026-11-24; they are data now, `database/agents/` (eff1f0f).
+- The archetypes' character sheets were `docs/PRESETS.md` until 2026-11-24; they now live in `tools/data/ship_designs/` and compile to `database/compiled/archetypes/`.

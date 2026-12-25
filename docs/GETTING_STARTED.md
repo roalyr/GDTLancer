@@ -51,16 +51,17 @@ Set them in your shell profile (for example `export GODOT=~/apps/godot-3.6.2/god
 
    (`tools/devtool/setup.sh` does the first step on its own: to set up ahead, or `--fresh` to repair the venv. Opening the project once in the Godot editor also imports it.)
 3. The tool opens on the **Overview** tab, which checks everything. If Godot or Blender is missing or is the wrong version, or the project was never imported, a red **Setup** line says what to do.
-4. Play the game: Tools tab (`0`), then **Play**. Or run `godot` in the project folder.
+4. Play the game: Tools tab (`8`), then **Play**. Or run `godot` in the project folder.
 
 ## Finding your way round the tool
 
 The tool is a menu in the terminal. Everything you edit, you edit here: it checks every save against the game's rules, and it can undo.
 
 **Keys that work on every tab:**
-- `1` to `9`, `0` and `-` switch tabs. Tab and shift+Tab move between boxes.
+- `1` to `8` switch tabs (pressing a parent tab again cycles its sub-tabs). Tab and shift+Tab move between boxes.
 - Enter opens or runs what is picked.
 - `ctrl+s` saves. `ctrl+u` undoes the last save (press it again to undo the one before).
+- `ctrl+k` opens lazy project search across scripts, docs, scenes, and data (highlights enclosing functions/paragraphs).
 - `?` shows the keys. Plain letters are each tab's own actions, and the footer lists them.
 - `q` quits.
 
@@ -69,24 +70,21 @@ The tool is a menu in the terminal. Everything you edit, you edit here: it check
 | Key | Tab | What it is for |
 |---|---|---|
 | `1` | Overview | Is everything right? Every problem, and what is out of date |
-| `2` | Models | Ship, station and rock models |
-| `3` | Archetypes | The ship designs the game flies |
-| `4` | Factions | Who is at war, and what each faction flies |
-| `5` | World | Sectors: their bodies, stations and beacons, on a map |
-| `6` | Parts | Weapons, modules, cargo and starting kits |
-| `7` | Look | Shaders, paints and music |
-| `8` | Data | Every data file, in a form |
-| `9` | Constants | The game's tuning values |
-| `0` | Tools | Everything else: play, tests, commit |
-| `-` | Strings | Every word the player reads, in each language |
+| `2` | World | Sectors: their bodies, stations and beacons, on a map, plus Economy and Galaxy views |
+| `3` | Factions | Who is at war, and what each faction flies |
+| `4` | Ships & Parts | Sub-tabs: **Archetypes** (the ship designs the game flies) and **Parts & Economy** (weapons, modules, cargo, starting kits, trade) |
+| `5` | Art & Audio | Sub-tabs: **Models** (ship, station and rock models) and **Shaders, Paints & Music** |
+| `6` | Data & Constants | Sub-tabs: **Data files** (every data file in a form) and **Constants.gd** |
+| `7` | Strings | Every word the player reads, in each language |
+| `8` | Tools | Everything else: play, tests, commit |
 
-You don't need most of these at first. The two changes below use only Strings, Parts, Data, the Overview and Tools.
+You don't need most of these at first. The two changes below use only Strings, Ships & Parts, Data & Constants, Overview, and Tools.
 
 ## Your first change: a word the player reads
 
-1. Press `-` for Strings. Type `menu.button` in the box at the top: the list keeps only the main menu's buttons.
+1. Press `7` for Strings. Type `menu.button` in the box at the top: the list keeps only the main menu's buttons.
 2. Pick `menu.button.new`. Its English and Ukrainian texts show on the right. Change the English from `New` to `Begin`, then press `ctrl+s`. The tool saves it and says whether anything is wrong (a language left empty, say).
-3. Tools (`0`), **Play**. The game opens on its main menu, and the first button now reads Begin.
+3. Tools (`8`), **Play**. The game opens on its main menu, and the first button now reads Begin.
 4. Quit the game. Back in the tool, `ctrl+u` puts the word back.
 
 What this shows: every word the player reads is a key with a text in each language; a save is checked at once; and `ctrl+u` takes it back.
@@ -95,11 +93,11 @@ What this shows: every word the player reads is a key with a text in each langua
 
 Some data you edit, and some is **derived**: tools work it out from other data. A part's stats (its damage, range, price) are made from its **law genes**, and every ship design that fits the part carries a copy of those genes. So one edit can leave other files out of date. The Overview finds them and gives you the key that brings them up to date.
 
-1. Parts (`6`), `w` for weapons. Pick **Laser Mk I-light** and press Enter. It opens in Data: a form built from the part's script, with a note on each field.
+1. Ships & Parts (`4`) > **Parts & Economy**, `w` for weapons. Pick **Laser Mk I-light** and press Enter. It opens in Data: a form built from the part's script, with a note on each field.
 2. Find `law_genes` and raise `energy` a little (from 2.511 to 3, say). Press `ctrl+s`.
 3. Overview (`1`): it says the laser's stats are not what its law genes give. Press `a`: the tool rebuilds them from the genes.
-4. It then says some archetypes are out of date: every design that fits a light laser. Press `f` to build them again. If it says `CATALOG.md` is out of date, press `c`. Then everything is green.
-5. Tools (`0`), `g`: the review lists every file the change touched (the laser and the designs rebuilt from it). This is where you would write a message and commit.
+4. It then says some archetypes are out of date: every design that fits a light laser. Press `f` to rebuild both the archetypes and `CATALOG.md`. Then everything is green.
+5. Tools (`8`), `g`: the review lists every file the change touched (the laser and the designs rebuilt from it). This is where you would write a message and commit.
 
 To put it back, do it again with the old value: `energy` back to 2.511, save, then `a` and `f` on the Overview. The review (`g`) then shows nothing left over.
 

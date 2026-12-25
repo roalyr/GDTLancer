@@ -34,45 +34,48 @@ Where each kind lives: [Where things live](#where-things-live). Words you don't 
 ## Common tasks
 
 **Tune a weapon or module**
-1. Parts tab (`6`): pick the part and press Enter. It opens in Data.
+1. Ships & Parts (`4`) > **Parts & Economy**: pick the part and press Enter. It opens in Data.
 2. Edit its `law_genes`, not its stats: the stats are made from the genes. Save.
 3. Overview (`1`): press `a` to rebuild the part's stats from its genes.
-4. If the Overview then says the archetypes are out of date, press `f`. If it says `CATALOG.md` is out of date, press `c`.
+4. If the Overview then says the archetypes or `CATALOG.md` are out of date, press `f`.
 
 **Add a faction**
-1. Data (`8`), Factions, `ctrl+n`. Set its `display_name`, `color` and paints.
-2. Factions tab (`4`): set its wars; `e`, then set its `pilot_shares` and `archetype_shares`.
-3. World (`5`): give it havens (see the next task).
+1. Factions (`3`), `ctrl+n`: pick an id, `display_name`, `tag`, and a starter preset (`Lawful House`, `Open Freeport`, `Outlaw / Raiders`, `Syndicate / Grey Market`, `Alien Hive`, or `Blank`).
+2. Back on Factions (`3`), toggle mutual diplomacy (`w` for war/peace, `r` for rival/clear); press `e` to edit paints, `pilot_shares`, `traffic`, and the structured `roster` in Data.
+3. World (`2`): give it havens (see the next task).
 
 **Add a station to a sector**
-1. World (`5`): open the sector, pick its layout and press `ctrl+n`. Choose a haven marker.
-2. Set its `haven_id`, `display_name`, `faction` and `model` (a station scene from the list).
-3. Set who lives there (`ships`), its services, and its trade (`buys`, `sells`).
+1. World (`2`): open the sector, pick `Havens` (or an existing haven) and press `ctrl+n`. Pick a node name, a station preset (`Hub / Shipyard`, `Outpost`, `Refinery`, `Den`, `Xenohive`, or `Blank`), and an optional faction. (Pressing `ctrl+d` on an existing haven duplicates it with an auto-unique `haven_id`.)
+2. Adjust its `haven_id`, `display_name`, `faction` and `model` (a station scene from the list) if needed.
+3. Set who lives there (`ships`, faction count picker), its services (`repair`, `rearm` or `rearm_utility`/`rearm_weapons`, `shipyard`, `platforms`), and its trade (`buys`, `sells`).
 4. Check the trade in **Economy**: the Problems view lists stock that sells nowhere and buy-and-sell-back loops.
 
 **Make a new sector**
-1. World (`5`): **New sector**. This makes its folder, scene, layout (with its entry beacon) and Location file.
+1. World (`2`): **New sector**. This makes its folder, scene, layout (with its entry beacon) and Location file.
 2. Pick **Scene** and press `ctrl+n` to add a star, planet, moon or belt. It is a copy of one you pick, named by the rules.
-3. Change each body's looks in the Godot editor: pick it in World and press `e` to open its scene there. Place havens, beacons and hazards in the layout.
-4. Optionally, give it music of its own (its Location's `music_*` fields; see [Sounds](#sounds)). Left empty, it plays the game's.
+3. Add a star `HazardMarker` under `Hazards` (`ctrl+n`), attached to the star with `core` and `radius`.
+4. Position bodies and markers in 3D in the Godot editor (`e` opens the picked body's scene or the layout scene), then press `ctrl+r` back in World to reload.
+5. Add havens (with presets), patrol beacons, rock fields, and landmarks under `Havens` / `Beacons` (`ctrl+n` lets you pick the beacon kind and faction).
+6. Check the trade in **Economy** (must have no hard problems; remember every human faction flying ships needs at least one `shipyard = true` haven).
+7. Click **Location** (`l`) to set `global_position`, `connections` (the DevTool automatically updates the reciprocal link on the other sector), `traffic_weight`, `mineral_density`, `danger_level`, and optional music (`music_*`). Use **Galaxy** in World to verify topology across all sectors.
 
 **Make a ship or station model**
-1. Models (`2`): `ctrl+n` copies a starter and opens it in Blender.
+1. Art & Audio (`5`) > **Models**: `ctrl+n` copies a starter and opens it in Blender.
 2. Model it (see [Models](#models) for the rules), then save the `.blend`.
 3. Back in Models, pick it and press `i`: this exports, scales, makes the levels of detail, imports and checks it.
-4. Use it: point an archetype's ship `ship_scene` at it (Archetypes, `h`), or a haven's `model`.
+4. Use it: point a ship design's `ship_scene` at it (Archetypes, `e` -> Design in Data, then `f` to recompile), or a haven's `model`.
 
 **Add or change a sound**
-1. Data (`8`), Sound bank: type or pick a sound file's path in a slot. Each slot's note says when it plays.
+1. Data & Constants (`6`) > **Data files**, Sound bank: type or pick a sound file's path in a slot. Each slot's note says when it plays.
 2. If the Overview says a sound loops wrong for its slot, press `l` there.
 
 **Give a sector its own music:** see [Sounds](#sounds), "A sector's own music".
 
 **Test a game start**
-1. Data (`8`), Game starts, `ctrl+n`: pick a ship, a haven, a bank and a kit.
-2. Parts (`6`), `k`, then `p` on the start plays it. Its saves are kept apart from the real ones.
+1. Data & Constants (`6`) > **Data files**, Game starts, `ctrl+n`: pick a ship, a haven, a bank and a kit.
+2. Ships & Parts (`4`) > **Parts & Economy**, `k`, then `p` on the start plays it. Its saves are kept apart from the real ones.
 
-**Commit your work:** Tools (`0`), `g`.
+**Commit your work:** Tools (`8`), `g`.
 
 ## Factions
 
@@ -81,7 +84,7 @@ Where each kind lives: [Where things live](#where-things-live). Words you don't 
 - whether it calls for help (`distress`), hires escorts (`escorts`) and pays patrol wages (`patrol_wages`);
 - whether its havens welcome other factions as a neutral one does (`open_havens`, as the Free Port does). An open faction's own ships may also dock at any haven not at war with it;
 - its paints (`hull_material`, `station_material`);
-- what its havens fly: `pilot_shares` (how many rookies, regulars, veterans and aces) and `roster` (per-entry `archetype`, `share`, optional `job`, `behavior`, `add_parts`, `remove_parts`; supersedes legacy `archetype_shares`). See [Who flies what](#who-flies-what), below;
+- what its havens fly: `pilot_shares` (how many rookies, regulars, veterans and aces) and `roster` (per-entry `archetype`, optional `variant`, `share`, `job`, `behavior`, `add_parts`, `remove_parts`; supersedes legacy `archetype_shares`). See [Who flies what](#who-flies-what), below;
 - its **traffic**: how many of its ships of each hull line or role (`""` means any) travel the sectors apart from its havens' ships. A line it lists no archetype of flies any of its designs.
 
 **Special factions:**
@@ -96,9 +99,9 @@ Making peace on the Factions tab takes each side out of the other's `enemies`.
 
 Both tables are shares: any numbers, each read as a share of its total.
 - `pilot_shares`: pilot levels, `rookie`, `regular`, `veteran`, `ace`. Empty means the default shares. A level caps the hull: a rookie flies light hulls, a regular up to medium, a veteran up to heavy, an ace anything. A pilot flies the heaviest it may 70% of the time, a lighter one otherwise;
-- `roster` (or legacy `archetype_shares`): ship models such as `hornet`, `basalt`, or `courier`. Each roster entry sets `archetype`, `share`, and optional `job` (`mine`, `scavenge`, `hunt`, `patrol`, `trade`), `behavior` gene overrides, and `add_parts`/`remove_parts` fit overrides. Empty means its havens fly nothing.
+- `roster` (or legacy `archetype_shares`): ship models such as `hornet`, `basalt`, or `courier`. Each roster entry sets `archetype`, `share`, and optional `variant` name (e.g. `stealth`, `lancer`), `job` (`mine`, `scavenge`, `hunt`, `patrol`, `trade`), `behavior` gene overrides, and `add_parts`/`remove_parts` fit overrides. Empty means its havens fly nothing.
 
-Each spawn rolls a pilot, then one of the listed archetypes that its level may fly, mostly of its own class. If none fits, the pilot is raised to fly the lightest listed one. A haven's `prefer_role` narrows the roll to one family. The Factions tab shows each archetype's listed share next to the share of spawns that comes out. A level also sets how quickly the pilot decides and how often it misjudges a fight; the player sees it on the HUD.
+Each spawn rolls a pilot, then one of the listed archetypes that its level may fly, mostly of its own class. If none fits, the pilot is raised to fly the lightest listed one. A haven's `prefer_role` narrows the roll to one family. The Factions tab shows each archetype's listed share next to the share of spawns that comes out, plus per-variant fit previews and warnings (`r` toggles rivals, `ctrl+n` creates a new faction with presets). A level also sets how quickly the pilot decides and how often it misjudges a fight; the player sees it on the HUD.
 
 ## Sectors
 
@@ -141,7 +144,7 @@ scenes/levels/sectors/sector_<word>/      the Location's id; its sector_scene_pa
   - its station (`model`, a station scene). The layout builds the station at the marker, turned as the marker is, so a haven and its station are one thing. Never place a station in a sector scene: the rules catch one;
   - `seen_anywhere`: it runs a beacon and shows on every sensor (as the home port does);
   - who lives there (`ships`), and which family it favours (`prefer_role`);
-  - its services: `repair`, `rearm`, what it buys (`buys`) and what it makes and sells (`sells`). Each row is a commodity and a factor on its price. In `buys`, `*` means anything not listed. A haven with no `sells` rows sells no cargo, to NPCs or the player.
+  - its services: `repair`, `rearm` (refills both utility and weapons; hides the split flags when on), `rearm_utility`, `rearm_weapons`, `shipyard` (sells faction ship hulls; every human faction flying ships must have at least one `shipyard = true` haven), `platforms` (weapon platforms defending the station), what it buys (`buys`) and what it makes and sells (`sells`). Each row is a commodity and a factor on its price. In `buys`, `*` means anything not listed. A haven with no `sells` rows sells no cargo, to NPCs or the player.
 - **Beacons** (`BeaconMarker`):
   - patrol points (`owner_faction`);
   - rock fields (`rocks` within `radius`; `ring` for a planet's ring);
@@ -172,8 +175,8 @@ Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data
 **Each archetype is made from its ShipDesign:** a file in `tools/data/ship_designs/design_<model>.tres` that says who the design is (`display_name`, `hull_line`, `hull_class`, `default_role`, what it is like) and how it is built (an evolved design, with tweaks by hand). You edit the `ShipDesign`; the compiled files are built from it.
 
 **Change an archetype:**
-1. Archetypes tab (`3`): `e` opens its character in Data. Edit it and save.
-2. Overview: `f` builds the archetypes again (refit_archetypes), then `c` rewrites `CATALOG.md`.
+1. Ships & Parts (`4`) > **Archetypes**: `e` opens its character in Data. Edit it and save.
+2. Overview: `f` builds the archetypes again (refit_archetypes) and rewrites `CATALOG.md`.
 3. Archetypes tab: `p` prices the tweaks (what they cost in fitness, death and earnings, from the last evolution era's lives), and `d` on two designs makes them duel. Set the duel's Free option to see how a character behaves when it isn't forced to fight.
 
 ### In depth: characters and pilot genes
@@ -223,8 +226,7 @@ Every genome uses the catalogue's genes for its parts, so a change here re-balan
 ## Commodities, stock hulls, game starts
 
 **Where:** `database/`. The game indexes these by `template_id`, and reports any field the script does not declare.
-- `assets/ships/`: stock hulls, the hand-made ones (`ship_default`).
-- `assets/commodities/`: commodities.
+- `commodities/`: commodities. (Stock hulls live in `database/compiled/archetypes/ships/`.)
   - What each haven sells and buys is set on its marker (World: `sells`, `buys`).
   - The Parts tab's trade routes (`t`) list every route that makes money, priced as the game prices it.
   - The player trades by the same rules as NPC traders: at any station they buy what it makes and sell what it buys. Their standing with the station's faction makes both prices better.
@@ -236,14 +238,13 @@ Every genome uses the catalogue's genes for its parts, so a change here re-balan
 - `locations/`: the sector graph, one Location per sector. The player jumps between connected sectors (fuel from the hold); NPCs stay in their sector: each sector's population is its havens' `ships`, and travellers show up in every connected sector with `traffic_weight > 0` (`Traffic`), refuelling/restocking at hubs (`traffic_weight >= Constants.TRAFFIC_HUB_WEIGHT`, e.g. Elace and Lywin) and picking destinations weighted by role (`traffic_weight`, `mineral_density`, `danger_level`). World lists a Location with no scene yet and opens it in Data.
 - `agents/`: the player's and the NPCs' agent settings.
 
-(These folders are under `database/`, not the top-level `assets/` folder, which holds art, models and audio.)
-
 ## A sector's economy
 
 World: **Economy** (or Parts, `e`) shows one sector's market. It is priced by the same rules the content check uses (`src/core/validation/sector_economy.gd`).
 - **Market** (`m`): what every haven charges and pays for every commodity.
 - **Routes** (`r`): every route, timed for a ship (`[` and `]` pick it): a trip time, what a load costs, and WP an hour.
 - **Hulls** (`h`): every archetype's best route here, and how long it takes to earn its own price.
+- **Activities** (`a`): mining, patrol wage, war/posted bounty, salvage, and running-cost estimates for the selected ship.
 - **Problems** (`p`): what breaks the two rules below.
 - **Scope** (`o`): what the 0.x economy covers and what it does not estimate yet.
 
@@ -331,7 +332,7 @@ The music crossfades between them as the danger changes. These are the game's ow
 To give a sector its music (a new one or an existing one):
 1. Save each track as an `.ogg` file that loops cleanly (end to start), in the folder for its kind: `assets/audio/music/ambient/`, `danger/` or `combat/`. Name it after the sector and the kind: `assets/audio/music/ambient/vidr_calm.ogg`, `assets/audio/music/combat/vidr_combat.ogg`.
 2. Import it and switch looping on. Open the project in the Godot editor, pick the file, and in the Import dock tick **Loop** and press **Reimport**. (Without the editor: Tools, `import`, then set `loop=true` in the file's `.ogg.import` and import again.) A track that does not loop stops when it ends; nothing checks this yet.
-3. Data (`8`), Locations: open the sector's Location (`sector_<word>`). Pick the file in `music_calm`, `music_danger` or `music_combat`, and save.
+3. Data & Constants (`6`) > **Data files**, Locations: open the sector's Location (`sector_<word>`). Pick the file in `music_calm`, `music_danger` or `music_combat`, and save.
 4. Play: jump to the sector (or use the debug overlay's JUMP page). The calm track plays first; the danger and combat tracks take over as hostiles show up.
 
 **Placeholders:** `tools/make_placeholder_sounds.py` synthesizes stand-in sounds into `assets/audio/placeholders/` and `assets/audio/music/`. Fill a slot with a real file to replace one.
@@ -404,60 +405,50 @@ Tools, validate lists every problem from a terminal. Tools, check_model checks o
 ## The development tool's tabs
 
 Every tab and key, for looking up ([GETTING_STARTED.md](GETTING_STARTED.md#finding-your-way-round-the-tool) has the short tour). `tools/dev.py` opens the menu. `?` shows the keys. These keys work the same on every tab:
-- `1` to `9`, `0` and `-` switch tabs. Tab and shift+Tab move between boxes.
+- `1` to `8` switch tabs (pressing a parent tab again cycles its sub-tabs). Tab and shift+Tab move between boxes.
 - Enter opens or runs what is picked.
 - `ctrl+s` saves and `ctrl+u` undoes the last save (press it again to undo the one before).
 - `ctrl+n` makes something new (a file, a marker, a model). `ctrl+r` reads the files again.
+- `ctrl+k` opens lazy project search across scripts, docs, scenes, and data (highlights enclosing functions/paragraphs).
 - `q` quits.
 
 Plain letters are each tab's own actions, and the footer lists them.
 
 **The tabs, in key order:**
 1. **Overview:** every content rule, checked at once, and what changed since the last commit.
-   - Enter opens a problem's file where it is edited.
+   - Enter opens a problem's file where it is edited (sector scenes and layouts open in World).
    - It also says when something derived from other data is out of date, with a key to fix it:
      - `a` part stats (apply_laws);
-     - `f` the archetypes, built from their characters (refit_archetypes);
-     - `c` `CATALOG.md` (classify_presets);
+     - `f` the archetypes, built from their characters (refit_archetypes) and `CATALOG.md`;
+     - `y` stale shaders;
      - `l` sound loops.
    - It also lists models changed in Blender since their import, and starter `.blend` files that need rebuilding.
-2. **Models:** every ship, station and rock model, with its files, who uses it and its check.
-   - `i` imports, `o` opens it in Blender and `s` makes a review sheet.
-   - `ctrl+n` starts a new model from a starter.
-   - `c` sets a placeholder's shape, and `f` puts a rock in the asteroid fields or takes it out.
-3. **Archetypes:** the nineteen canonical ship designs side by side as the game flies them, each with its `ShipDesign` (what it is like, its tweaks and their price).
-   - `e` opens a design's character in Data, `h` its ship (to set its model), and `s` makes a review sheet.
-   - `p` prices the characters' tweaks.
-   - Press `d` on one design, then `d` on another, and they duel.
-4. **Factions:** wars, pilots and archetypes (and the mix of designs they make), traffic and havens.
-   - Pick a cell and press `w` to make war or peace.
-   - `e` opens the faction in Data, where its `pilot_shares` and `archetype_shares` are edited row by row.
-   - Enter on a haven opens it in World, and `e` opens the faction in Data.
-5. **World:** each sector's scene (stars, planets, moons, belts) and its layout (havens, beacons, hazards), on a map.
-   - `ctrl+n` places something, `ctrl+d` copies it and `delete` removes it.
-   - `e` opens the picked body's scene (or the layout, for a marker) in the Godot editor; on Models, `e` opens the model's scene.
+2. **World:** each sector's scene (stars, planets, moons, belts) and its layout (havens, beacons, hazards), on a map.
+   - `ctrl+n` places something (with station presets for havens and kind presets for beacons), `ctrl+d` copies it (auto-uniquing `haven_id` on havens) and `delete` removes it.
+   - `e` opens the picked body's scene (or the layout, for a marker) in the Godot editor; `l` opens the sector's Location data in Data.
    - The **New sector** and **Copy sector** buttons make sectors.
    - **Economy** shows the open sector's market.
-6. **Parts:** weapons (`w`), modules (`m`), commodities (`c`) and starting kits (`k`), each with who uses it.
-   - `p` plays a starting kit.
-   - `t` lists the trade routes, and `e` shows the picked route's sector economy.
-7. **Look:** shaders, faction paints, paint patterns and music.
-   - `y` syncs the shaders' shared blocks.
-   - `g` remakes the pattern library and `v` opens its sheet.
-8. **Data:** every data file by kind, in a form built from its script.
-   - Each field shows its note.
-   - `delete` removes a file only if nothing else names it.
-9. **Constants:** every value in `src/autoload/Constants.gd`, with its notes.
-   - `ctrl+g` groups them by kind and `ctrl+f` finds one.
-   - Godot checks that the script still parses before saving.
-0. **Tools:** every other tool. Enter asks its questions, then runs it.
+   - **Galaxy** shows all sectors' positions, connections, traffic, minerals, danger, and haven counts side by side.
+3. **Factions:** wars, rivals, pilots and archetypes (and per-variant spawn mix + fit previews), traffic and havens.
+   - Pick a cell and press `w` to toggle mutual war/peace, or `r` to toggle mutual rival/clear.
+   - `ctrl+n` creates a new faction from a preset; `e` opens the faction in Data, where its `pilot_shares` and structured `roster` editor (legacy: `archetype_shares`, hidden when `roster` is non-empty) live.
+   - Enter on a haven opens it in World, and `e` opens the faction in Data.
+4. **Ships & Parts:** two sub-tabs:
+   - **Archetypes:** the nineteen canonical ship designs side by side as the game flies them, each with its `ShipDesign` (what it is like, its tweaks and their price). `e` opens a design's `ShipDesign` in Data (including its `ship_scene` model), `f` recompiles, `s` makes a review sheet, `p` prices the characters' tweaks, and `d` on two designs makes them duel.
+   - **Parts & Economy:** weapons (`w`), modules (`m`), commodities (`c`) and starting kits (`k`), each with who uses it. `p` plays a starting kit, `t` lists the trade routes, and `e` shows the picked route's sector economy.
+5. **Art & Audio:** two sub-tabs:
+   - **Models:** every ship, station and rock model, with its files, who uses it and its check. `i` imports, `o` opens it in Blender, `s` makes a review sheet, `e` opens its scene in Godot, `ctrl+n` starts a new model from a starter, `c` sets a placeholder's shape, and `f` puts a rock in the asteroid fields or takes it out.
+   - **Shaders, Paints & Music:** shaders, faction paints, paint patterns and music. `y` syncs the shaders' shared blocks, `g` remakes the pattern library and `v` opens its sheet.
+6. **Data & Constants:** two sub-tabs:
+   - **Data files:** every data file by kind, in a form built from its script. Each field shows its note; "Not in the game yet" fields sort to the bottom. `delete` removes a file only if nothing else names it.
+   - **Constants.gd:** every value in `src/autoload/Constants.gd`, with its notes. `ctrl+g` groups them by kind and `ctrl+f` finds one. Godot checks that the script still parses before saving.
+7. **Strings:** every word the player reads, a key per row with its English and Ukrainian (`database/strings/strings.json`).
+   - Type in the box to find a key or a word in any language; pick a key and edit its texts on the right, then `ctrl+s`.
+   - `ctrl+n` adds a key (`section.what`), `delete` deletes one, `ctrl+e` shows only the keys with problems: a language left empty, placeholders (`%d`, `%s`) that differ between languages, a key the code asks for that the file lacks.
+8. **Tools:** every other tool. Enter asks its questions, then runs it.
    - `g` reviews everything changed since the last commit and commits it with your message. Every file is ticked; `space` leaves one out, and **Put back this file** returns it to how the last commit had it (a new file is removed). A file outside the usual folders is marked `!`. Nothing is pushed.
    - `o` opens the newest output (sheets, screenshots go to `.dev/out/`).
    - `m` shows the maintainer tasks.
-
-**`-` Strings:** every word the player reads, a key per row with its English and Ukrainian (`database/strings/strings.json`).
-   - Type in the box to find a key or a word in any language; pick a key and edit its texts on the right, then `ctrl+s`.
-   - `ctrl+n` adds a key (`section.what`), `ctrl+d` deletes one, `ctrl+e` shows only the keys with problems: a language left empty, placeholders (`%d`, `%s`) that differ between languages, a key the code asks for that the file lacks.
 
 **Saving.** Godot writes every file, so the tool saves exactly what the Godot editor would.
 Each save is checked against the content rules at once:
