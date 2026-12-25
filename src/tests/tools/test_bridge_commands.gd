@@ -692,3 +692,48 @@ func test_a_scene_is_placed_moved_and_removed_line_by_line():
 	_ok(commands.handle("scene_remove", {"path": SECTOR_COPY, "node": "SceneAssets/Moon Elace A12"}))
 	assert_eq(_text(SECTOR_COPY), _text(SECTOR_SCENE), "Back as it was")
 	Directory.new().remove(SECTOR_COPY)
+
+
+func test_tscn_text_move_node_swaps_siblings_and_respects_only_siblings():
+	var TscnText = load("res://tools/devtool/tscn_text.gd")
+	var sample := """[gd_scene load_steps=2 format=2]
+
+[ext_resource path="res://a.gd" type="Script" id=1]
+
+[node name="Root" type="Spatial"]
+
+[node name="Assets" type="Spatial" parent="."]
+
+[node name="First" type="Spatial" parent="Assets"]
+
+[node name="FirstChild" type="Spatial" parent="Assets/First"]
+
+[node name="HiddenLayout" type="Spatial" parent="Assets"]
+
+[node name="Second" type="Spatial" parent="Assets"]
+
+[node name="SecondChild" type="Spatial" parent="Assets/Second"]
+
+[node name="Third" type="Spatial" parent="Assets"]
+
+[connection signal="ready" from="." to="." method="_on_ready"]
+"""
+	var doc = TscnText.new(sample)
+	# Cannot move First up
+	assert_false(doc.move_node("Assets/First", -1, ["Assets/First", "Assets/Second", "Assets/Third"]))
+	# Moving Second up with only_siblings skips HiddenLayout and swaps with First (plus descendants)
+	assert_true(doc.move_node("Assets/Second", -1, ["Assets/First", "Assets/Second", "Assets/Third"]))
+	var order: Array = []
+	for section in doc.sections:
+		if doc.is_node(section) and doc._parent_path(section) == "Assets":
+			order.append(doc.head_value(section, "name"))
+	assert_eq(order, ["Second", "HiddenLayout", "First", "Third"])
+	var text_after: String = doc.text()
+	assert_true(text_after.find("SecondChild") < text_after.find("FirstChild"), "Descendants move with their parent")
+	assert_string_contains(text_after, '[ext_resource path="res://a.gd" type="Script" id=1]')
+	assert_string_contains(text_after, '[connection signal="ready" from="." to="." method="_on_ready"]')
+	# Cannot move Third down
+	assert_false(doc.move_node("Assets/Third", 1, ["Assets/First", "Assets/Second", "Assets/Third"]))
+	# Moving Second back down restores exact original text
+	assert_true(doc.move_node("Assets/Second", 1, ["Assets/First", "Assets/Second", "Assets/Third"]))
+	assert_eq(doc.text(), sample)

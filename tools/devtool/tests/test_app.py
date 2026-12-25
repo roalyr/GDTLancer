@@ -1661,6 +1661,170 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.task_sort, "group")
             self.assertEqual([k.value for k in table.rows.keys()], keys_group)
 
+    async def test_world_move_node_calls_scene_move(self):
+        fake = FakeBridge()
+        calls = []
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            orig_ask = app.ask
+
+            def tracked_ask(cmd, **args):
+                calls.append((cmd, args))
+                if cmd == "scene_move":
+                    return {"moved": True, "problems": [], "node": args["node"]}
+                return orig_ask(cmd, **args)
+
+            app.ask = tracked_ask
+            app.world = {
+                "sector": "sector_test",
+                "path": "res://test_layout.tscn",
+                "scene": "res://test.tscn",
+                "picked": "@SceneAssets/PlanetA",
+                "nodes": {
+                    "@SceneAssets/PlanetA": {"name": "PlanetA", "parent": "@", "script": "", "type": "planet", "fields": [], "values": {}},
+                    "Havens/Port": {"name": "Port", "parent": "Havens", "script": "res://src/scenes/game_world/sector_layout/markers/haven_marker.gd", "type": "Position3D", "fields": [], "values": {}},
+                },
+                "map": [],
+                "things": [],
+            }
+            with mock.patch.object(devapp, "read_text", return_value=""), mock.patch.object(app, "load_sector"):
+                calls.clear()
+                app.action_move_world_node(1)
+                await self._started(pilot, app)
+                move_calls = [(c, a) for c, a in calls if c == "scene_move"]
+                self.assertEqual(len(move_calls), 1)
+                self.assertEqual(move_calls[0][1]["path"], "res://test.tscn")
+                self.assertEqual(move_calls[0][1]["node"], "SceneAssets/PlanetA")
+                self.assertEqual(move_calls[0][1]["direction"], 1)
+                self.assertTrue(move_calls[0][1]["placed_only"])
+
+                app.world["picked"] = "Havens/Port"
+                calls.clear()
+                app.action_move_world_node(-1)
+                await self._started(pilot, app)
+                move_calls = [(c, a) for c, a in calls if c == "scene_move"]
+                self.assertEqual(len(move_calls), 1)
+                self.assertEqual(move_calls[0][1]["path"], "res://test_layout.tscn")
+                self.assertEqual(move_calls[0][1]["node"], "Havens/Port")
+                self.assertEqual(move_calls[0][1]["direction"], -1)
+                self.assertFalse(move_calls[0][1]["placed_only"])
+
+    async def test_world_map_pan_buttons_and_reset(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(160, 60)) as pilot:
+            await self._started(pilot, app)
+            app.query_one("#map-right").press()
+            app.query_one("#map-down").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (4, 4))
+            app.query_one("#map-left").press()
+            app.query_one("#map-up").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (0, 0))
+            app.query_one("#map-right").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (4, 0))
+            # Hide/show map toggles pan buttons too
+            app.query_one("#map-toggle").press()
+            await pilot.pause()
+            self.assertFalse(app.query_one("#map-right").display)
+            app.query_one("#map-toggle").press()
+            await pilot.pause()
+            self.assertTrue(app.query_one("#map-right").display)
+            # Fit and Side/Top toggle reset pan
+            app.query_one("#map-fit").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (0, 0))
+            app.query_one("#map-up").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (0, -4))
+            app.query_one("#map-side").press()
+            await pilot.pause()
+            self.assertEqual(app.map_pan, (0, 0))
+
+    async def test_world_tree_survives_run_task(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            app._activate_tab("world")
+            await self._started(pilot, app)
+            sector = app.world["sector"]
+            tree = app.query_one("#world-tree")
+            sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
+            self.assertTrue(sector_node.children)
+            initial_count = len(sector_node.children)
+
+            # Switch to Tools and run play, then return to World
+            app._activate_tab("tasks-tab")
+            app.suspend = contextlib.nullcontext
+            play_task = devapp.tasks.TASKS_BY_KEY["play"]
+            with mock.patch.object(devapp.tasks, "run", lambda task, values: 0):
+                app.run_task(play_task, play_task.defaults({}), wait=False)
+            await self._started(pilot, app)
+            app._activate_tab("world")
+            await self._started(pilot, app)
+
+            sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
+            self.assertTrue(sector_node.is_expanded)
+            self.assertEqual(len(sector_node.children), initial_count)
+            self.assertTrue(any((c.data or {}).get("node") == devapp.SCENE for c in sector_node.children))
+            sector_node.collapse()
+            await pilot.pause()
+            sector_node.expand()
+            await pilot.pause()
+            self.assertEqual(len(sector_node.children), initial_count)
+
+    async def test_world_tree_rebuilds_when_form_is_dirty_after_run_task(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            app._activate_tab("world")
+            await self._started(pilot, app)
+            sector = app.world["sector"]
+            app._show_node("Havens/Port")
+            await pilot.pause()
+            form = app.query_one("#world-form", devapp.Form)
+            haven_field = next(f for f in form.fields if f.field["name"] == "haven_id")
+            haven_field.editor.value = "unsaved_port"
+            await pilot.pause()
+            self.assertTrue(form.is_dirty())
+
+            app.suspend = contextlib.nullcontext
+            play_task = devapp.tasks.TASKS_BY_KEY["play"]
+            with mock.patch.object(devapp.tasks, "run", lambda task, values: 0):
+                app.run_task(play_task, play_task.defaults({}), wait=False)
+            await self._started(pilot, app)
+
+            self.assertTrue(form.is_dirty())
+            self.assertEqual(haven_field.editor.value, "unsaved_port")
+            tree = app.query_one("#world-tree")
+            sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
+            self.assertTrue(sector_node.children)
+            self.assertTrue(any((c.data or {}).get("node") == devapp.SCENE for c in sector_node.children))
+
+    async def test_world_tree_expanding_empty_current_sector_reloads(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            app._activate_tab("world")
+            await self._started(pilot, app)
+            sector = app.world["sector"]
+            app._fill_world_tree()
+            await pilot.pause()
+            tree = app.query_one("#world-tree")
+            sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
+            self.assertEqual(len(sector_node.children), 0)
+            sector_node.expand()
+            await self._started(pilot, app)
+            sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
+            self.assertTrue(sector_node.children)
+            self.assertTrue(any((c.data or {}).get("node") == devapp.SCENE for c in sector_node.children))
+
 
 if __name__ == "__main__":
     unittest.main()

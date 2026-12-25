@@ -63,10 +63,11 @@ def distance(metres):
     return "%g km" % (metres / 1000.0) if metres >= 1000 else "%g m" % metres
 
 
-def render(items, selected="", columns=40, rows=20, colors=None, zoom=1, max_rows=40, side=False, hidden=(), legend=True):
+def render(items, selected="", columns=40, rows=20, colors=None, zoom=1, max_rows=40, side=False, hidden=(), legend=True, pan=(0, 0)):
     """rows=None: as many as the sector needs down at the scale its width sets (up to max_rows).
     side: from the side (y up) instead of from above. hidden: filter keys (FILTERS) not drawn; the
-    picked one is drawn all the same. legend: the legend line under the map (the tool shows its own)."""
+    picked one is drawn all the same. legend: the legend line under the map (the tool shows its own).
+    pan: (dx, dy) grid cell offset (in top view: x, z; in side view: x, -y)."""
     colors = colors or {}
     items = [dict(item, z=-item.get("y", 0.0)) if side else item for item in items]  # y up: drawn as -z down
     items = [item for item in items if (key_of(item) not in hidden) or (selected and item.get("node") == selected)]
@@ -92,8 +93,9 @@ def render(items, selected="", columns=40, rows=20, colors=None, zoom=1, max_row
         middle_x, middle_z = focus[0]["x"], focus[0]["z"]
     # Cells are centred on whole multiples of `cell` (grid_step is one too), so the grid lines and
     # anything at a round place fall on a cell's middle, never on an edge between two
-    first_x = round(middle_x / cell - (columns - 1) / 2.0)
-    first_z = round(middle_z / cell - (rows - 1) / 2.0)
+    pan_col, pan_row = int(pan[0]), int(pan[1])
+    first_x = round(middle_x / cell - (columns - 1) / 2.0) + pan_col
+    first_z = round(middle_z / cell - (rows - 1) / 2.0) + pan_row
 
     def centre_x(c):
         return (first_x + c) * cell
@@ -177,8 +179,10 @@ def render(items, selected="", columns=40, rows=20, colors=None, zoom=1, max_row
         body = "".join(("[%s]%s[/]" % (style, text.replace("[", "\\[")) if style else text) for text, style in cells[r])
         lines.append(label.rjust(LABEL_WIDTH - 2) + " │" + body + "│")
     lines.append(" " * (LABEL_WIDTH - 1) + "└" + "─" * (columns * 2) + "┘")
-    note = "%s: grid %s, one cell %s, x across, %s (km)%s" % ("from the side" if side else "from above", distance(grid_step), distance(cell),
-                                                             "y up" if side else "z down", ", zoom x%d" % zoom if zoom > 1 else "")
+    note = "%s: grid %s, one cell %s, x across, %s (km)%s%s" % (
+        "from the side" if side else "from above", distance(grid_step), distance(cell),
+        "y up" if side else "z down", ", zoom x%d" % zoom if zoom > 1 else "",
+        ", panned" if (pan_col or pan_row) else "")
     if off_map:
         note += "; %d off the map" % off_map
     lines.append("[dim]%s%s[/dim]" % ((LEGEND + "\n") if legend else "", note))

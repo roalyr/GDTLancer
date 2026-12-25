@@ -231,6 +231,34 @@ func cmd_scene_remove(args: Dictionary):
 	return _save_text_checked(path, old_text, doc.text(), _texts(Validator.for_file(path)))
 
 
+# Moves node `node` (and what is under it) up (direction < 0) or down (direction > 0) among its
+# siblings in the scene at `path`. With `placed_only`, only placed sector-scene items reorder.
+func cmd_scene_move(args: Dictionary):
+	var path: String = str(args.get("path", ""))
+	var node_path: String = str(args.get("node", ""))
+	var direction: int = int(args.get("direction", 0))
+	var placed_only: bool = bool(args.get("placed_only", false))
+	var old_text: String = _read_text(path)
+	if old_text == "":
+		return {"error": "Cannot open %s" % path}
+	var only_siblings: Array = []
+	if placed_only:
+		var root: Node = _edit_instance(path)
+		if root == null:
+			return {"error": "Cannot open %s" % path}
+		for item in _placed_things(root):
+			only_siblings.append(item.node)
+		root.free()
+	var doc = TscnText.new(old_text)
+	if not doc.move_node(node_path, direction, only_siblings):
+		return {"moved": false, "problems": [], "node": node_path}
+	var result = _save_text_checked(path, old_text, doc.text(), _texts(Validator.for_file(path)))
+	if result is Dictionary and not result.has("error"):
+		result["moved"] = true
+		result["node"] = node_path
+	return result
+
+
 # The things a sector scene places (SceneAssets' children but the layout): each {node, name,
 # parent, kind ("star", "planet", "moon", "belt", "object"), scene (the scene it instances, "" none),
 # x, y, z (m), radius (a body's size, a belt's reach; m), fields, values (its place only: what it is

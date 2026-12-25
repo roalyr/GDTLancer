@@ -2406,6 +2406,9 @@ class WorldPane(Horizontal):
         Binding("ctrl+s", "app.save_node", "Save"), Binding("ctrl+r", "app.reload_sector", "Refresh"),
         Binding("ctrl+n", "app.new_marker", "New"),
         Binding("ctrl+d", "app.copy_marker", "Copy"), Binding("delete", "app.remove_marker", "Remove"),
+        Binding("[", "app.move_world_node(-1)", "Move up"), Binding("]", "app.move_world_node(1)", "Move down"),
+        Binding("alt+up", "app.move_world_node(-1)", "Move up", show=False),
+        Binding("alt+down", "app.move_world_node(1)", "Move down", show=False),
         Binding("e", "app.edit_world_scene", "Scene in Godot"), Binding("l", "app.open_world_location", "Location in Data"),
         Binding("plus,equal", "app.map_zoom_key('map-in')", "Zoom in", show=False),
         Binding("minus", "app.map_zoom_key('map-out')", "Zoom out", show=False),
@@ -2415,12 +2418,12 @@ class WorldPane(Horizontal):
     ]
     DEFAULT_CSS = """
     WorldPane #world-left { width: 42; }
-    WorldPane #sector-buttons { height: auto; }
-    WorldPane #sector-buttons Button { min-width: 9; margin-right: 1; }
+    WorldPane #sector-buttons { height: auto; layout: grid; grid-size: 3; grid-gutter: 0 1; }
+    WorldPane #sector-buttons Button { width: 1fr; min-width: 0; margin-right: 0; padding: 0 1; }
     WorldPane #world-side { width: 1fr; }
     WorldPane #world-map { height: auto; }
     WorldPane #map-buttons { height: auto; }
-    WorldPane #map-buttons Button { min-width: 14; margin-right: 1; }
+    WorldPane #map-buttons Button { min-width: 0; margin-right: 1; padding: 0 1; }
     WorldPane #map-filters { height: auto; layout: grid; grid-size: 6; grid-gutter: 0 1; grid-rows: 1; }
     WorldPane .map-filter { width: 1fr; height: 1; background: $boost; padding: 0 1; }
     WorldPane .map-filter:hover { background: $accent 40%; }
@@ -2432,8 +2435,8 @@ class WorldPane(Horizontal):
     def compose(self) -> ComposeResult:
         with Vertical(id="world-left"):
             with Horizontal(id="sector-buttons"):
-                yield Button("New sector", id="sector-new", tooltip="A new sector: its folder, scene, layout and location, named by the rules")
-                yield Button("Copy sector", id="sector-clone", tooltip="The open sector copied apart (no connections), its bodies and havens renamed")
+                yield Button("New", id="sector-new", tooltip="A new sector: its folder, scene, layout and location, named by the rules")
+                yield Button("Copy", id="sector-clone", tooltip="The open sector copied apart (no connections), its bodies and havens renamed")
                 yield Button("Economy", id="sector-economy", tooltip="The open sector's market, trade routes timed for a ship, hulls' WP an hour, problems")
                 yield Button("Location", id="sector-location", tooltip="Open this sector's Location data (music, connections, position) in Data")
                 yield Button("Galaxy", id="sector-galaxy", tooltip="Overview of all sectors, positions, connections, traffic, and danger")
@@ -2446,8 +2449,12 @@ class WorldPane(Horizontal):
                     ("Hide map", "map-toggle", "Hide the map: the picked one's form gets the room"),
                     ("Zoom in", "map-in", None),
                     ("Zoom out", "map-out", None),
-                    ("Whole sector", "map-fit", None),
+                    ("Fit", "map-fit", "Whole sector (reset zoom & pan)"),
                     ("Side view", "map-side", "From the side (heights) or from above"),
+                    ("←", "map-left", "Pan left (-X)"),
+                    ("→", "map-right", "Pan right (+X)"),
+                    ("↑", "map-up", "Pan up (-Z in top view / +Y in side view)"),
+                    ("↓", "map-down", "Pan down (+Z in top view / -Y in side view)"),
                 ):
                     btn = Button(label, id=btn_id, tooltip=tip)
                     btn.can_focus = False
@@ -2660,6 +2667,15 @@ class DevApp(App):
         self._fill_tasks()
         self._fill_data_tree()
         self._fill_world_tree()
+        if self.world:
+            exists = any((child.data or {}).get("sector") == self.world["sector"]
+                         for child in self.query_one("#world-tree", Tree).root.children)
+            if not exists:
+                self.world = {}
+            elif self.query_one("#world-form", Form).is_dirty():
+                self._rebuild_open_sector_tree()
+            else:
+                self.load_sector(self.world["sector"], self.world["path"], self.world.get("picked", "."))
         self._load_constants()
         self._load_strings()
         self.start_bridge()
@@ -2696,7 +2712,7 @@ class DevApp(App):
         typing_blocked = (
             "tab", "quit", "help", "review_changes", "toggle_maintainer", "stop_evolution", "new_era", "open_output",
             "model", "toggle_field_rock", "edit_model_scene", "cycle_model_sort", "cycle_task_sort", "fix_loops", "fix", "look_task",
-            "view_pattern_sheet", "edit_world_scene", "open_world_location", "map_zoom_key", "map_side_toggle",
+            "view_pattern_sheet", "edit_world_scene", "open_world_location", "move_world_node", "map_zoom_key", "map_side_toggle",
             "map_visibility_toggle", "parts", "parts_economy", "play_start", "archetype", "toggle_war", "toggle_rival", "edit_faction",
         )
         if action in typing_blocked and isinstance(self.focused, (Input, TextArea)):
@@ -4328,8 +4344,11 @@ class DevApp(App):
     @on(Tree.NodeExpanded, "#world-tree")
     def _world_expanded(self, event):
         info = event.node.data or {}
-        if info and "sector" in info and self.world.get("sector") != info["sector"]:
-            self._guard_world_dirty(info["sector"], lambda: self.load_sector(info["sector"], info["path"], "."))
+        if info and "sector" in info:
+            same = self.world.get("sector") == info["sector"]
+            if not same or (info.get("node") == "." and not event.node.children):
+                picked = self.world.get("picked", ".") if same else "."
+                self._guard_world_dirty(info["sector"], lambda: self.load_sector(info["sector"], info["path"], picked))
 
     @on(Tree.NodeSelected, "#world-tree")
     def _world_picked(self, event):
@@ -4339,7 +4358,7 @@ class DevApp(App):
         if "location" in info:
             self._guard_world_dirty(os.path.basename(info["location"]), lambda: self.open_in_data(info["location"]))
             return
-        if self.world.get("sector") != info["sector"]:
+        if self.world.get("sector") != info["sector"] or (info.get("node") == "." and not event.node.children):
             self._guard_world_dirty(info["sector"], lambda: self.load_sector(info["sector"], info["path"], info["node"]))
         elif self.world.get("picked") != info["node"]:
             node_name = self.world.get("nodes", {}).get(info["node"], {}).get("name", info["node"])
@@ -4364,27 +4383,23 @@ class DevApp(App):
     def _sector_scene(layout_path):
         return layout_path.replace("_layout.tscn", ".tscn")
 
-    def _show_sector(self, sector, path, nodes, items, picked, result, things=(), find_needle=""):
-        self.world = {"sector": sector, "path": path, "nodes": {node["node"]: node for node in nodes}, "map": items, "picked": ".",
-                      "scene": self._sector_scene(path), "things": list(things)}
+    def _populate_sector_tree(self, sector, path, nodes, things=()):
         tree = self.query_one("#world-tree", Tree)
-        sector_node = next((child for child in tree.root.children if child.data.get("sector") == sector), None)
+        sector_node = next((child for child in tree.root.children if (child.data or {}).get("sector") == sector), None)
         if sector_node is None:  # Made after the tree was filled
             sector_node = tree.root.add(sector, data={"sector": sector, "path": path, "node": "."}, expand=False, allow_expand=True)
         sector_node.remove_children()
-        group = {"node": SCENE, "name": "Scene", "parent": ".", "script": "", "type": "scene", "fields": [], "values": {}}
-        self.world["nodes"][SCENE] = group
         scene_node = sector_node.add("Scene  [dim]what the sector scene places[/dim]", data={"sector": sector, "path": path, "node": SCENE},
                                      expand=True)
         for thing in things:
             key = SCENE + thing["node"]
-            self.world["nodes"][key] = dict(thing, node=key, parent=SCENE, script="", type=thing["kind"])
             scene_node.add_leaf("%s  [dim]%s[/dim]" % (thing["name"], thing["kind"]), data={"sector": sector, "path": path, "node": key})
         parents = {node["parent"] for node in nodes}
         tree_nodes = {".": sector_node, SCENE: scene_node}
-        for key in self.world["nodes"]:
+        for child in scene_node.children:
+            key = (child.data or {}).get("node", "")
             if key.startswith(SCENE + "SceneAssets"):
-                tree_nodes[key] = next(child for child in scene_node.children if child.data["node"] == key)
+                tree_nodes[key] = child
         for node in nodes:
             if node["node"] == ".":
                 continue
@@ -4404,6 +4419,28 @@ class DevApp(App):
             info = {"sector": sector, "path": path, "node": node["node"]}
             tree_nodes[node["node"]] = parent.add(label, data=info, expand=True) if node["node"] in parents else parent.add_leaf(label, data=info)
         sector_node.expand()
+        return tree_nodes
+
+    def _rebuild_open_sector_tree(self):
+        if not self.world:
+            return
+        nodes = [node for key, node in self.world.get("nodes", {}).items() if not key.startswith(SCENE)]
+        tree_nodes = self._populate_sector_tree(self.world["sector"], self.world["path"], nodes, self.world.get("things", ()))
+        target = tree_nodes.get(self.world.get("picked", "."))
+        if target is not None:
+            self.query_one("#world-tree", Tree).move_cursor(target)
+
+    def _show_sector(self, sector, path, nodes, items, picked, result, things=(), find_needle=""):
+        if self.world.get("sector") != sector:
+            self.map_pan = (0, 0)
+        self.world = {"sector": sector, "path": path, "nodes": {node["node"]: node for node in nodes}, "map": items, "picked": ".",
+                      "scene": self._sector_scene(path), "things": list(things)}
+        group = {"node": SCENE, "name": "Scene", "parent": ".", "script": "", "type": "scene", "fields": [], "values": {}}
+        self.world["nodes"][SCENE] = group
+        for thing in things:
+            key = SCENE + thing["node"]
+            self.world["nodes"][key] = dict(thing, node=key, parent=SCENE, script="", type=thing["kind"])
+        tree_nodes = self._populate_sector_tree(sector, path, nodes, things)
         if find_needle and picked == ".":
             for node_key, node_info in self.world["nodes"].items():
                 vals = node_info.get("values", {})
@@ -4413,7 +4450,7 @@ class DevApp(App):
         self._show_node(picked if picked in self.world["nodes"] else ".", result)
         target = tree_nodes.get(self.world["picked"])
         if target is not None:
-            tree.move_cursor(target)
+            self.query_one("#world-tree", Tree).move_cursor(target)
 
     def _show_node(self, node_path, result=None):
         node = self.world.get("nodes", {}).get(node_path)
@@ -4456,12 +4493,24 @@ class DevApp(App):
 
     def action_map_side_toggle(self):
         self.map_side = not getattr(self, "map_side", False)
+        self.map_pan = (0, 0)
         self.query_one("#map-side", Button).label = "Top view" if self.map_side else "Side view"
         self._redraw_map()
 
     @on(Button.Pressed, "#map-side")
     def _map_side(self, _event):
         self.action_map_side_toggle()
+
+    def action_map_pan(self, dx, dy):
+        step = 4
+        px, py = getattr(self, "map_pan", (0, 0))
+        self.map_pan = (px + dx * step, py + dy * step)
+        self._redraw_map()
+
+    @on(Button.Pressed, "#map-left, #map-right, #map-up, #map-down")
+    def _map_pan_pressed(self, event):
+        deltas = {"map-left": (-1, 0), "map-right": (1, 0), "map-up": (0, -1), "map-down": (0, 1)}
+        self.action_map_pan(*deltas[event.button.id])
 
     @on(FilterChip.Toggled)
     def _map_filter(self, event):
@@ -4478,7 +4527,7 @@ class DevApp(App):
         shown = not self.query_one("#world-map").display
         self.query_one("#world-map").display = shown
         self.query_one("#map-filters").display = shown
-        for button_id in ("#map-in", "#map-out", "#map-fit", "#map-side"):
+        for button_id in ("#map-in", "#map-out", "#map-fit", "#map-side", "#map-left", "#map-right", "#map-up", "#map-down"):
             self.query_one(button_id).display = shown
         self.query_one("#map-toggle", Button).label = "Hide map" if shown else "Show map"
 
@@ -4489,6 +4538,8 @@ class DevApp(App):
     def action_map_zoom_key(self, mode):
         zoom = getattr(self, "map_zoom", 1)
         self.map_zoom = {"map-in": min(zoom * 2, 64), "map-out": max(zoom // 2, 1), "map-fit": 1}[mode]
+        if mode == "map-fit":
+            self.map_pan = (0, 0)
         self._redraw_map()
 
     @on(Button.Pressed, "#map-in, #map-out, #map-fit")
@@ -4505,7 +4556,8 @@ class DevApp(App):
         columns = max(16, min(60, (width - worldmap.LABEL_WIDTH - 3) // 2))
         return worldmap.render(self.world["map"], node_path, columns=columns, rows=None, max_rows=28, colors=colors,
                                zoom=getattr(self, "map_zoom", 1), side=getattr(self, "map_side", False),
-                               hidden=getattr(self, "map_hidden", set()), legend=False)
+                               hidden=getattr(self, "map_hidden", set()), legend=False,
+                               pan=getattr(self, "map_pan", (0, 0)))
 
     def action_reload_sector(self):
         if self.world:
@@ -4714,6 +4766,25 @@ class DevApp(App):
                                                                  " Its folder (%s) goes too." % os.path.dirname(self.world["nodes"][picked]["scene"]).replace("res://", "") if body else "",
                                                                  " Markers attached to it (%s) then fail the rules until moved or let go." % ", ".join(riders) if riders else "")), answered)
 
+    def action_move_world_node(self, direction):
+        if not self.world:
+            return
+        picked = self.world.get("picked", ".")
+        if picked in (".", SCENE) or picked not in self.world.get("nodes", {}):
+            self.notify("Pick a scene item or layout node to move", severity="warning")
+            return
+
+        def do_move():
+            label = "up" if direction < 0 else "down"
+            name = self.world["nodes"][picked]["name"]
+            if picked.startswith(SCENE):
+                self.world_worker("scene_move", "Moved %s %s" % (name, label), file=self.world["scene"],
+                                  node=picked[1:], direction=direction, placed_only=True)
+            else:
+                self.world_worker("scene_move", "Moved %s %s" % (name, label), node=picked,
+                                  direction=direction, placed_only=False)
+        self._guard_world_dirty("reordering", do_move)
+
     def _planet_letters(self):
         letters = []
         for thing in self.world.get("things", []):
@@ -4802,6 +4873,9 @@ class DevApp(App):
             result = self.ask(command, path=target, **args)
         except BridgeError as error:
             self.call_from_thread(self.notify, "Not saved: %s" % error, severity="error")
+            return
+        if command == "scene_move" and not result.get("moved", True):
+            self.call_from_thread(self.notify, "Already at top" if args.get("direction", 0) < 0 else "Already at bottom")
             return
         self._undo_point([(target, before)], lambda: self.load_sector(sector, path, self.world.get("picked", ".")))
         self.call_from_thread(self.notify, done)
@@ -5291,6 +5365,15 @@ class DevApp(App):
         # full check takes under 2 s, so every view is read again after every task.
         self._fill_data_tree()
         self._fill_world_tree()
+        if self.world:
+            exists = any((child.data or {}).get("sector") == self.world["sector"]
+                         for child in self.query_one("#world-tree", Tree).root.children)
+            if not exists:
+                self.world = {}
+            elif self.query_one("#world-form", Form).is_dirty():
+                self._rebuild_open_sector_tree()
+            else:
+                self.load_sector(self.world["sector"], self.world["path"], self.world.get("picked", "."))
         self._load_constants()
         self._load_strings()
         self.refresh_models_worker()

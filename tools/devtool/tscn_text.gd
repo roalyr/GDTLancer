@@ -169,6 +169,65 @@ func remove_node(path: String) -> bool:
 	return removed
 
 
+# Swaps the node at `path` (and its descendants) with its previous (`direction < 0`) or next
+# (`direction > 0`) direct sibling under the same parent. When `only_siblings` is non-empty,
+# only siblings listed in it participate (so hidden nodes like SectorLayout are skipped).
+func move_node(path: String, direction: int, only_siblings: Array = []) -> bool:
+	if path in ["", "."] or direction == 0:
+		return false
+	var target = find_node(path)
+	if target == null:
+		return false
+	var step := -1 if direction < 0 else 1
+	var parent: String = _parent_path(target)
+	var siblings: Array = []
+	for section in sections:
+		if is_node(section) and _parent_path(section) == parent:
+			var spath: String = node_path(section)
+			if only_siblings.empty() or spath in only_siblings:
+				siblings.append(spath)
+	var idx: int = siblings.find(path)
+	var swap_idx: int = idx + step
+	if idx < 0 or swap_idx < 0 or swap_idx >= siblings.size():
+		return false
+	var a_path: String = siblings[min(idx, swap_idx)]
+	var b_path: String = siblings[max(idx, swap_idx)]
+	var a_secs: Array = []
+	var b_secs: Array = []
+	var a_indices := {}
+	var b_indices := {}
+	var a_first := -1
+	var b_first := -1
+	for index in range(sections.size()):
+		var section: Dictionary = sections[index]
+		if is_node(section):
+			var own: String = node_path(section)
+			if own == a_path or own.begins_with(a_path + "/"):
+				if a_first < 0:
+					a_first = index
+				a_secs.append(section)
+				a_indices[index] = true
+			elif own == b_path or own.begins_with(b_path + "/"):
+				if b_first < 0:
+					b_first = index
+				b_secs.append(section)
+				b_indices[index] = true
+	if a_first < 0 or b_first < 0:
+		return false
+	var new_sections: Array = []
+	for index in range(sections.size()):
+		if index == a_first:
+			for s in b_secs:
+				new_sections.append(s)
+		elif index == b_first:
+			for s in a_secs:
+				new_sections.append(s)
+		elif not a_indices.has(index) and not b_indices.has(index):
+			new_sections.append(sections[index])
+	sections = new_sections
+	return true
+
+
 # --- Resources ---
 
 # The id of the ext_resource for `path` of `type`, added if the file has none.

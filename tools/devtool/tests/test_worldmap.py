@@ -99,6 +99,29 @@ class WorldMapTest(unittest.TestCase):
     def test_nothing_to_draw(self):
         self.assertEqual(worldmap.render([]), "(nothing to draw)")
 
+    def test_pan_shifts_view_in_top_and_side_projections(self):
+        items = [{"name": "Star", "kind": "star", "x": 0.0, "y": 0.0, "z": 0.0, "node": ""},
+                 {"name": "Far", "kind": "planet", "x": 20000.0, "y": 0.0, "z": 20000.0, "node": ""}]
+        def star_pos(text):
+            rows = self.grid(text)
+            for r, line in enumerate(rows):
+                if "*" in line:
+                    return r, line.index("*") // 2
+            return None
+        base_top = plain(worldmap.render(items, columns=20, rows=12, legend=False))
+        panned_top = plain(worldmap.render(items, columns=20, rows=12, legend=False, pan=(2, 1)))
+        self.assertNotIn("panned", base_top)
+        self.assertIn("panned", panned_top)
+        r0, c0 = star_pos(base_top)
+        r1, c1 = star_pos(panned_top)
+        self.assertEqual((r1, c1), (r0 - 1, c0 - 2), "Panning right/down shifts origin left/up on screen")
+        # Side view pans the same way in screen coordinates (x right, y up -> -y down)
+        base_side = plain(worldmap.render(items, columns=20, rows=12, side=True, legend=False))
+        panned_side = plain(worldmap.render(items, columns=20, rows=12, side=True, legend=False, pan=(0, -2)))
+        sr0, sc0 = star_pos(base_side)
+        sr1, sc1 = star_pos(panned_side)
+        self.assertEqual((sr1, sc1), (sr0 + 2, sc0))
+
 
 if __name__ == "__main__":
     unittest.main()
