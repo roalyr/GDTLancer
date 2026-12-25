@@ -43,7 +43,7 @@ Commands, from the project root on the master:
 | `python3 tools/devtool/islands.py run 6` | Six segments, one after another |
 | `python3 tools/devtool/islands.py stop` | Every island saves and ends; the run stops after the merge |
 
-The same actions are in the development tool: Tools (`0`), `m`, **Evolution islands**. There a
+The same actions are in the development tool: Tools (`8`), `m`, **Evolution islands**. There a
 segment or a run starts detached, its output in `user://evolution/logs/islands_<date>.log`, and the
 Tools tab shows it. Running islands day to day (segments, picking archetypes, new eras, what to do
 when a machine drops) is in MAINTAINING.md.

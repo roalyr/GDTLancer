@@ -204,7 +204,7 @@ Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data
 | burn | 0–0.8 | power kept back from the afterburner for weapons |
 | haul | 0.05–1 | how full it gets before going home to sell |
 
-What the era 68 lives say: fighters and raiders do best picky (high `engage`) and holding on once in a fight (low `disengage`), so an eager or quick-to-quit combat pilot has a price. Speed costs scavengers lives. A prospector's or trader's design hardly changes its fitness, so those are free to give character.
+Evolution observations: fighters and raiders do best picky (high `engage`) and holding on once in a fight (low `disengage`), so an eager or quick-to-quit combat pilot has a price. Speed costs scavengers lives. A prospector's or trader's design hardly changes its fitness, so those are free to give character.
 
 **Rules:**
 - A hull's weight class sets the size of all its hardpoints and module bays: small on a light hull, medium on a medium one, large on heavy, superheavy, and sub-capital hulls. A part fits a slot of its own size or larger.
