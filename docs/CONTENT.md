@@ -331,7 +331,7 @@ The music crossfades between them as the danger changes. These are the game's ow
 
 To give a sector its music (a new one or an existing one):
 1. Save each track as an `.ogg` file that loops cleanly (end to start), in the folder for its kind: `assets/audio/music/ambient/`, `danger/` or `combat/`. Name it after the sector and the kind: `assets/audio/music/ambient/vidr_calm.ogg`, `assets/audio/music/combat/vidr_combat.ogg`.
-2. Import it and switch looping on. Open the project in the Godot editor, pick the file, and in the Import dock tick **Loop** and press **Reimport**. (Without the editor: Tools, `import`, then set `loop=true` in the file's `.ogg.import` and import again.) A track that does not loop stops when it ends; nothing checks this yet.
+2. Import it and switch looping on. Open the project in the Godot editor, pick the file, and in the Import dock tick **Loop** and press **Reimport**. (Without the editor: Tools, `import`, then set `loop=true` in the file's `.ogg.import` and import again.) The Overview and `fix_loops` (`l`) check and fix missing loop flags on both sound bank loops and sector/ambient music.
 3. Data & Constants (`6`) > **Data files**, Locations: open the sector's Location (`sector_<word>`). Pick the file in `music_calm`, `music_danger` or `music_combat`, and save.
 4. Play: jump to the sector (or use the debug overlay's JUMP page). The calm track plays first; the danger and combat tracks take over as hostiles show up.
 

@@ -46,6 +46,7 @@ class SoundsTest(unittest.TestCase):
     def test_which_slots_are_wrong_and_where_godot_keeps_the_import(self):
         slots = [{"slot": "a", "kind": "loop", "path": "res://a.wav", "loops": False},
                  {"slot": "b", "kind": "world", "path": "res://b.wav", "loops": False},
-                 {"slot": "c", "kind": "loop", "path": "", "loops": False}]
-        self.assertEqual([slot["slot"] for slot in sounds.wrong_slots(slots)], ["a"])
+                 {"slot": "c", "kind": "loop", "path": "", "loops": False},
+                 {"slot": "music.stream", "kind": "ambient", "path": "res://m.ogg", "loops": False}]
+        self.assertEqual([slot["slot"] for slot in sounds.wrong_slots(slots)], ["a", "music.stream"])
         self.assertTrue(sounds.imported_md5(MP3).endswith("/.import/hum.mp3-0123.md5"))

@@ -55,9 +55,42 @@ def entry_problems(entry):
     return out
 
 
-def used_keys(root=None):
+_used_keys_cache = {}  # root -> (signature, found)
+
+
+def clear_used_keys_cache():
+    _used_keys_cache.clear()
+
+
+def _source_signature(root):
+    parts = []
+    for folder in ("src", "scenes"):
+        base = os.path.join(root, folder)
+        if not os.path.isdir(base):
+            continue
+        for directory, _, names in os.walk(base):
+            if os.sep + "tests" in directory:
+                continue
+            for name in names:
+                if not name.endswith((".gd", ".tscn")) or name == "Strings.gd":
+                    continue
+                path = os.path.join(directory, name)
+                try:
+                    st = os.stat(path)
+                    parts.append((path, st.st_mtime_ns, st.st_size))
+                except OSError:
+                    continue
+    return tuple(sorted(parts))
+
+
+def used_keys(root=None, force=False):
     """{key: first file naming it} over src/ and scenes/ (tests and the autoload itself left out)."""
     root = root or tasks.ROOT
+    sig = _source_signature(root)
+    if not force:
+        cached = _used_keys_cache.get(root)
+        if cached is not None and cached[0] == sig:
+            return dict(cached[1])
     found = {}
     for folder in ("src", "scenes"):
         for directory, _, names in os.walk(os.path.join(root, folder)):
@@ -73,7 +106,8 @@ def used_keys(root=None):
                     for key in pattern.findall(text):
                         if not key.endswith("."):
                             found.setdefault(key, os.path.relpath(path, root))
-    return found
+    _used_keys_cache[root] = (sig, found)
+    return dict(found)
 
 
 def problems(table, used=None):

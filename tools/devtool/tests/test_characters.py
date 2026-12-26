@@ -29,7 +29,8 @@ class GenomeTest(unittest.TestCase):
         self.assertFalse(characters.tweaked({"base_genome": BASE, "genes": {}, "shares": {}}))
 
     def test_part_ids_go_both_ways(self):
-        for part in ({"kind": "laser", "type": 3, "genes": {}}, {"kind": "harpoon", "type": 0, "genes": {}}):
+        for part in ({"kind": "laser", "type": 3, "genes": {}}, {"kind": "harpoon", "type": 0, "genes": {}},
+                     {"kind": "scanner", "type": 0, "genes": {}}):
             self.assertEqual(characters.part_of(characters.part_id(part)), part)
         self.assertEqual(characters.part_of("preset_banana"), {})
         self.assertEqual(characters.part_id({"kind": "capacitor", "type": 1}), "preset_power_cell_light", "retired kinds")
@@ -111,6 +112,24 @@ class PriceTest(unittest.TestCase):
                 self.assertEqual(characters.prices(), {"trader_medium": "tweaks: about free"})
             with mock.patch.object(characters, "out_file", lambda name: os.path.join(folder, "none.json")):
                 self.assertEqual(characters.prices(), {})
+
+    def test_canonical_archetype_names_and_modern_niches(self):
+        self.assertEqual(characters.family_of("s-1.0|hornet:patrol|mid"), "patrol")
+        self.assertEqual(characters.family_of("s-1.0|basalt-prospector:mine|short"), "mine")
+        self.assertEqual(characters.family_of("s0|fighter|near"), "fighter")
+        for arch in ("hornet", "courier", "xeno_drone"):
+            life = {"genome_id": "V21949i2", "genome": dict(BASE, model=arch), "cost": 9000.0, "fitness": 0.1, "t": 1.0,
+                    "niche": "s-1.0|%s:patrol|mid" % arch, "fam": "patrol", "w": "light"}
+            line = characters.price(arch, dict(SHEET, default_role="patrol", weight_class="light"), StandIn([life]), {}, {}, {}, {})
+            self.assertIn("no model for patrols", line)
+        # Modern standings index by genome model when present
+        lives = [
+            {"genome_id": "g1", "fitness": 1.0, "faction": "blue", "fam": "patrol", "w": "light",
+             "niche": "s-1.0|hornet:patrol|mid", "genome": {"model": "hornet"}}
+            for _ in range(6)
+        ]
+        _standing, by_arch = characters.standings(lives)
+        self.assertEqual(by_arch["hornet"], ["g1"])
 
 
 if __name__ == "__main__":

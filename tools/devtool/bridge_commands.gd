@@ -231,6 +231,74 @@ func cmd_scene_remove(args: Dictionary):
 	return _save_text_checked(path, old_text, doc.text(), _texts(Validator.for_file(path)))
 
 
+# Renames node `node` in the scene at `path` to `name` (updating any child parent paths).
+func cmd_scene_rename(args: Dictionary):
+	var path: String = str(args.get("path", ""))
+	var node_path: String = str(args.get("node", ""))
+	var new_name: String = str(args.get("name", "")).strip_edges()
+	var old_text: String = _read_text(path)
+	if old_text == "":
+		return {"error": "Cannot open %s" % path}
+	var doc = TscnText.new(old_text)
+	var renamed: String = doc.rename_node(node_path, new_name)
+	if renamed == "":
+		return {"error": "Cannot rename %s to '%s' (empty, invalid, or name already taken)" % [node_path, new_name]}
+	var result = _save_text_checked(path, old_text, doc.text(), _texts(Validator.for_file(path)))
+	if result is Dictionary and not result.has("error"):
+		result["node"] = renamed
+	return result
+
+
+# Previews compiled stats for a PartDesign (without writing to disk).
+func cmd_part_preview(args: Dictionary):
+	var PartDesignScript = load("res://schema/part_design.gd")
+	var design = PartDesignScript.new()
+	if str(args.get("path", "")) != "" and ResourceLoader.exists(str(args.path)):
+		var loaded = _fresh(str(args.path))
+		if loaded != null and loaded.get_script() == PartDesignScript:
+			design = loaded.duplicate()
+	if args.has("kind"):
+		design.kind = str(args.kind)
+	if args.has("variant_type"):
+		design.variant_type = int(args.variant_type)
+	if args.has("law_genes") and args.law_genes is Dictionary:
+		var genes := {}
+		for k in args.law_genes:
+			genes[str(k)] = float(args.law_genes[k])
+		design.law_genes = genes
+	if args.has("overrides") and args.overrides is Dictionary:
+		design.overrides = decode(args.overrides)
+	var compiled = design.compile()
+	if compiled == null:
+		return {"error": "Could not compile part preview"}
+	var out := {
+		"id": str(compiled.template_id),
+		"kind": str(design.kind),
+		"variant_type": int(design.variant_type),
+		"mass": float(compiled.get("mass")) if compiled.get("mass") != null else 0.0,
+		"base_value": int(compiled.get("base_value")) if compiled.get("base_value") != null else 0,
+		"internal": bool(compiled.get("internal")) if compiled.get("internal") != null else false,
+	}
+	if compiled is UtilityToolTemplate:
+		out.merge({
+			"name": compiled.tool_name,
+			"mount_size": compiled.mount_size,
+			"damage": float(compiled.damage),
+			"cycle_time": float(compiled.cycle_time),
+			"dps": _tool_dps(compiled),
+			"optimal_range": float(compiled.optimal_range),
+			"power_per_cycle": float(compiled.power_per_cycle),
+			"ammo": int(compiled.ammo),
+		})
+	elif compiled is ModuleTemplate:
+		out.merge({
+			"name": compiled.module_name,
+			"stat_modifiers": encode(compiled.stat_modifiers),
+			"lance": encode(compiled.lance),
+		})
+	return out
+
+
 # Moves node `node` (and what is under it) up (direction < 0) or down (direction > 0) among its
 # siblings in the scene at `path`. With `placed_only`, only placed sector-scene items reorder.
 func cmd_scene_move(args: Dictionary):
@@ -1219,7 +1287,7 @@ static func _rock_scenes(dir_path: String = "res://scenes", out: Dictionary = {}
 	return out
 
 
-# The sound bank's slots: [{slot, kind, path ("" empty), loops}].
+# The sound bank's slots plus AmbientMusic and sector music tracks: [{slot, kind, path ("" empty), loops}].
 func cmd_sound_slots(_args: Dictionary):
 	var bank = _fresh(Validator.SOUND_BANK_PATH)
 	var out: Array = []
@@ -1227,6 +1295,25 @@ func cmd_sound_slots(_args: Dictionary):
 		var stream = bank.get(slot) if bank != null else null
 		out.append({"slot": slot, "kind": SoundBank.SLOTS[slot], "path": stream.resource_path if stream is AudioStream else "",
 			"loops": Validator.stream_loops(stream) if stream is AudioStream else false})
+	var main_root: Node = _edit_instance(MAIN_SCENE)
+	if main_root != null:
+		var music: Node = main_root.get_node_or_null(MUSIC_NODE)
+		if music != null:
+			for prop in ["stream", "danger_stream", "combat_stream"]:
+				var mstream = music.get(prop)
+				if mstream is AudioStream:
+					out.append({"slot": "music." + prop, "kind": "ambient", "path": mstream.resource_path,
+						"loops": Validator.stream_loops(mstream)})
+		main_root.free()
+	for loc_path in Validator._files_in(Validator.LOCATIONS_DIR, ".tres"):
+		var loc = _fresh(loc_path)
+		if not loc is LocationTemplate:
+			continue
+		for prop in ["music_calm", "music_danger", "music_combat"]:
+			var lstream = loc.get(prop)
+			if lstream is AudioStream:
+				out.append({"slot": "%s.%s" % [loc.template_id, prop], "kind": "ambient", "path": lstream.resource_path,
+					"loops": Validator.stream_loops(lstream)})
 	return out
 
 

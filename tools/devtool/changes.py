@@ -12,7 +12,8 @@ from .tasks import ROOT
 # Where content and code live: a change elsewhere (a screenshot dropped in the project, a scratch
 # folder) is marked on the review screen, so it is not committed by accident.
 USUAL_PLACES = ("schema/", "database/", "assets/", "scenes/", "src/", "docs/", "tools/", "addons/", "README.md",
-                "project.godot", "export_presets.cfg", "default_env.tres", ".gitignore")
+                "AGENTS.md", "AI-ACKNOWLEDGEMENT.md", "default_bus_layout.tres", ".gutconfig.json",
+                ".gut_editor_config.json", "project.godot", "export_presets.cfg", ".gitignore")
 
 
 def unusual(path):

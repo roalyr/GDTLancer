@@ -8,10 +8,10 @@ before the rules change under evolution, in order, each step checked before the 
 2. The save is copied to backups/era<N>_<label>_t<hours>h_<date>.sav and the copy compared byte
    for byte: everything after this works from that copy.
 3. Preset drafts are exported from the copy, one folder per minimum of lives:
-   database/drafts/era<N>_min<k>/. A folder already there is left as it is (drafts get
+   tools/data/drafts/era<N>_min<k>/. A folder already there is left as it is (drafts get
    edited after export), unless redo_drafts=yes.
-4. tools/classify_presets.gd rewrites database/presets/CATALOG.md for them.
-5. The drafts and the catalog are committed (database/drafts/ and CATALOG.md only, nothing else).
+4. tools/classify_presets.gd rewrites tools/data/CATALOG.md for them.
+5. The drafts and the catalog are committed (tools/data/drafts/ and CATALOG.md only, nothing else).
 6. era.json records the new era (number, label, when it started, at what simulated time).
 7. Evolution starts the new era (--new-era: genomes stay, their records start over; or --new: from
    scratch), detached, its console going to era<N+1>_<label>.log. The Tools tab shows it running.
@@ -346,7 +346,7 @@ def latest_run_log(folder):
     return max(paths, key=os.path.getmtime) if paths else None
 
 
-def role_economy(jsonl_path):
+def role_economy(jsonl_path, by_model=False):
     """Aggregate WP/h, cost-normalized ROI/h, and payback hours by role from an evolution run_*.jsonl log."""
     buckets = {}
     with open(jsonl_path) as handle:
@@ -359,7 +359,13 @@ def role_economy(jsonl_path):
             if age <= 0.0:
                 continue
             niche = str(row.get("niche", ""))
-            role = niche.split("|")[1] if "|" in niche else (str(row.get("job", "")) or "unknown")
+            mid = niche.split("|")[1] if "|" in niche else ""
+            if by_model:
+                role = mid or str((row.get("genome") or {}).get("model", "")) or str(row.get("job", "")) or "unknown"
+            elif ":" in mid:
+                role = mid.split(":", 1)[1]
+            else:
+                role = str(row.get("job", "")) or mid or "unknown"
             b = buckets.setdefault(role, {
                 "lives": 0, "deaths": 0, "time": 0.0, "earned": 0.0, "spent": 0.0, "died_cost": 0.0, "cost_time": 0.0,
             })
@@ -414,8 +420,9 @@ def main(argv):
         if not log_path or not os.path.exists(log_path):
             print("No evolution run_*.jsonl log found.")
             return 1
-        print("EVOLUTION ROLE ECONOMY (%s)" % os.path.basename(log_path))
-        print("\n".join(format_role_economy(role_economy(log_path))))
+        by_model = str(values.get("by_model", "no")).lower() in ("yes", "y", "true", "1")
+        print("EVOLUTION ROLE ECONOMY (%s%s)" % (os.path.basename(log_path), ", by model" if by_model else ""))
+        print("\n".join(format_role_economy(role_economy(log_path, by_model=by_model))))
         return 0
     if argv[:1] == ["islands"]:
         return islands_detached(values.get("action", "segment"), values.get("segments", "1"))

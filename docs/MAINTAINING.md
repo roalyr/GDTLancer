@@ -141,7 +141,7 @@ All from Tools, `m`, **Evolution islands**:
 - **Part designs** (`tools/data/part_designs/`) are the authored source for `database/compiled/parts/`, compiled via `tools/apply_laws.gd` (Overview `a`).
 - **Compiled runtime data** (`database/compiled/`) is strictly one-way tool output (never edited by hand and never exposed in the DevTool). Any future data kind that grows a compilation step follows the same `tools/data/<kind>_designs/` → `database/compiled/<kind>/` split.
 - **Archetypes** (`database/compiled/archetypes/`) are what the game flies, compiled from their ship designs by **Build the archetypes** (`refit_archetypes`, Overview `f`).
-- **The catalog** (`tools/data/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`c` fixes it).
+- **The catalog** (`tools/data/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`f` fixes it).
 
 After changing a law or the part catalogue:
 1. **Apply the ship laws** (Overview `a`) rebuilds the catalogue's and stock hulls' stats from their genes.
@@ -195,7 +195,7 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
 
 - **Its parts** are in `tools/devtool/`:
   - `tasks.py`: every task, and the Godot and Blender checks;
-  - `app.py`: the menu (the only part that needs Textual);
+  - `app.py`: the menu shell (with `forms.py`, `modals.py`, `panes.py`, and `specials.py`; the only part that needs Textual);
   - `bridge.py`, `bridge.gd` and `bridge_commands.gd`: Godot reading and writing files for the tool;
   - `data.py` (data kinds, references), `models.py`, `constants.py` (Constants.gd by section), `worldmap.py` (World's map), `economy.py`, `characters.py` (prices the characters' tweaks);
   - `changes.py` (the review screen's git), `android_setup.py` (auto-provisions JDK, Godot 3.6 templates, Android SDK, debug keystore, and `editor_settings-3.tres` for `apk`), `evolution.py` (status, new eras, detached runs), `islands.py`, `release.py`, `soak.py`, `sounds.py`, `test_run.py` (parse check, pack selection, then GUT);

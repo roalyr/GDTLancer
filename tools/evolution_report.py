@@ -23,6 +23,14 @@ USER_DIRS = [
 
 
 def newest_log():
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from devtool import tasks
+        evo_logs = glob.glob(os.path.join(tasks.user_dir(), "evolution", "logs", "run_*.jsonl"))
+        if evo_logs:
+            return max(evo_logs, key=os.path.getmtime)
+    except Exception:
+        pass
     paths = []
     for pattern in USER_DIRS:
         paths += glob.glob(os.path.expanduser(pattern) + "run_*.jsonl")
@@ -32,18 +40,36 @@ def newest_log():
 def part_label(part):
     if not part:
         return "-"
-    if part["kind"] == "harpoon":
-        return "harpoon"
-    return "%s %s" % (part["kind"], {1: "I", 2: "II", 3: "III"}.get(int(part["type"]), "?"))
+    kind = part.get("kind", "?")
+    if kind in ("harpoon", "scanner"):
+        return kind
+    return "%s %s" % (kind, {1: "I", 2: "II", 3: "III"}.get(int(part.get("type", 0)), "?"))
 
 
 def describe(genome):
-    ship = genome["ship"]
-    tools = " ".join(part_label(p) + ("(%.0fkg %.1fE)" % (p["genes"]["mass"], p["genes"]["energy"]) if p and p["kind"] == "laser" else "") for p in genome["tools"])
-    mods = " ".join(part_label(p) + (("(%dx%.0fkg)" % (p["genes"]["count"], p["genes"]["nail_mass"]) if p["kind"] == "lance" else "(%.0fkg)" % p["genes"]["mass"]) if p and p["kind"] != "harpoon" else "") for p in genome["modules"])
+    ship = genome.get("ship", {})
+    def _tool_text(p):
+        if not p:
+            return "-"
+        genes = p.get("genes") or {}
+        if p.get("kind") == "laser" and "mass" in genes and "energy" in genes:
+            return "%s(%.0fkg %.1fE)" % (part_label(p), genes["mass"], genes["energy"])
+        return part_label(p)
+    def _mod_text(p):
+        if not p:
+            return "-"
+        genes = p.get("genes") or {}
+        kind = p.get("kind")
+        if kind == "lance" and "count" in genes and "nail_mass" in genes:
+            return "%s(%dx%.0fkg)" % (part_label(p), genes["count"], genes["nail_mass"])
+        if kind not in ("harpoon", "scanner") and "mass" in genes:
+            return "%s(%.0fkg)" % (part_label(p), genes["mass"])
+        return part_label(p)
+    tools = " ".join(_tool_text(p) for p in genome.get("tools", []))
+    mods = " ".join(_mod_text(p) for p in genome.get("modules", []))
     b = genome.get("behavior", {})
     return "Mk %s s=%.2f | %s | %s | eng %.2f dis %.2f rng %.2f ret %.2f pur %.2f mer %.2f rf %.2f" % (
-        {1: "I", 2: "II", 3: "III"}.get(int(ship["type"]), "?"), ship["size"], tools, mods or "-",
+        {1: "I", 2: "II", 3: "III"}.get(int(ship.get("type", 0)), "?"), float(ship.get("size", 1.0)), tools, mods or "-",
         b.get("engage", 1), b.get("disengage", 0.8), b.get("range", 1), b.get("retreat_hull", 0),
         b.get("pursuit", 1), b.get("mercy", 0), b.get("return_fire", 1))
 

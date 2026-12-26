@@ -1,5 +1,5 @@
 """
-What each archetype's character costs: its hand tweaks (database/characters/, CharacterSheet: genes,
+What each archetype's ship design costs: its hand tweaks (tools/data/ship_designs/, ShipDesign: genes,
 hull shares, parts over an evolved base genome) priced by trait models fitted to the era's lives.
 
     python3 tools/devtool/characters.py price [refit=yes]
@@ -34,7 +34,7 @@ PARTS_DIR = os.path.join(ROOT, "database", "compiled", "parts")
 ARCHETYPES_DIR = os.path.join(ROOT, "database", "compiled", "archetypes", "agents")
 EFFECTS_JSON = "character_models.json"  # In .dev/out/: the fitted models, with the log they came from
 PRICES_JSON = "character_prices.json"  # In .dev/out/: archetype -> its price line (the Archetypes tab)
-FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader"]
+FAMILIES = ["fighter", "raider", "prospector", "scavenger", "trader", "patrol", "escort", "mine", "scavenge", "trade", "hunt", "combat", "industrial", "logistics", "xeno"]
 TYPES = {1: "light", 2: "medium", 3: "heavy"}
 TYPE_OF = {name: number for number, name in TYPES.items()}
 TOOL_KINDS = ("laser", "cannon", "missile", "harpoon", "scanner")
@@ -179,6 +179,8 @@ TRAITS = collections.OrderedDict([
     ("repairer", lambda d: d["s"]["repairer"]),
     ("winch", lambda d: d["s"]["winch"]),
     ("decoys", lambda d: d["s"]["decoys"]),
+    ("pd damage", lambda d: math.log1p(d["s"]["pd_damage"])),
+    ("lance accel", lambda d: d["s"]["lance_accel"]),
     ("lance", lambda d: math.log1p(d["s"]["lance"])),
     ("harpoon", lambda d: d["s"]["harpoon"]),
     ("price", lambda d: math.log(max(d["cost"], 1.0))),
@@ -196,7 +198,12 @@ def weight_of(niche, weights):
 
 
 def family_of(niche):
-    role = niche.split("|")[1]
+    """Extracts the job/family role from a niche string (modern 's-1.0|hornet:patrol|mid' -> 'patrol',
+    or legacy 's0|fighter|near' -> 'fighter'). Matches Genome.family()."""
+    parts = niche.split("|")
+    role = parts[1] if len(parts) >= 3 else niche
+    if ":" in role:
+        return role.split(":", 1)[1]
     for kind in ("raider", "fighter"):
         if role.endswith(kind):
             return kind
@@ -348,16 +355,22 @@ def standings(lives):
         key = (ls[0]["faction"], ls[0]["fam"])
         mean = sum(f) / (n + PRIOR) - fam_sum[key] / fam_n[key]
         out[gid] = (mean, se, n)
-        by_arch["%s_%s" % (ls[-1]["niche"].split("|")[1], ls[-1]["w"])].append(gid)
+        model = str((ls[-1].get("genome") or {}).get("model", "")).strip()
+        if model:
+            by_arch[model].append(gid)
+        else:
+            by_arch["%s_%s" % (ls[-1]["niche"].split("|")[1], ls[-1]["w"])].append(gid)
     return out, by_arch
 
 
 # --- Characters ---
 
 def part_of(template_id):
-    """CharacterSheet.part_of: a catalogue id as a genome part ({} if it is none)."""
+    """ShipDesign.part_of: a catalogue id as a genome part ({} if it is none)."""
     if template_id == "preset_harpoon":
         return {"kind": "harpoon", "type": 0, "genes": {}}
+    if template_id == "preset_scanner":
+        return {"kind": "scanner", "type": 0, "genes": {}}
     m = re.match(r"^preset_(\w+)_(light|medium|heavy)$", template_id)
     return {"kind": m.group(1), "type": TYPE_OF[m.group(2)], "genes": {}} if m else {}
 
@@ -444,10 +457,27 @@ def price(arch, sheet, era, models, spreads, standing, by_arch):
     genome = genome_of(sheet)
     new = dict(old, genome=genome, s=stats(genome, era.consts, era.parts))
     new["cost"] = old["cost"] - part_value(base, era.parts) + part_value(genome, era.parts)
-    fam, w = arch.rsplit("_", 1)
+    fam = str(sheet.get("default_role") or sheet.get("hull_line") or "").strip()
+    w = str(sheet.get("weight_class") or "").strip()
+    if not fam or not w:
+        niche_fam = family_of(str(d.get("niche", ""))) if d.get("niche") else ""
+        if not fam and niche_fam in FAMILIES:
+            fam = niche_fam
+        if not w and d.get("niche"):
+            weights = [(entry[0], entry[1]) for entry in era.consts.get("PRESET_WEIGHT_CLASSES", [])]
+            if weights:
+                w = weight_of(d["niche"], weights)
+        if (not fam or not w) and "_" in arch:
+            legacy_fam, legacy_w = arch.rsplit("_", 1)
+            if not fam and legacy_fam in FAMILIES:
+                fam = legacy_fam
+            if not w:
+                w = legacy_w
+    if fam not in models and d.get("fam") in models:
+        fam = d["fam"]
     if text == "":
         if fam not in models:
-            text = "no model for %ss (too few lives)" % fam
+            text = "no model for %ss (too few lives)" % (fam or arch)
         elif models[fam]["fitness"]["r2"] < 0.05:
             text = "tweaks: no reliable effect (design hardly moves this role's fitness)"
         else:

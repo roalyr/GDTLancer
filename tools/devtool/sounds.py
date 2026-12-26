@@ -3,7 +3,7 @@ Sound loop settings: a sound in a "loop" or "ambient" slot of the sound bank mus
 must not (ContentValidator's sounds rule). Whether a sound loops is an import setting, kept in its
 .import file; this sets it there and has Godot import the sound again.
 
-    tools/dev.py run fix_loops        (or the Overview tab's l key)
+    tools/dev.py fix_loops            (or the Overview tab's l key)
 """
 
 import os

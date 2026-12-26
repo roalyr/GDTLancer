@@ -892,6 +892,26 @@ static func sounds() -> Array:
 		var looped: bool = stream_loops(stream)
 		if looped != SoundBank.loops(slot):
 			out.append(_problem(SOUND_BANK_PATH, "Slot %s: %s should %s (Import dock: Loop)" % [slot, stream.resource_path, "loop" if SoundBank.loops(slot) else "not loop"]))
+	var main_scene_path := "res://scenes/levels/game_world/main_game_scene.tscn"
+	if ResourceLoader.exists(main_scene_path):
+		var main_packed = ResourceLoader.load(main_scene_path, "", true)
+		var main_root: Node = main_packed.instance(PackedScene.GEN_EDIT_STATE_INSTANCE) if main_packed is PackedScene else null
+		if main_root != null:
+			var music: Node = main_root.get_node_or_null("AmbientMusic")
+			if music != null:
+				for prop in ["stream", "danger_stream", "combat_stream"]:
+					var mstream = music.get(prop)
+					if mstream is AudioStream and not stream_loops(mstream):
+						out.append(_problem(main_scene_path, "AmbientMusic %s: %s should loop (Import dock: Loop)" % [prop, mstream.resource_path]))
+			main_root.free()
+	for loc_path in _files_in(LOCATIONS_DIR, ".tres"):
+		var loc = _fresh(loc_path)
+		if not loc is LocationTemplate:
+			continue
+		for prop in ["music_calm", "music_danger", "music_combat"]:
+			var lstream = loc.get(prop)
+			if lstream is AudioStream and not stream_loops(lstream):
+				out.append(_problem(loc_path, "Sector music %s: %s should loop (Import dock: Loop)" % [prop, lstream.resource_path]))
 	return out
 
 

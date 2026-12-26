@@ -169,6 +169,36 @@ func remove_node(path: String) -> bool:
 	return removed
 
 
+# Renames the node at `path` to `new_name` (updating descendants' `parent="..."` paths).
+# Returns the new node path, or "" if invalid or colliding with an existing sibling.
+func rename_node(path: String, new_name: String) -> String:
+	var clean: String = new_name.strip_edges()
+	if path in ["", "."] or clean == "" or clean.find("/") >= 0 or clean.find('"') >= 0:
+		return ""
+	var section = find_node(path)
+	if section == null:
+		return ""
+	var parent: String = _parent_path(section)
+	var old_name: String = head_value(section, "name")
+	if clean == old_name:
+		return path
+	for other in sections:
+		if is_node(other) and other != section and _parent_path(other) == parent and head_value(other, "name") == clean:
+			return ""
+	var new_path: String = clean if parent == "." else parent + "/" + clean
+	section.head = section.head.replace('name="%s"' % old_name, 'name="%s"' % clean)
+	var old_prefix: String = path + "/"
+	for other in sections:
+		if is_node(other) and other != section:
+			var op: String = _parent_path(other)
+			if op == path:
+				other.head = other.head.replace('parent="%s"' % path, 'parent="%s"' % new_path)
+			elif op.begins_with(old_prefix):
+				var updated: String = new_path + "/" + op.substr(old_prefix.length())
+				other.head = other.head.replace('parent="%s"' % op, 'parent="%s"' % updated)
+	return new_path
+
+
 # Swaps the node at `path` (and its descendants) with its previous (`direction < 0`) or next
 # (`direction > 0`) direct sibling under the same parent. When `only_siblings` is non-empty,
 # only siblings listed in it participate (so hidden nodes like SectorLayout are skipped).

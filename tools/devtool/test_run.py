@@ -197,6 +197,9 @@ def plan_for_changes(paths, root=ROOT):
                 py_tests = "fast"
             if "bridge_commands.gd" in rel:
                 add_pack("sim")
+        elif rel == "tools/dev.py" or (rel.startswith("tools/") and rel.endswith(".py")):
+            if py_tests == "none":
+                py_tests = "fast"
         else:
             validate = True
             add_pack("all")
@@ -277,7 +280,8 @@ def main(argv):
         return 2
 
     if pack == "changed":
-        plan = plan_for_changes(changed_files())
+        changed = changed_files()
+        plan = plan_for_changes(changed)
         print("Changed test plan: %s" % plan, flush=True)
         if not plan["validate"] and not plan["gut_packs"] and not plan["gut_files"] and plan["py_tests"] == "none":
             print("Nothing changed; no tests to run.")
@@ -286,6 +290,14 @@ def main(argv):
             code = _run_validate()
             if code != 0:
                 return code
+        if any(p == "database/strings/strings.json" for p in changed):
+            from . import strings as strings_mod
+            str_probs = strings_mod.problems(strings_mod.load(), strings_mod.used_keys())
+            if str_probs:
+                print("String problems:")
+                for key, prob in str_probs[:20]:
+                    print("  %s: %s" % (key, prob))
+                return 1
         selected = []
         for p in plan["gut_packs"]:
             selected.extend(scripts_for_pack(p, folder or TESTS))

@@ -100,7 +100,7 @@ def not_in_game(script, field):
     return NOT_IN_GAME.get((os.path.basename(script or ""), field), "")
 
 
-SEARCHED = (".tres", ".tscn", ".gd", ".cfg", ".godot", ".glb")  # .glb: models name their materials
+SEARCHED = (".tres", ".tscn", ".gd", ".cfg", ".godot")  # .glb added when by_name=True (materials)
 SKIPPED_DIRS = {".git", ".dev", ".import", "addons", "__pycache__", "renders"}
 
 
@@ -154,12 +154,13 @@ def references(res, by_name=False):
     needles = [res] + (['"%s"' % template_id] if template_id else [])
     if by_name:
         needles.append(os.path.basename(res).rsplit(".", 1)[0])
+    extensions = SEARCHED + ((".glb",) if by_name else ())
     out = []
     for folder, dirs, names in os.walk(ROOT):
         dirs[:] = [name for name in dirs if name not in SKIPPED_DIRS]
         for name in names:
             path = os.path.join(folder, name)
-            if not name.endswith(SEARCHED) or path == own:
+            if not name.endswith(extensions) or path == own:
                 continue
             try:
                 with open(path, errors="ignore") as handle:  # A .glb's names are plain text in its JSON chunk

@@ -715,7 +715,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             screen.query_one("#change-commit").press()
             await pilot.pause()
             self.assertEqual(git.committed, ["Roster: fighters"])
-            self.assertEqual(git.paths, [None], "All ticked: everything")
+            self.assertEqual(git.paths, [["database/factions/verdant.tres", "database/game_starts/start_test.tres"]], "Unusual file shot.png starts unticked")
             self.assertNotIsInstance(app.screen, devapp.ChangesScreen)
 
     async def test_a_file_can_be_left_out_or_put_back(self):
@@ -1011,7 +1011,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(180, 50)) as pilot:
             await self._started(pilot, app)
             labels = [str(node.label) for node in app.query_one("#look-tree").root.children]
-            self.assertEqual([label.split(" (")[0] for label in labels], ["Shaders", "Faction paints", "Paint patterns", "Music"])
+            self.assertEqual([label.split(" (")[0] for label in labels], ["Shaders", "Faction paints", "Paint patterns", "Music", "Sound bank"])
             app._show_look_item({"look": "music"})
             await pilot.pause()
             form = app.query_one("#music-form", devapp.Form)
@@ -1162,6 +1162,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
                     await pilot.pause()
                     self.assertEqual(table.row_count, 1, "Problems only")
                     await pilot.press("ctrl+e")
+                    await pilot.pause()
                     table.move_cursor(row=1)
                     await pilot.pause()
                     self.assertEqual(app.string_picked, "a.two")
@@ -1261,7 +1262,7 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             chg = app.screen
             self.assertIsInstance(chg, devapp.ChangesScreen)
-            self.assertIn("(3/3)", str(chg.query_one("#change-commit", devapp.Button).label))
+            self.assertIn("(2/3)", str(chg.query_one("#change-commit", devapp.Button).label))
             await pilot.press("a")
             await pilot.pause()
             self.assertIn("(0/3)", str(chg.query_one("#change-commit", devapp.Button).label))
@@ -1824,6 +1825,68 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             sector_node = next(c for c in tree.root.children if (c.data or {}).get("sector") == sector)
             self.assertTrue(sector_node.children)
             self.assertTrue(any((c.data or {}).get("node") == devapp.SCENE for c in sector_node.children))
+
+    async def test_strings_dirty_guard_and_filter_escape(self):
+        fake = FakeBridge()
+        app = devapp.DevApp(bridge_factory=lambda: fake)
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "strings.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"a.one": {"en": "One", "uk": "Один"}, "b.two": {"en": "Two", "uk": "Два"}}, handle)
+            with mock.patch.object(devapp.strings, "full_path", return_value=path), mock.patch.object(devapp.strings, "used_keys", return_value={}):
+                async with app.run_test(size=(180, 50)) as pilot:
+                    await self._started(pilot, app)
+                    app._activate_tab("strings-tab")
+                    await pilot.pause()
+                    app._show_string("a.one")
+                    await pilot.pause()
+                    app.query_one("#string-en", TextArea).load_text("Changed")
+                    await pilot.pause()
+                    self.assertTrue(app._string_is_dirty())
+                    self.assertIn("unsaved", str(app.query_one("#string-detail").content))
+                    flt = app.query_one("#strings-filter", Input)
+                    flt.value = "two"
+                    await pilot.pause()
+                    self.assertEqual(app.query_one("#string-en", TextArea).text, "Changed")
+                    flt.focus()
+                    await pilot.pause()
+                    await pilot.press("escape")
+                    await pilot.pause()
+                    self.assertEqual(flt.value, "")
+
+    async def test_search_screen_read_only_code_hit_stays_open(self):
+        app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            app.action_project_search()
+            await pilot.pause()
+            scr = app.screen
+            self.assertIsInstance(scr, devapp.SearchScreen)
+            scr._show_search_results("foo", "all", [{
+                "path": "src/core/utils/foo.gd",
+                "res": "res://src/core/utils/foo.gd",
+                "line": 12,
+                "section": "func bar",
+                "preview": "var foo = 1",
+                "snippet": [(12, "var foo = 1")],
+                "tokens": ["foo"],
+            }])
+            await pilot.pause()
+            scr._open_result()
+            await pilot.pause()
+            self.assertIsInstance(app.screen, devapp.SearchScreen, "Code hits stay open read-only")
+            self.assertIn("Read-only preview", str(scr.query_one("#search-status").content))
+
+    async def test_part_design_specials_include_kind_variant_and_genes(self):
+        app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
+        async with app.run_test(size=(180, 50)) as pilot:
+            await self._started(pilot, app)
+            sp = app.specials("res://schema/part_design.gd", {"kind": "laser", "variant_type": 1})
+            self.assertIn("kind", sp)
+            self.assertIn("variant_type", sp)
+            self.assertIn("law_genes", sp)
+            sp_harp = app.specials("res://schema/part_design.gd", {"kind": "harpoon", "variant_type": 0})
+            self.assertNotIn("law_genes", sp_harp)
 
 
 if __name__ == "__main__":

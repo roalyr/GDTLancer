@@ -71,10 +71,22 @@ def install():
         sys.exit(1)
 
 
-def selftest():
-    with_textual(["selftest"])
+def selftest(arg=""):
+    with_textual(["selftest"] + ([arg] if arg else []))
     import unittest
-    suite = unittest.defaultTestLoader.discover(os.path.join(TOOLS, "devtool", "tests"), top_level_dir=TOOLS)
+    tests_dir = os.path.join(TOOLS, "devtool", "tests")
+    if arg == "fast":
+        names = sorted(
+            name[:-3] for name in os.listdir(tests_dir)
+            if name.startswith("test_") and name.endswith(".py")
+            and name not in ("test_app.py", "test_bridge_live.py")
+        )
+        suite = unittest.defaultTestLoader.loadTestsFromNames(["devtool.tests." + n for n in names])
+    elif arg:
+        pattern = arg if arg.endswith(".py") else ("test_%s.py" % arg if not arg.startswith("test_") else arg + ".py")
+        suite = unittest.defaultTestLoader.discover(tests_dir, pattern=pattern, top_level_dir=TOOLS)
+    else:
+        suite = unittest.defaultTestLoader.discover(tests_dir, top_level_dir=TOOLS)
     return 0 if unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful() else 1
 
 
@@ -95,7 +107,7 @@ def main(argv):
         print(__doc__)
         return 0
     if argv[0] == "selftest":
-        return selftest()
+        return selftest(argv[1] if len(argv) > 1 else "")
     if argv[0] == "list":
         group = None
         for task in tasks.TASKS:

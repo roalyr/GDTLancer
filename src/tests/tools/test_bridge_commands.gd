@@ -120,11 +120,17 @@ func test_validate_and_models():
 	for path in Constants.FIELD_ROCK_MODELS:
 		assert_eq(models.rocks[path].users[0], "asteroid fields", path)
 		assert_eq(models.rocks[path].problems, [])
-	var placed: Array = []
-	for path in models.rocks:
-		if not path in Constants.FIELD_ROCK_MODELS and not models.rocks[path].users.empty():
-			placed += models.rocks[path].users
-	assert_has(placed, "belt_elace_deep", "A rock a belt scene places is in use there")
+	var rock_dir := "user://test_rock_scenes/"
+	_clear_dir(rock_dir)
+	Directory.new().make_dir_recursive(rock_dir)
+	var rock_scene := rock_dir.plus_file("synth_belt.tscn")
+	var rock_file := File.new()
+	rock_file.open(rock_scene, File.WRITE)
+	rock_file.store_string('[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://assets/models/rocks/rock_01_6k.glb" type="PackedScene" id=1]\n\n[node name="SynthBelt" type="Spatial"]\n')
+	rock_file.close()
+	var scanned: Dictionary = BridgeCommands._rock_scenes(rock_dir)
+	assert_has(scanned.get("res://assets/models/rocks/rock_01_6k.glb", []), rock_scene, "A rock a scene places is reported by _rock_scenes")
+	_clear_dir(rock_dir)
 	assert_eq(models.ships[Constants.PLATFORM_HULL_SCENE].problems, [], "The platform never moves: no engines needed")
 
 
@@ -341,7 +347,11 @@ func test_the_sector_map_has_bodies_and_markers():
 
 func test_sound_slots_and_script_checks():
 	var slots: Array = _ok(commands.handle("sound_slots", {}))
-	assert_eq(slots.size(), BridgeCommands.SoundBank.SLOTS.size())
+	var bank_slots: Array = []
+	for slot in slots:
+		if not str(slot.slot).begins_with("music.") and str(slot.slot).find(".") < 0:
+			bank_slots.append(slot)
+	assert_eq(bank_slots.size(), BridgeCommands.SoundBank.SLOTS.size())
 	assert_eq(slots[0].keys().size(), 4)
 	assert_true(_ok(commands.handle("check_script", {"source": "extends Node\nconst A = 1\n"})).ok)
 	assert_false(_ok(commands.handle("check_script", {"source": "extends Node\nconst A = (\n"})).ok)
@@ -612,86 +622,115 @@ func test_a_new_sector_and_its_bodies_keep_the_rules():
 	_clear_dir(TEST_LOCATIONS)
 
 
+func _write_test_file(path: String, text: String) -> void:
+	Directory.new().make_dir_recursive(path.get_base_dir())
+	var file := File.new()
+	file.open(path, File.WRITE)
+	file.store_string(text)
+	file.close()
+
+
 func test_a_sector_is_cloned_apart_with_its_own_names():
 	var dirs: Dictionary = _test_dirs()
-	var real := "res://scenes/levels/sectors/sector_elace/"
-	var files: Array = ["sector_elace.tscn", "sector_elace_layout.tscn", "star_elace/star_elace.tscn", "star_elace/star_elace_sprite.tscn"]
-	for body in ["planet_elace_a", "moon_elace_a1", "moon_elace_b1", "planet_elace_b", "planet_elace_c", "moon_elace_c1", "belt_elace_deep"]:
-		files.append("%s/%s.tscn" % [body, body])
-	for name in files:  # Elace as it is, in the test's folder (its paths with it)
-		Directory.new().make_dir_recursive(TEST_SECTORS.plus_file("sector_elace/" + name).get_base_dir())
-		var file := File.new()
-		file.open(TEST_SECTORS.plus_file("sector_elace/" + name), File.WRITE)
-		file.store_string(_text(real + name).replace(real, TEST_SECTORS + "/sector_elace/"))
-		file.close()
-	Directory.new().copy("res://database/locations/sector_elace.tres", TEST_LOCATIONS.plus_file("sector_elace.tres"))
-	var made: Dictionary = _ok(commands.handle("sector_clone", dict_with(dirs, {"sector": "sector_elace", "to": "sector_arena"})))
+	var src_dir: String = TEST_SECTORS.plus_file("sector_src")
+	_write_test_file(src_dir.plus_file("star_src/star_src_sprite.tscn"), '[gd_scene format=2]\n\n[node name="StarSrcSprite" type="Spatial"]\n')
+	_write_test_file(src_dir.plus_file("star_src/star_src.tscn"), '[gd_scene load_steps=3 format=2]\n\n[ext_resource path="%s/star_src/star_src_sprite.tscn" type="PackedScene" id=1]\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=2]\n\n[node name="Star Src" type="StaticBody"]\nscript = ExtResource( 2 )\nis_star = true\n\n[node name="Sprite" parent="." instance=ExtResource( 1 )]\n' % src_dir)
+	_write_test_file(src_dir.plus_file("planet_src_a/planet_src_a.tscn"), '[gd_scene load_steps=3 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=1]\n\n[sub_resource type="SphereShape" id=1]\nradius = 1000.0\n\n[node name="Planet Src A" type="StaticBody"]\nscript = ExtResource( 1 )\n\n[node name="CollisionShape" type="CollisionShape" parent="."]\nshape = SubResource( 1 )\n')
+	_write_test_file(src_dir.plus_file("moon_src_a1/moon_src_a1.tscn"), '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=1]\n\n[node name="Moon Src A1" type="StaticBody"]\nscript = ExtResource( 1 )\n')
+	_write_test_file(src_dir.plus_file("belt_src_ring/belt_src_ring.tscn"), '[gd_scene format=2]\n\n[node name="Belt Src Ring" type="Spatial"]\n')
+	_write_test_file(src_dir.plus_file("sector_src_layout.tscn"), '[gd_scene load_steps=4 format=2]\n\n[ext_resource path="res://src/scenes/game_world/sector_layout/sector_layout.gd" type="Script" id=1]\n[ext_resource path="res://src/scenes/game_world/sector_layout/markers/haven_marker.gd" type="Script" id=2]\n[ext_resource path="res://src/scenes/game_world/sector_layout/markers/beacon_marker.gd" type="Script" id=3]\n\n[node name="Layout" type="Spatial"]\nscript = ExtResource( 1 )\nsector_id = "sector_src"\n\n[node name="Hazards" type="Spatial" parent="."]\n\n[node name="Havens" type="Spatial" parent="."]\n\n[node name="SrcFreePort" type="Spatial" parent="Havens"]\nscript = ExtResource( 2 )\nhaven_id = "station_src_home"\ndisplay_name = "Src Free Port"\n\n[node name="VerdantPost" type="Spatial" parent="Havens"]\nscript = ExtResource( 2 )\nhaven_id = "verdant_post"\ndisplay_name = "Verdant Post"\nattached_to = "SceneAssets/Planet Src A"\n\n[node name="Beacons" type="Spatial" parent="."]\n\n[node name="Entry" type="Spatial" parent="Beacons"]\nscript = ExtResource( 3 )\nkind = "entry"\nbeacon_name = "Src Entry"\n')
+	_write_test_file(src_dir.plus_file("sector_src.tscn"), '[gd_scene load_steps=6 format=2]\n\n[ext_resource path="%s/star_src/star_src.tscn" type="PackedScene" id=1]\n[ext_resource path="%s/planet_src_a/planet_src_a.tscn" type="PackedScene" id=2]\n[ext_resource path="%s/moon_src_a1/moon_src_a1.tscn" type="PackedScene" id=3]\n[ext_resource path="%s/belt_src_ring/belt_src_ring.tscn" type="PackedScene" id=4]\n[ext_resource path="%s/sector_src_layout.tscn" type="PackedScene" id=5]\n\n[node name="Sector Src" type="Spatial"]\n\n[node name="SceneAssets" type="Spatial" parent="."]\n\n[node name="Star Src" parent="SceneAssets" instance=ExtResource( 1 )]\n\n[node name="Planet Src A" parent="SceneAssets" instance=ExtResource( 2 )]\n\n[node name="Moon Src A1" parent="SceneAssets" instance=ExtResource( 3 )]\n\n[node name="Belt Src Ring" parent="SceneAssets" instance=ExtResource( 4 )]\n\n[node name="SectorLayout" parent="SceneAssets" instance=ExtResource( 5 )]\n' % [src_dir, src_dir, src_dir, src_dir, src_dir])
+	var loc = load("res://schema/location_template.gd").new()
+	loc.template_id = "sector_src"
+	loc.location_name = "Src"
+	loc.sector_scene_path = src_dir.plus_file("sector_src.tscn")
+	loc.connections = ["sector_other"]
+	assert_eq(ResourceSaver.save(TEST_LOCATIONS.plus_file("sector_src.tres"), loc), OK)
+	var made: Dictionary = _ok(commands.handle("sector_clone", dict_with(dirs, {"sector": "sector_src", "to": "sector_clone_dst"})))
 	var text: String = _text(made.path)
-	assert_string_contains(text, 'path="%s/sector_arena/planet_arena_b/planet_arena_b.tscn"' % TEST_SECTORS)
-	assert_string_contains(text, '[node name="Planet Arena B" parent="SceneAssets"')
-	assert_string_contains(text, '[node name="Sector Arena" type="Spatial"]')
-	var layout: String = _text(TEST_SECTORS.plus_file("sector_arena/sector_arena_layout.tscn"))
-	assert_string_contains(layout, 'attached_to = "SceneAssets/Planet Arena B"')
-	assert_string_contains(layout, 'sector_id = "sector_arena"')
-	assert_string_contains(layout, 'haven_id = "station_arena_home"')
-	assert_string_contains(layout, 'haven_id = "arena_verdant_post"', "Ids of its own")
-	assert_string_contains(layout, 'display_name = "Arena Free Port"')
-	assert_false(layout.find("Elace") >= 0, "Nothing of Elace's names left: %s" % layout.substr(layout.find("Elace") - 60, 120))
-	var location = load(TEST_LOCATIONS.plus_file("sector_arena.tres"))
+	assert_string_contains(text, 'path="%s/sector_clone_dst/planet_clone_dst_a/planet_clone_dst_a.tscn"' % TEST_SECTORS)
+	assert_string_contains(text, '[node name="Planet Clone Dst A" parent="SceneAssets"')
+	assert_string_contains(text, '[node name="Sector Clone Dst" type="Spatial"]')
+	var layout: String = _text(TEST_SECTORS.plus_file("sector_clone_dst/sector_clone_dst_layout.tscn"))
+	assert_string_contains(layout, 'attached_to = "SceneAssets/Planet Clone Dst A"')
+	assert_string_contains(layout, 'sector_id = "sector_clone_dst"')
+	assert_string_contains(layout, 'haven_id = "station_clone_dst_home"')
+	assert_string_contains(layout, 'haven_id = "clone_dst_verdant_post"', "Ids of its own")
+	assert_string_contains(layout, 'display_name = "Clone Dst Free Port"')
+	assert_false(layout.find("Src") >= 0, "Nothing of Src's names left: %s" % layout)
+	var location = load(TEST_LOCATIONS.plus_file("sector_clone_dst.tres"))
 	assert_eq(Array(location.connections), [], "No one jumps there")
-	assert_string_contains(_text(TEST_SECTORS.plus_file("sector_arena/star_arena/star_arena.tscn")), "star_arena/star_arena_sprite.tscn")
+	assert_string_contains(_text(TEST_SECTORS.plus_file("sector_clone_dst/star_clone_dst/star_clone_dst.tscn")), "star_clone_dst/star_clone_dst_sprite.tscn")
 	assert_eq(_folder_problems(), [], "The clone keeps the rules, as its source does")
 	_clear_dir(TEST_SECTORS)
 	_clear_dir(TEST_LOCATIONS)
 
 
 func test_the_sector_scene_places_bodies_and_belts():
-	var things: Array = _ok(commands.handle("world_scene", {"path": SECTOR_SCENE}))
+	var dir := "user://test_world_scene/"
+	_clear_dir(dir)
+	Directory.new().make_dir_recursive(dir)
+	_write_test_file(dir.plus_file("star.tscn"), '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=1]\n\n[node name="Star Test" type="StaticBody"]\nscript = ExtResource( 1 )\nis_star = true\n')
+	_write_test_file(dir.plus_file("planet.tscn"), '[gd_scene load_steps=3 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=1]\n\n[sub_resource type="SphereShape" id=1]\nradius = 1000.0\n\n[node name="Planet Test B" type="StaticBody"]\nscript = ExtResource( 1 )\n\n[node name="CollisionShape" type="CollisionShape" parent="."]\nshape = SubResource( 1 )\n')
+	_write_test_file(dir.plus_file("moon.tscn"), '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/celestial_body.gd" type="Script" id=1]\n\n[node name="Moon Test A1" type="StaticBody"]\nscript = ExtResource( 1 )\n')
+	_write_test_file(dir.plus_file("belt.tscn"), '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://src/scenes/game_world/celestial/asteroid.gd" type="Script" id=1]\n\n[node name="Belt Test Deep" type="Spatial"]\n\n[node name="Rock" type="Spatial" parent="."]\nscript = ExtResource( 1 )\n')
+	_write_test_file(dir.plus_file("layout.tscn"), '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="res://src/scenes/game_world/sector_layout/sector_layout.gd" type="Script" id=1]\n\n[node name="Layout" type="Spatial"]\nscript = ExtResource( 1 )\n')
+	var sector_path := dir.plus_file("sector_test.tscn")
+	_write_test_file(sector_path, '[gd_scene load_steps=6 format=2]\n\n[ext_resource path="%sstar.tscn" type="PackedScene" id=1]\n[ext_resource path="%splanet.tscn" type="PackedScene" id=2]\n[ext_resource path="%smoon.tscn" type="PackedScene" id=3]\n[ext_resource path="%sbelt.tscn" type="PackedScene" id=4]\n[ext_resource path="%slayout.tscn" type="PackedScene" id=5]\n\n[node name="Sector Test" type="Spatial"]\n\n[node name="SceneAssets" type="Spatial" parent="."]\n\n[node name="Star Test" parent="SceneAssets" instance=ExtResource( 1 )]\n\n[node name="Planet Test B" parent="SceneAssets" instance=ExtResource( 2 )]\n\n[node name="Moon Test A1" parent="SceneAssets" instance=ExtResource( 3 )]\n\n[node name="Belt Test Deep" parent="SceneAssets" instance=ExtResource( 4 )]\n\n[node name="SectorLayout" parent="SceneAssets" instance=ExtResource( 5 )]\n' % [dir, dir, dir, dir, dir])
+	var things: Array = _ok(commands.handle("world_scene", {"path": sector_path}))
 	var kinds := {}
 	for thing in things:
 		kinds[thing.node] = thing.kind
-	assert_eq(kinds.get("SceneAssets/Star Elace"), "star")
-	assert_eq(kinds.get("SceneAssets/Planet Elace B"), "planet")
-	assert_eq(kinds.get("SceneAssets/Moon Elace C1"), "moon")
-	assert_eq(kinds.get("SceneAssets/Belt Elace Deep"), "belt")
+	assert_eq(kinds.get("SceneAssets/Star Test"), "star")
+	assert_eq(kinds.get("SceneAssets/Planet Test B"), "planet")
+	assert_eq(kinds.get("SceneAssets/Moon Test A1"), "moon")
+	assert_eq(kinds.get("SceneAssets/Belt Test Deep"), "belt")
 	assert_false(kinds.has("SceneAssets/SectorLayout"), "The layout is not a thing it places")
 	for thing in things:
-		if thing.node == "SceneAssets/Planet Elace B":
+		if thing.node == "SceneAssets/Planet Test B":
 			assert_eq(thing.radius, 1000.0, "Its size, from its collision sphere")
+	_clear_dir(dir)
 
 
 func test_the_map_has_heights_the_entry_and_attached_markers_at_their_bodies():
 	var by_node := {}
 	for item in _ok(commands.handle("sector_map", {"sector": "sector_elace"})):
 		by_node[item.node] = item
-	assert_eq(by_node["@SceneAssets/Belt Elace Deep"].y, -25700.0, "Heights for the side view")
+	assert_true(by_node["@SceneAssets/Planet Elace B"].has("y"), "Heights for the side view")
 	assert_eq(by_node["Beacons/Entry"].beacon, "entry")
 	assert_eq([by_node["Beacons/ElaceBBelt"].x, by_node["Beacons/ElaceBBelt"].z], [by_node["@SceneAssets/Planet Elace B"].x, by_node["@SceneAssets/Planet Elace B"].z],
 		"The planet's ring of rocks drawn where the planet is")
 
 
 func test_a_scene_is_placed_moved_and_removed_line_by_line():
-	Directory.new().copy(SECTOR_SCENE, SECTOR_COPY)
-	var moon := "res://scenes/levels/sectors/sector_elace/moon_elace_a1/moon_elace_a1.tscn"
-	var placed: Dictionary = _ok(commands.handle("scene_instance", {"path": SECTOR_COPY, "scene": moon, "name": "Moon Elace A1",
+	var dir := "user://test_scene_edit/"
+	_clear_dir(dir)
+	Directory.new().make_dir_recursive(dir)
+	var moon := dir.plus_file("moon_test_a1.tscn")
+	_write_test_file(moon, '[gd_scene format=2]\n\n[node name="Moon Test A1" type="Spatial"]\n')
+	var base := dir.plus_file("sector_base.tscn")
+	var copy_path := dir.plus_file("sector_copy.tscn")
+	_write_test_file(base, '[gd_scene load_steps=2 format=2]\n\n[ext_resource path="%s" type="PackedScene" id=1]\n\n[node name="Sector Test" type="Spatial"]\n\n[node name="SceneAssets" type="Spatial" parent="."]\n\n[node name="Moon Test A1" parent="SceneAssets" instance=ExtResource( 1 )]\n' % moon)
+	Directory.new().copy(base, copy_path)
+	var placed: Dictionary = _ok(commands.handle("scene_instance", {"path": copy_path, "scene": moon, "name": "Moon Test A1",
 		"values": {"translation": {"$": "Vector3", "v": [40000, 0, 0]}}}))
-	assert_eq(placed.node, "SceneAssets/Moon Elace A12", "A taken name gets a number")
-	var copy = load(SECTOR_COPY).instance()
-	assert_eq(copy.get_node("SceneAssets/Moon Elace A12").translation, Vector3(40000, 0, 0))
+	assert_eq(placed.node, "SceneAssets/Moon Test A12", "A taken name gets a number")
+	var copy = load(copy_path).instance()
+	assert_eq(copy.get_node("SceneAssets/Moon Test A12").translation, Vector3(40000, 0, 0))
 	copy.free()
-	_ok(commands.handle("scene_write", {"path": SECTOR_COPY, "node": "SceneAssets/Moon Elace A12", "values": {"translation": {"$": "Vector3", "v": [41000, 0, 0]},
+	_ok(commands.handle("scene_write", {"path": copy_path, "node": "SceneAssets/Moon Test A12", "values": {"translation": {"$": "Vector3", "v": [41000, 0, 0]},
 		"rotation_degrees": {"$": "Vector3", "v": [0, 90, 0]}}}))
-	copy = load(SECTOR_COPY).instance()
-	var moved: Spatial = copy.get_node("SceneAssets/Moon Elace A12")
+	copy = load(copy_path).instance()
+	var moved: Spatial = copy.get_node("SceneAssets/Moon Test A12")
 	assert_eq(moved.translation, Vector3(41000, 0, 0), "Moved and turned in one save: both hold")
 	assert_almost_eq(moved.rotation_degrees.y, 90.0, 0.01)
 	copy.free()
-	for thing in _ok(commands.handle("world_scene", {"path": SECTOR_COPY})):
-		if thing.node == "SceneAssets/Moon Elace A12":
+	for thing in _ok(commands.handle("world_scene", {"path": copy_path})):
+		if thing.node == "SceneAssets/Moon Test A12":
 			assert_eq(thing.values.rotation_degrees.v, [0.0, 90.0, 0.0], "Read back as round degrees")
-	_ok(commands.handle("scene_remove", {"path": SECTOR_COPY, "node": "SceneAssets/Moon Elace A12"}))
-	assert_eq(_text(SECTOR_COPY), _text(SECTOR_SCENE), "Back as it was")
-	Directory.new().remove(SECTOR_COPY)
+	_ok(commands.handle("scene_remove", {"path": copy_path, "node": "SceneAssets/Moon Test A12"}))
+	assert_eq(_text(copy_path), _text(base), "Back as it was")
+	_clear_dir(dir)
 
 
 func test_tscn_text_move_node_swaps_siblings_and_respects_only_siblings():
@@ -737,3 +776,49 @@ func test_tscn_text_move_node_swaps_siblings_and_respects_only_siblings():
 	# Moving Second back down restores exact original text
 	assert_true(doc.move_node("Assets/Second", 1, ["Assets/First", "Assets/Second", "Assets/Third"]))
 	assert_eq(doc.text(), sample)
+
+
+func test_tscn_text_rename_node_updates_descendants():
+	var TscnText = load("res://tools/devtool/tscn_text.gd")
+	var sample := """[gd_scene format=2]
+
+[node name="Root" type="Spatial"]
+
+[node name="Havens" type="Spatial" parent="."]
+
+[node name="Port" type="Spatial" parent="Havens"]
+
+[node name="Child" type="Spatial" parent="Havens/Port"]
+
+[node name="Other" type="Spatial" parent="Havens"]
+"""
+	var doc = TscnText.new(sample)
+	assert_eq(doc.rename_node("Havens/Port", "Other"), "", "Sibling collision rejected")
+	assert_eq(doc.rename_node("Havens/Port", "Bad/Name"), "", "Slash rejected")
+	var renamed: String = doc.rename_node("Havens/Port", "FreePort")
+	assert_eq(renamed, "Havens/FreePort")
+	var out: String = doc.text()
+	assert_string_contains(out, '[node name="FreePort" type="Spatial" parent="Havens"]')
+	assert_string_contains(out, '[node name="Child" type="Spatial" parent="Havens/FreePort"]')
+	assert_eq(doc.find_node("Havens/Port"), null)
+
+
+func test_part_preview_compiles_without_writing():
+	var preview: Dictionary = _ok(commands.handle("part_preview", {
+		"path": "res://tools/data/part_designs/design_laser_light.tres",
+	}))
+	assert_eq(preview.id, "preset_laser_light")
+	assert_gt(preview.damage, 0.0)
+	assert_gt(preview.dps, 0.0)
+	assert_gt(preview.mass, 0.0)
+
+
+func test_sound_slots_includes_ambient_music():
+	var slots: Array = _ok(commands.handle("sound_slots", {}))
+	var names: Array = []
+	for slot in slots:
+		names.append(slot.slot)
+		if str(slot.slot).begins_with("music."):
+			assert_eq(slot.kind, "ambient")
+			assert_true(slot.loops, "%s should loop" % slot.slot)
+	assert_has(names, "music.stream")

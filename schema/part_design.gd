@@ -5,9 +5,9 @@
 extends Template
 class_name PartDesign
 
-export var kind: String = ""  # laser, cannon, missile, harpoon, plating, thruster, power_cell, sensor, damper, decoy, afterburner, magazine, rack, lance
-export var variant_type: int = 0  # 1: light, 2: medium, 3: heavy, 0: unweighed (harpoon)
-export var law_genes: Dictionary = {}  # Genes for ShipLaws (empty for hand-tuned parts such as harpoon)
+export var kind: String = ""  # laser, cannon, missile, harpoon, scanner, plating, thruster, power_cell, sensor, thermal_shroud, decoy, afterburner, cargo_pod, rcs, fire_control, repairer, winch, lance_accel, pd_turret, lance
+export var variant_type: int = 0  # 1: light, 2: medium, 3: heavy, 0: unweighed (harpoon, scanner)
+export var law_genes: Dictionary = {}  # Genes for ShipLaws (empty for hand-tuned parts such as harpoon, scanner)
 export var overrides: Dictionary = {}  # Explicit field overrides applied on top of ShipLaws
 
 

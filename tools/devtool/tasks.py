@@ -93,10 +93,11 @@ MAINTAINER = "Maintainer"  # The group of tasks for whoever runs evolution and r
 
 
 class Task:
-    def __init__(self, key, group, title, about, build, asks=(), before=None, check=None):
-        """`check(values)`: problems with the answers taken together (one answer needing another), [] if none."""
+    def __init__(self, key, group, title, about, build, asks=(), before=None, check=None, detached=False):
+        """`check(values)`: problems with the answers taken together (one answer needing another), [] if none.
+        `detached`: launches a GUI/external program without pausing on Enter after exit."""
         self.key, self.group, self.title, self.about = key, group, title, about
-        self.build, self.asks, self.before, self.check = build, list(asks), before, check
+        self.build, self.asks, self.before, self.check, self.detached = build, list(asks), before, check, detached
 
     @property
     def maintainer(self):
@@ -391,9 +392,11 @@ def _evolution(v):
 
 
 def _islands(v):
-    """check, push and stop run here; segment and run (hours) start detached (evolution.islands_detached)."""
+    """check, push, stop and usb-kit run here; segment and run (hours) start detached (evolution.islands_detached)."""
     if v["action"] in ("segment", "run"):
         return ["python3", "tools/devtool/evolution.py", "islands", "action=" + v["action"], "segments=" + v["segments"]]
+    if v["action"] == "usb-kit":
+        return ["python3", "tools/devtool/islands.py", "usb-kit"]
     return ["python3", "tools/devtool/islands.py", v["action"]]
 
 
@@ -529,7 +532,7 @@ TASKS = [
                          Ask("kind", "Ship or station", "choice", "auto", ["auto", "ship", "station"]),
                          Ask("ratio", "LOD ratio", "float", default="0.7"), Ask("levels", "LOD levels", "int", default="3")]),
     Task("open_blender", "Models", "Open a model in Blender", "Blender 3.6 (BLENDER, else tools/blender, else blender on PATH) with the file.",
-         lambda v: blender(v["model"]), [Ask("model", "Model", "file", globs=["assets/models/**/*.blend"])]),
+         lambda v: blender(v["model"]), [Ask("model", "Model", "file", globs=["assets/models/**/*.blend"])], detached=True),
     Task("model_sheet", "Models", "Model review sheet", "One model in every faction's paint (across) at every LOD (down), to .dev/out/.",
          _model_sheet, [Ask("scene", "Scene", "file", globs=MODEL_SCENES)]),
     Task("placeholder_sheet", "Models", "Placeholder hull sheet", "Every placeholder hull in a faction's paint, its archetype's parts at its hardpoints, to .dev/out/.",
@@ -578,11 +581,11 @@ TASKS = [
                            Ask("tile", "Pixels a view", "int", default="400"),
                            Ask("time", "Seconds before the shot (TIME-driven shaders move)", "float", default="1")]),
     # Game
-    Task("play", "Game", "Play", "Runs the game in a window.", lambda v: godot()),
+    Task("play", "Game", "Play", "Runs the game in a window.", lambda v: godot(), detached=True),
     Task("test_start", "Game", "Play a test start", "The game from a game start of your choice (Data, Game starts: ship, haven, bank, kit,"
          " standings), saved apart from the real saves.",
          _test_start, [Ask("start", "Game start", "choice", "start_default", game_starts),
-                       Ask("fresh", "Delete the test saves first (a new game)", "flag", "yes")]),
+                       Ask("fresh", "Delete the test saves first (a new game)", "flag", "yes")], detached=True),
     Task("save_report", "Game", "Save report", "What a save holds, in words: ship, fit, hold, bank, storage, standings, travellers.",
          _save_report, [Ask("save", "Save", "choice", "newest", saves)]),
     Task("import", "Game", "Import the project", "Godot's import, headless (tools/devtool/import_project.py: a throwaway export,"
@@ -592,7 +595,7 @@ TASKS = [
     Task("editor", "Game", "Open the Godot editor", "Godot 3.6's editor, to compose a scene's look (the tool places, creates and links: World, Data)."
          " With a scene, the editor opens at it (World and Models: e does that for the picked one).",
          lambda v: godot("-e", *([res(v["scene"])] if v.get("scene") else [])),
-         [Ask("scene", "Open at this scene (empty: the project)", "file", "", globs=["scenes/**/*.tscn"], optional=True, fresh=True)]),
+         [Ask("scene", "Open at this scene (empty: the project)", "file", "", globs=["scenes/**/*.tscn"], optional=True, fresh=True)], detached=True),
     Task("apk", "Game", "Export the debug APK", "Android debug build to $GDTLANCER_APK (" + APK + "). Auto-provisions SDK, templates, and debug keystore if missing.",
          lambda v: ["python3", "tools/devtool/android_setup.py", "--export", APK]),
     # Maintainer: evolution, releases, probes (docs/MAINTAINING.md); the menu hides these until m
@@ -635,12 +638,15 @@ TASKS = [
                         "choice", "yes", ["yes", "islands", "no"]),
                     Ask("segments", "Segments (start=islands; each is islands.json's hours)", "int", default="6")]),
     Task("islands", "Maintainer", "Evolution islands", "Evolution on several processes and machines (docs/ISLANDS.md; .dev/islands.json):"
-         " check the hosts, push the project to them, run segments (detached: the Tools tab shows them) or stop after the segment running.",
-         _islands, [Ask("action", "Action", "choice", "check", ["check", "push", "segment", "run", "stop"]),
+         " check the hosts, push the project to them, run segments (detached: the Tools tab shows them), stop after the segment running, or build a USB worker kit.",
+         _islands, [Ask("action", "Action", "choice", "check", ["check", "push", "segment", "run", "stop", "usb-kit"]),
                     Ask("segments", "Segments (run)", "int", default="6")]),
     Task("evolution_report", "Maintainer", "Evolution report", "Summary of the newest evolution life log.",
          lambda v: ["python3", "tools/evolution_report.py"] + (["--last-hours", v["hours"]] if v["hours"] else []),
          [Ask("hours", "Only the last hours (empty: all)", "float", default="", optional=True)]),
+    Task("evolution_economy", "Maintainer", "Evolution role economy", "WP/h, cost-normalized ROI/h, and payback hours by role (or model) from the newest evolution life log.",
+         lambda v: ["python3", "tools/devtool/evolution.py", "economy", "by_model=" + v["by_model"]],
+         [Ask("by_model", "Break down by model instead of job role", "flag", "no", fresh=True)]),
     Task("balance_sim", "Maintainer", "Battle balance sim", "A headless faction battle by the home station: kills, fight times, damage. About 2 minutes.",
          lambda v: godot_script("tools/balance_sim.gd")),
     Task("lance_duel", "Maintainer", "Lance duels", "Designs fight one on one; what the lance did.",

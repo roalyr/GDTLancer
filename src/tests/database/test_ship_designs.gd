@@ -17,7 +17,7 @@ func _design() -> Resource:
 	var design = ShipDesignScript.new()
 	design.template_id = "design_trader_medium"
 	design.display_name = "Test"
-	design.ship_scene = load("res://scenes/prefabs/ships/placeholders/trader_medium.tscn")
+	design.ship_scene = PackedScene.new()
 	design.base_genome = BASE.duplicate(true)
 	return design
 
@@ -49,14 +49,16 @@ func test_parts_are_added_and_taken_off():
 	design.add_parts = ["preset_cannon_light", "preset_afterburner_medium", "preset_harpoon"]
 	design.remove_parts = ["preset_laser_medium"]
 	var genome: Dictionary = design.genome()
-	assert_eq_deep(genome.tools[0], {})
-	assert_eq(genome.tools[1].kind, "cannon", "A weapon is a tool")
-	assert_eq(genome.tools[2].kind, "harpoon")
+	assert_eq(genome.tools[0].kind, "cannon", "A weapon reuses the freed tool slot")
+	assert_eq(genome.tools[1].kind, "harpoon")
 	assert_eq(genome.modules[1].kind, "afterburner", "Anything else a module")
 	assert_eq(genome.modules[1].type, 2)
-	assert_eq_deep(genome.tools[1].genes, load("res://src/core/systems/part_catalog.gd").genes("cannon", 1))
+	assert_eq_deep(genome.tools[0].genes, load("res://src/core/systems/part_catalog.gd").genes("cannon", 1))
 	assert_true(design.base_has("preset_thermal_shroud_light"))
 	assert_false(design.base_has("preset_thermal_shroud_heavy"))
+	var removed_only = _design()
+	removed_only.remove_parts = ["preset_laser_medium"]
+	assert_eq_deep(removed_only.genome().tools[0], {})
 
 
 func test_a_broken_ship_design_is_caught():

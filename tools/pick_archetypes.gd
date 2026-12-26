@@ -3,7 +3,7 @@
 # base_genome, base_origin, lives and fitness); the design's name, model, words and tweaks stay. Archetypes
 # the folder has nothing for stay; no new ones are made (--add makes them too: their character, unnamed,
 # and their files, on their family's placeholder hull, named "<Family> Mk I-<weight>"). Then run
-# refit_archetypes (the archetypes from their characters) and classify_presets (the Overview: f, c).
+# refit_archetypes (the archetypes from their characters) and classify_presets (the Overview: f).
 #     godot --no-window -s tools/pick_archetypes.gd -- --from=res://tools/data/drafts/era67_min10/ --era=67
 extends SceneTree
 
