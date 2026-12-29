@@ -46,21 +46,7 @@ vec3 dither_posterize3(vec3 value, vec2 fragcoord) {
 }
 // @end
 
-// @common nlp
-// Non-linear perspective: from scale_start out to scale_start * scale_end_mul from the camera, a
-// mesh shrinks about its origin to scale_min of its size (scale_power shapes the curve), so huge,
-// far bodies stay inside the camera's range. Call in vertex(): VERTEX = nlp_scale(VERTEX, MODELVIEW_MATRIX).
-uniform float scale_start = 100000.0;
-uniform float scale_end_mul = 100.0;
-uniform float scale_power = 1.0;
-uniform float scale_min = 0.5;
 
-vec3 nlp_scale(vec3 vertex, mat4 modelview) {
-	float distance_vert = -(modelview * vec4(vertex, 1.0)).z;
-	float scale_factor = pow(clamp((scale_end_mul * scale_start - distance_vert) / (scale_end_mul * scale_start - scale_start), scale_min, 1.0), scale_power);
-	return vertex * scale_factor;
-}
-// @end
 
 void vertex() {
 	vec3 normal = NORMAL;
@@ -78,7 +64,7 @@ void vertex() {
 	normal_detail_uv1_triplanar_pos *= vec3(1.0,-1.0, 1.0);
 	
 	// Non-linear perspective
-	VERTEX = nlp_scale(VERTEX, MODELVIEW_MATRIX);
+	//VERTEX = nlp_scale(VERTEX, MODELVIEW_MATRIX);
 }
 
 vec4 triplanar_texture(sampler2D p_sampler,vec3 p_weights,vec3 p_triplanar_pos) {
