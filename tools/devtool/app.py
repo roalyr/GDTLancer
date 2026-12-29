@@ -2374,7 +2374,9 @@ class DevApp(App):
     def action_map_side_toggle(self):
         self.map_side = not getattr(self, "map_side", False)
         self.map_pan = (0, 0)
-        self.query_one("#map-side", Button).label = "Top view" if self.map_side else "Side view"
+        btn = self.query_one("#map-side", Button)
+        btn.label = "View: Side (X/Y)" if self.map_side else "View: Top (X/Z)"
+        btn.variant = "warning" if self.map_side else "default"
         self._redraw_map()
 
     @on(Button.Pressed, "#map-side")

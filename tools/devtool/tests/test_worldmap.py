@@ -37,6 +37,7 @@ class WorldMapTest(unittest.TestCase):
     def test_a_grid_in_round_km_with_labels(self):
         text = plain(worldmap.render(self.ITEMS, columns=20, rows=10))
         self.assertIn("grid 10 km", text)
+        self.assertIn("Top (X/Z)", text.split("\n")[1])
         self.assertIn("┼", text)
         header = text.split("\n")[0]
         for label in ("-10", "0", "10"):
@@ -80,6 +81,7 @@ class WorldMapTest(unittest.TestCase):
         self.assertLess(high, star, "Up is up")
         self.assertGreater(belt, star)
         self.assertIn("y up", text)
+        self.assertIn("Side (X/Y)", rows[1])
         self.assertIn("-10", [line[:worldmap.LABEL_WIDTH].replace("│", "").strip() for line in rows], "Heights down the left")
 
     def test_filters_hide_kinds_but_never_the_picked_one(self):

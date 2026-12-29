@@ -492,8 +492,12 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
         app = devapp.DevApp(bridge_factory=lambda: FakeBridge())
         async with app.run_test(size=(160, 60)) as pilot:
             await self._open_sector(pilot, app)
-            app.query_one("#map-side").press()
+            btn = app.query_one("#map-side", devapp.Button)
+            self.assertEqual(str(btn.label), "View: Top (X/Z)")
+            btn.press()
             await pilot.pause()
+            self.assertEqual(str(btn.label), "View: Side (X/Y)")
+            self.assertEqual(btn.variant, "warning")
             self.assertIn("from the side", str(app.query_one("#world-map").content))
             app.query_one("#filter-planet").press()
             await pilot.pause()

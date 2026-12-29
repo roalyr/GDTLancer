@@ -171,7 +171,14 @@ def render(items, selected="", columns=40, rows=20, colors=None, zoom=1, max_row
             if c * 2 + len(text) <= columns * 2 and all(ch == " " for ch in header[c * 2:c * 2 + len(text) + 1]):
                 header[c * 2:c * 2 + len(text)] = list(text)
     lines = [" " * LABEL_WIDTH + "".join(header[:columns * 2]).rstrip()]
-    lines.append(" " * (LABEL_WIDTH - 1) + "┌" + "─" * (columns * 2) + "┐")
+    tag_text = "Side (X/Y)" if side else "Top (X/Z)"
+    tag_style = "bold yellow" if side else "bold cyan"
+    inner_w = columns * 2
+    if inner_w >= len(tag_text) + 4:
+        top_border = "┌─ [%s]%s[/] %s┐" % (tag_style, tag_text, "─" * (inner_w - len(tag_text) - 3))
+    else:
+        top_border = "┌" + "─" * inner_w + "┐"
+    lines.append(" " * (LABEL_WIDTH - 1) + top_border)
     for r in range(rows):
         label = ""
         if row_lines[r]:

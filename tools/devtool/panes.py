@@ -327,7 +327,7 @@ class WorldPane(Horizontal):
                     ("Zoom in", "map-in", None),
                     ("Zoom out", "map-out", None),
                     ("Fit", "map-fit", "Whole sector (reset zoom & pan)"),
-                    ("Side view", "map-side", "From the side (heights) or from above"),
+                    ("View: Top (X/Z)", "map-side", "Current projection: Top (X/Z) or Side (X/Y). Click or press v to switch."),
                     ("←", "map-left", "Pan left (-X)"),
                     ("→", "map-right", "Pan right (+X)"),
                     ("↑", "map-up", "Pan up (-Z in top view / +Y in side view)"),
