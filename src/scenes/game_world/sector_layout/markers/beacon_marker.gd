@@ -22,7 +22,7 @@ export var beacon_name: String = ""  # Its name on the HUD and in radio talk (em
 export var owner_faction: String = ""  # A patrol beacon's faction
 export var radius: float = 0.0 setget _set_radius  # m; 0: the traffic radius (Constants BEACON_TRAFFIC_RADIUS)
 export var rocks: int = 0  # A field's rocks
-export var ring: float = 0.0  # A field round a planet: rocks only past this share of its radius
+export(float, 0.0, 0.99, 0.05) var ring: float = 0.0  # Inner empty hole as a fraction of radius (0.0 = filled disk, 0.4 = ring from 40% to 100% of radius)
 export var player_visible: bool = false  # A landmark shown on the HUD (fields always are)
 
 
