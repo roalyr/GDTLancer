@@ -552,9 +552,6 @@ TASKS = [
          lambda v: godot_script("tools/apply_laws.gd")),
     Task("refit_archetypes", "Content", "Build the archetypes", "Compiles database/compiled/archetypes/ from tools/data/ship_designs/ (base genome, model and tweaks) with the part catalogue and the laws as they are now. After editing a ship design, the catalogue or a law (the Overview says when).",
          lambda v: godot_script("tools/refit_archetypes.gd")),
-    Task("classify_presets", "Content", "Classify presets + CATALOG.md", "Labels the archetypes and drafts and rewrites tools/data/CATALOG.md (after a draft export or a classifier change; the Overview says when).",
-         lambda v: godot_script("tools/classify_presets.gd", *(["--", "--check"] if yes(v.get("check", "no")) else [])),
-         [Ask("check", "Only say what is out of date (writes nothing)", "flag", "no", fresh=True)]),
     # Balance
     Task("duel", "Balance", "Duel two archetypes", "Two archetypes as the game flies them, one on one: wins, time, hull left, rounds.",
          _duel, [Ask("a", "First (Verdant)", "choice", "hornet", archetypes), Ask("b", "Second (Violet)", "choice", "boar", archetypes),
@@ -610,7 +607,7 @@ TASKS = [
                            Ask("clean", "Empty tools/data/drafts/export/ first", "flag", "no"),
                            Ask("save", "From this save (empty: evolution's, user://evolution/save_0.sav)", default="", optional=True, fresh=True),
                            Ask("out", "To this folder (empty: res://tools/data/drafts/export/)", default="", optional=True, fresh=True)]),
-    Task("pick_archetypes", "Maintainer", "Pick archetypes from drafts", "Each archetype the drafts folder has a design for is replaced by it; then refit_archetypes and classify_presets.",
+    Task("pick_archetypes", "Maintainer", "Pick archetypes from drafts", "Each archetype the drafts folder has a design for is replaced by it; then refit_archetypes.",
          _pick_archetypes, [Ask("folder", "Drafts folder", "choice", lambda: max(draft_folders(), key=lambda name: (int(name.split("_")[0][len("era"):]), name.endswith("min10")), default=""), draft_folders),
                             Ask("add", "Also make archetypes there are none of yet", "flag", "no")]),
     Task("evolution", "Maintainer", "Run evolution (headless)", "Goes on with the saved evolution, detached: the menu comes back, the Tools"

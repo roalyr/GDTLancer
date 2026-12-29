@@ -2,7 +2,7 @@
 The development tool's menu (Textual): the project's content and its checks in one place.
 
     Overview         every content rule (ContentValidator), models to re-import, stale starters, sound
-                     loops, derived data out of date (part stats, archetypes, CATALOG.md: a, f fix
+                     loops, derived data out of date (part stats, archetypes: a, f fix
                      them), missing programs (Godot, Blender), data changed in git
     World            each sector: its scene's bodies and belts and its layout's markers (havens, beacons,
                      hazards) on a map, each in a form; add, copy, remove; new sectors, copies of one, new
@@ -254,16 +254,6 @@ def write_text(path, text):
         handle.write(text)
 
 
-def catalog_stale():
-    """What tools/data/CATALOG.md and the preset labels lack (classify_presets --check; [] when current)."""
-    try:
-        out = subprocess.run(tasks.godot_script("tools/classify_presets.gd", "--", "--check"), cwd=tasks.ROOT,
-                             env=tasks.environment(), capture_output=True, text=True, timeout=300).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return []
-    return [line[len("CLASSIFY stale: "):] for line in out.splitlines() if line.startswith("CLASSIFY stale: ")]
-
-
 def plural(count, word):
     return "%d %s%s" % (count, word, "" if count == 1 else "s")
 
@@ -394,7 +384,6 @@ class DevApp(App):
         self.outside_checks = (bridge_factory is Bridge) if outside_checks is None else outside_checks
         self.setup = []  # What is missing to run the tools (tasks.setup_problems)
         self.maintainer = False  # The Tools tab shows the Maintainer tasks and evolution (m)
-        self.catalog = None  # What CATALOG.md lacks (catalog_stale); None: not checked yet
         self.stale_shaders = []  # Shaders out of date with shader_common.glsl
         self.model_rows = []
         self._shown_model_rows = []
@@ -831,7 +820,6 @@ class DevApp(App):
         self.call_from_thread(self._show_problems, problems, changed)
         if self.outside_checks:
             self.setup = tasks.setup_problems()
-            self.catalog = catalog_stale()
             self.stale_shaders = self._stale_shaders()
             self.call_from_thread(self._show_problems, problems, changed)
 
@@ -864,8 +852,6 @@ class DevApp(App):
         rows = list(problems)
         for row in stale_models:
             rows.append(("stale-model", row.scene or row.name, "Changed in Blender since last import (Enter: Models, i imports)"))
-        if self.catalog:
-            rows.append(("stale-catalog", "tools/data/CATALOG.md", "Out of date (Enter/f: recompile archetypes & catalog)"))
         for sname in self.stale_shaders:
             rows.append(("stale-shader", "res://assets/art/shaders/" + sname, "Out of date with shader_common.glsl (Enter/y: sync)"))
         self.problems = rows
@@ -884,9 +870,6 @@ class DevApp(App):
             lines.append("[yellow]Part stats are not what their law genes give:[/yellow] a runs apply_laws (edit law_genes, not the stats)")
         if any("refit_archetypes" in problem for _, _, problem in problems):
             lines.append("[yellow]Archetypes are not what their genomes give:[/yellow] f runs refit_archetypes")
-        if self.catalog:
-            lines.append("[yellow]tools/data/CATALOG.md is out of date[/yellow] (%s): f compiles archetypes & catalog" % escape(
-                ", ".join(self.catalog[:2]) + (" ..." if len(self.catalog) > 2 else "")))
         if self.stale_shaders:
             lines.append("[yellow]Shaders out of date with shader_common.glsl:[/yellow] %s (y syncs shader blocks)" % escape(", ".join(self.stale_shaders)))
         for problem in self.setup:
@@ -911,9 +894,6 @@ class DevApp(App):
             self._fill_strings(path)
             if path in self.strings_rows:
                 self._show_string(path)
-            return
-        if section == "stale-catalog":
-            self.action_fix("refit_archetypes")
             return
         if section == "stale-shader":
             self.action_look_task("shaders_sync")
@@ -978,8 +958,6 @@ class DevApp(App):
         for key in keys:
             task = tasks.TASKS_BY_KEY[key]
             values = task.defaults(tasks.load_last())
-            if key == "classify_presets":
-                values = {"check": "no"}
             cmd = task.build(values)
             problem = tasks.program_problem(cmd)
             if problem:
@@ -1009,9 +987,7 @@ class DevApp(App):
 
     def action_fix(self, key):
         """Runs derived-data compile tasks in the background without suspending the TUI."""
-        if key == "refit_archetypes":
-            self._run_fixer_worker(["refit_archetypes", "classify_presets"])
-        elif key in ("apply_laws", "shaders_sync", "fix_loops", "classify_presets"):
+        if key in ("refit_archetypes", "apply_laws", "shaders_sync", "fix_loops"):
             self._run_fixer_worker([key])
         else:
             self.run_task(tasks.TASKS_BY_KEY[key], {})
@@ -3410,8 +3386,6 @@ class DevApp(App):
         with self.suspend():
             started = time.time()
             code = tasks.run(task, values)
-            if code == 0 and task.key == "refit_archetypes":
-                code = tasks.run(tasks.TASKS_BY_KEY["classify_presets"], {"check": "no"})
             if wait:
                 print("\n[%s] exit %d after %s. Enter: back to the menu" % (task.key, code, tasks.elapsed(time.time() - started)), end="", flush=True)
                 try:

@@ -32,6 +32,7 @@ func test_archetypes_are_complete():
 	for name in Validator.archetype_names():
 		var agent = load(Validator._archetype_agent_path(name))
 		var ship = load(Constants.ARCHETYPE_SHIPS_DIR.plus_file(agent.ship_template_id + ".tres"))
+		assert_eq(agent.archetype, name, "%s keeps its archetype name" % name)
 		assert_ne(ship.model_name, "", "%s has model_name" % name)
 		assert_true(ship.hull_line in ["combat", "industrial", "logistics", "xeno"], "%s has valid hull_line" % name)
 		assert_ne(ship.hull_class, "", "%s has hull_class" % name)

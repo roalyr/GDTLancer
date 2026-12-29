@@ -141,7 +141,6 @@ All from Tools, `m`, **Evolution islands**:
 - **Part designs** (`tools/data/part_designs/`) are the authored source for `database/compiled/parts/`, compiled via `tools/apply_laws.gd` (Overview `a`).
 - **Compiled runtime data** (`database/compiled/`) is strictly one-way tool output (never edited by hand and never exposed in the DevTool). Any future data kind that grows a compilation step follows the same `tools/data/<kind>_designs/` → `database/compiled/<kind>/` split.
 - **Archetypes** (`database/compiled/archetypes/`) are what the game flies, compiled from their ship designs by **Build the archetypes** (`refit_archetypes`, Overview `f`).
-- **The catalog** (`tools/data/CATALOG.md`) lists the archetypes and every draft, by family and weight class. **Classify presets + CATALOG.md** labels them and rewrites it. Rerun it, and commit `CATALOG.md`, with every draft export. The Overview says when it is out of date (`f` fixes it).
 
 After changing a law or the part catalogue:
 1. **Apply the ship laws** (Overview `a`) rebuilds the catalogue's and stock hulls' stats from their genes.
@@ -154,10 +153,10 @@ The content rules flag both when they are needed.
 Do this as often as you like while an era runs (every hour or few), or once at its end. Era `N` is the one in the Tools tab.
 1. Tools, `m`, **Export presets from evolution**: `Minimum lives` 5 (or 10: fewer designs, on firmer evidence), `Empty ... first` yes, `To this folder` `res://tools/data/drafts/era<N>_min5/`. It says "no niche's best has 5 lives yet" when it is too early: try again later.
 2. **Pick archetypes from drafts**, folder `era<N>_min5`.
-3. Overview (`1`): press `f` (rebuilds archetypes from their ship designs and rewrites `CATALOG.md`). Every rule must be green.
+3. Overview (`1`): press `f` (rebuilds archetypes from their ship designs). Every rule must be green.
 4. Tools, **Run the tests**. They must all pass.
 5. Look at what changed: Ships & Parts (`4`) > **Archetypes** side by side, `p` to price the designs again (a new base can make a tweak cost more), `d` on two designs to make them duel, and play the game a little.
-6. Commit: Tools, `g`. To keep the old archetypes instead, **Put back this file** on the files under `tools/data/ship_designs/` and `database/compiled/` (or untick them), and commit only the drafts and the catalog.
+6. Commit: Tools, `g`. To keep the old archetypes instead, **Put back this file** on the files under `tools/data/ship_designs/` and `database/compiled/` (or untick them), and commit only the drafts.
 7. **Export the debug APK** to try it on a phone.
 
 Early in an era the picks change a lot from one export to the next, since each rests on few lives. When the same designs keep winning, the era has done its work.
@@ -169,10 +168,9 @@ At the era's end, run the new-era flow with `redo_drafts` yes, so its final draf
 A new era starts when the rules change, so fitness earned under the old ones no longer counts. It always goes through the tool: Tools, `m`, then `n` (or `tools/dev.py new_era label=<this era> next=<next era>`). Names are lower case letters, digits and `_` (`no_lance_family`, `one_model_flight`). With evolution stopped, the flow:
 1. copies the save to `backups/era<N>_<name>_t<hours>h_<date>.sav` and checks the copy byte for byte. A backup is never overwritten;
 2. exports that copy's drafts to `tools/data/drafts/era<N>_min10/` and `_min5/`. Folders already there are left as they are, since drafts get edited after export, unless you ask to export again (`redo_drafts`);
-3. rewrites `tools/data/CATALOG.md`;
-4. commits the drafts and the catalog (nothing else);
-5. records the new era in `user://evolution/era.json`;
-6. starts it, as `start` says:
+3. commits the drafts (nothing else);
+4. records the new era in `user://evolution/era.json`;
+5. starts it, as `start` says:
    - `yes`: one process in the background for `hours` simulated hours, its console going to `era<N+1>_<name>.log`;
    - `islands`: a run of about a minute starts the era on the save (every design's record starts over), then the islands run `segments` segments from it (check the machines first: [Islands](#islands-evolution-on-several-machines));
    - `no`: nothing starts. **Do not then start islands on their own**: islands never start an era, so the old era's records would carry on. Start it with **Run evolution (headless)** for a few minutes first, or run the flow with `start` set.
@@ -216,7 +214,6 @@ The era number comes from `era.json`. If that is missing, the flow guesses from 
 - **Derived data the Overview watches:**
   - part stats against their law genes (`ShipLaws.stale_fields`);
   - archetypes against their genomes (`ContentValidator.archetype_stale`);
-  - the catalog (`tools/classify_presets.gd --check`, which writes nothing);
   - the material library against the starter `.blend` files;
   - sound loops against their slots.
 

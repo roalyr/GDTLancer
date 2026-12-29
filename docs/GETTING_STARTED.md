@@ -81,7 +81,7 @@ Part stats are derived from `law_genes`, and ship designs copy those genes. Edit
 1. Press `4` (**Ships & Parts**) → **Parts & Economy** → `w` (weapons), select **Laser Mk I-light**, and press `Enter`.
 2. Raise `law_genes.energy` slightly (e.g., `2.511` → `3`) and press `ctrl+s`.
 3. Press `1` (**Overview**) → `a` to rebuild part stats from `law_genes`.
-4. Press `f` on **Overview** to rebuild affected archetypes and `CATALOG.md` until all checks are green.
+4. Press `f` on **Overview** to rebuild affected archetypes until all checks are green.
 5. Press `8` (**Tools**) → `g` to review touched files (revert `energy` to `2.511`, save, and run `a`/`f` again to undo).
 
 ## What next

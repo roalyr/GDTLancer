@@ -44,7 +44,6 @@ For developers (Linux, Godot 3.6; see [requirements](docs/GETTING_STARTED.md#req
 Additional docs:
 - [ISLANDS.md](docs/ISLANDS.md): one-time setup for multi-machine evolution runs.
 - [UI_LABELS.md](docs/UI_LABELS.md): UI text entries and their theme variations.
-- [CATALOG.md](tools/data/CATALOG.md): generated list of ship designs, archetypes, and evolution drafts.
 - [docs/godot/](docs/godot/): offline Godot 3.6 shader reference pages.
 
 ## License

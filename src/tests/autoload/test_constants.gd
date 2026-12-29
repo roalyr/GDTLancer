@@ -21,7 +21,7 @@ func test_jump_travel_duration_is_symmetric_by_sector_type():
 	assert_eq(Constants.get_jump_travel_duration("deep_space", "system"), Constants.JUMP_DURATION_ANY_DEEP_SPACE)
 
 
-# Tools run as SceneTree scripts (godot -s: evolution_sim, classify_presets) preload Constants.gd
+# Tools run as SceneTree scripts (godot -s: evolution_sim, refit_archetypes) preload Constants.gd
 # before any autoload exists. Code in it that names another autoload (Strings.t, Settings...) makes
 # that preload pull the autoloads in by their scripts, round to Constants again: a cyclic load, and
 # the tool does not compile (evolution_sim did not run from 2026-11-21 to 11-23). Comments may name them.

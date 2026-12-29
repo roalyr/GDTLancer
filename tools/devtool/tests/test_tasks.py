@@ -37,7 +37,7 @@ class TasksTest(unittest.TestCase):
         self.assertEqual(seen[-1], tasks.MAINTAINER)
         for key in ("new_era", "evolution", "release", "export_presets", "pick_archetypes"):
             self.assertTrue(tasks.TASKS_BY_KEY[key].maintainer, key)
-        for key in ("tests", "validate", "import_model", "apply_laws", "classify_presets", "play", "apk"):
+        for key in ("tests", "validate", "import_model", "apply_laws", "play", "apk"):
             self.assertFalse(tasks.TASKS_BY_KEY[key].maintainer, key)
         self.assertTrue(all(task.about for task in tasks.TASKS), "Every task says what it does")
 
@@ -131,7 +131,6 @@ class TasksTest(unittest.TestCase):
         self.assertEqual(command("validate", section="parts")[-2:], ["--", "parts"])
         self.assertIn("parts", tasks.validate_sections())
         self.assertNotIn("--", command("validate"), "All sections")
-        self.assertEqual(command("classify_presets", check="yes")[-1], "--check")
         self.assertIn("--rate=60", command("lance_duel", rate="60"))
         self.assertIn("lance=40", command("harpoon_probe", lance="40"))
         self.assertIn("near=violet", command("sound_probe", near="violet"))

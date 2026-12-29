@@ -4,7 +4,7 @@
 # (ship_scene) and fit that follow (a bay without its weapon left off, as export does), named as its
 # design. Its origin, lives and fitness are the base's.
 # An archetype without a ship design keeps its own genome (the content rules flag it). Run after editing
-# a ship design, or after a law or catalogue change (Overview f), then classify_presets:
+# a ship design, or after a law or catalogue change (Overview f):
 #     godot --no-window -s tools/refit_archetypes.gd
 extends SceneTree
 
@@ -96,6 +96,9 @@ func _run() -> void:
 		ship.ship_model_name = Validator.archetype_ship_name(name)  # Its character's name, in the store and on the HUD
 		ship.equipped_tools = tools
 		ship.equipped_modules = modules
+		var classification: Dictionary = PresetClassifier.classify(ship, agent.behavior, agent.role)
+		classification["archetype"] = name
+		PresetExporter.apply_classification(agent, classification)
 		ResourceSaver.save(agent_path, agent)
 		ResourceSaver.save(ship_path, ship)
 		print("REFIT %s from %s: %s | %s (%s slots)" % [name, from, PoolStringArray(tools).join(", "), PoolStringArray(modules).join(", "), stats.module_slot_size])

@@ -240,12 +240,10 @@ class AppTest(unittest.IsolatedAsyncioTestCase):
             await self._started(pilot, app)
             self.assertFalse(app.outside_checks, "A stand-in bridge runs no programs of its own")
             app.setup = ["Blender not found (blender). Install Blender 3.6"]
-            app.catalog = ["tools/data/CATALOG.md: its text"]
             app._show_problems([("parts", "res://database/compiled/parts/preset_laser_light.tres",
                                  "damage not what its law_genes give: change law_genes, not the stats, then run apply_laws (Tools)")], [])
             summary = str(app.query_one("#summary").content)
             self.assertIn("a runs apply_laws", summary)
-            self.assertIn("CATALOG.md is out of date", summary)
             self.assertIn("Blender not found", summary)
             self.assertNotIn("refit_archetypes", summary)
 

@@ -10,13 +10,12 @@ before the rules change under evolution, in order, each step checked before the 
 3. Preset drafts are exported from the copy, one folder per minimum of lives:
    tools/data/drafts/era<N>_min<k>/. A folder already there is left as it is (drafts get
    edited after export), unless redo_drafts=yes.
-4. tools/classify_presets.gd rewrites tools/data/CATALOG.md for them.
-5. The drafts and the catalog are committed (tools/data/drafts/ and CATALOG.md only, nothing else).
-6. era.json records the new era (number, label, when it started, at what simulated time).
-7. Evolution starts the new era (--new-era: genomes stay, their records start over; or --new: from
+4. The drafts are committed (tools/data/drafts/ only, nothing else).
+5. era.json records the new era (number, label, when it started, at what simulated time).
+6. Evolution starts the new era (--new-era: genomes stay, their records start over; or --new: from
    scratch), detached, its console going to era<N+1>_<label>.log. The Tools tab shows it running.
    start=islands instead: a run of a minute (--hours=0.01) starts the era on the save the same way,
-   then islands.py runs `segments` segments from it, detached (docs/ISLANDS.md); start=no stops at 6.
+   then islands.py runs `segments` segments from it, detached (docs/ISLANDS.md); start=no stops at 5.
 
 Going on with the saved evolution (the evolution task, go_on):
 
@@ -49,7 +48,6 @@ if __package__ in (None, ""):  # Run as a file: tools/devtool/evolution.py
 from .tasks import GODOT, ROOT, environment, user_dir as tasks_user_dir  # noqa: E402
 
 DRAFTS_DIR = os.path.join(ROOT, "tools", "data", "drafts")  # era<N>_min<k>/ folders
-CATALOG = "tools/data/CATALOG.md"
 ERA_FILE = "era.json"
 ERA_NAME = re.compile(r"^(?:drafts_)?era(\d+)_")
 MIN_LIVES = (10, 5)
@@ -241,26 +239,21 @@ class NewEra:
             folders.append(out.replace("res://", ""))
             self.finish("%d drafts in %s" % (len(drafts), out.replace("res://", "")))
 
-        self.step("4. Rewrite the catalog")
-        if self.run(godot_script("tools/classify_presets.gd")) != 0:
-            raise Step("classify_presets failed")
-        self.finish("tools/data/CATALOG.md rewritten")
-
         if self.commit:
-            self.step("5. Commit the drafts and the catalog")
-            paths = ["tools/data/drafts", CATALOG]
+            self.step("4. Commit the drafts")
+            paths = ["tools/data/drafts"]
             self.run(["git", "add", "--"] + paths)
             if self.run(["git", "diff", "--cached", "--quiet", "--"] + paths) == 0:
-                self.finish("nothing changed in the drafts or the catalog: no commit")
+                self.finish("nothing changed in the drafts: no commit")
             else:
-                message = "Era %d preset drafts (%s) and catalog" % (number, self.label)
+                message = "Era %d preset drafts (%s)" % (number, self.label)
                 if self.run(["git", "commit", "-q", "-m", message, "--"] + paths) != 0:
                     raise Step("git commit failed")
                 self.finish("committed: " + message)
         else:
-            self.say("\n== 5. (not committing: commit tools/data/drafts and %s yourself)" % CATALOG)
+            self.say("\n== 4. (not committing: commit tools/data/drafts yourself)")
 
-        self.step("6. Record the new era")
+        self.step("5. Record the new era")
         new_number = number + 1
         with open(os.path.join(self.folder, ERA_FILE), "w") as handle:
             json.dump({"era": new_number, "label": self.next_label, "started": int(time.time()), "fresh": self.fresh,
@@ -268,9 +261,9 @@ class NewEra:
         self.finish("era %d (%s)" % (new_number, self.next_label))
 
         if not self.start:
-            self.say("\n== 7. (not started: run evolution yourself with --%s)" % ("new" if self.fresh else "new-era"))
+            self.say("\n== 6. (not started: run evolution yourself with --%s)" % ("new" if self.fresh else "new-era"))
             return 0
-        self.step("7. Start era %d" % new_number)
+        self.step("6. Start era %d" % new_number)
         log = free_path(os.path.join(self.folder, "era%d_%s.log" % (new_number, self.next_label)))
         if self.start == "islands":
             # The islands never start an era themselves: a minute's run here does (records start over), then they go on from its save.

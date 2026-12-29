@@ -37,7 +37,7 @@ Where each kind lives: [Where things live](#where-things-live). Words you don't 
 1. Ships & Parts (`4`) > **Parts & Economy**: pick the part and press Enter. It opens in Data.
 2. Edit its `law_genes`, not its stats: the stats are made from the genes. Save.
 3. Overview (`1`): press `a` to rebuild the part's stats from its genes.
-4. If the Overview then says the archetypes or `CATALOG.md` are out of date, press `f`.
+4. If the Overview then says the archetypes are out of date, press `f`.
 
 **Add a faction**
 1. Factions (`3`), `ctrl+n`: pick an id, `display_name`, `tag`, and a starter preset (`Lawful House`, `Open Freeport`, `Outlaw / Raiders`, `Syndicate / Grey Market`, `Alien Hive`, or `Blank`).
@@ -176,7 +176,7 @@ Extra specialized variants (`*_raider`, `*_salvage`) are archived in `tools/data
 
 **Change an archetype:**
 1. Ships & Parts (`4`) > **Archetypes**: `e` opens its character in Data. Edit it and save.
-2. Overview: `f` builds the archetypes again (refit_archetypes) and rewrites `CATALOG.md`.
+2. Overview: `f` builds the archetypes again (refit_archetypes).
 3. Archetypes tab: `p` prices the tweaks (what they cost in fitness, death and earnings, from the last evolution era's lives), and `d` on two designs makes them duel. Set the duel's Free option to see how a character behaves when it isn't forced to fight.
 
 ### In depth: characters and pilot genes
@@ -211,7 +211,7 @@ Evolution observations: fighters and raiders do best picky (high `engage`) and h
 - An archetype's files must be what its `ShipDesign` makes, with the laws' stats. The Overview says when they are not, and `f` builds them.
 - Faction Shipyards (`shipyard = true`) sell that faction's flown hulls alongside the part catalogue.
 
-`tools/data/CATALOG.md` describes every design: the archetypes first, then every evolved draft whose genome could become a character's base. Bases are picked from evolution's drafts (`tools/data/drafts/`): see [MAINTAINING.md](MAINTAINING.md).
+Bases are picked from evolution's drafts (`tools/data/drafts/`): see [MAINTAINING.md](MAINTAINING.md).
 
 ## Parts
 
@@ -419,7 +419,7 @@ Plain letters are each tab's own actions, and the footer lists them.
    - Enter opens a problem's file where it is edited (sector scenes and layouts open in World).
    - It also says when something derived from other data is out of date, with a key to fix it:
      - `a` part stats (apply_laws);
-     - `f` the archetypes, built from their characters (refit_archetypes) and `CATALOG.md`;
+     - `f` the archetypes, built from their characters (refit_archetypes);
      - `y` stale shaders;
      - `l` sound loops.
    - It also lists models changed in Blender since their import, and starter `.blend` files that need rebuilding.
@@ -478,7 +478,6 @@ A field marked in orange, "Not in the game yet", is kept and saved, but nothing 
 | `tools/data/ship_designs/` | authored source: each archetype's ship & pilot design (name, model, base genome, tweaks) |
 | `tools/data/part_designs/` | authored source: each catalogue part's `law_genes` and overrides |
 | `tools/data/drafts/` | evolution's exported designs, one folder per era. The game never reads them; archetypes are picked from them |
-| `tools/data/CATALOG.md` | every design, described (written by classify_presets) |
 | `scenes/levels/sectors/` | sectors: their scenes, layouts and bodies |
 | `scenes/prefabs/` | ship and station scenes, placeholders, shared celestial bodies, scenery |
 | `assets/` | art (materials, shaders, textures), models (the `.blend` and `.glb` files), audio |
